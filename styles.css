@@ -622,6 +622,10 @@ header.shell-header::after {
   overscroll-behavior: contain;
   touch-action: none;
 }
+.app-scroll-body.is-init-state { gap: var(--space-6); }
+.app-scroll-body.is-init-state .first-run-setup { margin: 0; }
+.app-scroll-body.is-init-state .why-truex-section { margin: 0; }
+.app-scroll-body.is-init-state .why-truex-section .section-head { margin-bottom: var(--space-3); }
 
 /* P0 CRITICAL ALERT BANNER (Explicit Semantic Styling) */
 .alert-banner {
@@ -727,9 +731,11 @@ header.shell-header::after {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   text-align: center;
 }
+.first-run-setup h2,
+.first-run-setup p { margin: 0; }
 .first-run-icon {
   width: 52px;
   height: 52px;
@@ -753,7 +759,7 @@ header.shell-header::after {
 }
 .first-run-primary {
   min-height: var(--touch-min);
-  margin-top: var(--space-2);
+  margin-top: var(--space-1);
   padding: 10px 18px;
   border: 0;
   border-radius: var(--radius-control);
@@ -770,8 +776,8 @@ header.shell-header::after {
 }
 .first-run-methods {
   width: 100%;
-  margin-top: var(--space-3);
-  padding-top: var(--space-3);
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
   border-top: 1px solid var(--app-border);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1486,30 +1492,35 @@ header.shell-header::after {
   padding-bottom: 2px;
 }
 .scenario-chip {
+  display: flex;
+  align-items: stretch;
+  min-height: var(--touch-min);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
   background: var(--app-surface);
   color: var(--app-text-secondary);
-  border: none;
-  padding: 10px 16px;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  white-space: nowrap;
-  cursor: pointer;
-  min-height: var(--touch-min);
-  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
-.scenario-chip:hover {
-  background: var(--app-surface-hover);
-}
-.scenario-chip:active {
-  transform: scale(0.96);
-}
-.scenario-chip:focus-visible {
-  outline: var(--focus-ring);
-}
+.scenario-chip:hover { background: var(--app-surface-hover); }
+.scenario-chip:active { transform: scale(0.96); }
+.scenario-chip-main,
+.scenario-chip-settings { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.scenario-chip-main { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 10px 14px; font-size: var(--text-sm); font-weight: 700; white-space: nowrap; }
+.scenario-chip-settings { display: none; align-items: center; justify-content: center; width: 46px; min-height: var(--touch-min); border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent); font-size: 17px; }
+.scenario-chip.active .scenario-chip-settings { display: inline-flex; }
+.scenario-chip-main:focus-visible,
+.scenario-chip-settings:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
+.scenario-chip-settings:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.home-scenes-section,
+.home-favorites-section,
+.home-widget-zone,
+.service-gallery,
+.product-gallery { position: relative; }
+.home-scenes-section + .camera-card-section,
+.home-favorites-section + .home-widget-zone,
+.home-widget-zone + .service-gallery,
+.service-gallery + .product-gallery { padding-top: var(--space-4); border-top: 1px solid var(--app-border); }
+
 .scenario-chip.active {
   background: var(--app-text-primary);
   color: var(--app-bg);
@@ -4305,6 +4316,22 @@ header.shell-header::after {
 }
 
 /* ===== SCENARIO CUSTOMIZE SHEET ===== */
+.scenario-settings-helper { margin: -8px 20px 0; color: var(--app-text-muted); font-size: var(--text-sm); }
+.scenario-editor-heading { display: flex; align-items: center; gap: 12px; padding: 0 20px 4px; }
+.scenario-editor-heading > i { color: var(--app-brand); font-size: 22px; }
+.scenario-editor-heading strong, .scenario-editor-heading small { display: block; }
+.scenario-editor-heading small { margin-top: 3px; color: var(--app-text-muted); font-size: var(--text-xs); }
+.scenario-editor-list { display: flex; flex-direction: column; gap: 8px; }
+.scenario-editor-row { min-height: 52px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--app-border); border-radius: 10px; background: var(--app-bg); cursor: pointer; }
+.scenario-editor-row > span { min-width: 0; flex: 1; }
+.scenario-editor-row strong, .scenario-editor-row small { display: block; }
+.scenario-editor-row small { margin-top: 2px; color: var(--app-text-muted); font-size: var(--text-xs); }
+.scenario-editor-row input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
+.scenario-toggle { width: 42px; height: 24px; flex: 0 0 42px; border-radius: 999px; background: var(--app-border); position: relative; }
+.scenario-toggle::after { content: ''; position: absolute; width: 18px; height: 18px; top: 3px; left: 3px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
+.scenario-editor-row input:checked + .scenario-toggle { background: var(--app-brand); }
+.scenario-editor-row input:checked + .scenario-toggle::after { transform: translateX(18px); }
+.scenario-range-row input[type="range"] { width: 100px; accent-color: var(--app-brand); }
 .scenario-settings-list {
   padding: 0 20px 20px;
   display: flex;
@@ -4312,10 +4339,12 @@ header.shell-header::after {
   gap: 8px;
 }
 .scenario-setting-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 24px minmax(72px, 84px) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 10px;
+  min-height: 72px;
+  padding: 12px 14px;
   border: 1px solid var(--app-border);
   border-radius: 14px;
   background: var(--app-bg);
@@ -4326,11 +4355,12 @@ header.shell-header::after {
   transition: background 0.15s;
 }
 .scenario-setting-item:hover { background: var(--app-surface); }
-.scenario-setting-item.active { border-color: var(--app-brand); background: color-mix(in srgb, var(--app-brand) 8%, transparent); }
-.scenario-setting-item i { font-size: 20px; color: var(--app-brand); flex-shrink: 0; }
-.scenario-setting-item .sc-name { flex: 1; font-weight: 700; }
-.scenario-setting-item .sc-desc { font-size: var(--text-xs); color: var(--app-text-muted); }
-.scenario-setting-item .sc-active-label { font-size: var(--text-xs); color: var(--app-brand); font-weight: 700; }
+.scenario-setting-item:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.scenario-setting-item.active { border: 2px solid var(--app-brand); background: color-mix(in srgb, var(--app-brand) 5%, var(--app-bg)); }
+.scenario-setting-item i { font-size: 20px; color: var(--app-brand); }
+.scenario-setting-item .sc-name { font-weight: 800; line-height: 1.25; }
+.scenario-setting-item .sc-desc { min-width: 0; font-size: var(--text-sm); line-height: 1.35; color: var(--app-text-secondary); }
+.scenario-setting-item .sc-active-label { white-space: nowrap; font-size: var(--text-xs); color: var(--app-brand); font-weight: 700; }
 
 /* ===== CONTROLLER INLINE STYLE CLASSES ===== */
 .ctrl-env-grid {

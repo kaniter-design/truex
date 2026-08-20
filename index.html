@@ -413,28 +413,30 @@
               </div>
 
               <!-- 1. Quick Scenarios (Macro Presets) -->
-              <section aria-label="โหมดคำสั่งลัดด่วน">
+              <section class="home-scenes-section" aria-labelledby="homeScenesTitle">
                 <div class="section-head">
-                  <h3 class="section-title">โหมดคำสั่งลัด (Scenes)</h3>
-                  <button class="section-link">ปรับแต่ง</button>
+                  <div>
+                    <h3 class="section-title" id="homeScenesTitle">โหมดคำสั่งลัด (Scenes)</h3>
+                    <p class="section-helper">แตะเพื่อใช้งาน แตะเฟืองเพื่อปรับแต่งโหมดที่เลือก</p>
+                  </div>
                 </div>
                 <div class="scenarios-rail">
-                  <button class="scenario-chip active" id="sc-arrive" aria-pressed="true">
-                    <i class="ph-bold ph-house-line"></i>
-                    <span>ถึงบ้านแล้ว</span>
-                  </button>
-                  <button class="scenario-chip" id="sc-leave" aria-pressed="false">
-                    <i class="ph-bold ph-sign-out"></i>
-                    <span>ออกจากบ้าน</span>
-                  </button>
-                  <button class="scenario-chip" id="sc-night" aria-pressed="false">
-                    <i class="ph-bold ph-moon-stars"></i>
-                    <span>เข้านอน</span>
-                  </button>
-                  <button class="scenario-chip" id="sc-movie" aria-pressed="false">
-                    <i class="ph-bold ph-film-strip"></i>
-                    <span>ดูหนัง</span>
-                  </button>
+                  <div class="scenario-chip active" id="sc-arrive" aria-pressed="true">
+                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-house-line"></i><span>ถึงบ้านแล้ว</span></button>
+                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดถึงบ้านแล้ว"><i class="ph-bold ph-gear"></i></button>
+                  </div>
+                  <div class="scenario-chip" id="sc-leave" aria-pressed="false">
+                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-sign-out"></i><span>ออกจากบ้าน</span></button>
+                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดออกจากบ้าน"><i class="ph-bold ph-gear"></i></button>
+                  </div>
+                  <div class="scenario-chip" id="sc-night" aria-pressed="false">
+                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-moon-stars"></i><span>เข้านอน</span></button>
+                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดเข้านอน"><i class="ph-bold ph-gear"></i></button>
+                  </div>
+                  <div class="scenario-chip" id="sc-movie" aria-pressed="false">
+                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-film-strip"></i><span>ดูหนัง</span></button>
+                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดดูหนัง"><i class="ph-bold ph-gear"></i></button>
+                  </div>
                 </div>
               </section>
 
@@ -491,9 +493,9 @@
 	              </section>
 
               <!-- 3. Favorite Controls (Dual-Zone Tap: Tap Icon to Toggle, Tap Card to Detail) -->
-              <section aria-label="อุปกรณ์โปรด">
+              <section class="home-favorites-section" aria-labelledby="homeFavoritesTitle">
                 <div class="section-head">
-                  <h3 class="section-title">อุปกรณ์โปรด</h3>
+                  <h3 class="section-title" id="homeFavoritesTitle">อุปกรณ์โปรด</h3>
                   <button class="section-link" onclick="document.querySelector('[data-tab=devices]').click()">ดูทั้งหมด</button>
                 </div>
                 <div class="devices-grid" id="appFavoriteGrid">
@@ -1229,6 +1231,7 @@
                 <div class="sheet-title" id="scenarioSettingsTitle">ปรับแต่งโหมดคำสั่งลัด</div>
                 <button type="button" class="icon-btn" onclick="window.appAPI.closeScenarioSettings()" aria-label="ปิด"><i class="ph-bold ph-x"></i></button>
               </div>
+              <p class="scenario-settings-helper">เลือกสิ่งที่จะให้ทำงานเมื่อเปิดโหมดนี้</p>
               <div class="scenario-settings-list" id="scenarioSettingsList"></div>
             </div>
           </div>

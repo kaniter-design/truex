@@ -15,6 +15,12 @@
     activeTab: 'home', // 'home' | 'devices' | 'ai' | 'activity' | 'addons'
     simulationPreset: 'full',
     activeScenario: 'arrive',
+    scenarioActions: {
+      arrive: { hallway: true, livingRoom: false, ac: false, clearAlert: true, security: false, brightness: 80 },
+      leave: { hallway: false, livingRoom: false, ac: false, clearAlert: false, security: true, brightness: 0 },
+      night: { hallway: false, livingRoom: false, ac: false, clearAlert: false, security: true, brightness: 0 },
+      movie: { hallway: false, livingRoom: true, ac: true, clearAlert: false, security: false, brightness: 20 }
+    },
     hasConnectedDevices: true,
     securityHealthIssue: false,
     connectedDeviceIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker'],
@@ -361,7 +367,7 @@
   }
 
   function renderScenarioState() {
-    const section = document.querySelector('#pane-home section[aria-label="โหมดคำสั่งลัดด่วน"]');
+    const section = document.querySelector('#pane-home .home-scenes-section');
     if (!section) return;
     section.hidden = !state.hasConnectedDevices;
   }
@@ -370,6 +376,7 @@
     const setup = document.getElementById('firstRunSetup');
     const onboardingGuide = document.getElementById('onboardingGuideCard');
     const isOnboarding = state.simulationPreset === 'onboarding';
+    document.querySelector('.app-scroll-body')?.classList.toggle('is-init-state', !state.hasConnectedDevices && !isOnboarding);
 
     if (setup) setup.hidden = state.hasConnectedDevices || isOnboarding;
     if (onboardingGuide) onboardingGuide.hidden = !isOnboarding || state.hasConnectedDevices;
@@ -386,7 +393,7 @@
     document.querySelector('.camera-card-section')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasCamera);
     document.querySelector('#pane-home section[aria-label="อุปกรณ์โปรด"]')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasFavorite);
     document.querySelector('.home-widget-zone')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasMetric);
-    const scenarios = document.querySelector('#pane-home section[aria-label="โหมดคำสั่งลัดด่วน"]');
+    const scenarios = document.querySelector('#pane-home .home-scenes-section');
     if (scenarios) scenarios.hidden = !state.hasConnectedDevices || !hasScenes;
 
     const aiSummary = document.getElementById('aiAssistantSummary');
@@ -2310,25 +2317,34 @@
   function openScenarioSettings() {
     const modal = document.getElementById('scenarioSettingsModal');
     const list = document.getElementById('scenarioSettingsList');
-    if (!modal || !list) return;
+    const scenario = scenarioDefinitions.find(item => item.id === state.activeScenario) || scenarioDefinitions[0];
+    if (!modal || !list || !scenario) return;
     scenarioSettingsTrigger = document.activeElement;
-    list.innerHTML = scenarioDefinitions.map(sc => {
-      const isActive = state.activeScenario === sc.id;
-      return `<button type="button" class="scenario-setting-item${isActive ? ' active' : ''}" data-scenario-id="${sc.id}">
-        <i class="ph-bold ${sc.icon}"></i>
-        <span class="sc-name">${sc.name}</span>
-        <span class="sc-desc">${sc.desc}</span>
-        ${isActive ? '<span class="sc-active-label">ใช้งานอยู่</span>' : ''}
-      </button>`;
-    }).join('');
-    list.querySelectorAll('.scenario-setting-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        setScenario(btn.dataset.scenarioId);
-        closeScenarioSettings();
-        showToast(`เปิดใช้ "${scenarioDefinitions.find(s => s.id === btn.dataset.scenarioId)?.name}" แล้ว`, 'success');
-      });
-    });
+    const actions = state.scenarioActions[scenario.id];
+    list.innerHTML = `
+      <div class="scenario-editor-heading">
+        <i class="ph-bold ${scenario.icon}"></i>
+        <div><strong>${scenario.name}</strong><small>${scenario.desc}</small></div>
+      </div>
+      <div class="scenario-editor-list">
+        ${[
+          ['hallway', 'ไฟทางเดิน', 'เปิดไฟทางเดินเมื่อเริ่มโหมด'],
+          ['livingRoom', 'ไฟห้องรับแขก', 'เปิดหรือปิดไฟห้องรับแขก'],
+          ['ac', 'แอร์ห้องรับแขก', 'เปิดแอร์เมื่อเริ่มโหมด'],
+          ['clearAlert', 'เคลียร์สัญญาณเตือน', 'ยืนยันว่าเห็นเหตุการณ์แล้ว'],
+          ['security', 'ระบบรักษาความปลอดภัย', 'เปิดการตรวจจับรอบบ้าน']
+        ].map(([key, label, detail]) => `<label class="scenario-editor-row"><span><strong>${label}</strong><small>${detail}</small></span><input type="checkbox" data-scenario-key="${key}" ${actions[key] ? 'checked' : ''}><i class="scenario-toggle" aria-hidden="true"></i></label>`).join('')}
+        <label class="scenario-editor-row scenario-range-row"><span><strong>ความสว่างไฟ</strong><small><output id="scenarioBrightnessValue">${actions.brightness}%</output></small></span><input type="range" min="0" max="100" step="10" value="${actions.brightness}" data-scenario-key="brightness"></label>
+      </div>
+      <button type="button" class="add-device-submit" id="doneScenarioSettingsBtn">เสร็จสิ้น</button>`;
+    list.querySelectorAll('[data-scenario-key]').forEach(input => input.addEventListener('input', () => {
+      const key = input.dataset.scenarioKey;
+      actions[key] = input.type === 'checkbox' ? input.checked : Number(input.value);
+      if (key === 'brightness') list.querySelector('#scenarioBrightnessValue').textContent = `${actions[key]}%`;
+    }));
+    list.querySelector('#doneScenarioSettingsBtn')?.addEventListener('click', closeScenarioSettings);
     modal.classList.add('open');
+    list.querySelector('input')?.focus();
   }
   function closeScenarioSettings() {
     document.getElementById('scenarioSettingsModal')?.classList.remove('open');
@@ -2495,29 +2511,22 @@
   }
 
   function setScenario(sc) {
-    document.querySelectorAll('.scenario-chip').forEach(b => b.classList.remove('active'));
-    document.getElementById(`sc-${sc}`)?.classList.add('active');
-
-    if (sc === 'leave') {
-      state.lights.hallway.on = false;
-      state.lights.livingRoom.on = false;
-      addActivity("เปิดใช้งานโหมด 'ออกจากบ้าน': ปิดไฟทุกดวงและตั้งค่าความปลอดภัย", 'automation');
-    } else if (sc === 'arrive') {
-      state.lights.hallway.on = true;
-      acknowledgeMotion();
-      addActivity("เปิดใช้งานโหมด 'ถึงบ้านแล้ว': เปิดไฟทางเดินและเคลียร์สัญญาณเตือน", 'automation');
-    } else if (sc === 'night') {
-      state.lights.hallway.on = false;
-      state.lights.livingRoom.on = false;
-      addActivity("เปิดใช้งานโหมด 'เข้านอน': ปิดไฟหลักและเปิดการตรวจจับรอบบ้าน", 'automation');
-    } else if (sc === 'movie') {
-      state.lights.livingRoom.on = true;
-      state.lights.livingRoom.brightness = 20;
-      state.remotes.livingAc.power = true;
-      addActivity("เปิดใช้งานโหมด 'ดูหนัง': หรี่ไฟห้องรับแขกเหลือ 20% และเปิดแอร์", 'automation');
-    }
-
+    const scenario = scenarioDefinitions.find(item => item.id === sc);
+    const actions = state.scenarioActions[sc];
+    if (!scenario || !actions) return;
+    document.querySelectorAll('.scenario-chip').forEach(b => {
+      const active = b.id === `sc-${sc}`;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    state.lights.hallway.on = actions.hallway;
+    state.lights.livingRoom.on = actions.livingRoom;
+    state.lights.livingRoom.brightness = actions.brightness;
+    state.remotes.livingAc.power = actions.ac;
+    if (actions.clearAlert) acknowledgeMotion();
+    state.securityHealthIssue = actions.security;
     state.activeScenario = sc;
+    addActivity(`เปิดใช้งานโหมด '${scenario.name}'`, 'automation');
     renderSecurity();
     renderDeviceCards();
     renderControllerState();
@@ -2890,7 +2899,11 @@
     // Scenarios (Controller & Mobile Rail)
     ['leave', 'arrive', 'night', 'movie'].forEach(sc => {
       document.getElementById(`ctrlSc-${sc}`)?.addEventListener('click', () => setScenario(sc));
-      document.getElementById(`sc-${sc}`)?.addEventListener('click', () => setScenario(sc));
+      document.querySelector(`#sc-${sc} .scenario-chip-main`)?.addEventListener('click', () => setScenario(sc));
+      document.querySelector(`#sc-${sc} .scenario-chip-settings`)?.addEventListener('click', () => {
+        state.activeScenario = sc;
+        openScenarioSettings();
+      });
     });
 
     // Top Glance Category Chips
@@ -3036,19 +3049,6 @@
     });
     document.getElementById('deviceContextSheet')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeDeviceContext();
-    });
-
-    // Scenario chips in Home tab
-    document.querySelectorAll('#pane-home .scenario-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        document.querySelectorAll('#pane-home .scenario-chip').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); });
-        chip.classList.add('active');
-        chip.setAttribute('aria-pressed', 'true');
-        const name = chip.querySelector('span')?.textContent || '';
-        state.activeScenario = chip.id.replace('sc-', '');
-        showToast(`激活โหมด "${name}" แล้ว`, 'success');
-        renderControllerState();
-      });
     });
 
     // Product gallery cards in Home → open product list
