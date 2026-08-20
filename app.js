@@ -618,13 +618,10 @@
               <span class="cam-osd-timestamp" id="appCamTimestamp">2026-08-20 10:45:12</span>
               <span class="cam-osd-fps">25 FPS</span>
             </div>
-            <div class="cam-osd-right">
-              <span class="cam-osd-action-pill" aria-label="สถานะเสียง"><i class="ph-bold ph-speaker-simple-high"></i></span>
-              <span class="cam-osd-action-pill" aria-label="เปิดกล้องทั้งหมด"><i class="ph-bold ph-corners-out"></i></span>
-            </div>
+            <div class="cam-osd-right"></div>
           </div>
         </button>
-        <div class="cam-footer"><div><div class="cam-info-title" id="appCamTitle"></div><div class="cam-info-sub" id="appCamSub"></div></div><div class="cam-actions"><button class="cam-btn-icon" onclick="window.appAPI.openCamDetail()" aria-label="ดูรายละเอียดกล้อง"><i class="ph-bold ph-info"></i></button></div></div>
+        <div class="cam-footer"><div><div class="cam-info-title" id="appCamTitle"></div><div class="cam-info-sub" id="appCamSub"></div></div><div class="cam-actions"><button class="cam-footer-btn cam-mic-btn" aria-label="กดค้างเพื่อสนทนา" onmousedown="this.classList.add('is-speaking')" onmouseup="this.classList.remove('is-speaking')" ontouchstart="this.classList.add('is-speaking')" ontouchend="this.classList.remove('is-speaking')"><i class="ph-bold ph-microphone"></i></button><button class="cam-footer-btn cam-expand-btn" onclick="window.appAPI.openCameraWall()" aria-label="เปิดกล้องทั้งหมด"><i class="ph-bold ph-corners-out"></i></button></div></div>
         <div class="cam-switcher-row" id="appCamSwitcher"></div>`;
     }
     const activeCam = connectedCameras.find(c => c.id === state.cameras.activeId) || connectedCameras[0];
