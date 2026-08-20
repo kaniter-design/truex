@@ -1710,6 +1710,35 @@
     cameraWallTrigger = null;
   }
 
+  // --- HOME SELECTOR ---
+  let homeSelectorTrigger = null;
+
+  function openHomeSelector() {
+    const modal = document.getElementById('homeSelectorModal');
+    if (!modal) return;
+    homeSelectorTrigger = document.activeElement;
+    modal.classList.add('open');
+  }
+
+  function closeHomeSelector() {
+    document.getElementById('homeSelectorModal')?.classList.remove('open');
+    homeSelectorTrigger?.focus();
+    homeSelectorTrigger = null;
+  }
+
+  function trapHomeSelectorFocus(event) {
+    const modal = document.getElementById('homeSelectorModal');
+    if (!modal?.classList.contains('open')) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeHomeSelector(); return; }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button, [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
+
   function cycleCameraConnectionStatus(cameraId) {
     const cam = state.cameras.list.find(c => c.id === cameraId);
     if (!cam) return;
@@ -1934,6 +1963,11 @@
     document.getElementById('globalMenu')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeGlobalMenu();
     });
+    document.querySelector('.app-home-selector')?.addEventListener('click', openHomeSelector);
+    document.getElementById('homeSelectorModal')?.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeHomeSelector();
+    });
+    document.addEventListener('keydown', trapHomeSelectorFocus);
     document.getElementById('globalMenuContent')?.addEventListener('click', (event) => {
       const actionButton = event.target.closest('[data-menu-action]');
       const tabButton = event.target.closest('[data-menu-tab]');
@@ -2257,6 +2291,8 @@
     closeServiceDetail,
     openGlobalMenu,
     closeGlobalMenu,
+    openHomeSelector,
+    closeHomeSelector,
     openNotifications,
     closeNotifications,
     openAddDevice,

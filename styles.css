@@ -1879,6 +1879,23 @@ header.shell-header::after {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Home Selector Sheet */
+.home-selector-list { padding: 0 20px 20px; display: flex; flex-direction: column; gap: 4px; }
+.home-selector-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border: none; border-radius: 14px;
+  background: var(--app-bg); color: var(--app-text-primary);
+  font: inherit; font-size: var(--text-body); text-align: left;
+  cursor: pointer; transition: background 0.15s;
+}
+.home-selector-item:hover { background: var(--app-surface); }
+.home-selector-item.active { background: var(--app-surface); border: 2px solid var(--app-brand); }
+.home-selector-item i { font-size: 20px; color: var(--app-brand); flex-shrink: 0; }
+.home-selector-item.active i { color: var(--app-brand); }
+.home-selector-name { flex: 1; font-weight: 700; }
+.home-selector-sub { font-size: var(--text-xs); color: var(--app-text-muted); }
+.home-selector-item.active .home-selector-sub { color: var(--app-brand); font-weight: 600; }
+
 .home-widget-empty {
   grid-column: 1 / -1;
   min-height: 132px;
