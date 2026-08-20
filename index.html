@@ -220,9 +220,9 @@
               </button>
             </div>
             <div class="app-header-actions">
-              <button class="icon-btn" aria-label="ศูนย์การแจ้งเตือน">
+              <button class="icon-btn" id="btnNotifications" aria-label="ศูนย์การแจ้งเตือน" aria-controls="notificationsModal" aria-expanded="false">
                 <i class="ph-bold ph-bell"></i>
-                <div class="badge-dot"></div>
+                <div class="badge-dot" id="notiBadgeDot"></div>
               </button>
               <button class="icon-btn" id="btnAddDeviceQuick" aria-label="เพิ่มอุปกรณ์">
                 <i class="ph-bold ph-plus"></i>
@@ -650,6 +650,32 @@
               <span>บริการเสริม</span>
             </button>
           </nav>
+
+          <!-- Notification Center Sheet -->
+          <div class="modal-backdrop" id="notificationsModal" role="dialog" aria-modal="true" aria-labelledby="notiTitle">
+            <div class="modal-sheet noti-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div class="noti-head-meta">
+                  <div class="sheet-title" id="notiTitle">การแจ้งเตือน</div>
+                  <span class="noti-unread-count" id="notiUnreadCount">3 รายการใหม่</span>
+                </div>
+                <button type="button" class="icon-btn" id="closeNotiBtn" aria-label="ปิดการแจ้งเตือน"><i class="ph-bold ph-x"></i></button>
+              </div>
+
+              <!-- Filter Pills -->
+              <div class="noti-filter-row" role="tablist" aria-label="ตัวกรองการแจ้งเตือน">
+                <button type="button" class="noti-pill active" data-noti-filter="all" role="tab" aria-selected="true">ทั้งหมด</button>
+                <button type="button" class="noti-pill" data-noti-filter="home" role="tab" aria-selected="false">อุปกรณ์ในบ้าน</button>
+                <button type="button" class="noti-pill" data-noti-filter="promo" role="tab" aria-selected="false">สิทธิพิเศษ & อัปเดต</button>
+              </div>
+
+              <!-- Notification Groups Container -->
+              <div class="noti-body-scroll" id="notiListContainer">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
 
           <!-- Global Menu Drawer (Slide from Left) -->
           <div class="modal-backdrop drawer-backdrop" id="globalMenu" role="dialog" aria-modal="true" aria-labelledby="globalMenuTitle">

@@ -366,6 +366,7 @@
     renderDeviceCards();
     renderActivityView();
     renderGlobalMenu();
+    renderNotifications();
   }
 
   function applySimulationPreset(presetId) {
@@ -711,6 +712,148 @@
   let widgetSettingsTrigger = null;
   let globalMenuTrigger = null;
   let authGuardTrigger = null;
+  let notiTrigger = null;
+
+  let activeNotiFilter = 'all';
+
+  const notificationsData = {
+    promos: [
+      { id: 'p1', type: 'promo', icon: 'ph-gift', title: 'TrueX Welcome Bonus', desc: 'รับฟรี! สิทธิความคุ้มครองดูแลบ้าน 30 วัน เมื่อเชื่อมต่ออุปกรณ์ชิ้นแรก', time: '10:00', unread: true },
+      { id: 'p2', type: 'system', icon: 'ph-arrows-clockwise', title: 'อัปเดตระบบ Hub 2.4', desc: 'TrueX Hub พร้อมรองรับมาตรฐาน Matter 1.3 และประหยัดพลังงานขึ้น 20%', time: 'เมื่อวาน', unread: false },
+      { id: 'p3', type: 'promo', icon: 'ph-sparkle', title: 'TrueX AI Care มิติใหม่', desc: 'เปิดตัวแพ็กเกจดูแลสัตว์เลี้ยงและผู้สูงอายุ แจ้งเตือนผ่าน LINE 24 ชม.', time: '2 วันที่แล้ว', unread: false }
+    ],
+    getHomeAlerts: () => {
+      if (state.simulationPreset === 'initial') return [];
+      const alerts = [];
+      if (state.motion.alertActive) {
+        alerts.push({ id: 'h0', type: 'security', icon: 'ph-warning-octagon', title: 'ตรวจพบบุคคล (AI Motion)', desc: 'กล้อง Cube QHD หน้าบ้าน ตรวจจับการเคลื่อนไหวผิดปกติ', time: 'เมื่อสักครู่', unread: true });
+      }
+      alerts.push(
+        { id: 'h1', type: 'device', icon: 'ph-door', title: 'เซนเซอร์ประตูหน้า', desc: state.sensors.frontDoor.open ? 'ประตูหน้าเปิดอยู่' : 'ประตูหน้าปิดสนิทเรียบร้อย', time: '09:30', unread: state.sensors.frontDoor.open },
+        { id: 'h2', type: 'device', icon: 'ph-thermometer-cold', title: 'แอร์ห้องรับแขก', desc: state.remotes.livingAc.power ? `เปิดทำงานที่ ${state.remotes.livingAc.temp}°C` : 'ปิดการทำงานแล้ว', time: '09:15', unread: false },
+        { id: 'h3', type: 'device', icon: 'ph-lightbulb', title: 'ไฟทางเดินโถง', desc: state.lights.hallway.on ? `เปิดสว่าง ${state.lights.hallway.brightness}%` : 'ปิดไฟแล้ว', time: '09:00', unread: false }
+      );
+      return alerts;
+    }
+  };
+
+  function renderNotifications() {
+    const listContainer = document.getElementById('notiListContainer');
+    const unreadCountEl = document.getElementById('notiUnreadCount');
+    const badgeDot = document.getElementById('notiBadgeDot');
+    if (!listContainer) return;
+
+    const homeAlerts = notificationsData.getHomeAlerts();
+    const promos = notificationsData.promos;
+
+    const showHome = activeNotiFilter === 'all' || activeNotiFilter === 'home';
+    const showPromo = activeNotiFilter === 'all' || activeNotiFilter === 'promo';
+
+    let html = '';
+    let totalUnread = promos.filter(p => p.unread).length + homeAlerts.filter(h => h.unread).length;
+
+    if (unreadCountEl) {
+      unreadCountEl.textContent = totalUnread > 0 ? `${totalUnread} รายการใหม่` : 'อ่านทั้งหมดแล้ว';
+    }
+    if (badgeDot) {
+      badgeDot.style.display = totalUnread > 0 ? 'block' : 'none';
+    }
+
+    if (showHome) {
+      html += `<div class="noti-group">
+        <span class="noti-group-label">อุปกรณ์ในบ้าน</span>
+        <div class="noti-card-group">`;
+      if (homeAlerts.length === 0) {
+        html += `<div class="noti-empty">
+          <i class="ph-bold ph-shield-check"></i>
+          <strong>ไม่มีการแจ้งเตือนจากอุปกรณ์</strong>
+          <span>เชื่อมต่ออุปกรณ์ในบ้านเพื่อเริ่มรับการแจ้งเตือนแบบเรียลไทม์</span>
+        </div>`;
+      } else {
+        html += homeAlerts.map(item => `
+          <div class="noti-item ${item.unread ? 'unread' : ''}">
+            <div class="noti-icon type-${item.type}">
+              <i class="ph-bold ${item.icon}"></i>
+            </div>
+            <div class="noti-meta">
+              <div class="noti-header-row">
+                <span class="noti-title">${item.title}</span>
+                <span class="noti-time">${item.time}</span>
+              </div>
+              <p class="noti-desc">${item.desc}</p>
+            </div>
+            ${item.unread ? '<div class="noti-unread-dot"></div>' : ''}
+          </div>
+        `).join('');
+      }
+      html += `</div></div>`;
+    }
+
+    if (showPromo) {
+      html += `<div class="noti-group">
+        <span class="noti-group-label">สิทธิพิเศษและข่าวสาร</span>
+        <div class="noti-card-group">
+          ${promos.map(item => `
+            <div class="noti-item ${item.unread ? 'unread' : ''}">
+              <div class="noti-icon type-${item.type}">
+                <i class="ph-bold ${item.icon}"></i>
+              </div>
+              <div class="noti-meta">
+                <div class="noti-header-row">
+                  <span class="noti-title">${item.title}</span>
+                  <span class="noti-time">${item.time}</span>
+                </div>
+                <p class="noti-desc">${item.desc}</p>
+              </div>
+              ${item.unread ? '<div class="noti-unread-dot"></div>' : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }
+
+    listContainer.innerHTML = html;
+  }
+
+  function openNotifications() {
+    const modal = document.getElementById('notificationsModal');
+    if (!modal) return;
+    notiTrigger = document.activeElement;
+    renderNotifications();
+    modal.classList.add('open');
+    document.getElementById('btnNotifications')?.setAttribute('aria-expanded', 'true');
+    document.getElementById('closeNotiBtn')?.focus();
+  }
+
+  function closeNotifications() {
+    document.getElementById('notificationsModal')?.classList.remove('open');
+    document.getElementById('btnNotifications')?.setAttribute('aria-expanded', 'false');
+    notiTrigger?.focus();
+    notiTrigger = null;
+  }
+
+  function trapNotificationsFocus(event) {
+    const modal = document.getElementById('notificationsModal');
+    if (!modal?.classList.contains('open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeNotifications();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button, [tabindex]:not([tabindex="-1"])')]
+      .filter((element) => !element.disabled && element.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 
   function openAuthGuard(message) {
     const modal = document.getElementById('authGuardModal');
@@ -1334,6 +1477,27 @@
     });
     document.addEventListener('keydown', trapGlobalMenuFocus);
 
+    // Notification Center bindings
+    document.getElementById('btnNotifications')?.addEventListener('click', openNotifications);
+    document.getElementById('closeNotiBtn')?.addEventListener('click', closeNotifications);
+    document.getElementById('notificationsModal')?.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeNotifications();
+    });
+    document.addEventListener('keydown', trapNotificationsFocus);
+
+    document.querySelectorAll('.noti-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.noti-pill').forEach(p => {
+          p.classList.remove('active');
+          p.setAttribute('aria-selected', 'false');
+        });
+        pill.classList.add('active');
+        pill.setAttribute('aria-selected', 'true');
+        activeNotiFilter = pill.dataset.notiFilter;
+        renderNotifications();
+      });
+    });
+
     // Auth Guard Modal bindings
     document.getElementById('authGuardCancelBtn')?.addEventListener('click', closeAuthGuard);
     document.getElementById('authGuardModal')?.addEventListener('click', (event) => {
@@ -1494,6 +1658,8 @@
     closeDetailModal,
     openGlobalMenu,
     closeGlobalMenu,
+    openNotifications,
+    closeNotifications,
     openAddDevice,
     closeAddDevice,
     selectPairingMethod,
