@@ -646,9 +646,10 @@
               </div>`;
           }
           if (d.category === 'sensors') {
+            const sensorArtwork = d.id === 'bedroomWindow' ? 'assets/products/door-sensor2.png' : 'assets/products/door-sensor1.png';
             return `
               <div class="device-card ${d.open ? 'is-alert' : ''}">
-                <div class="dev-card-watermark"><i class="ph-bold ph-door"></i></div>
+                <img src="${sensorArtwork}" class="dev-card-artwork" alt="${d.name}" />
                 <div class="dev-card-top">
                   <span style="font-size: var(--text-sm); font-weight: 700; color: ${d.open ? 'var(--status-alert)' : 'var(--status-safe)'};">${d.open ? 'เปิดอยู่' : 'ปิดสนิท'}</span>
                 </div>
@@ -659,7 +660,9 @@
               </div>`;
           }
           if (d.category === 'cameras') {
-            const camArtwork = d.id === 'cam2' ? 'assets/products/device-camera-5pro.png' : 'assets/products/device-camera-cube.png';
+            let camArtwork = 'assets/products/device-camera-cube.png';
+            if (d.id === 'cam2') camArtwork = 'assets/products/device-camera-5pro.png';
+            if (d.id === 'cam3') camArtwork = 'assets/products/cctv-solar.png';
             return `
               <div class="device-card is-active" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openCamDetail()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCamDetail(); }">
                 <img src="${camArtwork}" class="dev-card-artwork" alt="${d.name}" />
