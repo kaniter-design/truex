@@ -1234,6 +1234,50 @@
 
   const trapServiceDetailFocus = createFocusTrap('serviceDetailModal', closeServiceDetail);
 
+  // --- PRODUCT LIST SCREEN ---
+  let productListTrigger = null;
+  const productListData = [
+    { id: 'cam5pro', name: 'TrueX Smart Camera 5 PRO AI', desc: 'กล้อง 3K AI Tracking หมุน 360° ตรวจจับคน สัตว์ ยานพาหนะ', price: '฿2,490', img: 'assets/products/truex-camera-5-pro-ai.jpg', badge: 'ขายดี' },
+    { id: 'bulb', name: 'TrueX Smart Light Bulb', desc: 'หลอดไฟอัจฉริยะ ปรับความสว่างและโทนสุมุม Control ผ่าน Wi-Fi', price: '฿590', img: 'assets/products/truex-smart-light-bulb.jpg', badge: '' },
+    { id: 'irremote', name: 'TrueX IR Remote Hub', desc: 'รีโมทอินฟราเรดอัจฉริยะ สั่งงานแอร์ ทีวี พัดลม ด้วยแอปเดียว', price: '฿1,290', img: 'assets/products/truex-ir-remote.jpg', badge: '' },
+    { id: 'cube', name: 'TrueX Smart Camera Cube QHD', desc: 'กล้อง 4MP QHD เลนส์มุมกว้าง 4mm เหมาะสำหรับทางเข้า', price: '฿1,690', img: 'assets/products/device-camera-cube.png', badge: '' },
+    { id: '5pro', name: 'TrueX Smart Camera 5 PRO', desc: 'กล้อง 3K สอง_band เชื่อมต่อ Wi-Fi 5GHz พร้อม AI Detection', price: '฿2,190', img: 'assets/products/device-camera-5pro.png', badge: '' },
+    { id: 'solar', name: 'TrueX Outdoor 4G Solar Camera', desc: 'กล้องกลางแจ้ง 4G Solar Cell กันน้ำ IP65 ไม่ต้องเดินสาย', price: '฿3,490', img: 'assets/products/cctv-solar.png', badge: 'ใหม่' },
+    { id: 'sensor1', name: 'TrueX Door/Window Sensor', desc: 'เซนเซอร์ประตู/หน้าต่าง เชื่อมต่อ Zigbee แจ้งเตือนเมื่อเปิด', price: '฿490', img: 'assets/products/door-sensor1.png', badge: '' },
+    { id: 'smoke', name: 'TrueX Smoke Detector', desc: 'เครื่องตรวจจับควันอัจฉริยะ แจ้งเตือนผ่านแอปเมื่อตรวจพบควัน', price: '฿790', img: 'assets/products/smoke-detect.png', badge: '' }
+  ];
+  function openProductList() {
+    const screen = document.getElementById('productListScreen');
+    const body = document.getElementById('productListBody');
+    if (!screen || !body) return;
+    productListTrigger = document.activeElement;
+    body.innerHTML = `<div class="product-list-grid">${productListData.map(p => `
+      <div class="product-list-card" role="button" tabindex="0" aria-label="ดูสินค้า ${p.name}">
+        <div class="product-list-img-wrap">
+          <img src="${p.img}" alt="${p.name}" />
+          ${p.badge ? `<span class="product-list-badge">${p.badge}</span>` : ''}
+        </div>
+        <div class="product-list-info">
+          <div class="product-list-name">${p.name}</div>
+          <div class="product-list-desc">${p.desc}</div>
+          <div class="product-list-price">${p.price}</div>
+        </div>
+      </div>
+    `).join('')}</div>`;
+    body.querySelectorAll('.product-list-card').forEach(card => {
+      card.addEventListener('click', () => showToast('เปิดดูรายละเอียดสินค้า (Mockup)', 'info'));
+      card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showToast('เปิดดูรายละเอียดสินค้า (Mockup)', 'info'); } });
+    });
+    screen.hidden = false;
+    document.getElementById('closeProductListBtn')?.focus();
+  }
+  function closeProductList() {
+    const screen = document.getElementById('productListScreen');
+    if (screen) screen.hidden = true;
+    productListTrigger?.focus();
+    productListTrigger = null;
+  }
+
   function renderGlobalMenu() {
     const content = document.getElementById('globalMenuContent');
     if (!content) return;
@@ -2187,6 +2231,9 @@
     // Digital Service dedicated screen
     document.getElementById('closeServiceDetailBtn')?.addEventListener('click', closeServiceDetail);
 
+    // Product List screen
+    document.getElementById('closeProductListBtn')?.addEventListener('click', closeProductList);
+
     // Camera Wall
     document.getElementById('openCamWallHomeBtn')?.addEventListener('click', openCameraWall);
     document.getElementById('openCamWallDevicesBtn')?.addEventListener('click', openCameraWall);
@@ -2461,6 +2508,8 @@
     cycleCameraConnectionStatus,
     openServiceDetail,
     closeServiceDetail,
+    openProductList,
+    closeProductList,
     openGlobalMenu,
     closeGlobalMenu,
     openHomeSelector,

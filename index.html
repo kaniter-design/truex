@@ -515,7 +515,7 @@
                     <h3 class="section-title">บริการสำหรับบ้าน</h3>
                     <p class="section-helper">เลือกบริการดิจิทัลที่ช่วยดูแลบ้านของคุณ</p>
                   </div>
-                  <button class="section-link" type="button">ดูทั้งหมด</button>
+                  <button class="section-link" type="button" onclick="document.querySelector('[data-tab=addons]').click()">ดูทั้งหมด</button>
                 </div>
                 <div class="service-gallery-rail">
                   <button class="service-card" type="button" aria-label="AI Security Care">
@@ -531,7 +531,7 @@
                     <h3 class="section-title">สินค้าน่าใช้</h3>
                     <p class="section-helper">อุปกรณ์ TrueX ที่ช่วยให้บ้านฉลาดขึ้น</p>
                   </div>
-                  <button class="section-link" type="button">ดูทั้งหมด</button>
+                  <button class="section-link" type="button" onclick="window.appAPI.openProductList()">ดูทั้งหมด</button>
                 </div>
                 <div class="product-gallery-rail">
                   <button class="product-card" type="button" aria-label="กล้อง TrueX Smart Camera 5 PRO AI">
@@ -893,6 +893,17 @@
 	              </div>
 	            </div>
 	          </div>
+
+          <!-- Product List Screen -->
+          <section class="product-list-screen" id="productListScreen" aria-labelledby="productListTitle" hidden>
+            <header class="service-screen-header">
+              <button type="button" class="service-nav-back-btn" id="closeProductListBtn" aria-label="กลับไปหน้าแรก">
+                <i class="ph-bold ph-arrow-left"></i>
+              </button>
+              <span class="service-nav-title" id="productListTitle">สินค้า TrueX ทั้งหมด</span>
+            </header>
+            <main class="service-landing-scroll-body" id="productListBody"></main>
+          </section>
 
           <!-- Multi-Channel Camera Wall Screen -->
           <section class="camera-wall-screen" id="cameraWallScreen" aria-labelledby="cameraWallTitle" hidden>
