@@ -945,7 +945,7 @@
 
   // --- FULL SCREEN ONBOARDING ENGINE ---
   let currentFsoSlide = 1;
-  const totalFsoSlides = 4;
+  const totalFsoSlides = 3;
 
   function showFsoSlide(slideIndex) {
     currentFsoSlide = Math.max(1, Math.min(totalFsoSlides, slideIndex));
