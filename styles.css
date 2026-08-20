@@ -1362,13 +1362,13 @@ header.shell-header::after {
   color: var(--status-alert);
 }
 
-/* Layer 1: Large Product Artwork (90% Height as Background, Left-aligned ~75% visible) */
+/* Layer 1: Large Product Artwork (75% Height as Background, Left-aligned ~75% visible) */
 .dev-card-artwork {
   position: absolute;
   left: -18px;
-  top: 50%;
+  top: 45%;
   transform: translateY(-50%);
-  height: 90%;
+  height: 75%;
   width: auto;
   max-width: 90%;
   object-fit: contain;
