@@ -1698,14 +1698,6 @@
     document.getElementById('ctrlPresetOnboarding')?.addEventListener('click', () => applySimulationPreset('onboarding'));
     document.getElementById('ctrlPresetFull')?.addEventListener('click', () => applySimulationPreset('full'));
 
-    // Onboarding Guide & Modal bindings
-    document.getElementById('startOnboardingFlowBtn')?.addEventListener('click', openOnboardingModal);
-    document.getElementById('closeOnboardingBtn')?.addEventListener('click', closeOnboardingModal);
-    document.getElementById('onboardingModal')?.addEventListener('click', (event) => {
-      if (event.target === event.currentTarget) closeOnboardingModal();
-    });
-    document.addEventListener('keydown', trapOnboardingFocus);
-
     // Camera Switcher / Name
     document.getElementById('ctrlCamSelect')?.addEventListener('change', (e) => {
       state.cameras.activeId = e.target.value;
