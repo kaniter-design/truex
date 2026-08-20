@@ -13,7 +13,7 @@
     language: 'th',
     homeName: 'บ้านของฉัน',
     activeTab: 'home', // 'home' | 'devices' | 'ai' | 'activity' | 'addons'
-    simulationPreset: 'initial',
+    simulationPreset: 'full',
     activeScenario: 'arrive',
     hasConnectedDevices: true,
     securityHealthIssue: false,
@@ -2254,7 +2254,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initEventListeners();
     setTheme('light');
-    applySimulationPreset('initial');
+    applySimulationPreset('full');
     switchTab(state.activeTab);
     updateCamOsdClock();
     setInterval(updateCamOsdClock, 1000);
