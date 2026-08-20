@@ -906,7 +906,24 @@
     const danger = [
       { icon: 'ph-trash', label: 'ลบอุปกรณ์', danger: true, action: () => showToast('ลบอุปกรณ์แล้ว', 'warning') }
     ];
-    return { catIcon, items: [...universal, ...specific, ...danger] };
+    // Digital services relevant to this device
+    const services = [];
+    const camSupported = device.supportedServices || [];
+    if (device.category === 'cameras' || device.capabilities?.includes('camera')) {
+      if (camSupported.includes('ai-security')) {
+        services.push({ id: 'ai-security', icon: 'ph-shield-check', name: 'AI Security Care', desc: 'ตรวจจับความผิดปกติ แจ้งเตือน 24 ชม.', subscribed: true, color: 'ai-sec' });
+      }
+      if (camSupported.includes('ai-pet')) {
+        services.push({ id: 'ai-pet', icon: 'ph-paw-print', name: 'AI Pet Care', desc: 'ติดตามกิจกรรมสัตว์เลี้ยง', subscribed: true, color: 'ai-pet' });
+      }
+      if (!camSupported.includes('ai-security') && !camSupported.includes('ai-pet')) {
+        services.push({ id: 'ai-security', icon: 'ph-shield-check', name: 'AI Security Care', desc: 'อัปเกรดเป็น 4 PRO หรือ 5 PRO เพื่อใช้งาน', subscribed: false, color: 'ai-sec' });
+      }
+    }
+    if (device.category === 'sensors' || device.type === 'sensor') {
+      services.push({ id: 'ai-security', icon: 'ph-shield-check', name: 'AI Security Care', desc: 'เพิ่มความปลอดภัยด้วย AI ตรวจจับอัตโนมัติ', subscribed: false, color: 'ai-sec' });
+    }
+    return { catIcon, items: [...universal, ...specific, ...danger], services };
   }
 
   function findDeviceById(id) {
@@ -929,9 +946,26 @@
     const device = findDeviceById(deviceId);
     if (!device) return;
     deviceContextTrigger = document.activeElement;
-    const { catIcon, items } = getDeviceContextMenu(device);
+    const { catIcon, items, services } = getDeviceContextMenu(device);
     deviceContextActions = items;
     if (title) title.textContent = device.name;
+    const servicesHTML = services.length ? `
+      <div class="device-context-sep"></div>
+      <div class="device-context-services">
+        <div class="device-context-svc-label">บริการดิจิทัล</div>
+        ${services.map(s => `
+          <button class="device-context-svc-card" data-service-id="${s.id}" onclick="window.appAPI.closeDeviceContext(); window.appAPI.openServiceDetail('${s.id}')">
+            <div class="device-context-svc-icon ${s.color}"><i class="ph-bold ${s.icon}"></i></div>
+            <div class="device-context-svc-info">
+              <div class="device-context-svc-name">${s.name}</div>
+              <div class="device-context-svc-desc">${s.desc}</div>
+            </div>
+            ${s.subscribed
+              ? '<span class="device-context-svc-status active"><i class="ph-bold ph-check-circle"></i> ใช้งานอยู่</span>'
+              : '<span class="device-context-svc-status promo"><i class="ph-bold ph-arrow-right"></i> ทดลองฟรี</span>'}
+          </button>
+        `).join('')}
+      </div>` : '';
     body.innerHTML = `
       <div class="device-context-header">
         <div class="device-context-icon"><i class="ph-bold ${catIcon}"></i></div>
@@ -944,6 +978,7 @@
         <button class="device-context-item${item.danger ? ' danger' : ''}" data-ctx-idx="${i}">
           <i class="ph-bold ${item.icon}"></i><span>${item.label}</span>
         </button>`).join('')}
+      ${servicesHTML}
     `;
     body.querySelectorAll('.device-context-item').forEach(el => {
       el.addEventListener('click', () => {

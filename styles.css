@@ -2272,6 +2272,36 @@ header.shell-header::after {
 .device-context-item.danger { color: var(--status-alert); }
 .device-context-item.danger i { color: var(--status-alert); }
 .device-context-sep { height: 1px; background: var(--app-border); margin: 4px 0; }
+.device-context-services { padding: 4px 0; }
+.device-context-svc-label { font-size: 11px; font-weight: 700; color: var(--app-text-muted); text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 4px 8px; }
+.device-context-svc-card {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 10px 4px;
+  border: none; background: transparent;
+  border-radius: 12px; cursor: pointer;
+  text-align: left;
+  transition: background-color 120ms var(--ease-out);
+}
+.device-context-svc-card:hover { background: var(--app-surface-hover); }
+.device-context-svc-card:active { transform: scale(0.98); }
+.device-context-svc-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.device-context-svc-icon.ai-sec { background: rgba(59,130,246,0.1); color: #3b82f6; }
+.device-context-svc-icon.ai-pet { background: rgba(168,85,247,0.1); color: #a855f7; }
+.device-context-svc-info { flex: 1; min-width: 0; }
+.device-context-svc-name { font-size: 13px; font-weight: 700; color: var(--app-text-primary); }
+.device-context-svc-desc { font-size: 11px; color: var(--app-text-muted); margin-top: 1px; }
+.device-context-svc-status {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 700;
+  padding: 3px 8px; border-radius: 8px;
+  flex-shrink: 0;
+}
+.device-context-svc-status.active { background: rgba(34,197,94,0.1); color: #16a34a; }
+.device-context-svc-status.promo { background: rgba(249,115,22,0.1); color: #ea580c; }
 
 /* Layer 3: Frosted Glass Capsule for Information (Lightweight Frosted Glass + High Blur) */
 .dev-card-info {
