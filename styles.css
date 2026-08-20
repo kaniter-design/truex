@@ -2621,6 +2621,8 @@ header.shell-header::after {
 .ai-summary-greeting, .device-alert-copy { display: inline-flex; align-items: center; gap: 6px; }
 .ai-summary-greeting i { color: var(--app-brand); }
 .device-alert-copy i { font-size: 16px; }
+.device-alert-copy { color: var(--status-alert); font-weight: 700; }
+.dev-info-sub.device-safe { color: var(--app-text-muted); font-weight: 500; }
 .ptt-button { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .ptt-button.is-speaking { background: var(--status-alert-bg); color: var(--status-alert); }
 
@@ -4560,6 +4562,8 @@ header.shell-header::after {
   position: absolute; inset: 0; background: #fff; z-index: 10;
   animation: snapFlash 350ms ease-out forwards;
 }
+.energy-dot-camera { background: var(--brand-500, #8b5cf6); }
+.energy-dot-other { background: var(--app-text-muted, #64748b); }
 @keyframes snapFlash {
   0% { opacity: 0.8; }
   100% { opacity: 0; }

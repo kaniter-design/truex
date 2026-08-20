@@ -806,7 +806,7 @@
                 </div>
                 <div class="dev-card-info">
                   <div class="dev-info-name">${d.name}</div>
-                  <div class="dev-info-sub ${d.open ? 'device-alert-copy' : ''}" style="color: ${d.open ? 'var(--status-alert)' : 'var(--app-text-muted)'}; font-weight: ${d.open ? '700' : '500'};">${d.open ? '<i class="ph-bold ph-warning-circle" aria-hidden="true"></i> มีการเปิดทิ้งไว้' : `${d.room} • แบต ${d.battery}%`}</div>
+                  <div class="dev-info-sub ${d.open ? 'device-alert-copy' : 'device-safe'}">${d.open ? '<i class="ph-bold ph-warning-circle" aria-hidden="true"></i> มีการเปิดทิ้งไว้' : `${d.room} • แบต ${d.battery}%`}</div>
                 </div>
               </div>`;
           }
@@ -1450,13 +1450,13 @@
               <span class="energy-breakdown-val">51 kWh</span>
             </div>
             <div class="energy-breakdown-item">
-              <div class="energy-breakdown-dot" style="background: #8b5cf6"></div>
+              <div class="energy-breakdown-dot energy-dot-camera"></div>
               <span class="energy-breakdown-name">กล้องวงจรปิด</span>
               <span class="energy-breakdown-pct">12%</span>
               <span class="energy-breakdown-val">34 kWh</span>
             </div>
             <div class="energy-breakdown-item">
-              <div class="energy-breakdown-dot" style="background: #64748b"></div>
+              <div class="energy-breakdown-dot energy-dot-other"></div>
               <span class="energy-breakdown-name">อื่นๆ</span>
               <span class="energy-breakdown-pct">8%</span>
               <span class="energy-breakdown-val">24 kWh</span>
@@ -2073,7 +2073,8 @@
   function openCameraWall() {
     const screen = document.getElementById('cameraWallScreen');
     if (!screen) return;
-    cameraWallTrigger = document.activeElement;
+    const camCtrlOpen = !document.getElementById('cameraControlScreen')?.hidden;
+    cameraWallTrigger = camCtrlOpen ? null : document.activeElement;
     renderCameraWall();
     screen.hidden = false;
     document.getElementById('closeCameraWallBtn')?.focus();
@@ -2136,7 +2137,7 @@
     const label = document.getElementById('camCtrlRecordLabel');
     if (indicator) indicator.hidden = !camCtrlRecording;
     if (btn) btn.classList.toggle('recording', camCtrlRecording);
-    if (icon) icon.className = camCtrlRecording ? 'ph-bold ph-fill ph-stop-circle' : 'ph-bold ph-fill ph-circle';
+    if (icon) icon.className = camCtrlRecording ? 'ph-bold ph-fill ph-stop' : 'ph-bold ph-circle';
     if (label) label.textContent = camCtrlRecording ? 'หยุด' : 'บันทึก';
   }
 
@@ -2914,6 +2915,29 @@
     });
     document.getElementById('scenarioSettingsModal')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeScenarioSettings();
+    });
+
+    // Scenario chips in Home tab
+    document.querySelectorAll('#pane-home .scenario-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#pane-home .scenario-chip').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed', 'false'); });
+        chip.classList.add('active');
+        chip.setAttribute('aria-pressed', 'true');
+        const name = chip.querySelector('span')?.textContent || '';
+        state.activeScenario = chip.id.replace('sc-', '');
+        showToast(`激活โหมด "${name}" แล้ว`, 'success');
+        renderControllerState();
+      });
+    });
+
+    // Product gallery cards in Home → open product list
+    document.querySelectorAll('#pane-home .product-card').forEach(card => {
+      card.addEventListener('click', () => openProductList());
+    });
+
+    // Service gallery card in Home → open service detail
+    document.querySelectorAll('#pane-home .service-card').forEach(card => {
+      card.addEventListener('click', () => openServiceDetail('ai-security'));
     });
 
     // Toast toasts for security acknowledge
