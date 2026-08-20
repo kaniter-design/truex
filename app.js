@@ -1787,9 +1787,6 @@
     closeGlobalMenu,
     openNotifications,
     closeNotifications,
-    openOnboardingModal,
-    closeOnboardingModal,
-    renderOnboardingStep,
     openAddDevice,
     closeAddDevice,
     selectPairingMethod,
@@ -1805,7 +1802,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initEventListeners();
     setTheme('light');
-    applySimulationPreset('initial');
+    applySimulationPreset('onboarding');
     switchTab(state.activeTab);
   });
 })();
