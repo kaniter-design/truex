@@ -21,8 +21,8 @@
     
     // Security & Sensors
     sensors: {
-      frontDoor: { id: 'frontDoor', name: 'เซนเซอร์ประตูหน้า', room: 'ทางเข้าหน้าบ้าน', type: 'sensor', capabilities: ['security'], open: false, battery: 94 },
-      bedroomWindow: { id: 'bedroomWindow', name: 'เซนเซอร์หน้าต่างห้องนอน', room: 'ห้องนอน', type: 'sensor', capabilities: ['security', 'pm25'], open: false, battery: 88 }
+      frontDoor: { id: 'frontDoor', name: 'ประตูหน้า', room: 'ทางเข้าหน้าบ้าน', type: 'sensor', capabilities: ['security'], open: false, battery: 94 },
+      bedroomWindow: { id: 'bedroomWindow', name: 'หน้าต่างห้องนอน', room: 'ห้องนอน', type: 'sensor', capabilities: ['security', 'pm25'], open: false, battery: 88 }
     },
     motion: {
       alertActive: false,
@@ -109,7 +109,7 @@
     activities: [
       { id: 1, text: 'ระบบความปลอดภัยเริ่มทำงาน', time: '09:00', category: 'general' },
       { id: 2, text: 'ไฟทางเดินปรับความสว่างเป็น 80%', time: '09:15', category: 'energy' },
-      { id: 3, text: 'เซนเซอร์ประตูหน้าปิดสนิท', time: '09:30', category: 'security' }
+      { id: 3, text: 'ประตูหน้าปิดสนิท', time: '09:30', category: 'security' }
     ]
   };
 
@@ -175,7 +175,7 @@
       activities: [
         { id: 1, text: 'ระบบความปลอดภัยเริ่มทำงาน', time: '09:00', category: 'general' },
         { id: 2, text: 'ไฟทางเดินปรับความสว่างเป็น 80%', time: '09:15', category: 'energy' },
-        { id: 3, text: 'เซนเซอร์ประตูหน้าปิดสนิท', time: '09:30', category: 'security' }
+        { id: 3, text: 'ประตูหน้าปิดสนิท', time: '09:30', category: 'security' }
       ],
       connected: true,
       widgets: ['pm25', 'temperature', 'humidity', 'energy'],
@@ -230,10 +230,10 @@
       events.push({ key: 'motion', severity: 'critical', title: 'ตรวจพบการเคลื่อนไหว', detail: `แจ้งเตือนจาก ${state.motion.location}`, icon: 'ph-warning-octagon' });
     }
     if (state.sensors.frontDoor.open) {
-      events.push({ key: 'frontDoor', severity: 'warning', title: 'ประตูหน้าบ้านเปิดอยู่', detail: 'เซนเซอร์ประตูหน้า', icon: 'ph-door-open' });
+      events.push({ key: 'frontDoor', severity: 'warning', title: 'ประตูหน้าบ้านเปิดอยู่', detail: 'ประตูหน้า', icon: 'ph-door-open' });
     }
     if (state.sensors.bedroomWindow.open) {
-      events.push({ key: 'bedroomWindow', severity: 'warning', title: 'หน้าต่างห้องนอนเปิดอยู่', detail: 'เซนเซอร์หน้าต่างห้องนอน', icon: 'ph-browsers' });
+      events.push({ key: 'bedroomWindow', severity: 'warning', title: 'หน้าต่างห้องนอนเปิดอยู่', detail: 'หน้าต่างห้องนอน', icon: 'ph-browsers' });
     }
     if (state.securityHealthIssue) {
       events.push({ key: 'health', severity: 'warning', title: 'ระบบความปลอดภัยมีปัญหา', detail: 'ตรวจสอบอุปกรณ์ความปลอดภัยที่ขัดข้อง', icon: 'ph-wrench' });
@@ -921,7 +921,7 @@
         alerts.push({ id: 'h0', type: 'security', icon: 'ph-warning-octagon', title: 'ตรวจพบบุคคล (AI Motion)', desc: 'กล้อง Cube QHD หน้าบ้าน ตรวจจับการเคลื่อนไหวผิดปกติ', time: 'เมื่อสักครู่', unread: true });
       }
       alerts.push(
-        { id: 'h1', type: 'device', icon: 'ph-door', title: 'เซนเซอร์ประตูหน้า', desc: state.sensors.frontDoor.open ? 'ประตูหน้าเปิดอยู่' : 'ประตูหน้าปิดสนิทเรียบร้อย', time: '09:30', unread: state.sensors.frontDoor.open },
+        { id: 'h1', type: 'device', icon: 'ph-door', title: 'ประตูหน้า', desc: state.sensors.frontDoor.open ? 'ประตูหน้าเปิดอยู่' : 'ประตูหน้าปิดสนิทเรียบร้อย', time: '09:30', unread: state.sensors.frontDoor.open },
         { id: 'h2', type: 'device', icon: 'ph-thermometer-cold', title: 'แอร์ห้องรับแขก', desc: state.remotes.livingAc.power ? `เปิดทำงานที่ ${state.remotes.livingAc.temp}°C` : 'ปิดการทำงานแล้ว', time: '09:15', unread: false },
         { id: 'h3', type: 'device', icon: 'ph-lightbulb', title: 'ไฟทางเดินโถง', desc: state.lights.hallway.on ? `เปิดสว่าง ${state.lights.hallway.brightness}%` : 'ปิดไฟแล้ว', time: '09:00', unread: false }
       );
