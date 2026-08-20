@@ -431,16 +431,12 @@
 	                      </div>
 	                    </div>
 	                  </button>
-	                  <div class="cam-footer">
-	                    <div>
-	                      <div class="cam-info-title" id="appCamTitle">กล้องหน้าบ้าน</div>
-	                      <div class="cam-info-sub" id="appCamSub">ทางเข้าหน้าบ้าน • สตรีมแบบเรียลไทม์</div>
-	                    </div>
-	                    <div class="cam-actions">
-	                      <button type="button" class="cam-btn-icon" onclick="window.appAPI.openCameraWall()" aria-label="ดูหลายกล้องพร้อมกัน" title="ดูกล้องทั้งหมด"><i class="ph-bold ph-squares-four"></i></button>
-	                      <button type="button" class="cam-btn-icon" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพกล้องและพูดคุย"><i class="ph-bold ph-corners-out"></i></button>
-	                    </div>
-	                  </div>
+                  <div class="cam-footer">
+                    <div>
+                      <div class="cam-info-title" id="appCamTitle">กล้องหน้าบ้าน</div>
+                      <div class="cam-info-sub" id="appCamSub">ทางเข้าหน้าบ้าน • สตรีมแบบเรียลไทม์</div>
+                    </div>
+                  </div>
 	                  <!-- Camera Quick Switcher -->
 	                  <div class="cam-switcher-row" id="appCamSwitcher">
 	                    <!-- Dynamically populated -->
@@ -857,8 +853,8 @@
             </header>
             <div class="camera-wall-controls">
               <div class="camera-wall-view-switch" role="group" aria-label="รูปแบบการแสดงกล้อง">
-                <button type="button" class="camera-wall-view-btn active" data-wall-view="grid">ตาราง</button>
-                <button type="button" class="camera-wall-view-btn" data-wall-view="expanded">ขยาย</button>
+                <button type="button" class="camera-wall-view-btn active" data-wall-view="grid"><i class="ph-bold ph-squares-four" aria-hidden="true"></i><span>ตาราง</span></button>
+                <button type="button" class="camera-wall-view-btn" data-wall-view="expanded"><i class="ph-bold ph-square" aria-hidden="true"></i><span>ขยาย</span></button>
               </div>
               <button type="button" class="camera-wall-action" id="cameraWallRotateBtn" aria-pressed="false">
                 <i class="ph-bold ph-arrows-clockwise"></i><span>หมุนอัตโนมัติ</span>

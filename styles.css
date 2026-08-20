@@ -1468,7 +1468,7 @@ header.shell-header::after {
 .camera-wall-controls { box-sizing: border-box; padding: var(--space-3) 24px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-shrink: 0; }
 .camera-wall-view-switch { display: flex; gap: 4px; padding: 3px; background: var(--app-surface); border-radius: var(--radius-pill); }
 .camera-wall-view-btn, .camera-wall-action { min-height: 40px; border: 1px solid transparent; border-radius: var(--radius-pill); background: transparent; color: var(--app-text-secondary); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
-.camera-wall-view-btn { padding: 6px 14px; }
+.camera-wall-view-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 14px; }
 .camera-wall-view-btn.active { background: var(--app-text-primary); color: var(--app-bg); }
 .camera-wall-action { padding: 6px 10px; border-color: var(--app-border); }
 .camera-wall-action[aria-pressed="true"] { color: var(--app-brand); border-color: var(--app-brand); }
