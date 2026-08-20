@@ -665,6 +665,27 @@
             </section>
           </div>
 
+          <!-- Auth Guard Modal (Prompt Login on restricted actions) -->
+          <div class="modal-backdrop" id="authGuardModal" role="dialog" aria-modal="true" aria-labelledby="authGuardTitle" aria-describedby="authGuardDesc">
+            <div class="modal-sheet auth-guard-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div class="auth-guard-icon">
+                <i class="ph-bold ph-lock-key"></i>
+              </div>
+              <div class="auth-guard-content">
+                <h3 id="authGuardTitle">เข้าสู่ระบบ TrueID</h3>
+                <p id="authGuardDesc">คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วยบัญชี TrueID เพื่อเริ่มเชื่อมต่อและจัดการอุปกรณ์บ้านของคุณ</p>
+              </div>
+              <div class="auth-guard-actions">
+                <a href="https://identity.trueid.net/" target="_blank" rel="noopener" class="auth-btn-primary" id="authGuardLoginBtn">
+                  <i class="ph-bold ph-user-circle"></i>
+                  <span>เข้าสู่ระบบ TrueID</span>
+                </a>
+                <button type="button" class="auth-btn-secondary" id="authGuardCancelBtn">ภายหลัง</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Device Detail Sheet Modal (Dual-Zone Expand) -->
           <div class="modal-backdrop" id="deviceDetailModal" onclick="window.appAPI.closeDetailModal(event)">
             <div class="modal-sheet" onclick="event.stopPropagation()">

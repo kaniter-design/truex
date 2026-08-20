@@ -704,18 +704,60 @@
   let addDeviceTrigger = null;
   let widgetSettingsTrigger = null;
   let globalMenuTrigger = null;
+  let authGuardTrigger = null;
+
+  function openAuthGuard(message) {
+    const modal = document.getElementById('authGuardModal');
+    if (!modal) return;
+    authGuardTrigger = document.activeElement;
+    if (message) {
+      const desc = document.getElementById('authGuardDesc');
+      if (desc) desc.textContent = message;
+    }
+    modal.classList.add('open');
+    document.getElementById('authGuardLoginBtn')?.focus();
+  }
+
+  function closeAuthGuard() {
+    document.getElementById('authGuardModal')?.classList.remove('open');
+    authGuardTrigger?.focus();
+    authGuardTrigger = null;
+  }
+
+  function trapAuthGuardFocus(event) {
+    const modal = document.getElementById('authGuardModal');
+    if (!modal?.classList.contains('open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeAuthGuard();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('a, button, [tabindex]:not([tabindex="-1"])')]
+      .filter((element) => !element.disabled && element.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 
   function renderGlobalMenu() {
     const content = document.getElementById('globalMenuContent');
     if (!content) return;
 
     const action = (icon, label, options = {}) => {
-      const { detail = '', actionName = '', tab = '', disabled = false, external = false } = options;
+      const { detail = '', actionName = '', tab = '', disabled = false, external = false, isDestructive = false } = options;
       const contentMarkup = `<span class="global-menu-action-copy"><span>${label}</span>${detail ? `<small>${detail}</small>` : ''}</span>`;
       if (external) {
-        return `<a class="global-menu-login-btn" href="https://identity.trueid.net/" target="_blank" rel="noopener"><i class="ph-bold ${icon}"></i>${contentMarkup}<i class="ph-bold ph-arrow-square-out"></i></a>`;
+        return `<a class="global-menu-action" href="https://identity.trueid.net/" target="_blank" rel="noopener"><i class="ph-bold ${icon}"></i>${contentMarkup}<i class="ph-bold ph-arrow-square-out"></i></a>`;
       }
-      return `<button class="global-menu-action" type="button"${disabled ? ' disabled' : ''}${actionName ? ` data-menu-action="${actionName}"` : ''}${tab ? ` data-menu-tab="${tab}"` : ''}><i class="ph-bold ${icon}"></i>${contentMarkup}${disabled ? '<i class="ph-bold ph-lock-key"></i>' : '<i class="ph-bold ph-caret-right"></i>'}</button>`;
+      return `<button class="global-menu-action${isDestructive ? ' text-destructive' : ''}" type="button"${disabled ? ' disabled' : ''}${actionName ? ` data-menu-action="${actionName}"` : ''}${tab ? ` data-menu-tab="${tab}"` : ''}><i class="ph-bold ${icon}"></i>${contentMarkup}${disabled ? '<i class="ph-bold ph-lock-key"></i>' : '<i class="ph-bold ph-caret-right"></i>'}</button>`;
     };
 
     if (state.simulationPreset === 'initial') {
@@ -728,14 +770,32 @@
           </div>
         </div>
         <div class="global-menu-group">
-          <p class="global-menu-section-label">บัญชี</p>
-          ${action('ph-user-circle', 'เข้าสู่ระบบด้วย TrueID', { external: true, detail: 'จัดการบัญชีและบริการ TrueX' })}
+          <p class="global-menu-section-label">บัญชีของคุณ</p>
+          <a class="global-menu-login-btn" href="https://identity.trueid.net/" target="_blank" rel="noopener">
+            <i class="ph-bold ph-user-circle"></i>
+            <span class="global-menu-action-copy">
+              <span>เข้าสู่ระบบด้วย TrueID</span>
+              <small>เข้าสู่ระบบเพื่อเริ่มใช้งานและผูกอุปกรณ์</small>
+            </span>
+            <i class="ph-bold ph-arrow-square-out"></i>
+          </a>
         </div>
       `;
       return;
     }
 
     content.innerHTML = `
+      <div class="drawer-profile-card">
+        <div class="drawer-avatar">
+          <i class="ph-bold ph-user"></i>
+        </div>
+        <div class="drawer-profile-meta">
+          <div class="drawer-profile-name">คุณสมชาย มีสุข</div>
+          <div class="drawer-profile-sub">089-123-4567 • TrueID</div>
+          <div class="drawer-profile-tier"><i class="ph-bold ph-crown"></i> True Black Card</div>
+        </div>
+      </div>
+
       <div class="global-menu-group">
         <p class="global-menu-section-label">บ้านของคุณ</p>
         <div class="global-menu-card">
@@ -743,6 +803,7 @@
           ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่ออุปกรณ์ใหม่เข้าบ้าน' })}
         </div>
       </div>
+
       <div class="global-menu-group">
         <p class="global-menu-section-label">การตั้งค่า</p>
         <div class="global-menu-card">
@@ -750,9 +811,13 @@
           ${action('ph-bell', 'การแจ้งเตือน', { tab: 'activity', detail: 'ดูกิจกรรมและการแจ้งเตือนล่าสุด' })}
         </div>
       </div>
+
       <div class="global-menu-group">
-        <p class="global-menu-section-label">บัญชี</p>
-        ${action('ph-user-circle', 'เข้าสู่ระบบด้วย TrueID', { external: true, detail: 'จัดการบัญชีและบริการ TrueX' })}
+        <p class="global-menu-section-label">จัดการบัญชี</p>
+        <div class="global-menu-card">
+          ${action('ph-user-gear', 'โปรไฟล์ & สมาชิก TrueID', { external: true, detail: 'จัดการข้อมูลบัญชีและการชำระเงิน' })}
+          ${action('ph-sign-out', 'ออกจากระบบ', { actionName: 'logout', detail: 'สลับบัญชีหรือออกจากบ้านนี้' })}
+        </div>
       </div>
     `;
   }
@@ -1239,13 +1304,27 @@
       const tabButton = event.target.closest('[data-menu-tab]');
       if (actionButton?.dataset.menuAction === 'add-device') {
         closeGlobalMenu();
-        openAddDevice();
+        if (state.simulationPreset === 'initial') {
+          openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อเชื่อมต่อและบันทึกอุปกรณ์ของคุณ');
+        } else {
+          openAddDevice();
+        }
+      } else if (actionButton?.dataset.menuAction === 'logout') {
+        closeGlobalMenu();
+        applySimulationPreset('initial');
       } else if (tabButton?.dataset.menuTab) {
         closeGlobalMenu();
         switchTab(tabButton.dataset.menuTab);
       }
     });
     document.addEventListener('keydown', trapGlobalMenuFocus);
+
+    // Auth Guard Modal bindings
+    document.getElementById('authGuardCancelBtn')?.addEventListener('click', closeAuthGuard);
+    document.getElementById('authGuardModal')?.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeAuthGuard();
+    });
+    document.addEventListener('keydown', trapAuthGuardFocus);
 
     // Add Device flow
     document.getElementById('btnAddDeviceQuick')?.addEventListener('click', openAddDevice);
