@@ -9,7 +9,8 @@
   // --- 1. CENTRAL STATE STORE ---
   const state = {
     // Theme & Global (Default: Light Mode per TrueX CI)
-    theme: 'light', 
+    theme: 'light',
+    language: 'th',
     homeName: 'บ้านของฉัน',
     activeTab: 'home', // 'home' | 'devices' | 'ai' | 'activity' | 'addons'
     simulationPreset: 'initial',
@@ -1207,6 +1208,22 @@
           </div>
         </div>
         <div class="global-menu-group">
+          <p class="global-menu-section-label">การตั้งค่าการแสดงผล</p>
+          <div class="global-menu-card global-menu-preferences">
+            <div class="global-menu-preference-row">
+              <span class="global-menu-preference-label"><i class="ph-bold ph-translate"></i> ภาษา</span>
+              <div class="global-menu-language-switch" role="group" aria-label="เลือกภาษา">
+                <button type="button" class="global-menu-language-btn${state.language === 'th' ? ' active' : ''}" data-menu-language="th" aria-pressed="${state.language === 'th'}">ไทย</button>
+                <button type="button" class="global-menu-language-btn${state.language === 'en' ? ' active' : ''}" data-menu-language="en" aria-pressed="${state.language === 'en'}">English</button>
+              </div>
+            </div>
+            <div class="global-menu-preference-row">
+              <span class="global-menu-preference-label"><i class="ph-bold ${state.theme === 'dark' ? 'ph-moon' : 'ph-sun'}"></i> Dark mode</span>
+              <button type="button" class="global-menu-theme-toggle${state.theme === 'dark' ? ' active' : ''}" data-menu-theme-toggle role="switch" aria-checked="${state.theme === 'dark'}" aria-label="สลับ Dark mode"><span></span></button>
+            </div>
+          </div>
+        </div>
+        <div class="global-menu-group">
           <p class="global-menu-section-label">บัญชีของคุณ</p>
           <a class="global-menu-login-btn" href="https://identity.trueid.net/" target="_blank" rel="noopener">
             <i class="ph-bold ph-user-circle"></i>
@@ -1246,6 +1263,23 @@
         <div class="global-menu-card">
           ${action('ph-plugs-connected', 'อุปกรณ์และการเชื่อมต่อ', { tab: 'addons', detail: 'Matter, Thread และ Zigbee Hub' })}
           ${action('ph-bell', 'การแจ้งเตือน', { tab: 'activity', detail: 'ดูกิจกรรมและการแจ้งเตือนล่าสุด' })}
+        </div>
+      </div>
+
+      <div class="global-menu-group">
+        <p class="global-menu-section-label">การตั้งค่าการแสดงผล</p>
+        <div class="global-menu-card global-menu-preferences">
+          <div class="global-menu-preference-row">
+            <span class="global-menu-preference-label"><i class="ph-bold ph-translate"></i> ภาษา</span>
+            <div class="global-menu-language-switch" role="group" aria-label="เลือกภาษา">
+              <button type="button" class="global-menu-language-btn${state.language === 'th' ? ' active' : ''}" data-menu-language="th" aria-pressed="${state.language === 'th'}">ไทย</button>
+              <button type="button" class="global-menu-language-btn${state.language === 'en' ? ' active' : ''}" data-menu-language="en" aria-pressed="${state.language === 'en'}">English</button>
+            </div>
+          </div>
+          <div class="global-menu-preference-row">
+            <span class="global-menu-preference-label"><i class="ph-bold ${state.theme === 'dark' ? 'ph-moon' : 'ph-sun'}"></i> Dark mode</span>
+            <button type="button" class="global-menu-theme-toggle${state.theme === 'dark' ? ' active' : ''}" data-menu-theme-toggle role="switch" aria-checked="${state.theme === 'dark'}" aria-label="สลับ Dark mode"><span></span></button>
+          </div>
         </div>
       </div>
 
@@ -1653,6 +1687,12 @@
 
   // --- 6. STATE ACTIONS ---
 
+  function setLanguage(language) {
+    state.language = language;
+    document.documentElement.lang = language;
+    renderGlobalMenu();
+  }
+
   function setTheme(theme) {
     state.theme = theme;
     const chassis = document.getElementById('mobileAppChassis');
@@ -1837,7 +1877,13 @@
     document.getElementById('globalMenuContent')?.addEventListener('click', (event) => {
       const actionButton = event.target.closest('[data-menu-action]');
       const tabButton = event.target.closest('[data-menu-tab]');
-      if (actionButton?.dataset.menuAction === 'add-device') {
+      const languageButton = event.target.closest('[data-menu-language]');
+      const themeToggle = event.target.closest('[data-menu-theme-toggle]');
+      if (languageButton) {
+        setLanguage(languageButton.dataset.menuLanguage);
+      } else if (themeToggle) {
+        setTheme(state.theme === 'dark' ? 'light' : 'dark');
+      } else if (actionButton?.dataset.menuAction === 'add-device') {
         closeGlobalMenu();
         handleAddDeviceRequest('scan');
       } else if (actionButton?.dataset.menuAction === 'manage-home') {
