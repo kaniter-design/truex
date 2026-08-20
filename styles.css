@@ -2216,11 +2216,17 @@ header.shell-header::after {
 .global-menu-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-4);
+}
+
+.global-menu-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
 .global-menu-section-label {
-  margin: var(--space-2) 0 0;
+  margin: 0 0 var(--space-1) var(--space-2);
   color: var(--app-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -2229,13 +2235,21 @@ header.shell-header::after {
   text-transform: uppercase;
 }
 
+.global-menu-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
 .global-menu-action {
   width: 100%;
   min-height: var(--touch-min);
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 0;
-  border-radius: var(--radius-control);
-  background: var(--app-surface);
+  background: transparent;
   color: var(--app-text-primary);
   font: inherit;
   font-size: var(--text-body);
@@ -2246,7 +2260,15 @@ header.shell-header::after {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+
+.global-menu-action + .global-menu-action {
+  border-top: 1px solid var(--app-border);
+}
+
+.global-menu-action:hover {
+  background: var(--app-surface-hover);
 }
 
 .global-menu-action i:first-child {
@@ -2262,11 +2284,7 @@ header.shell-header::after {
 
 .global-menu-action:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
-}
-
-.global-menu-action:active {
-  transform: scale(0.98);
+  outline-offset: -2px;
 }
 
 .global-menu-action[disabled] {
@@ -2278,11 +2296,59 @@ header.shell-header::after {
   color: var(--app-text-muted);
 }
 
+.global-menu-action[disabled]:hover {
+  background: transparent;
+}
+
+/* True Red Login Button */
+.global-menu-login-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: none;
+  background: var(--truex-app-accent);
+  color: #ffffff !important;
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 700;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-shadow: 0 4px 14px rgba(255, 23, 68, 0.35);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+}
+
+.global-menu-login-btn:hover {
+  background: var(--truex-app-accent-hover);
+}
+
+.global-menu-login-btn:active {
+  transform: scale(0.98);
+}
+
+.global-menu-login-btn i:first-child {
+  color: #ffffff;
+  font-size: 22px;
+}
+
+.global-menu-login-btn i:last-child {
+  margin-left: auto;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 16px;
+}
+
+.global-menu-login-btn small {
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
 .global-menu-action-copy {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 
 .global-menu-action-copy small {

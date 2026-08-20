@@ -713,31 +713,47 @@
       const { detail = '', actionName = '', tab = '', disabled = false, external = false } = options;
       const contentMarkup = `<span class="global-menu-action-copy"><span>${label}</span>${detail ? `<small>${detail}</small>` : ''}</span>`;
       if (external) {
-        return `<a class="global-menu-action" href="https://identity.trueid.net/" target="_blank" rel="noopener"><i class="ph-bold ${icon}"></i>${contentMarkup}<i class="ph-bold ph-arrow-square-out"></i></a>`;
+        return `<a class="global-menu-login-btn" href="https://identity.trueid.net/" target="_blank" rel="noopener"><i class="ph-bold ${icon}"></i>${contentMarkup}<i class="ph-bold ph-arrow-square-out"></i></a>`;
       }
       return `<button class="global-menu-action" type="button"${disabled ? ' disabled' : ''}${actionName ? ` data-menu-action="${actionName}"` : ''}${tab ? ` data-menu-tab="${tab}"` : ''}><i class="ph-bold ${icon}"></i>${contentMarkup}${disabled ? '<i class="ph-bold ph-lock-key"></i>' : '<i class="ph-bold ph-caret-right"></i>'}</button>`;
     };
 
     if (state.simulationPreset === 'initial') {
       content.innerHTML = `
-        <p class="global-menu-section-label">เริ่มต้นใช้งาน</p>
-        ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่อบ้านของคุณกับ TrueX' })}
-        ${action('ph-question', 'ช่วยเหลือการเริ่มต้น', { disabled: true, detail: 'พร้อมใช้งานหลังเชื่อมต่ออุปกรณ์' })}
-        <p class="global-menu-section-label">บัญชี</p>
-        ${action('ph-user-circle', 'เข้าสู่ระบบด้วย TrueID', { external: true, detail: 'จัดการบัญชีและบริการ TrueX' })}
+        <div class="global-menu-group">
+          <p class="global-menu-section-label">เริ่มต้นใช้งาน</p>
+          <div class="global-menu-card">
+            ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่อบ้านของคุณกับ TrueX' })}
+            ${action('ph-question', 'ช่วยเหลือการเริ่มต้น', { disabled: true, detail: 'พร้อมใช้งานหลังเชื่อมต่ออุปกรณ์' })}
+          </div>
+        </div>
+        <div class="global-menu-group">
+          <p class="global-menu-section-label">บัญชี</p>
+          ${action('ph-user-circle', 'เข้าสู่ระบบด้วย TrueID', { external: true, detail: 'จัดการบัญชีและบริการ TrueX' })}
+        </div>
       `;
       return;
     }
 
     content.innerHTML = `
-      <p class="global-menu-section-label">บ้านของคุณ</p>
-      ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { disabled: true, detail: 'ฟีเจอร์นี้อยู่ระหว่างพัฒนา' })}
-      ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่ออุปกรณ์ใหม่เข้าบ้าน' })}
-      <p class="global-menu-section-label">การตั้งค่า</p>
-      ${action('ph-plugs-connected', 'อุปกรณ์และการเชื่อมต่อ', { tab: 'addons', detail: 'Matter, Thread และ Zigbee Hub' })}
-      ${action('ph-bell', 'การแจ้งเตือน', { tab: 'activity', detail: 'ดูกิจกรรมและการแจ้งเตือนล่าสุด' })}
-      <p class="global-menu-section-label">บัญชี</p>
-      ${action('ph-user-circle', 'เข้าสู่ระบบด้วย TrueID', { external: true, detail: 'จัดการบัญชีและบริการ TrueX' })}
+      <div class="global-menu-group">
+        <p class="global-menu-section-label">บ้านของคุณ</p>
+        <div class="global-menu-card">
+          ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { disabled: true, detail: 'ฟีเจอร์นี้อยู่ระหว่างพัฒนา' })}
+          ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่ออุปกรณ์ใหม่เข้าบ้าน' })}
+        </div>
+      </div>
+      <div class="global-menu-group">
+        <p class="global-menu-section-label">การตั้งค่า</p>
+        <div class="global-menu-card">
+          ${action('ph-plugs-connected', 'อุปกรณ์และการเชื่อมต่อ', { tab: 'addons', detail: 'Matter, Thread และ Zigbee Hub' })}
+          ${action('ph-bell', 'การแจ้งเตือน', { tab: 'activity', detail: 'ดูกิจกรรมและการแจ้งเตือนล่าสุด' })}
+        </div>
+      </div>
+      <div class="global-menu-group">
+        <p class="global-menu-section-label">บัญชี</p>
+        ${action('ph-user-circle', 'เข้าสู่ระบบด้วย TrueID', { external: true, detail: 'จัดการบัญชีและบริการ TrueX' })}
+      </div>
     `;
   }
 
