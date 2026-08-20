@@ -1097,24 +1097,41 @@
     bodyEl.innerHTML = `
       <div class="service-full-cover-banner">
         <img src="${service.bannerImg}" class="service-full-cover-img" alt="${service.title}" />
-        <div class="service-cover-gradient-overlay"></div>
       </div>
       <div class="service-content-container">
         <div class="service-meta-block">
-          <div class="service-title-row">
-            <div class="service-main-title">${service.title}</div>
-            <div class="service-price-pill">${service.price}</div>
+          <div class="service-badge-row">
+            <span class="addon-mini-badge ${service.id === 'ai-security' ? 'badge-brand' : 'badge-violet'}">${service.badge}</span>
+            <span class="service-tag-label">${service.tag}</span>
           </div>
+          <h3 class="service-main-title">${service.title}</h3>
           <p class="service-main-desc">${service.desc}</p>
         </div>
-        <ul class="service-features-list">
-          ${service.features.map(f => `
-            <li class="service-feature-item">
-              <i class="ph-bold ph-check-circle"></i>
-              <span>${f}</span>
-            </li>
-          `).join('')}
-        </ul>
+
+        <!-- Plan & Price Card -->
+        <div class="service-price-box">
+          <div class="service-price-left">
+            <span class="service-price-caption">ค่าบริการรายเดือน</span>
+            <span class="service-price-value">${service.price}</span>
+          </div>
+          <div class="service-trial-badge">
+            <i class="ph-bold ph-gift"></i>
+            <span>ทดลองฟรี 30 วัน</span>
+          </div>
+        </div>
+
+        <!-- Highlights & Benefits Section -->
+        <div class="service-benefits-group">
+          <div class="service-section-title">สิทธิประโยชน์ของบริการ</div>
+          <div class="service-features-grid">
+            ${service.features.map(f => `
+              <div class="service-feature-card">
+                <i class="ph-bold ph-check-circle"></i>
+                <div class="service-feature-text">${f}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
       </div>
     `;
 
