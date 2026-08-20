@@ -4207,7 +4207,9 @@ header.shell-header::after {
 @media (max-width: 340px) { .why-truex-grid { grid-template-columns: 1fr; } }
 
 /* Energy Widget */
-.energy-widget { grid-column: 1 / -1; }
+.energy-widget { grid-column: 1 / -1; cursor: pointer; transition: transform 120ms var(--ease-out), border-color 150ms var(--ease-out); }
+.energy-widget:hover { border-color: var(--truex-orange); }
+.energy-widget:active { transform: scale(0.98); }
 .energy-icon { background: color-mix(in srgb, var(--truex-orange) 12%, transparent); color: var(--truex-orange); }
 .energy-trend {
   display: flex;
