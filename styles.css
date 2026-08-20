@@ -4209,17 +4209,34 @@ header.shell-header::after {
 /* Energy Widget */
 .energy-widget { grid-column: 1 / -1; }
 .energy-icon { background: color-mix(in srgb, var(--truex-orange) 12%, transparent); color: var(--truex-orange); }
-.energy-status { color: var(--truex-orange); background: color-mix(in srgb, var(--truex-orange) 10%, transparent); }
-.energy-breakdown {
+.energy-trend {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #16a34a;
+  background: #dcfce7;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+.energy-trend i { font-size: 12px; }
+.energy-meta-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   font-size: var(--text-xs);
   color: var(--app-text-muted);
   padding-top: 6px;
   border-top: 1px solid var(--app-border);
   margin-top: 4px;
 }
-.energy-breakdown span:last-child { font-weight: 700; color: var(--truex-orange); }
+.energy-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.energy-meta-cost { font-weight: 700; color: var(--truex-orange); }
 
 /* ===== PRODUCT LIST SCREEN ===== */
 .product-list-screen { position: absolute; inset: 0; z-index: 95; background: var(--app-bg); display: flex; flex-direction: column; overflow: hidden; }
