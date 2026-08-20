@@ -3097,7 +3097,12 @@ header.shell-header::after {
    NOTIFICATION CENTER SHEET
    ========================================================================== */
 .noti-sheet {
-  max-height: 88%;
+  height: 82%;
+  max-height: 82%;
+  min-height: 82%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .noti-head-meta {
@@ -3120,6 +3125,7 @@ header.shell-header::after {
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
+  flex-shrink: 0;
 }
 .noti-filter-row::-webkit-scrollbar {
   display: none;
@@ -3152,6 +3158,8 @@ header.shell-header::after {
   gap: var(--space-4);
   overflow-y: auto;
   padding-bottom: var(--space-3);
+  flex: 1;
+  min-height: 0;
 }
 
 .noti-group {
@@ -3273,11 +3281,13 @@ header.shell-header::after {
 }
 
 .noti-empty {
+  min-height: 200px;
   padding: var(--space-6) var(--space-4);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   color: var(--app-text-muted);
 }
