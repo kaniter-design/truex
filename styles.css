@@ -611,6 +611,12 @@ header.shell-header::after {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
+}
+.app-scroll-body.scroll-locked {
+  overflow-y: hidden;
+  touch-action: none;
+  -webkit-overflow-scrolling: none;
+}
   padding: var(--space-2) var(--space-5) 90px;
   display: flex;
   flex-direction: column;

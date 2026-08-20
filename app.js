@@ -196,6 +196,24 @@
     renderActivityView();
   }
 
+  // --- 2a. SCROLL LOCK HELPER ---
+  function lockScroll() { document.querySelector('.app-scroll-body')?.classList.add('scroll-locked'); }
+  function unlockScroll() { document.querySelector('.app-scroll-body')?.classList.remove('scroll-locked'); }
+  // Auto-lock scroll when any modal backdrop opens
+  function setupScrollLock() {
+    const observer = new MutationObserver(() => {
+      const anyOpen = document.querySelectorAll('.modal-backdrop.open, .modal-backdrop[open]').length > 0
+        || document.querySelectorAll('.fullscreen-onboarding:not([hidden])').length > 0
+        || document.querySelectorAll('.camera-wall-screen:not([hidden])').length > 0
+        || document.querySelectorAll('.cam-control-screen:not([hidden])').length > 0
+        || document.querySelectorAll('.service-detail-screen:not([hidden])').length > 0
+        || document.querySelectorAll('.product-list-screen:not([hidden])').length > 0;
+      if (anyOpen) lockScroll(); else unlockScroll();
+    });
+    const viewport = document.querySelector('.mobile-viewport');
+    if (viewport) observer.observe(viewport, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  }
+
   // --- 2b. TOAST / SNACKBAR SYSTEM ---
   let toastTimer = null;
   function showToast(message, type = 'info') {
@@ -3090,5 +3108,6 @@
     switchTab(state.activeTab);
     updateCamOsdClock();
     setInterval(() => { updateCamOsdClock(); updateCamCtrlClock(); }, 1000);
+    setupScrollLock();
   });
 })();
