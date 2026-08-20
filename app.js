@@ -345,7 +345,7 @@
     const hasScenes = hasFavorite || hasCapability('security');
 
     document.querySelector('.glance-chips-rail')?.toggleAttribute('hidden', !state.hasConnectedDevices);
-    document.querySelector('.camera-card')?.toggleAttribute('hidden', !hasCamera);
+    document.querySelector('.camera-card-section')?.toggleAttribute('hidden', !hasCamera);
     document.querySelector('#pane-home section[aria-label="อุปกรณ์โปรด"]')?.toggleAttribute('hidden', !hasFavorite);
     document.querySelector('.home-widget-zone')?.toggleAttribute('hidden', !hasMetric);
     const scenarios = document.querySelector('#pane-home section[aria-label="โหมดคำสั่งลัดด่วน"]');

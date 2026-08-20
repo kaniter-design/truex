@@ -184,6 +184,12 @@ header.shell-header {
   text-transform: uppercase;
 }
 
+.ai-status-badge {
+  background: var(--status-safe-bg);
+  color: var(--status-safe);
+  border-color: transparent;
+}
+
 .shell-meta {
   font-size: var(--text-sm);
   color: #94a3b8;
