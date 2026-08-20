@@ -826,33 +826,24 @@
 	            </div>
 	          </div>
 
-	          <!-- Digital Service Landing Sheet (Top clearance with backdrop tap dismiss) -->
-	          <div class="modal-backdrop service-backdrop" id="serviceDetailModal" role="dialog" aria-modal="true" aria-labelledby="serviceDetailNavTitle" onclick="window.appAPI.closeServiceDetail(event)">
-	            <div class="modal-sheet service-landing-panel" onclick="event.stopPropagation()">
-	              <div class="sheet-handle"></div>
-	              <!-- Floating Top Bar -->
-	              <div class="service-panel-head">
-	                <button type="button" class="service-nav-back-btn" id="closeServiceDetailBtn" onclick="window.appAPI.closeServiceDetail()" aria-label="ย้อนกลับ">
-	                  <i class="ph-bold ph-x"></i>
-	                </button>
-	                <span class="service-nav-title" id="serviceDetailNavTitle">รายละเอียดบริการ</span>
-	                <div style="width: 36px;"></div>
-	              </div>
-
-	              <!-- Scrollable Body with Hero Cover -->
-	              <div class="service-landing-scroll-body" id="serviceDetailBody">
-	                <!-- Dynamically populated from JS with full hero banner & features -->
-	              </div>
-
-	              <!-- Sticky Fixed Bottom Action Bar -->
-	              <div class="service-fixed-bottom-bar" id="serviceFixedBottomBar">
-	                <button type="button" class="service-cta-btn" id="serviceSubscribeBtn">
-	                  <i class="ph-bold ph-sparkle"></i>
-	                  <span id="serviceSubscribeBtnText">สมัครรับบริการ</span>
-	                </button>
-	              </div>
-	            </div>
-	          </div>
+          <!-- Digital Service Dedicated Screen -->
+          <section class="service-detail-screen" id="serviceDetailModal" aria-labelledby="serviceDetailNavTitle" hidden>
+            <header class="service-screen-header">
+              <button type="button" class="service-nav-back-btn" id="closeServiceDetailBtn" aria-label="กลับไปบริการเสริม">
+                <i class="ph-bold ph-arrow-left"></i>
+              </button>
+              <span class="service-nav-title" id="serviceDetailNavTitle">รายละเอียดบริการ</span>
+            </header>
+            <main class="service-landing-scroll-body" id="serviceDetailBody">
+              <!-- Dynamically populated from JS -->
+            </main>
+            <footer class="service-fixed-bottom-bar" id="serviceFixedBottomBar">
+              <button type="button" class="service-cta-btn" id="serviceSubscribeBtn">
+                <i class="ph-bold ph-sparkle"></i>
+                <span id="serviceSubscribeBtnText">สมัครรับบริการ</span>
+              </button>
+            </footer>
+          </section>
 
           <!-- Home Widget Settings Sheet -->
           <div class="modal-backdrop" id="widgetSettingsModal" role="dialog" aria-modal="true" aria-labelledby="widgetSettingsTitle" aria-describedby="widgetSettingsDescription">

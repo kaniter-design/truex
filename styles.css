@@ -2676,54 +2676,56 @@ header.shell-header::after {
 /* ==========================================================================
    DIGITAL SERVICE LANDING SHEET (Tall Panel with Top Clearance)
    ========================================================================== */
-.service-backdrop {
-  z-index: 105;
-  align-items: flex-end;
-}
-.service-landing-panel {
-  height: 88%;
-  max-height: 88%;
-  min-height: 88%;
-  padding: 0;
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
-  overflow: hidden;
+.service-detail-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 95;
   display: flex;
   flex-direction: column;
+  background: var(--app-bg);
+  color: var(--app-text-primary);
 }
-
-.service-panel-head {
-  padding: var(--space-2) var(--space-4);
+.service-detail-screen[hidden] {
+  display: none;
+}
+.service-screen-header {
+  min-height: 64px;
+  padding: 12px var(--space-4);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--app-border);
+  gap: var(--space-3);
   background: var(--app-bg);
+  border-bottom: 1px solid var(--app-border);
   flex-shrink: 0;
 }
 .service-nav-back-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--app-surface-hover);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  background: var(--app-surface);
   border: 1px solid var(--app-border);
   color: var(--app-text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: 18px;
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 .service-nav-back-btn:hover {
-  background: var(--app-border);
+  background: var(--app-surface-hover);
 }
 .service-nav-back-btn:active {
   transform: scale(0.95);
 }
+.service-nav-back-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
 .service-nav-title {
   color: var(--app-text-primary);
-  font-size: var(--text-sm);
+  font: inherit;
+  font-size: var(--text-md);
   font-weight: 800;
 }
 
