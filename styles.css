@@ -468,9 +468,36 @@ header.shell-header::after {
   --app-tab-bg: #0f172a;
   --app-tab-border: #1e293b;
   --app-switch-bg: #334155;
+  --truex-violet: #c084fc;
+  --truex-violet-tint: rgba(192, 132, 252, 0.18);
+  --truex-orange-light: rgba(255, 23, 68, 0.18);
+  --status-safe: #34d399;
+  --status-safe-bg: rgba(16, 185, 129, 0.16);
+  --status-safe-text: #a7f3d0;
+  --status-alert: #f87171;
+  --status-alert-bg: rgba(239, 68, 68, 0.16);
+  --status-alert-text: #fecaca;
+  --status-warning: #fbbf24;
+  --status-warning-bg: rgba(245, 158, 11, 0.16);
 }
 
 /* Viewport Layout */
+.mobile-chassis.theme-dark .addon-service-icon.ai-pet,
+.mobile-chassis.theme-dark .addon-mini-badge.badge-violet,
+.mobile-chassis.theme-dark .addon-solution-icon.sol-ent {
+  background: var(--truex-violet-tint);
+  color: var(--truex-violet);
+}
+.mobile-chassis.theme-dark .addon-solution-icon.sol-utility {
+  background: var(--status-warning-bg);
+  color: var(--status-warning);
+}
+.mobile-chassis.theme-dark .addon-solution-icon.sol-home,
+.mobile-chassis.theme-dark .addon-service-icon.ai-sec,
+.mobile-chassis.theme-dark .addon-mini-badge.badge-brand {
+  background: var(--truex-orange-light);
+}
+
 .mobile-viewport {
   background-color: var(--app-bg);
   color: var(--app-text-primary);
@@ -608,7 +635,7 @@ header.shell-header::after {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: #fee2e2;
+  background: var(--status-alert-bg);
   color: var(--status-alert);
   display: flex;
   align-items: center;
@@ -1350,7 +1377,7 @@ header.shell-header::after {
   flex-shrink: 0;
 }
 .security-summary-card.alert-mode .sec-icon-circle {
-  background: #fee2e2;
+  background: var(--status-alert-bg);
   color: var(--status-alert);
 }
 
@@ -2032,7 +2059,7 @@ header.shell-header::after {
   color: var(--status-safe);
 }
 .sensor-status-badge.alert {
-  background: #fee2e2;
+  background: var(--status-alert-bg);
   color: var(--status-alert);
 }
 
