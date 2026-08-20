@@ -647,7 +647,7 @@
 	                    <i class="ph-bold ph-caret-right addon-chevron"></i>
 	                  </div>
 
-	                  <div class="addon-grouped-row" data-service-id="ai-elderly" role="button" tabindex="0" aria-label="ดูรายละเอียด AI Elderly Care">
+	                  <div class="addon-grouped-row is-disabled" data-service-id="ai-elderly" aria-disabled="true" tabindex="-1" aria-label="AI Elderly Care เร็วๆ นี้">
 	                    <div class="addon-service-icon ai-elder">
 	                      <i class="ph-bold ph-heart-straight"></i>
 	                    </div>
@@ -658,7 +658,7 @@
 	                      </div>
 	                      <p class="addon-service-sub">ดูแลความปลอดภัยและตรวจจับการหกล้ม</p>
 	                    </div>
-	                    <i class="ph-bold ph-caret-right addon-chevron"></i>
+	                    <i class="ph-bold ph-lock-key addon-chevron"></i>
 	                  </div>
 	                </div>
 	              </section>
@@ -809,17 +809,20 @@
 	            </div>
 	          </div>
 
-	          <!-- Digital Service Landing Sheet Modal -->
-	          <div class="modal-backdrop" id="serviceDetailModal" role="dialog" aria-modal="true" aria-labelledby="serviceDetailTitle" onclick="window.appAPI.closeServiceDetail(event)">
-	            <div class="modal-sheet service-landing-sheet" onclick="event.stopPropagation()">
-	              <div class="sheet-handle"></div>
-	              <div class="sheet-head">
-	                <div class="sheet-title" id="serviceDetailTitle">รายละเอียดบริการ</div>
-	                <button type="button" class="icon-btn" id="closeServiceDetailBtn" onclick="window.appAPI.closeServiceDetail()" aria-label="ปิดรายละเอียดบริการ"><i class="ph-bold ph-x"></i></button>
-	              </div>
-	              <div class="service-landing-body" id="serviceDetailBody">
-	                <!-- Dynamically populated from JS with header image, features, and CTA -->
-	              </div>
+	          <!-- Digital Service Full-Screen Landing View -->
+	          <div class="fullscreen-service-landing" id="serviceDetailModal" role="dialog" aria-modal="true" aria-labelledby="serviceDetailTitle" hidden>
+	            <!-- Floating Top Bar -->
+	            <div class="service-floating-nav">
+	              <button type="button" class="service-nav-back-btn" id="closeServiceDetailBtn" onclick="window.appAPI.closeServiceDetail()" aria-label="ย้อนกลับ">
+	                <i class="ph-bold ph-arrow-left"></i>
+	              </button>
+	              <span class="service-nav-title" id="serviceDetailNavTitle">รายละเอียดบริการ</span>
+	              <div style="width: 38px;"></div>
+	            </div>
+
+	            <!-- Scrollable Full-Height Body with Poster Cover -->
+	            <div class="service-landing-scroll-body" id="serviceDetailBody">
+	              <!-- Dynamically populated from JS with full-bleed hero banner, features, and bottom CTA -->
 	            </div>
 	          </div>
 

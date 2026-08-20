@@ -2574,35 +2574,124 @@ header.shell-header::after {
   flex-shrink: 0;
 }
 
+.addon-grouped-row.is-disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  background: var(--app-surface);
+}
+.addon-grouped-row.is-disabled:hover {
+  background: var(--app-surface);
+}
+.addon-grouped-row.is-disabled .addon-service-icon {
+  filter: grayscale(0.5);
+}
+
 /* ==========================================================================
-   DIGITAL SERVICE LANDING SHEET
+   DIGITAL SERVICE FULL-SCREEN LANDING VIEW
    ========================================================================== */
-.service-landing-sheet {
-  max-height: 88%;
+.fullscreen-service-landing {
+  position: absolute;
+  inset: 0;
+  z-index: 95;
+  background: var(--app-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fsoFadeIn 240ms var(--ease-out);
+}
+.fullscreen-service-landing[hidden] {
+  display: none;
+}
+@keyframes fsoFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.service-floating-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  padding: var(--space-2) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 10;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.75) 0%, rgba(15, 23, 42, 0) 100%);
+}
+.service-nav-back-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+}
+.service-nav-back-btn:hover {
+  background: rgba(15, 23, 42, 0.85);
+}
+.service-nav-back-btn:active {
+  transform: scale(0.95);
+}
+.service-nav-title {
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.service-landing-scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 90px;
   display: flex;
   flex-direction: column;
 }
-.service-landing-body {
+
+/* Full Bleed Top Poster Cover */
+.service-full-cover-banner {
+  width: 100%;
+  height: 360px;
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  flex-shrink: 0;
+}
+.service-full-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.service-cover-gradient-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 90px;
+  background: linear-gradient(180deg, transparent 0%, var(--app-bg) 100%);
+}
+
+.service-content-container {
+  padding: 0 var(--space-4) var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  overflow-y: auto;
-  padding-bottom: var(--space-2);
-}
-.service-header-banner {
-  width: 100%;
-  border-radius: 16px;
-  overflow: hidden;
+  margin-top: -16px;
   position: relative;
-  background: #000;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  z-index: 2;
 }
-.service-header-img {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
-}
+
 .service-meta-block {
   display: flex;
   flex-direction: column;
@@ -2615,9 +2704,10 @@ header.shell-header::after {
   gap: var(--space-2);
 }
 .service-main-title {
-  font-size: 17px;
+  font-size: 20px;
   font-weight: 800;
   color: var(--app-text-primary);
+  letter-spacing: -0.01em;
 }
 .service-price-pill {
   font-size: var(--text-xs);
@@ -2625,24 +2715,24 @@ header.shell-header::after {
   font-weight: 700;
   background: var(--app-brand-tint);
   color: var(--app-brand);
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: var(--radius-pill);
   white-space: nowrap;
 }
 .service-main-desc {
   font-size: var(--text-body);
   color: var(--app-text-secondary);
-  line-height: 1.55;
+  line-height: 1.6;
 }
 .service-features-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  gap: var(--space-3);
+  padding: var(--space-4);
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: 16px;
 }
 .service-feature-item {
   display: flex;
@@ -2650,17 +2740,20 @@ header.shell-header::after {
   gap: var(--space-2);
   font-size: var(--text-sm);
   color: var(--app-text-primary);
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .service-feature-item i {
   color: var(--status-safe);
-  font-size: 16px;
-  margin-top: 1px;
+  font-size: 17px;
+  margin-top: 2px;
   flex-shrink: 0;
+}
+.service-cta-container {
+  padding: var(--space-2) 0;
 }
 .service-cta-btn {
   width: 100%;
-  min-height: 48px;
+  min-height: 50px;
   border: 0;
   border-radius: var(--radius-control);
   background: var(--truex-gradient);
@@ -2673,7 +2766,7 @@ header.shell-header::after {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  box-shadow: 0 4px 14px rgba(255, 23, 68, 0.3);
+  box-shadow: 0 4px 16px rgba(255, 23, 68, 0.35);
   transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out);
 }
 .service-cta-btn:active {
@@ -2682,40 +2775,6 @@ header.shell-header::after {
 .service-cta-btn:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
-}
-.service-coming-soon-box {
-  padding: var(--space-6) var(--space-4);
-  background: var(--app-surface);
-  border: 1px dashed var(--app-border);
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  text-align: center;
-}
-.service-coming-soon-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
-  background: rgba(5, 150, 105, 0.12);
-  color: var(--status-safe);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-}
-.service-coming-soon-title {
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--app-text-primary);
-}
-.service-coming-soon-desc {
-  font-size: var(--text-sm);
-  color: var(--app-text-muted);
-  line-height: 1.5;
-  max-width: 280px;
 }
 
 /* Solutions 2x2 Bento Grid */

@@ -1066,42 +1066,20 @@
 
   function openServiceDetail(serviceId) {
     const modal = document.getElementById('serviceDetailModal');
-    const titleEl = document.getElementById('serviceDetailTitle');
+    const navTitleEl = document.getElementById('serviceDetailNavTitle');
     const bodyEl = document.getElementById('serviceDetailBody');
     const service = digitalServicesData[serviceId];
-    if (!modal || !service || !bodyEl) return;
+    if (!modal || !service || !bodyEl || service.isComingSoon) return;
 
     serviceDetailTrigger = document.activeElement;
-    if (titleEl) titleEl.textContent = service.title;
+    if (navTitleEl) navTitleEl.textContent = service.title;
 
-    if (service.isComingSoon) {
-      bodyEl.innerHTML = `
-        <div class="service-coming-soon-box">
-          <div class="service-coming-soon-icon">
-            <i class="ph-bold ph-hourglass-high"></i>
-          </div>
-          <div class="service-coming-soon-title">${service.title} (Coming Soon)</div>
-          <p class="service-coming-soon-desc">${service.desc}</p>
-        </div>
-        <div class="service-meta-block">
-          <ul class="service-features-list">
-            ${service.features.map(f => `
-              <li class="service-feature-item">
-                <i class="ph-bold ph-sparkle"></i>
-                <span>${f}</span>
-              </li>
-            `).join('')}
-          </ul>
-        </div>
-        <button type="button" class="service-cta-btn" onclick="window.appAPI.closeServiceDetail()">
-          <span>รับทราบและรอเปิดตัว</span>
-        </button>
-      `;
-    } else {
-      bodyEl.innerHTML = `
-        <div class="service-header-banner">
-          <img src="${service.bannerImg}" class="service-header-img" alt="${service.title}" />
-        </div>
+    bodyEl.innerHTML = `
+      <div class="service-full-cover-banner">
+        <img src="${service.bannerImg}" class="service-full-cover-img" alt="${service.title}" />
+        <div class="service-cover-gradient-overlay"></div>
+      </div>
+      <div class="service-content-container">
         <div class="service-meta-block">
           <div class="service-title-row">
             <div class="service-main-title">${service.title}</div>
@@ -1117,43 +1095,45 @@
             </li>
           `).join('')}
         </ul>
-        <button type="button" class="service-cta-btn" id="serviceSubscribeBtn">
-          <i class="ph-bold ph-sparkle"></i>
-          <span>สมัครรับบริการ (${service.price})</span>
-        </button>
-      `;
+        <div class="service-cta-container">
+          <button type="button" class="service-cta-btn" id="serviceSubscribeBtn">
+            <i class="ph-bold ph-sparkle"></i>
+            <span>สมัครรับบริการ (${service.price})</span>
+          </button>
+        </div>
+      </div>
+    `;
 
-      document.getElementById('serviceSubscribeBtn')?.addEventListener('click', () => {
-        closeServiceDetail();
-        if (state.simulationPreset === 'initial') {
-          openAuthGuard(`คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อสมัครบริการ ${service.title}`);
-        } else {
-          window.open('https://identity.trueid.net/', '_blank', 'noopener');
-        }
-      });
-    }
+    document.getElementById('serviceSubscribeBtn')?.addEventListener('click', () => {
+      closeServiceDetail();
+      if (state.simulationPreset === 'initial') {
+        openAuthGuard(`คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อสมัครบริการ ${service.title}`);
+      } else {
+        window.open('https://identity.trueid.net/', '_blank', 'noopener');
+      }
+    });
 
-    modal.classList.add('open');
+    modal.hidden = false;
     document.getElementById('closeServiceDetailBtn')?.focus();
   }
 
-  function closeServiceDetail(event) {
-    if (event && event.target !== event.currentTarget) return;
-    document.getElementById('serviceDetailModal')?.classList.remove('open');
+  function closeServiceDetail() {
+    const modal = document.getElementById('serviceDetailModal');
+    if (modal) modal.hidden = true;
     serviceDetailTrigger?.focus();
     serviceDetailTrigger = null;
   }
 
   function trapServiceDetailFocus(event) {
     const modal = document.getElementById('serviceDetailModal');
-    if (!modal?.classList.contains('open')) return;
+    if (!modal || modal.hidden) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       closeServiceDetail();
       return;
     }
     if (event.key !== 'Tab') return;
-    const focusable = [...modal.querySelectorAll('button, [tabindex]:not([tabindex="-1"])')]
+    const focusable = [...modal.querySelectorAll('button, a, [tabindex]:not([tabindex="-1"])')]
       .filter((element) => !element.disabled && element.getClientRects().length > 0);
     if (!focusable.length) return;
     const first = focusable[0];
@@ -1694,6 +1674,7 @@
 
   function switchTab(tabId) {
     closeFullscreenOnboarding();
+    closeServiceDetail();
     state.activeTab = tabId;
     document.querySelectorAll('.tab-nav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
