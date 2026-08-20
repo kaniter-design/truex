@@ -538,7 +538,7 @@
       if (widgetId === 'energy') {
         const e = widget;
         return `
-        <article class="home-widget-card energy-widget">
+        <article class="home-widget-card energy-widget" role="button" tabindex="0" onclick="window.appAPI.openEnergyDetail()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openEnergyDetail(); }">
           <div class="home-widget-card-head">
             <div class="home-widget-icon energy-icon" aria-hidden="true"><i class="ph-bold ${widget.icon}"></i></div>
             <span class="home-widget-status energy-status">วันนี้</span>
@@ -549,7 +549,7 @@
             <span>เดือนนี้: ${e.month} kWh</span>
             <span>≈ ฿${e.cost.toLocaleString()}</span>
           </div>
-          <div class="home-widget-source">จาก ${widget.source}</div>
+          <div class="home-widget-source">จาก ${widget.source} <i class="ph-bold ph-caret-right" style="font-size:12px; opacity:0.5;"></i></div>
         </article>`;
       }
       const status = widgetId === 'pm25' ? (value <= 25 ? 'คุณภาพดี' : value <= 50 ? 'ควรเฝ้าระวัง' : 'สูง') : 'อัปเดตจากอุปกรณ์';
@@ -1276,6 +1276,120 @@
     if (screen) screen.hidden = true;
     productListTrigger?.focus();
     productListTrigger = null;
+  }
+
+  // --- ENERGY DETAIL SCREEN ---
+  let energyDetailTrigger = null;
+  function openEnergyDetail() {
+    const screen = document.getElementById('energyDetailScreen');
+    const body = document.getElementById('energyDetailBody');
+    if (!screen || !body) return;
+    energyDetailTrigger = document.activeElement;
+    const e = state.homeWidgets.available.energy;
+    const days = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อาทิตย์'];
+    const dailyData = [10.2, 11.8, 12.4, 9.6, 14.1, 13.2, 12.4];
+    const maxVal = Math.max(...dailyData);
+    const barHeight = (val) => Math.round((val / maxVal) * 100);
+    body.innerHTML = `
+      <div class="energy-detail">
+        <div class="energy-hero-card">
+          <div class="energy-hero-top">
+            <div class="energy-hero-label">วันนี้</div>
+            <div class="energy-hero-value">${e.today}<span> kWh</span></div>
+            <div class="energy-hero-sub">≈ ฿${e.cost.toLocaleString()} / เดือน</div>
+          </div>
+          <div class="energy-hero-stats">
+            <div class="energy-stat">
+              <span class="energy-stat-val">${e.month}</span>
+              <span class="energy-stat-label">เดือนนี้ (kWh)</span>
+            </div>
+            <div class="energy-stat-divider"></div>
+            <div class="energy-stat">
+              <span class="energy-stat-val">11.8</span>
+              <span class="energy-stat-label">เฉลี่ย/วัน</span>
+            </div>
+            <div class="energy-stat-divider"></div>
+            <div class="energy-stat">
+              <span class="energy-stat-val energy-saving">-8%</span>
+              <span class="energy-stat-label">เทียบเดือนก่อน</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="energy-section">
+          <div class="energy-section-title">การใช้งาน 7 วันล่าสุด</div>
+          <div class="energy-chart">
+            ${dailyData.map((val, i) => `
+              <div class="energy-bar-col">
+                <div class="energy-bar-wrap">
+                  <div class="energy-bar" style="height: ${barHeight(val)}%" aria-label="${val} kWh"></div>
+                </div>
+                <div class="energy-bar-label">${days[i]}</div>
+                <div class="energy-bar-val">${val}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="energy-section">
+          <div class="energy-section-title">สัดส่วนการใช้งานเดือนนี้</div>
+          <div class="energy-breakdown-list">
+            <div class="energy-breakdown-item">
+              <div class="energy-breakdown-dot" style="background: var(--app-brand)"></div>
+              <span class="energy-breakdown-name">เครื่องปรับอากาศ</span>
+              <span class="energy-breakdown-pct">62%</span>
+              <span class="energy-breakdown-val">177 kWh</span>
+            </div>
+            <div class="energy-breakdown-item">
+              <div class="energy-breakdown-dot" style="background: var(--truex-orange)"></div>
+              <span class="energy-breakdown-name">ไฟส่องสว่าง</span>
+              <span class="energy-breakdown-pct">18%</span>
+              <span class="energy-breakdown-val">51 kWh</span>
+            </div>
+            <div class="energy-breakdown-item">
+              <div class="energy-breakdown-dot" style="background: #8b5cf6"></div>
+              <span class="energy-breakdown-name">กล้องวงจรปิด</span>
+              <span class="energy-breakdown-pct">12%</span>
+              <span class="energy-breakdown-val">34 kWh</span>
+            </div>
+            <div class="energy-breakdown-item">
+              <div class="energy-breakdown-dot" style="background: #64748b"></div>
+              <span class="energy-breakdown-name">อื่นๆ</span>
+              <span class="energy-breakdown-pct">8%</span>
+              <span class="energy-breakdown-val">24 kWh</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="energy-section">
+          <div class="energy-section-title">ประหยัดพลังงานได้อย่างไร</div>
+          <div class="energy-tips">
+            <div class="energy-tip-card">
+              <i class="ph-bold ph-moon-stars"></i>
+              <div>
+                <strong>โหมดเข้านอน</strong>
+                <span>ปิดไฟและแอร์อัตโนมัติเมื่อเข้านอน ประหยัดได้ ~15%</span>
+              </div>
+            </div>
+            <div class="energy-tip-card">
+              <i class="ph-bold ph-sign-out"></i>
+              <div>
+                <strong>โหมดออกจากบ้าน</strong>
+                <span>ปิดอุปกรณ์ทั้งหมดเมื่อไม่อยู่บ้าน ประหยัดได้ ~20%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    screen.hidden = false;
+    document.getElementById('closeEnergyDetailBtn')?.focus();
+  }
+  function closeEnergyDetail() {
+    const screen = document.getElementById('energyDetailScreen');
+    if (screen) screen.hidden = true;
+    energyDetailTrigger?.focus();
+    energyDetailTrigger = null;
   }
 
   function renderGlobalMenu() {
@@ -2234,6 +2348,9 @@
     // Product List screen
     document.getElementById('closeProductListBtn')?.addEventListener('click', closeProductList);
 
+    // Energy Detail screen
+    document.getElementById('closeEnergyDetailBtn')?.addEventListener('click', closeEnergyDetail);
+
     // Camera Wall
     document.getElementById('openCamWallHomeBtn')?.addEventListener('click', openCameraWall);
     document.getElementById('openCamWallDevicesBtn')?.addEventListener('click', openCameraWall);
@@ -2510,6 +2627,8 @@
     closeServiceDetail,
     openProductList,
     closeProductList,
+    openEnergyDetail,
+    closeEnergyDetail,
     openGlobalMenu,
     closeGlobalMenu,
     openHomeSelector,
