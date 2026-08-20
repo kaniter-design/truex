@@ -204,76 +204,52 @@
     return getConnectedDevices().some((device) => (device.capabilities || []).includes(capability));
   }
 
-  function getSecurityStatus() {
-    const isDoorOpen = state.sensors.frontDoor.open;
-    const isWindowOpen = state.sensors.bedroomWindow.open;
-    const isMotionAlert = state.motion.alertActive && !state.motion.acknowledged;
-
+  function getSecurityEvents() {
+    const events = [];
+    if (state.motion.alertActive && !state.motion.acknowledged) {
+      events.push({ key: 'motion', severity: 'critical', title: 'ตรวจพบการเคลื่อนไหว', detail: `แจ้งเตือนจาก ${state.motion.location}`, icon: 'ph-warning-octagon' });
+    }
+    if (state.sensors.frontDoor.open) {
+      events.push({ key: 'frontDoor', severity: 'warning', title: 'ประตูหน้าบ้านเปิดอยู่', detail: 'เซนเซอร์ประตูหน้า', icon: 'ph-door-open' });
+    }
+    if (state.sensors.bedroomWindow.open) {
+      events.push({ key: 'bedroomWindow', severity: 'warning', title: 'หน้าต่างห้องนอนเปิดอยู่', detail: 'เซนเซอร์หน้าต่างห้องนอน', icon: 'ph-browsers' });
+    }
     if (state.securityHealthIssue) {
-      return { secure: false, headline: 'ระบบความปลอดภัยมีปัญหา', subtext: 'ตรวจสอบอุปกรณ์ความปลอดภัยที่ขัดข้อง', alertActive: false, healthIssue: true };
+      events.push({ key: 'health', severity: 'warning', title: 'ระบบความปลอดภัยมีปัญหา', detail: 'ตรวจสอบอุปกรณ์ความปลอดภัยที่ขัดข้อง', icon: 'ph-wrench' });
     }
+    const severityRank = { critical: 0, warning: 1 };
+    return events.sort((a, b) => severityRank[a.severity] - severityRank[b.severity]);
+  }
 
-    if (!hasCapability('security') && !hasCapability('motion')) {
+  function getSecurityStatus() {
+    const events = getSecurityEvents();
+    const primaryEvent = events[0] || null;
+    const connected = state.hasConnectedDevices && (hasCapability('security') || hasCapability('motion'));
+    if (!connected) return { secure: false, headline: 'ยังไม่ได้เชื่อมต่อระบบความปลอดภัย', subtext: 'เพิ่มเซนเซอร์หรือกล้องที่รองรับเพื่อเริ่มปกป้องบ้าน', alertActive: false, unconnected: true, events: [], eventCount: 0, extraCount: 0 };
+    if (primaryEvent) {
       return {
         secure: false,
-        headline: 'ยังไม่ได้เชื่อมต่อระบบความปลอดภัย',
-        subtext: 'เพิ่มเซนเซอร์หรือกล้องที่รองรับเพื่อเริ่มปกป้องบ้าน',
-        alertActive: false,
-        unconnected: true
+        headline: primaryEvent.title,
+        subtext: primaryEvent.detail,
+        alertActive: primaryEvent.severity === 'critical',
+        alertTitle: primaryEvent.title,
+        affected: primaryEvent.detail,
+        events,
+        primaryEvent,
+        eventCount: events.length,
+        extraCount: Math.max(0, events.length - 1),
+        healthIssue: events.some(event => event.key === 'health')
       };
     }
-
-    if (!state.hasConnectedDevices) {
-      return {
-        secure: false,
-        headline: 'ยังไม่ได้เชื่อมต่อระบบความปลอดภัย',
-        subtext: 'เพิ่มเซนเซอร์เพื่อเริ่มปกป้องบ้าน',
-        alertActive: false,
-        unconnected: true
-      };
-    }
-
-    if (state.motion.alertActive && state.motion.acknowledged && !isDoorOpen && !isWindowOpen) {
-      return {
-        secure: false,
-        headline: 'ตรวจสอบเหตุการณ์แล้ว',
-        subtext: 'เหตุการณ์การเคลื่อนไหวยังอยู่ในประวัติกิจกรรม',
-        alertActive: false
-      };
-    }
-
-    if (isMotionAlert || isDoorOpen || isWindowOpen) {
-      let alertMsg = '';
-      let affectedDevice = '';
-      if (isMotionAlert) {
-        alertMsg = 'ตรวจพบบุคคลและเสียง (AI Motion)!';
-        affectedDevice = `แจ้งเตือนทันทีจาก ${state.motion.location}`;
-      } else if (isDoorOpen && isWindowOpen) {
-        alertMsg = 'มีการเปิดประตูและหน้าต่าง!';
-        affectedDevice = 'ประตูหน้าบ้าน และ หน้าต่างห้องนอน';
-      } else if (isDoorOpen) {
-        alertMsg = 'ประตูหน้าบ้านเปิดอยู่!';
-        affectedDevice = 'เซนเซอร์ประตูหน้า';
-      } else {
-        alertMsg = 'หน้าต่างห้องนอนเปิดอยู่!';
-        affectedDevice = 'เซนเซอร์หน้าต่างห้องนอน';
-      }
-
-      return {
-        secure: false,
-        headline: isMotionAlert ? 'ตรวจพบการเคลื่อนไหว' : isDoorOpen ? 'ประตูหน้าบ้านเปิดอยู่' : 'หน้าต่างห้องนอนเปิดอยู่',
-        subtext: 'เซนเซอร์เปิดอยู่หรือตรวจพบบุคคลรอบตัวบ้าน',
-        alertActive: true,
-        alertTitle: alertMsg,
-        affected: affectedDevice
-      };
-    }
-
     return {
       secure: true,
       headline: 'บ้านปลอดภัยเรียบร้อย',
       subtext: 'เซนเซอร์ปิดสนิททั้งหมด 2 จุด',
-      alertActive: false
+      alertActive: false,
+      events: [],
+      eventCount: 0,
+      extraCount: 0
     };
   }
 
@@ -416,6 +392,7 @@
     state.activities = preset.activities.map((activity) => ({ ...activity }));
     state.activeScenario = presetId === 'initial' ? null : 'arrive';
     state.hasConnectedDevices = preset.connected;
+    state.securityHealthIssue = false;
     state.connectedDeviceIds = [...preset.connectedIds];
     state.homeWidgets.visible = [...preset.widgets];
     state.simulationPreset = presetId;
@@ -441,6 +418,8 @@
     const alertBanner = document.getElementById('appAlertBanner');
     const alertTitle = document.getElementById('appAlertTitle');
     const alertSub = document.getElementById('appAlertSub');
+    const alertExtra = document.getElementById('appAlertExtra');
+    const alertViewAll = document.getElementById('alertViewAllBtn');
     const chipSec = document.getElementById('chipGlanceSec');
     const txtSec = document.getElementById('txtGlanceSec');
     const txtLights = document.getElementById('txtGlanceLights');
@@ -458,16 +437,23 @@
     setChipVisible(chipAc, hasCapability('climate') && Number.isFinite(state.remotes.livingAc.temp));
     setChipVisible(chipAir, hasCapability('pm25') && Number.isFinite(state.conditions.pm25));
 
-    if (status.alertActive) {
+    if (status.eventCount) {
       if (alertBanner) alertBanner.style.display = 'flex';
       if (alertTitle) alertTitle.textContent = status.alertTitle;
       if (alertSub) alertSub.textContent = status.affected;
+      if (alertExtra) {
+        alertExtra.hidden = !status.extraCount;
+        alertExtra.textContent = status.extraCount ? `มีอีก ${status.extraCount} เหตุการณ์ที่ต้องตรวจสอบ` : '';
+      }
+      if (alertViewAll) alertViewAll.hidden = !status.eventCount;
       if (chipSec) {
-        chipSec.className = 'glance-chip chip-alert';
-        txtSec.textContent = status.headline;
+        chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert' : 'glance-chip chip-warning';
+        txtSec.textContent = status.extraCount ? `${status.headline} · +${status.extraCount}` : status.headline;
       }
     } else {
       if (alertBanner) alertBanner.style.display = 'none';
+      if (alertExtra) alertExtra.hidden = true;
+      if (alertViewAll) alertViewAll.hidden = true;
       if (chipSec) {
         chipSec.className = status.unconnected ? 'glance-chip' : status.healthIssue ? 'glance-chip chip-warning' : status.secure ? 'glance-chip chip-safe' : 'glance-chip chip-warning';
         txtSec.textContent = status.unconnected ? 'ยังไม่ได้เชื่อมต่อ' : status.healthIssue ? 'ระบบความปลอดภัยมีปัญหา' : status.secure ? 'บ้านปลอดภัย' : status.headline;
@@ -1577,6 +1563,56 @@
     return 'TrueX Smart Device';
   }
 
+  function refreshSecurityViews() {
+    renderSecurity();
+    renderControllerState();
+    renderDeviceCards();
+    renderNotifications();
+  }
+
+  function acknowledgeSecurityEvent(eventKey) {
+    if (eventKey === 'motion') acknowledgeMotion();
+    else if (eventKey === 'frontDoor') toggleSensor('frontDoor');
+    else if (eventKey === 'bedroomWindow') toggleSensor('bedroomWindow');
+    else if (eventKey === 'health') {
+      state.securityHealthIssue = false;
+      refreshSecurityViews();
+    }
+    closeDetailModal();
+  }
+
+  function acknowledgeAllSecurityEvents() {
+    if (state.motion.alertActive) state.motion.acknowledged = true;
+    state.sensors.frontDoor.open = false;
+    state.sensors.bedroomWindow.open = false;
+    state.securityHealthIssue = false;
+    refreshSecurityViews();
+    closeDetailModal();
+  }
+
+  function openSecurityDetail() {
+    const modal = document.getElementById('deviceDetailModal');
+    const title = document.getElementById('sheetDeviceTitle');
+    const body = document.getElementById('sheetContentBody');
+    const events = getSecurityEvents();
+    if (!modal || !title || !body) return;
+    title.textContent = 'ความปลอดภัย';
+    body.innerHTML = events.length ? `
+      <div class="security-event-sheet">
+        <p class="security-event-count">${events.length} เหตุการณ์ที่ต้องจัดการ</p>
+        <div class="security-event-list">
+          ${events.map(event => `
+            <div class="security-event-row ${event.severity}">
+              <div class="security-event-icon"><i class="ph-bold ${event.icon}"></i></div>
+              <div class="security-event-copy"><strong>${event.title}</strong><span>${event.detail}</span></div>
+              <button type="button" class="security-event-action" onclick="window.appAPI.acknowledgeSecurityEvent('${event.key}')">รับทราบ</button>
+            </div>`).join('')}
+        </div>
+        ${events.length > 1 ? '<button type="button" class="security-ack-all" onclick="window.appAPI.acknowledgeAllSecurityEvents()">รับทราบทั้งหมด</button>' : ''}
+      </div>` : '<div class="device-empty-state"><i class="ph-bold ph-shield-check"></i><strong>บ้านปลอดภัย</strong><span>ไม่มีเหตุการณ์ที่ต้องจัดการ</span></div>';
+    modal.classList.add('open');
+  }
+
   function openCamDetail() {
     const cam = state.cameras.list.find(c => c.id === state.cameras.activeId) || state.cameras.list[0];
     const modal = document.getElementById('deviceDetailModal');
@@ -2045,7 +2081,10 @@
     document.getElementById('ctrlSecurityHealthBtn')?.addEventListener('click', toggleSecurityHealth);
     document.getElementById('ctrlMotionBtn')?.addEventListener('click', triggerMotion);
     document.getElementById('ctrlAckBtn')?.addEventListener('click', acknowledgeMotion);
-    document.getElementById('alertAckBtn')?.addEventListener('click', acknowledgeMotion);
+    document.getElementById('alertAckBtn')?.addEventListener('click', () => {
+      const primary = getSecurityStatus().primaryEvent;
+      if (primary) acknowledgeSecurityEvent(primary.key);
+    });
     document.getElementById('ctrlPresetInitial')?.addEventListener('click', () => applySimulationPreset('initial'));
     document.getElementById('ctrlPresetOnboarding')?.addEventListener('click', () => applySimulationPreset('onboarding'));
     document.getElementById('ctrlPresetFull')?.addEventListener('click', () => applySimulationPreset('full'));
@@ -2105,10 +2144,8 @@
     });
 
     // Top Glance Category Chips
-    document.getElementById('chipGlanceSec')?.addEventListener('click', () => {
-      document.querySelector('[data-tab=devices]').click();
-      document.querySelector('[data-cat=sensors]').click();
-    });
+    document.getElementById('chipGlanceSec')?.addEventListener('click', openSecurityDetail);
+    document.getElementById('alertViewAllBtn')?.addEventListener('click', openSecurityDetail);
     document.getElementById('chipGlanceLights')?.addEventListener('click', () => {
       document.querySelector('[data-tab=devices]').click();
       document.querySelector('[data-cat=lights]').click();
@@ -2182,6 +2219,9 @@
     openLightDetail,
     openAcDetail,
     openCamDetail,
+    openSecurityDetail,
+    acknowledgeSecurityEvent,
+    acknowledgeAllSecurityEvents,
     closeDetailModal,
     openCameraWall,
     closeCameraWall,
