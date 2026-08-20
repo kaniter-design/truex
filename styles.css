@@ -619,9 +619,8 @@ header.shell-header::after {
   scrollbar-gutter: stable;
 }
 .app-scroll-body.scroll-locked {
-  overflow-y: hidden;
+  overscroll-behavior: contain;
   touch-action: none;
-  -webkit-overflow-scrolling: none;
 }
 
 /* P0 CRITICAL ALERT BANNER (Explicit Semantic Styling) */
@@ -3293,6 +3292,7 @@ header.shell-header::after {
   align-items: flex-end;
   justify-content: center;
   z-index: 100;
+  overscroll-behavior: contain;
 }
 .modal-backdrop.open {
   display: flex;
