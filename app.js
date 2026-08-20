@@ -413,6 +413,7 @@
     state.homeWidgets.visible = [...preset.widgets];
     state.simulationPreset = presetId;
     closeServiceDetail();
+    closeCameraWall();
     renderAll();
     if (presetId === 'onboarding') {
       openFullscreenOnboarding();
@@ -1566,6 +1567,63 @@
     if (modal) modal.classList.remove('open');
   }
 
+  // --- CAMERA WALL ---
+  let cameraWallTrigger = null;
+  let cameraWallView = 'grid';
+  let cameraWallRotateTimer = null;
+
+  function renderCameraWall() {
+    const grid = document.getElementById('cameraWallGrid');
+    const online = document.getElementById('cameraWallOnline');
+    if (!grid) return;
+    const cameras = state.cameras.list.filter(camera => state.connectedDeviceIds.includes(camera.id));
+    if (online) online.textContent = `${cameras.length} กล้องออนไลน์`;
+    grid.className = `cam-wall-grid ${cameraWallView === 'expanded' ? 'expanded' : ''}`;
+    grid.innerHTML = cameras.length ? cameras.map(camera => `
+      <article class="cam-wall-tile" data-camera-id="${camera.id}" tabindex="0" aria-label="เปิดกล้อง ${camera.name}">
+        <div class="cam-wall-feed">
+          <img src="${camera.url}" alt="ภาพจาก ${camera.name}" />
+          <div class="cam-wall-top">
+            <span class="cam-wall-live"><span class="cam-pulse-dot"></span> สด (LIVE)</span>
+            <span class="cam-wall-room">${camera.room}</span>
+          </div>
+          <div class="cam-wall-bottom">
+            <span class="cam-wall-model">${camera.model.split(' (')[0]}</span>
+            <span class="cam-wall-time">${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span>
+          </div>
+        </div>
+        <div class="cam-wall-name"><span>${camera.name}</span><i class="ph-bold ph-corners-out"></i></div>
+      </article>
+    `).join('') : '<div class="camera-empty-state"><i class="ph-bold ph-video-camera-slash"></i><strong>ยังไม่มีกล้องที่เชื่อมต่อ</strong><span>เพิ่มกล้องเพื่อเริ่มดูหลายกล้อง</span></div>';
+
+    grid.querySelectorAll('.cam-wall-tile').forEach(tile => {
+      const open = () => {
+        state.cameras.activeId = tile.dataset.cameraId;
+        closeCameraWall();
+        openCamDetail();
+      };
+      tile.addEventListener('click', open);
+      tile.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } });
+    });
+  }
+
+  function openCameraWall() {
+    const screen = document.getElementById('cameraWallScreen');
+    if (!screen) return;
+    cameraWallTrigger = document.activeElement;
+    renderCameraWall();
+    screen.hidden = false;
+    document.getElementById('closeCameraWallBtn')?.focus();
+  }
+
+  function closeCameraWall() {
+    const screen = document.getElementById('cameraWallScreen');
+    if (screen) screen.hidden = true;
+    if (cameraWallRotateTimer) { clearInterval(cameraWallRotateTimer); cameraWallRotateTimer = null; }
+    cameraWallTrigger?.focus();
+    cameraWallTrigger = null;
+  }
+
   // --- 6. STATE ACTIONS ---
 
   function setTheme(theme) {
@@ -1710,6 +1768,7 @@
   function switchTab(tabId) {
     closeFullscreenOnboarding();
     closeServiceDetail();
+    closeCameraWall();
     state.activeTab = tabId;
     document.querySelectorAll('.tab-nav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
@@ -1866,6 +1925,42 @@
     // Digital Service dedicated screen
     document.getElementById('closeServiceDetailBtn')?.addEventListener('click', closeServiceDetail);
 
+    // Camera Wall
+    document.getElementById('openCamWallHomeBtn')?.addEventListener('click', openCameraWall);
+    document.getElementById('openCamWallDevicesBtn')?.addEventListener('click', openCameraWall);
+    document.getElementById('closeCameraWallBtn')?.addEventListener('click', closeCameraWall);
+    document.querySelectorAll('[data-wall-view]').forEach(button => {
+      button.addEventListener('click', () => {
+        cameraWallView = button.dataset.wallView;
+        document.querySelectorAll('[data-wall-view]').forEach(item => item.classList.toggle('active', item === button));
+        renderCameraWall();
+      });
+    });
+    document.getElementById('cameraWallRotateBtn')?.addEventListener('click', event => {
+      const button = event.currentTarget;
+      const enabled = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(enabled));
+      if (cameraWallRotateTimer) clearInterval(cameraWallRotateTimer);
+      if (enabled) {
+        cameraWallRotateTimer = setInterval(() => {
+          const cameras = state.cameras.list.filter(camera => state.connectedDeviceIds.includes(camera.id));
+          if (cameras.length) {
+            state.cameras.activeId = cameras[(cameras.findIndex(camera => camera.id === state.cameras.activeId) + 1) % cameras.length].id;
+            renderCameraWall();
+          }
+        }, 7000);
+      }
+    });
+    document.getElementById('cameraWallSnapshotBtn')?.addEventListener('click', () => window.alert('บันทึกภาพจากกล้องทั้งหมดแล้ว'));
+    document.getElementById('cameraWallAudioBtn')?.addEventListener('click', event => {
+      event.currentTarget.classList.toggle('active');
+      event.currentTarget.innerHTML = event.currentTarget.classList.contains('active') ? '<i class="ph-bold ph-speaker-simple-high"></i> ปิดเสียง' : '<i class="ph-bold ph-speaker-simple-high"></i> เปิดเสียง';
+    });
+    document.addEventListener('keydown', event => {
+      const screen = document.getElementById('cameraWallScreen');
+      if (!screen?.hidden && event.key === 'Escape') { event.preventDefault(); closeCameraWall(); }
+    });
+
     // Sensors
     document.getElementById('ctrlDoorBtn')?.addEventListener('click', () => toggleSensor('frontDoor'));
     document.getElementById('ctrlWindowBtn')?.addEventListener('click', () => toggleSensor('bedroomWindow'));
@@ -2001,6 +2096,8 @@
     openAcDetail,
     openCamDetail,
     closeDetailModal,
+    openCameraWall,
+    closeCameraWall,
     openServiceDetail,
     closeServiceDetail,
     openGlobalMenu,
