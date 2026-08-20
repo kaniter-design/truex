@@ -1720,9 +1720,9 @@ header.shell-header::after {
   border-radius: 10px;
 }
 .filter-group-category .filter-pill.active {
-  background: var(--app-brand);
-  border-color: var(--app-brand);
-  color: #ffffff;
+  background: var(--app-text-primary);
+  border-color: var(--app-text-primary);
+  color: var(--app-bg);
 }
 
 .device-empty-state {
