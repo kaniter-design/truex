@@ -1639,7 +1639,7 @@
     if (!grid) return;
     const cameras = state.cameras.list.filter(camera => state.connectedDeviceIds.includes(camera.id));
     if (online) online.textContent = `${cameras.length} กล้องออนไลน์`;
-    grid.className = `cam-wall-grid ${cameraWallView === 'expanded' ? 'expanded' : ''}`;
+    grid.className = `camera-wall-scroll cam-wall-grid ${cameraWallView === 'expanded' ? 'expanded' : ''}`;
     grid.innerHTML = cameras.length ? cameras.map(camera => `
         <article class="cam-wall-tile" data-camera-id="${camera.id}" role="button" tabindex="0" aria-label="เปิดกล้อง ${camera.name}">
         <div class="cam-wall-feed">
