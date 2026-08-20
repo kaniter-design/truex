@@ -436,7 +436,7 @@ header.shell-header::after {
   --app-bg: #ffffff;
   --app-surface: #f8fafc;
   --app-surface-hover: #f1f5f9;
-  --app-surface-active: #f8fafc;
+  --app-surface-active: #0f172a;
   --app-border: #e2e8f0;
   --app-text-primary: #0f172a;
   --app-text-secondary: #334155;
@@ -452,7 +452,7 @@ header.shell-header::after {
   --app-bg: #1e293b;
   --app-surface: #334155;
   --app-surface-hover: #475569;
-  --app-surface-active: #334155;
+  --app-surface-active: #0b0f19;
   --app-border: #475569;
   --app-text-primary: #ffffff;
   --app-text-secondary: #e2e8f0;
@@ -1332,7 +1332,20 @@ header.shell-header::after {
 .device-card.is-active {
   background: var(--app-surface-active);
   border: none;
-  box-shadow: none;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+}
+.device-card.is-active .dev-card-info {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+.device-card.is-active .dev-info-name {
+  color: #ffffff;
+}
+.device-card.is-active .dev-info-sub {
+  color: #94a3b8;
 }
 .device-card.is-alert {
   background: var(--status-alert-bg);
@@ -1477,7 +1490,7 @@ header.shell-header::after {
   cursor: pointer;
   border: none;
   padding: 0;
-  transition: background-color 0.18s ease;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
 }
 .switch-control:focus-visible {
   outline: var(--focus-ring);
@@ -1492,11 +1505,12 @@ header.shell-header::after {
   height: 20px;
   background: #ffffff;
   border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .switch-control[aria-checked="true"] {
   background: var(--truex-app-accent);
+  box-shadow: 0 0 10px rgba(255, 23, 68, 0.4);
 }
 .switch-control[aria-checked="true"]::after {
   transform: translateX(20px);
