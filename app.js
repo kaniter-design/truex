@@ -15,7 +15,7 @@
     simulationPreset: 'initial',
     activeScenario: 'arrive',
     hasConnectedDevices: true,
-    connectedDeviceIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'tv'],
+    connectedDeviceIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker'],
     
     // Security & Sensors
     sensors: {
@@ -72,7 +72,7 @@
     // IR Remote Appliances
     remotes: {
       livingAc: { id: 'livingAc', name: 'แอร์ห้องรับแขก', room: 'ห้องรับแขก', type: 'remote', target: 'เครื่องปรับอากาศ', capabilities: ['climate', 'power', 'temperature'], power: true, temp: 24, mode: 'โหมดเย็น', target: 'เครื่องปรับอากาศ' },
-      tv: { id: 'tv', name: 'ทีวีห้องรับแขก', room: 'ห้องรับแขก', type: 'remote', capabilities: ['power'], power: true, target: 'โทรทัศน์' }
+      speaker: { id: 'speaker', name: 'ลำโพงอัจฉริยะ', room: 'ห้องรับแขก', type: 'speaker', capabilities: ['power', 'audio'], power: true, target: 'ลำโพง' }
     },
 
     // Environmental Conditions / Home Widgets
@@ -117,7 +117,7 @@
       },
       remotes: {
         livingAc: { power: false, temp: 24, mode: 'โหมดเย็น' },
-        tv: { power: false }
+        speaker: { power: false }
       },
       conditions: { pm25: null, temp: null, humidity: null },
       activeCamera: null,
@@ -138,7 +138,7 @@
       },
       remotes: {
         livingAc: { power: true, temp: 24, mode: 'โหมดเย็น' },
-        tv: { power: true }
+        speaker: { power: true }
       },
       conditions: { pm25: 18, temp: 24, humidity: 55 },
       activeCamera: 'cam1',
@@ -149,7 +149,7 @@
       ],
       connected: true,
       widgets: ['pm25', 'temperature', 'humidity'],
-      connectedIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'tv']
+      connectedIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker']
     }
   };
 
@@ -684,15 +684,16 @@
           }
           if (d.category === 'remotes') {
             const isAc = d.id === 'livingAc' || d.target === 'เครื่องปรับอากาศ';
+            const artwork = isAc ? 'assets/products/ac.png' : 'assets/products/speaker.png';
             return `
               <div class="device-card ${d.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openAcDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('${d.id}'); }">
-                ${isAc ? `<img src="assets/products/ac.png" class="dev-card-artwork" alt="${d.name}" />` : `<div class="dev-card-watermark"><i class="ph-bold ph-television"></i></div>`}
+                <img src="${artwork}" class="dev-card-artwork" alt="${d.name}" />
                 <div class="dev-card-top">
                   <button class="switch-control" role="switch" aria-checked="${d.power}" onclick="event.stopPropagation(); window.appAPI.toggleRemote('${d.id}');"></button>
                 </div>
                 <div class="dev-card-info">
                   <div class="dev-info-name">${d.name}</div>
-                  <div class="dev-info-sub">${d.room} • ${d.temp ? `${d.temp}°C ${d.mode}` : (d.power ? 'เปิดอยู่' : 'ปิดอยู่')}</div>
+                  <div class="dev-info-sub">${d.room} • ${d.temp ? `${d.temp}°C ${d.mode}` : (d.power ? 'เปิดอยู่ • บลูทูธ' : 'ปิดอยู่')}</div>
                 </div>
               </div>`;
           }
@@ -1160,6 +1161,8 @@
       state.lights[id] = { id, name: safeName, room, type: 'light', capabilities: ['light', 'power', 'brightness'], on: false, brightness: 60, colorTemp: 'Daylight' };
     } else if (type === 'sensor') {
       state.sensors[id] = { id, name: safeName, room, type: 'sensor', capabilities: ['security'], open: false, battery: 100 };
+    } else if (type === 'speaker') {
+      state.remotes[id] = { id, name: safeName, room, type: 'speaker', capabilities: ['power', 'audio'], power: false, target: 'ลำโพง' };
     } else if (type === 'remote') {
       state.remotes[id] = { id, name: safeName, room, type: 'remote', capabilities: ['power'], power: false, target: 'อุปกรณ์อินฟราเรด' };
     } else {
