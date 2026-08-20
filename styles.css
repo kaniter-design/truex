@@ -4281,6 +4281,31 @@ header.shell-header::after {
 .energy-product-name { font-size: var(--text-sm); font-weight: 700; }
 .energy-product-desc { font-size: var(--text-xs); color: var(--app-text-muted); line-height: 1.4; margin-top: 2px; }
 .energy-product-price { font-size: var(--text-sm); font-weight: 800; color: var(--truex-orange); margin-top: 4px; }
+
+/* Camera detail recommendations */
+.cam-recommend-section { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--app-border); }
+.cam-recommend-title { font-size: var(--text-sm); font-weight: 800; color: var(--app-text-primary); }
+.cam-recommend-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--app-surface);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: var(--app-text-primary);
+  transition: border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.cam-recommend-card:hover { border-color: var(--app-brand); }
+.cam-recommend-card:active { transform: scale(0.98); }
+.cam-recommend-card img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--app-bg); }
+.cam-recommend-info { flex: 1; min-width: 0; }
+.cam-recommend-name { font-size: var(--text-sm); font-weight: 700; }
+.cam-recommend-desc { font-size: var(--text-xs); color: var(--app-text-muted); margin-top: 1px; }
+.cam-recommend-price { font-size: var(--text-xs); font-weight: 800; color: var(--truex-orange); white-space: nowrap; }
 .energy-icon { background: color-mix(in srgb, var(--truex-orange) 12%, transparent); color: var(--truex-orange); }
 .energy-trend {
   display: flex;

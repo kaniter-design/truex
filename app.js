@@ -1809,6 +1809,11 @@
     document.getElementById('closeDeviceDetailBtn')?.focus();
   }
 
+  const cameraRecommendations = [
+    { id: 'cam1', name: 'Cube QHD 4MP', desc: 'เลนส์มุมกว้าง 4mm เหมาะทางเข้า', price: '฿1,690', img: 'assets/products/device-camera-cube.png' },
+    { id: 'cam2', name: '5 PRO AI 3K', desc: 'AI Tracking หมุน 360°', price: '฿2,490', img: 'assets/products/device-camera-5pro.png' },
+    { id: 'cam3', name: 'Outdoor 4G Solar', desc: 'กันน้ำ IP65 โซลาร์เซลล์', price: '฿3,490', img: 'assets/products/cctv-solar.png' }
+  ];
   function openCamDetail() {
     const cam = state.cameras.list.find(c => c.id === state.cameras.activeId) || state.cameras.list[0];
     const modal = document.getElementById('deviceDetailModal');
@@ -1817,6 +1822,7 @@
 
     if (!modal) return;
     title.textContent = cam.name;
+    const otherCams = cameraRecommendations.filter(c => c.id !== cam.id);
     body.innerHTML = `
       <div class="detail-sheet">
         <div class="detail-cam-preview">
@@ -1827,6 +1833,20 @@
         <button class="ptt-button" onmousedown="this.classList.add('is-speaking'); this.querySelector('.ptt-label').textContent='กำลังส่งเสียงพูด...'" onmouseup="this.classList.remove('is-speaking'); this.querySelector('.ptt-label').textContent='กดค้างเพื่อสนทนาสองทาง (Push to Talk)'" ontouchstart="this.classList.add('is-speaking'); this.querySelector('.ptt-label').textContent='กำลังส่งเสียงพูด...'" ontouchend="this.classList.remove('is-speaking'); this.querySelector('.ptt-label').textContent='กดค้างเพื่อสนทนาสองทาง (Push to Talk)'">
           <i class="ph-bold ph-microphone" aria-hidden="true"></i><span class="ptt-label">กดค้างเพื่อสนทนาสองทาง (Push to Talk)</span>
         </button>
+        ${otherCams.length ? `
+        <div class="cam-recommend-section">
+          <div class="cam-recommend-title">กล้อง TrueX รุ่นอื่นที่น่าสนใจ</div>
+          ${otherCams.map(c => `
+            <button class="cam-recommend-card" type="button" onclick="window.appAPI.closeDetailModal(); window.appAPI.openProductList();">
+              <img src="${c.img}" alt="${c.name}" />
+              <div class="cam-recommend-info">
+                <div class="cam-recommend-name">TrueX ${c.name}</div>
+                <div class="cam-recommend-desc">${c.desc}</div>
+              </div>
+              <span class="cam-recommend-price">${c.price}</span>
+            </button>
+          `).join('')}
+        </div>` : ''}
       </div>
     `;
     if (!modal.classList.contains('open')) deviceDetailTrigger = document.activeElement;
