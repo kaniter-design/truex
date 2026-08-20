@@ -647,15 +647,19 @@
           }
           if (d.category === 'sensors') {
             const sensorArtwork = d.id === 'bedroomWindow' ? 'assets/products/door-sensor2.png' : 'assets/products/door-sensor1.png';
+            const isSafe = !d.open;
             return `
-              <div class="device-card ${d.open ? 'is-alert' : ''}">
-                <img src="${sensorArtwork}" class="dev-card-artwork" alt="${d.name}" />
+              <div class="device-card ${d.open ? 'is-alert' : 'is-active'}">
+                <img src="${sensorArtwork}" class="dev-card-artwork" alt="${d.name}" style="${d.open ? 'opacity: 1; filter: drop-shadow(0 0 10px rgba(220,38,38,0.3));' : 'opacity: 0.95;'}" />
                 <div class="dev-card-top">
-                  <span style="font-size: var(--text-sm); font-weight: 700; color: ${d.open ? 'var(--status-alert)' : 'var(--status-safe)'};">${d.open ? 'เปิดอยู่' : 'ปิดสนิท'}</span>
+                  <span class="sensor-status-badge ${isSafe ? 'safe' : 'alert'}">
+                    <i class="ph-bold ${isSafe ? 'ph-check-circle' : 'ph-warning-circle'}"></i>
+                    ${d.open ? 'เปิดแง้มอยู่' : 'ปิดสนิทปลอดภัย'}
+                  </span>
                 </div>
                 <div class="dev-card-info">
                   <div class="dev-info-name">${d.name}</div>
-                  <div class="dev-info-sub">${d.room} • แบต ${d.battery}%</div>
+                  <div class="dev-info-sub" style="color: ${d.open ? 'var(--status-alert)' : 'var(--app-text-muted)'}; font-weight: ${d.open ? '700' : '500'};">${d.open ? '⚠️ มีการเปิดทิ้งไว้' : `${d.room} • แบต ${d.battery}%`}</div>
                 </div>
               </div>`;
           }
