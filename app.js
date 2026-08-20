@@ -1605,10 +1605,10 @@
             <div class="security-event-row ${event.severity}">
               <div class="security-event-icon"><i class="ph-bold ${event.icon}"></i></div>
               <div class="security-event-copy"><strong>${event.title}</strong><span>${event.detail}</span></div>
-              <button type="button" class="security-event-action" onclick="window.appAPI.acknowledgeSecurityEvent('${event.key}')">รับทราบ</button>
+              <button type="button" class="security-event-action" onclick="window.appAPI.acknowledgeSecurityEvent('${event.key}')">ฉันตรวจสอบแล้ว</button>
             </div>`).join('')}
         </div>
-        ${events.length > 1 ? '<button type="button" class="security-ack-all" onclick="window.appAPI.acknowledgeAllSecurityEvents()">รับทราบทั้งหมด</button>' : ''}
+        ${events.length > 1 ? '<button type="button" class="security-ack-all" onclick="window.appAPI.acknowledgeAllSecurityEvents()">ฉันตรวจสอบทั้งหมดแล้ว</button>' : ''}
       </div>` : '<div class="device-empty-state"><i class="ph-bold ph-shield-check"></i><strong>บ้านปลอดภัย</strong><span>ไม่มีเหตุการณ์ที่ต้องจัดการ</span></div>';
     modal.classList.add('open');
   }
