@@ -412,6 +412,7 @@
     state.connectedDeviceIds = [...preset.connectedIds];
     state.homeWidgets.visible = [...preset.widgets];
     state.simulationPreset = presetId;
+    closeServiceDetail();
     renderAll();
     if (presetId === 'onboarding') {
       openFullscreenOnboarding();
