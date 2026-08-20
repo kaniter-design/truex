@@ -365,6 +365,7 @@
 
     if (setup) setup.hidden = state.hasConnectedDevices || isOnboarding;
     if (onboardingGuide) onboardingGuide.hidden = !isOnboarding || state.hasConnectedDevices;
+    document.querySelector('.why-truex-section')?.toggleAttribute('hidden', state.hasConnectedDevices);
 
     const hasCamera = hasCapability('camera');
     const hasFavorite = hasCapability('light') || hasCapability('climate');
