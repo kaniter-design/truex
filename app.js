@@ -1534,6 +1534,7 @@
   }
 
   function switchTab(tabId) {
+    closeFullscreenOnboarding();
     state.activeTab = tabId;
     document.querySelectorAll('.tab-nav-btn').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
@@ -1839,7 +1840,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     initEventListeners();
     setTheme('light');
-    applySimulationPreset('onboarding');
+    applySimulationPreset('initial');
     switchTab(state.activeTab);
   });
 })();
