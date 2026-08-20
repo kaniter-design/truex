@@ -199,20 +199,6 @@
   // --- 2a. SCROLL LOCK HELPER ---
   function lockScroll() { document.querySelector('.app-scroll-body')?.classList.add('scroll-locked'); }
   function unlockScroll() { document.querySelector('.app-scroll-body')?.classList.remove('scroll-locked'); }
-  // Auto-lock scroll when any modal backdrop opens
-  function setupScrollLock() {
-    const observer = new MutationObserver(() => {
-      const anyOpen = document.querySelectorAll('.modal-backdrop.open, .modal-backdrop[open]').length > 0
-        || document.querySelectorAll('.fullscreen-onboarding:not([hidden])').length > 0
-        || document.querySelectorAll('.camera-wall-screen:not([hidden])').length > 0
-        || document.querySelectorAll('.cam-control-screen:not([hidden])').length > 0
-        || document.querySelectorAll('.service-detail-screen:not([hidden])').length > 0
-        || document.querySelectorAll('.product-list-screen:not([hidden])').length > 0;
-      if (anyOpen) lockScroll(); else unlockScroll();
-    });
-    const viewport = document.querySelector('.mobile-viewport');
-    if (viewport) observer.observe(viewport, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
-  }
 
   // --- 2b. TOAST / SNACKBAR SYSTEM ---
   let toastTimer = null;
@@ -1164,12 +1150,14 @@
     notiTrigger = document.activeElement;
     renderNotifications();
     modal.classList.add('open');
+    lockScroll();
     document.getElementById('btnNotifications')?.setAttribute('aria-expanded', 'true');
     document.getElementById('closeNotiBtn')?.focus();
   }
 
   function closeNotifications() {
     document.getElementById('notificationsModal')?.classList.remove('open');
+    unlockScroll();
     document.getElementById('btnNotifications')?.setAttribute('aria-expanded', 'false');
     notiTrigger?.focus();
     notiTrigger = null;
@@ -1797,11 +1785,13 @@
     document.getElementById('addDeviceRoom').value = 'ห้องรับแขก';
     selectPairingMethod('scan');
     modal.classList.add('open');
+    lockScroll();
     document.querySelector('.pairing-method[data-pairing="scan"]')?.focus();
   }
 
   function closeAddDevice() {
     document.getElementById('addDeviceModal')?.classList.remove('open');
+    unlockScroll();
     addDeviceTrigger?.focus();
     addDeviceTrigger = null;
   }
@@ -3108,6 +3098,5 @@
     switchTab(state.activeTab);
     updateCamOsdClock();
     setInterval(() => { updateCamOsdClock(); updateCamCtrlClock(); }, 1000);
-    setupScrollLock();
   });
 })();
