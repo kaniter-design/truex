@@ -776,9 +776,13 @@ header.shell-header::after {
   z-index: 10;
 }
 .fso-brand-tag {
-  font-size: var(--text-lg);
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+}
+.fso-brand-logo {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
 }
 .fso-skip-btn {
   display: flex;
