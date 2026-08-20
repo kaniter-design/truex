@@ -2102,7 +2102,17 @@
     document.getElementById('camCtrlTitle').textContent = cam.name;
     document.getElementById('camCtrlModel').textContent = cam.model;
     const feedImg = document.getElementById('camCtrlFeedImg');
-    if (feedImg) feedImg.src = cam.url;
+    if (feedImg) { feedImg.src = cam.url; feedImg.style.transform = ''; }
+    const statusEl = document.getElementById('camCtrlStatus');
+    if (statusEl) {
+      const cs = cam.connectionStatus || 'online';
+      statusEl.className = `cam-ctrl-status ${cs}`;
+      statusEl.innerHTML = cs === 'online' ? '<span class="cam-pulse-dot"></span><span>LIVE</span>'
+        : cs === 'offline' ? '<i class="ph-bold ph-wifi-slash"></i><span>ออฟไลน์</span>'
+        : '<i class="ph-bold ph-warning-circle"></i><span>ขัดข้อง</span>';
+    }
+    const feedBadge = document.querySelector('.cam-ctrl-feed-badge');
+    if (feedBadge) feedBadge.style.display = (cam.connectionStatus === 'online' || !cam.connectionStatus) ? '' : 'none';
     camCtrlZoom = 1.0;
     document.getElementById('ptzZoomLabel').textContent = '1.0x';
     camCtrlRecording = false;
@@ -2630,34 +2640,59 @@
         clearInterval(camCtrlRecTimer); camCtrlRecTimer = null;
       }
     });
-    document.getElementById('camCtrlSnapshotBtn')?.addEventListener('click', () => showToast('บันทึกภาพหน้าจอแล้ว', 'success'));
-    document.getElementById('camCtrlPttBtn')?.addEventListener('click', function() {
-      this.classList.toggle('speaking');
-      showToast(this.classList.contains('speaking') ? 'กำลังสนทนา...' : 'หยุดสนทนา', 'info');
+    document.getElementById('camCtrlSnapshotBtn')?.addEventListener('click', function() {
+      const feed = document.querySelector('.cam-ctrl-feed');
+      if (feed) {
+        const flash = document.createElement('div');
+        flash.className = 'cam-ctrl-snap-flash';
+        feed.appendChild(flash);
+        setTimeout(() => flash.remove(), 400);
+      }
+      showToast('บันทึกภาพหน้าจอแล้ว', 'success');
     });
+    const pttBtn = document.getElementById('camCtrlPttBtn');
+    if (pttBtn) {
+      const pttStart = () => { pttBtn.classList.add('speaking'); };
+      const pttStop = () => { pttBtn.classList.remove('speaking'); };
+      pttBtn.addEventListener('mousedown', pttStart);
+      pttBtn.addEventListener('mouseup', pttStop);
+      pttBtn.addEventListener('mouseleave', pttStop);
+      pttBtn.addEventListener('touchstart', pttStart, { passive: true });
+      pttBtn.addEventListener('touchend', pttStop);
+    }
     ['camCtrlNightBtn', 'camCtrlMotionBtn', 'camCtrlTrackBtn', 'camCtrlQualityBtn'].forEach(id => {
       document.getElementById(id)?.addEventListener('click', function() {
         const pressed = this.getAttribute('aria-pressed') === 'true';
         this.setAttribute('aria-pressed', String(!pressed));
       });
     });
+    function applyFeedZoom() {
+      const feedImg = document.getElementById('camCtrlFeedImg');
+      if (feedImg) {
+        feedImg.style.transition = 'transform 200ms var(--ease-out)';
+        feedImg.style.transform = `scale(${camCtrlZoom})`;
+      }
+    }
     document.getElementById('ptzZoomIn')?.addEventListener('click', () => {
       camCtrlZoom = Math.min(camCtrlZoom + 0.5, 4.0);
       document.getElementById('ptzZoomLabel').textContent = `${camCtrlZoom.toFixed(1)}x`;
+      applyFeedZoom();
     });
     document.getElementById('ptzZoomOut')?.addEventListener('click', () => {
       camCtrlZoom = Math.max(camCtrlZoom - 0.5, 1.0);
       document.getElementById('ptzZoomLabel').textContent = `${camCtrlZoom.toFixed(1)}x`;
+      applyFeedZoom();
     });
     document.querySelectorAll('.ptz-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const feedImg = document.getElementById('camCtrlFeedImg');
         if (!feedImg) return;
         const dir = [...btn.classList].find(c => c.startsWith('ptz-'))?.replace('ptz-', '');
-        const offsets = { up: '0 -8px', down: '0 8px', left: '-8px 0', right: '8px 0' };
-        feedImg.style.transition = 'transform 150ms ease-out';
-        feedImg.style.transform = `translate(${offsets[dir] || '0 0'})`;
-        setTimeout(() => { feedImg.style.transform = ''; }, 200);
+        const distance = 12 * camCtrlZoom;
+        const offsets = { up: `0 -${distance}px`, down: `0 ${distance}px`, left: `-${distance}px 0`, right: `${distance}px 0` };
+        feedImg.style.transition = 'transform 120ms ease-out';
+        feedImg.style.transform = `scale(${camCtrlZoom}) translate(${offsets[dir] || '0 0'})`;
+        setTimeout(() => { feedImg.style.transform = `scale(${camCtrlZoom})`; }, 150);
       });
     });
     document.getElementById('camCtrlFullscreenBtn')?.addEventListener('click', () => {

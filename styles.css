@@ -4383,6 +4383,7 @@ header.shell-header::after {
   display: flex; flex-direction: column;
   color: #f1f5f9;
 }
+.cam-control-screen[hidden] { display: none !important; }
 .cam-ctrl-header {
   display: flex; align-items: center; gap: 10px;
   padding: 12px 16px;
@@ -4415,7 +4416,7 @@ header.shell-header::after {
   position: relative; width: 100%; aspect-ratio: 16/9;
   background: #000; overflow: hidden; flex-shrink: 0;
 }
-.cam-ctrl-feed-img { width: 100%; height: 100%; object-fit: cover; }
+.cam-ctrl-feed-img { width: 100%; height: 100%; object-fit: cover; transform-origin: center; }
 .cam-ctrl-feed-overlay {
   position: absolute; inset: 0;
   display: flex; flex-direction: column; justify-content: space-between;
@@ -4546,6 +4547,22 @@ header.shell-header::after {
 .cam-ctrl-ptt:active, .cam-ctrl-ptt.speaking {
   background: rgba(124,58,237,0.2);
   color: var(--brand-400, #a78bfa);
+}
+.cam-ctrl-ptt.speaking {
+  animation: pttGlow 1.2s ease-in-out infinite;
+}
+@keyframes pttGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124,58,237,0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(124,58,237,0); }
+}
+.cam-ctrl-status.offline, .cam-ctrl-status.error { color: #ef4444; background: rgba(239,68,68,0.12); }
+.cam-ctrl-snap-flash {
+  position: absolute; inset: 0; background: #fff; z-index: 10;
+  animation: snapFlash 350ms ease-out forwards;
+}
+@keyframes snapFlash {
+  0% { opacity: 0.8; }
+  100% { opacity: 0; }
 }
 
 /* Camera service compatibility badges */
