@@ -1882,8 +1882,14 @@
     closeCameraWall();
     state.activeTab = tabId;
     document.querySelectorAll('.tab-nav-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
-      btn.setAttribute('aria-current', btn.getAttribute('data-tab') === tabId ? 'page' : 'false');
+      const isActive = btn.getAttribute('data-tab') === tabId;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+      const icon = btn.querySelector('i');
+      if (icon) {
+        icon.classList.toggle('ph-fill', isActive);
+        icon.classList.toggle('ph', !isActive);
+      }
     });
 
     document.querySelectorAll('.tab-pane').forEach(pane => {
