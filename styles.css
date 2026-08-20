@@ -436,7 +436,7 @@ header.shell-header::after {
   --app-bg: #ffffff;
   --app-surface: #f8fafc;
   --app-surface-hover: #f1f5f9;
-  --app-surface-active: #0f172a;
+  --app-surface-active: #f8fafc;
   --app-border: #e2e8f0;
   --app-text-primary: #0f172a;
   --app-text-secondary: #334155;
@@ -452,7 +452,7 @@ header.shell-header::after {
   --app-bg: #1e293b;
   --app-surface: #334155;
   --app-surface-hover: #475569;
-  --app-surface-active: #0b0f19;
+  --app-surface-active: #334155;
   --app-border: #475569;
   --app-text-primary: #ffffff;
   --app-text-secondary: #e2e8f0;
@@ -1332,20 +1332,7 @@ header.shell-header::after {
 .device-card.is-active {
   background: var(--app-surface-active);
   border: none;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
-}
-.device-card.is-active .dev-card-info {
-  background: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-}
-.device-card.is-active .dev-info-name {
-  color: #ffffff;
-}
-.device-card.is-active .dev-info-sub {
-  color: #94a3b8;
+  box-shadow: none;
 }
 .device-card.is-alert {
   background: var(--status-alert-bg);

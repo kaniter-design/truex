@@ -671,7 +671,10 @@
               <div class="device-card is-active" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openCamDetail()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCamDetail(); }">
                 <img src="${camArtwork}" class="dev-card-artwork" alt="${d.name}" />
                 <div class="dev-card-top">
-                  <span style="font-size: var(--text-sm); font-weight: 700; color: var(--status-safe);">ออนไลน์</span>
+                  <span class="sensor-status-badge safe">
+                    <i class="ph-bold ph-video-camera"></i>
+                    ออนไลน์
+                  </span>
                 </div>
                 <div class="dev-card-info">
                   <div class="dev-info-name">${d.name}</div>
