@@ -396,6 +396,15 @@
              </a>
            </div>`;
     }
+    // Disable AI chat when no devices connected
+    const aiInput = document.getElementById('aiPromptInput');
+    const aiSend = document.getElementById('aiSendBtn');
+    const aiPresets = document.getElementById('aiPresetChips');
+    const aiResponses = document.getElementById('aiChatResponses');
+    if (aiInput) { aiInput.disabled = !state.hasConnectedDevices; aiInput.placeholder = state.hasConnectedDevices ? 'พิมพ์สั่งงาน เช่น ปิดไฟทั้งหมด หรือ เปิดแอร์...' : 'เชื่อมต่ออุปกรณ์ก่อนจึงใช้งานได้'; }
+    if (aiSend) aiSend.disabled = !state.hasConnectedDevices;
+    if (aiPresets) aiPresets.hidden = !state.hasConnectedDevices;
+    if (aiResponses) aiResponses.hidden = !state.hasConnectedDevices;
   }
 
   function renderAll() {
