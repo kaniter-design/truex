@@ -479,7 +479,7 @@
                     </div>
                     <div class="cam-actions">
                       <button class="cam-footer-btn cam-mic-btn" aria-label="กดค้างเพื่อสนทนา" onmousedown="this.classList.add('is-speaking')" onmouseup="this.classList.remove('is-speaking')" ontouchstart="this.classList.add('is-speaking')" ontouchend="this.classList.remove('is-speaking')"><i class="ph-bold ph-microphone"></i></button>
-                      <button class="cam-footer-btn cam-expand-btn" onclick="window.appAPI.openCameraWall()" aria-label="เปิดกล้องทั้งหมด"><i class="ph-bold ph-corners-out"></i></button>
+                      <button class="cam-footer-btn cam-expand-btn" onclick="window.appAPI.openCameraControl()" aria-label="ควบคุมกล้อง"><i class="ph-bold ph-corners-out"></i></button>
                     </div>
                   </div>
 	                  <!-- Camera Quick Switcher -->
@@ -1026,6 +1026,94 @@
             <div class="camera-wall-scroll">
               <main class="cam-wall-grid" id="cameraWallGrid"></main>
             </div>
+          </section>
+
+          <!-- Camera Control Screen -->
+          <section class="cam-control-screen" id="cameraControlScreen" aria-label="ควบคุมกล้อง" hidden>
+            <header class="cam-ctrl-header">
+              <button type="button" class="cam-ctrl-back" id="closeCameraControlBtn" aria-label="กลับ">
+                <i class="ph-bold ph-arrow-left"></i>
+              </button>
+              <div class="cam-ctrl-heading">
+                <h2 id="camCtrlTitle">กล้องหน้าบ้าน</h2>
+                <span id="camCtrlModel" class="cam-ctrl-model">Cube QHD 4MP</span>
+              </div>
+              <div class="cam-ctrl-status" id="camCtrlStatus">
+                <span class="cam-pulse-dot"></span>
+                <span>LIVE</span>
+              </div>
+            </header>
+
+            <main class="cam-ctrl-body">
+              <!-- Camera Feed -->
+              <div class="cam-ctrl-feed">
+                <img id="camCtrlFeedImg" class="cam-ctrl-feed-img" alt="ภาพจากกล้อง" />
+                <div class="cam-ctrl-feed-overlay">
+                  <div class="cam-ctrl-feed-top">
+                    <span class="cam-ctrl-feed-badge"><span class="cam-pulse-dot"></span> สด</span>
+                    <span class="cam-ctrl-feed-time" id="camCtrlFeedTime"></span>
+                  </div>
+                  <div class="cam-ctrl-feed-bottom">
+                    <span class="cam-ctrl-feed-res">2560×1440 • 25 FPS</span>
+                  </div>
+                </div>
+                <!-- Recording indicator -->
+                <div class="cam-ctrl-rec-indicator" id="camCtrlRecIndicator" hidden>
+                  <span class="rec-dot"></span><span>REC</span>
+                </div>
+              </div>
+
+              <!-- PTZ Control Pad -->
+              <div class="cam-ctrl-ptz">
+                <div class="ptz-pad">
+                  <button class="ptz-btn ptz-up" aria-label="เลื่อนขึ้น"><i class="ph-bold ph-caret-up"></i></button>
+                  <button class="ptz-btn ptz-left" aria-label="เลื่อนซ้าย"><i class="ph-bold ph-caret-left"></i></button>
+                  <div class="ptz-center"><i class="ph-bold ph-crosshair"></i></div>
+                  <button class="ptz-btn ptz-right" aria-label="เลื่อนขวา"><i class="ph-bold ph-caret-right"></i></button>
+                  <button class="ptz-btn ptz-down" aria-label="เลื่อนลง"><i class="ph-bold ph-caret-down"></i></button>
+                </div>
+                <div class="ptz-zoom">
+                  <button class="ptz-zoom-btn" id="ptzZoomOut" aria-label="ซูมออก"><i class="ph-bold ph-minus"></i></button>
+                  <span class="ptz-zoom-label" id="ptzZoomLabel">1.0x</span>
+                  <button class="ptz-zoom-btn" id="ptzZoomIn" aria-label="ซูมเข้า"><i class="ph-bold ph-plus"></i></button>
+                </div>
+              </div>
+
+              <!-- Quick Toggles -->
+              <div class="cam-ctrl-toggles">
+                <button class="cam-ctrl-toggle" id="camCtrlNightBtn" aria-pressed="false">
+                  <i class="ph-bold ph-moon"></i><span>กลางคืน</span>
+                </button>
+                <button class="cam-ctrl-toggle" id="camCtrlMotionBtn" aria-pressed="true">
+                  <i class="ph-bold ph-radar"></i><span>Motion</span>
+                </button>
+                <button class="cam-ctrl-toggle" id="camCtrlTrackBtn" aria-pressed="false">
+                  <i class="ph-bold ph-target"></i><span>AI Track</span>
+                </button>
+                <button class="cam-ctrl-toggle" id="camCtrlQualityBtn" aria-pressed="false">
+                  <i class="ph-bold ph-hd"></i><span>QHD</span>
+                </button>
+              </div>
+            </main>
+
+            <!-- Bottom Action Bar -->
+            <footer class="cam-ctrl-footer">
+              <button class="cam-ctrl-action" id="camCtrlSnapshotBtn" aria-label="บันทึกภาพ">
+                <i class="ph-bold ph-camera"></i><span>ภาพ</span>
+              </button>
+              <button class="cam-ctrl-action cam-ctrl-record" id="camCtrlRecordBtn" aria-label="เริ่มบันทึก">
+                <i class="ph-bold ph-fill circle" id="camCtrlRecordIcon"></i><span id="camCtrlRecordLabel">บันทึก</span>
+              </button>
+              <button class="cam-ctrl-action cam-ctrl-ptt" id="camCtrlPttBtn" aria-label="กดค้างเพื่อสนทนา">
+                <i class="ph-bold ph-microphone"></i><span>สนทนา</span>
+              </button>
+              <button class="cam-ctrl-action" id="camCtrlSpeakerBtn" aria-label="ลำโพง">
+                <i class="ph-bold ph-speaker-simple-high"></i><span>เสียง</span>
+              </button>
+              <button class="cam-ctrl-action" id="camCtrlFullscreenBtn" aria-label="เต็มจอ">
+                <i class="ph-bold ph-corners-out"></i><span>ขยาย</span>
+              </button>
+            </footer>
           </section>
 
           <!-- Digital Service Dedicated Screen -->

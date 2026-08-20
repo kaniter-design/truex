@@ -621,7 +621,7 @@
             <div class="cam-osd-right"></div>
           </div>
         </button>
-        <div class="cam-footer"><div><div class="cam-info-title" id="appCamTitle"></div><div class="cam-info-sub" id="appCamSub"></div></div><div class="cam-actions"><button class="cam-footer-btn cam-mic-btn" aria-label="กดค้างเพื่อสนทนา" onmousedown="this.classList.add('is-speaking')" onmouseup="this.classList.remove('is-speaking')" ontouchstart="this.classList.add('is-speaking')" ontouchend="this.classList.remove('is-speaking')"><i class="ph-bold ph-microphone"></i></button><button class="cam-footer-btn cam-expand-btn" onclick="window.appAPI.openCameraWall()" aria-label="เปิดกล้องทั้งหมด"><i class="ph-bold ph-corners-out"></i></button></div></div>
+        <div class="cam-footer"><div><div class="cam-info-title" id="appCamTitle"></div><div class="cam-info-sub" id="appCamSub"></div></div><div class="cam-actions"><button class="cam-footer-btn cam-mic-btn" aria-label="กดค้างเพื่อสนทนา" onmousedown="this.classList.add('is-speaking')" onmouseup="this.classList.remove('is-speaking')" ontouchstart="this.classList.add('is-speaking')" ontouchend="this.classList.remove('is-speaking')"><i class="ph-bold ph-microphone"></i></button><button class="cam-footer-btn cam-expand-btn" onclick="window.appAPI.openCameraControl()" aria-label="ควบคุมกล้อง"><i class="ph-bold ph-corners-out"></i></button></div></div>
         <div class="cam-switcher-row" id="appCamSwitcher"></div>`;
     }
     const activeCam = connectedCameras.find(c => c.id === state.cameras.activeId) || connectedCameras[0];
@@ -819,7 +819,7 @@
             const camBadgeClass = camConn === 'online' ? 'safe' : camConn === 'offline' ? 'alert' : 'alert';
             const camBadgeIcon = camConn === 'online' ? 'ph-video-camera' : camConn === 'offline' ? 'ph-video-camera-slash' : 'ph-warning-circle';
             return `
-              <div class="device-card ${camConn === 'online' ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openCamDetail()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCamDetail(); }">
+              <div class="device-card ${camConn === 'online' ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดกล้อง${d.name}" onclick="window.appAPI.openCameraControl()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl(); }">
                 <img src="${camArtwork}" class="dev-card-artwork" alt="${d.name}" />
                 <div class="dev-card-top">
                   <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button><div class="dev-card-dropdown"></div></div>
@@ -882,7 +882,7 @@
     ];
     // Universal
     const universal = [
-      { icon: 'ph-arrow-right', label: 'ดูรายละเอียด', action: () => { if (device.type === 'light') openLightDetail(device.id); else if (device.type === 'remote' || device.type === 'speaker') openAcDetail(device.id); else if (device.category === 'cameras') openCamDetail(); } },
+      { icon: 'ph-arrow-right', label: 'ดูรายละเอียด', action: () => { if (device.type === 'light') openLightDetail(device.id); else if (device.type === 'remote' || device.type === 'speaker') openAcDetail(device.id); else if (device.category === 'cameras') openCameraControl(); } },
       { icon: 'ph-pencil-simple', label: 'ตั้งชื่อใหม่', action: () => showToast('แก้ไขชื่ออุปกรณ์', 'info') },
       { icon: 'ph-arrows-left-right', label: 'ย้ายห้อง', action: () => showToast('ย้ายห้องสำเร็จ', 'info') },
       { icon: 'ph-share-network', label: 'แชร์กับครอบครัว', action: () => showToast('ส่งคำเชิญแล้ว', 'success') },
@@ -894,7 +894,7 @@
       specific.push({ icon: 'ph-star', label: 'เพิ่มเป็นโปรด', action: () => showToast('เพิ่มในรายการโปรดแล้ว', 'success') });
     }
     if (device.category === 'cameras' || device.capabilities?.includes('camera')) {
-      specific.push({ icon: 'ph-shield-check', label: 'ตั้งค่า AI Services', action: () => openCamDetail() });
+      specific.push({ icon: 'ph-shield-check', label: 'ตั้งค่า AI Services', action: () => openCameraControl() });
       specific.push({ icon: 'ph-camera', label: 'บันทึกภาพหน้าจอ', action: () => showToast('บันทึกภาพแล้ว', 'success') });
       specific.push({ icon: 'ph-bell', label: 'ตั้งการแจ้งเตือน', action: () => showToast('การแจ้งเตือนอัปเดตแล้ว', 'success') });
     }
@@ -2063,7 +2063,7 @@
       const open = () => {
         state.cameras.activeId = tile.dataset.cameraId;
         closeCameraWall();
-        openCamDetail();
+        openCameraControl();
       };
       tile.addEventListener('click', open);
       tile.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } });
@@ -2086,6 +2086,59 @@
     cameraWallTrigger?.focus();
     cameraWallTrigger = null;
   }
+
+  // --- CAMERA CONTROL SCREEN ---
+  let camCtrlTrigger = null;
+  let camCtrlRecording = false;
+  let camCtrlZoom = 1.0;
+  let camCtrlRecTimer = null;
+
+  function openCameraControl() {
+    const screen = document.getElementById('cameraControlScreen');
+    if (!screen) return;
+    camCtrlTrigger = document.activeElement;
+    const cam = state.cameras.list.find(c => c.id === state.cameras.activeId) || state.cameras.list[0];
+    if (!cam) return;
+    document.getElementById('camCtrlTitle').textContent = cam.name;
+    document.getElementById('camCtrlModel').textContent = cam.model;
+    const feedImg = document.getElementById('camCtrlFeedImg');
+    if (feedImg) feedImg.src = cam.url;
+    camCtrlZoom = 1.0;
+    document.getElementById('ptzZoomLabel').textContent = '1.0x';
+    camCtrlRecording = false;
+    updateRecUI();
+    screen.hidden = false;
+    updateCamCtrlClock();
+  }
+
+  function closeCameraControl() {
+    const screen = document.getElementById('cameraControlScreen');
+    if (screen) screen.hidden = true;
+    if (camCtrlRecording) { camCtrlRecording = false; clearInterval(camCtrlRecTimer); camCtrlRecTimer = null; updateRecUI(); }
+    camCtrlTrigger?.focus();
+    camCtrlTrigger = null;
+  }
+
+  function updateRecUI() {
+    const indicator = document.getElementById('camCtrlRecIndicator');
+    const btn = document.getElementById('camCtrlRecordBtn');
+    const icon = document.getElementById('camCtrlRecordIcon');
+    const label = document.getElementById('camCtrlRecordLabel');
+    if (indicator) indicator.hidden = !camCtrlRecording;
+    if (btn) btn.classList.toggle('recording', camCtrlRecording);
+    if (icon) icon.className = camCtrlRecording ? 'ph-bold ph-fill ph-stop-circle' : 'ph-bold ph-fill ph-circle';
+    if (label) label.textContent = camCtrlRecording ? 'หยุด' : 'บันทึก';
+  }
+
+  function updateCamCtrlClock() {
+    const el = document.getElementById('camCtrlFeedTime');
+    if (!el || document.getElementById('cameraControlScreen')?.hidden) return;
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    el.textContent = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  }
+
+  const trapCameraControlFocus = createFocusTrap('cameraControlScreen', closeCameraControl, { selector: 'button, [tabindex]:not([tabindex="-1"])' });
 
   // --- HOME SELECTOR ---
   let homeSelectorTrigger = null;
@@ -2563,6 +2616,59 @@
     });
     document.addEventListener('keydown', trapCameraWallFocus);
 
+    // Camera Control Screen
+    document.getElementById('closeCameraControlBtn')?.addEventListener('click', closeCameraControl);
+    document.addEventListener('keydown', trapCameraControlFocus);
+    document.getElementById('camCtrlRecordBtn')?.addEventListener('click', () => {
+      camCtrlRecording = !camCtrlRecording;
+      updateRecUI();
+      if (camCtrlRecording) {
+        showToast('เริ่มบันทึกวิดีโอ', 'info');
+        camCtrlRecTimer = setInterval(updateCamCtrlClock, 1000);
+      } else {
+        showToast('หยุดบันทึกแล้ว', 'success');
+        clearInterval(camCtrlRecTimer); camCtrlRecTimer = null;
+      }
+    });
+    document.getElementById('camCtrlSnapshotBtn')?.addEventListener('click', () => showToast('บันทึกภาพหน้าจอแล้ว', 'success'));
+    document.getElementById('camCtrlPttBtn')?.addEventListener('click', function() {
+      this.classList.toggle('speaking');
+      showToast(this.classList.contains('speaking') ? 'กำลังสนทนา...' : 'หยุดสนทนา', 'info');
+    });
+    ['camCtrlNightBtn', 'camCtrlMotionBtn', 'camCtrlTrackBtn', 'camCtrlQualityBtn'].forEach(id => {
+      document.getElementById(id)?.addEventListener('click', function() {
+        const pressed = this.getAttribute('aria-pressed') === 'true';
+        this.setAttribute('aria-pressed', String(!pressed));
+      });
+    });
+    document.getElementById('ptzZoomIn')?.addEventListener('click', () => {
+      camCtrlZoom = Math.min(camCtrlZoom + 0.5, 4.0);
+      document.getElementById('ptzZoomLabel').textContent = `${camCtrlZoom.toFixed(1)}x`;
+    });
+    document.getElementById('ptzZoomOut')?.addEventListener('click', () => {
+      camCtrlZoom = Math.max(camCtrlZoom - 0.5, 1.0);
+      document.getElementById('ptzZoomLabel').textContent = `${camCtrlZoom.toFixed(1)}x`;
+    });
+    document.querySelectorAll('.ptz-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const feedImg = document.getElementById('camCtrlFeedImg');
+        if (!feedImg) return;
+        const dir = [...btn.classList].find(c => c.startsWith('ptz-'))?.replace('ptz-', '');
+        const offsets = { up: '0 -8px', down: '0 8px', left: '-8px 0', right: '8px 0' };
+        feedImg.style.transition = 'transform 150ms ease-out';
+        feedImg.style.transform = `translate(${offsets[dir] || '0 0'})`;
+        setTimeout(() => { feedImg.style.transform = ''; }, 200);
+      });
+    });
+    document.getElementById('camCtrlFullscreenBtn')?.addEventListener('click', () => {
+      closeCameraControl();
+      openCameraWall();
+    });
+    document.getElementById('camCtrlSpeakerBtn')?.addEventListener('click', function() {
+      const pressed = this.getAttribute('aria-pressed') === 'true';
+      this.setAttribute('aria-pressed', String(!pressed));
+    });
+
     // Sensors
     document.getElementById('ctrlDoorBtn')?.addEventListener('click', () => toggleSensor('frontDoor'));
     document.getElementById('ctrlWindowBtn')?.addEventListener('click', () => toggleSensor('bedroomWindow'));
@@ -2806,6 +2912,8 @@
     closeDetailModal,
     openCameraWall,
     closeCameraWall,
+    openCameraControl,
+    closeCameraControl,
     cycleCameraConnectionStatus,
     openServiceDetail,
     closeServiceDetail,
@@ -2849,6 +2957,6 @@
     applySimulationPreset('full');
     switchTab(state.activeTab);
     updateCamOsdClock();
-    setInterval(updateCamOsdClock, 1000);
+    setInterval(() => { updateCamOsdClock(); updateCamCtrlClock(); }, 1000);
   });
 })();
