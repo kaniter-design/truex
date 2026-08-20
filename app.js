@@ -1008,6 +1008,165 @@
     applySimulationPreset('initial');
   }
 
+  // --- DIGITAL SERVICES LANDING SYSTEM ---
+  let serviceDetailTrigger = null;
+
+  const digitalServicesData = {
+    'ai-security': {
+      id: 'ai-security',
+      title: 'AI Security Care',
+      tag: 'ความปลอดภัย 24 ชม.',
+      badge: 'แนะนำ',
+      price: 'เริ่มต้น 99.- / เดือน',
+      bannerImg: 'assets/header_ai_security.jpg',
+      desc: 'ระบบผู้ช่วยดูแลความปลอดภัยในบ้านอัจฉริยะ ตรวจจับความเคลื่อนไหวและเสียงผิดปกติ แจ้งเตือนด่วนผ่านแอปและ LINE ตลอด 24 ชั่วโมง พร้อมระบบบันทึกภาพอัตโนมัติบนคลาวด์',
+      features: [
+        'AI Motion & Sound Detection ตรวจจับคน สัตว์เลี้ยง และเสียงดังผิดปกติ',
+        'Realtime Push & LINE Notification ส่งคลิปแจ้งเตือนทันที',
+        'Cloud Video History บันทึกย้อนหลัง 30 วัน ดูได้ทุกที่แม้เครื่องกล้องเสียหาย',
+        'Two-Way Audio Talkback สื่อสารสองทางผ่านกล้องด้วยเสียงคมชัด',
+        'คุ้มครองความเสียหายและประกันอุบัติเหตุในบ้านสูงสุด 50,000 บาท'
+      ],
+      isComingSoon: false
+    },
+    'ai-pet': {
+      id: 'ai-pet',
+      title: 'AI Pet Care',
+      tag: 'ดูแลสัตว์เลี้ยงตัวโปรด',
+      badge: 'ยอดนิยม',
+      price: 'เริ่มต้น 89.- / เดือน',
+      bannerImg: 'assets/header_ai_pet_care.jpg',
+      desc: 'ติดตามพฤติกรรมและดูแลสุขภาพสัตว์เลี้ยงที่คุณรักแบบเรียลไทม์ AI วิเคราะห์ช่วงเวลาทานอาหาร เล่น และนอนหลับ พร้อมเตือนทันทีเมื่อสัตว์เลี้ยงออกจากโซนปลอดภัย',
+      features: [
+        'Pet Activity Tracking วิเคราะห์กิจกรรมการเคลื่อนไหวและการนอนหลับ',
+        'Pet Safe Zone Alert แจ้งเตือนเมื่อสัตว์เลี้ยงเดินเข้าใกล้จุดอันตราย',
+        'Smart Feeding Reminder บันทึกและเตือนเวลาให้อาหารสัตว์เลี้ยง',
+        'Automatic Pet Highlight Clip ตัดต่อโมเมนต์น่ารักของสัตว์เลี้ยงอัตโนมัติในแต่ละวัน',
+        'สิทธิพิเศษส่วนลดคลินิกสัตว์เลี้ยงและ True Paws Club'
+      ],
+      isComingSoon: false
+    },
+    'ai-elderly': {
+      id: 'ai-elderly',
+      title: 'AI Elderly Care',
+      tag: 'สุขภาพและความปลอดภัยผู้สูงอายุ',
+      badge: 'เร็วๆ นี้',
+      price: 'เปิดตัวเร็วๆ นี้',
+      bannerImg: null,
+      desc: 'บริการดูแลความปลอดภัยสำหรับผู้สูงอายุและคนที่คุณห่วงใย ระบบตรวจจับการหกล้มอัตโนมัติด้วยเรดาร์และปุ่มกดฉุกเฉินเชื่อมต่อศูนย์ช่วยเหลือตลอด 24 ชั่วโมง',
+      features: [
+        'Fall Detection Radar ตรวจจับการหกล้มโดยไม่ต้องสวมใส่อุปกรณ์หรือติดกล้องส่วนตัว',
+        'SOS Emergency Button เชื่อมต่อแจ้งเตือนสายด่วนครอบครัวทันที',
+        'Daily Wellbeing Summary สรุปสุขภาวะและพฤติกรรมการใช้ชีวิตประจำวัน',
+        'Nurse Call Center ศูนย์พยาบาลให้คำปรึกษาตลอด 24 ชม.'
+      ],
+      isComingSoon: true
+    }
+  };
+
+  function openServiceDetail(serviceId) {
+    const modal = document.getElementById('serviceDetailModal');
+    const titleEl = document.getElementById('serviceDetailTitle');
+    const bodyEl = document.getElementById('serviceDetailBody');
+    const service = digitalServicesData[serviceId];
+    if (!modal || !service || !bodyEl) return;
+
+    serviceDetailTrigger = document.activeElement;
+    if (titleEl) titleEl.textContent = service.title;
+
+    if (service.isComingSoon) {
+      bodyEl.innerHTML = `
+        <div class="service-coming-soon-box">
+          <div class="service-coming-soon-icon">
+            <i class="ph-bold ph-hourglass-high"></i>
+          </div>
+          <div class="service-coming-soon-title">${service.title} (Coming Soon)</div>
+          <p class="service-coming-soon-desc">${service.desc}</p>
+        </div>
+        <div class="service-meta-block">
+          <ul class="service-features-list">
+            ${service.features.map(f => `
+              <li class="service-feature-item">
+                <i class="ph-bold ph-sparkle"></i>
+                <span>${f}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+        <button type="button" class="service-cta-btn" onclick="window.appAPI.closeServiceDetail()">
+          <span>รับทราบและรอเปิดตัว</span>
+        </button>
+      `;
+    } else {
+      bodyEl.innerHTML = `
+        <div class="service-header-banner">
+          <img src="${service.bannerImg}" class="service-header-img" alt="${service.title}" />
+        </div>
+        <div class="service-meta-block">
+          <div class="service-title-row">
+            <div class="service-main-title">${service.title}</div>
+            <div class="service-price-pill">${service.price}</div>
+          </div>
+          <p class="service-main-desc">${service.desc}</p>
+        </div>
+        <ul class="service-features-list">
+          ${service.features.map(f => `
+            <li class="service-feature-item">
+              <i class="ph-bold ph-check-circle"></i>
+              <span>${f}</span>
+            </li>
+          `).join('')}
+        </ul>
+        <button type="button" class="service-cta-btn" id="serviceSubscribeBtn">
+          <i class="ph-bold ph-sparkle"></i>
+          <span>สมัครรับบริการ (${service.price})</span>
+        </button>
+      `;
+
+      document.getElementById('serviceSubscribeBtn')?.addEventListener('click', () => {
+        closeServiceDetail();
+        if (state.simulationPreset === 'initial') {
+          openAuthGuard(`คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อสมัครบริการ ${service.title}`);
+        } else {
+          window.open('https://identity.trueid.net/', '_blank', 'noopener');
+        }
+      });
+    }
+
+    modal.classList.add('open');
+    document.getElementById('closeServiceDetailBtn')?.focus();
+  }
+
+  function closeServiceDetail(event) {
+    if (event && event.target !== event.currentTarget) return;
+    document.getElementById('serviceDetailModal')?.classList.remove('open');
+    serviceDetailTrigger?.focus();
+    serviceDetailTrigger = null;
+  }
+
+  function trapServiceDetailFocus(event) {
+    const modal = document.getElementById('serviceDetailModal');
+    if (!modal?.classList.contains('open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeServiceDetail();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button, [tabindex]:not([tabindex="-1"])')]
+      .filter((element) => !element.disabled && element.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   function renderGlobalMenu() {
     const content = document.getElementById('globalMenuContent');
     if (!content) return;
@@ -1789,7 +1948,16 @@
     });
 
     // Digital Services & TrueX Solutions in Add-ons
-    document.querySelectorAll('.addon-grouped-row, .addon-solution-card').forEach((card) => {
+    document.querySelectorAll('.addon-grouped-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        const serviceId = row.dataset.serviceId;
+        if (serviceId) {
+          openServiceDetail(serviceId);
+        }
+      });
+    });
+
+    document.querySelectorAll('.addon-solution-card').forEach((card) => {
       card.addEventListener('click', () => {
         if (state.simulationPreset === 'initial') {
           openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อสมัครแพ็กเกจและจัดการบริการเสริม');
@@ -1798,6 +1966,7 @@
         }
       });
     });
+    document.addEventListener('keydown', trapServiceDetailFocus);
   }
 
   // --- 8. GLOBAL EXPORT & INITIALIZATION ---
@@ -1813,6 +1982,8 @@
     openAcDetail,
     openCamDetail,
     closeDetailModal,
+    openServiceDetail,
+    closeServiceDetail,
     openGlobalMenu,
     closeGlobalMenu,
     openNotifications,

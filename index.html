@@ -610,58 +610,58 @@
                 </div>
               </section>
 
-              <!-- Section 2: Digital Services (AI Care Suite) -->
-              <section aria-labelledby="addonsDigitalTitle">
-                <div class="section-head">
-                  <div>
-                    <h3 class="section-title" id="addonsDigitalTitle">Digital Services</h3>
-                    <p class="section-helper">บริการ AI อัจฉริยะสำหรับทุกคนในบ้าน</p>
-                  </div>
-                </div>
-                <div class="addon-grouped-card">
-                  <div class="addon-grouped-row" role="button" tabindex="0">
-                    <div class="addon-service-icon ai-sec">
-                      <i class="ph-bold ph-shield-check"></i>
-                    </div>
-                    <div class="addon-service-content">
-                      <div class="addon-service-header">
-                        <span class="addon-service-name">AI Security Care</span>
-                        <span class="addon-mini-badge badge-brand">แนะนำ</span>
-                      </div>
-                      <p class="addon-service-sub">ตรวจจับความผิดปกติ แจ้งเตือน 24 ชม.</p>
-                    </div>
-                    <i class="ph-bold ph-caret-right addon-chevron"></i>
-                  </div>
+	              <!-- Section 2: Digital Services (AI Care Suite) -->
+	              <section aria-labelledby="addonsDigitalTitle">
+	                <div class="section-head">
+	                  <div>
+	                    <h3 class="section-title" id="addonsDigitalTitle">Digital Services</h3>
+	                    <p class="section-helper">บริการ AI อัจฉริยะสำหรับทุกคนในบ้าน</p>
+	                  </div>
+	                </div>
+	                <div class="addon-grouped-card">
+	                  <div class="addon-grouped-row" data-service-id="ai-security" role="button" tabindex="0" aria-label="ดูรายละเอียด AI Security Care">
+	                    <div class="addon-service-icon ai-sec">
+	                      <i class="ph-bold ph-shield-check"></i>
+	                    </div>
+	                    <div class="addon-service-content">
+	                      <div class="addon-service-header">
+	                        <span class="addon-service-name">AI Security Care</span>
+	                        <span class="addon-mini-badge badge-brand">แนะนำ</span>
+	                      </div>
+	                      <p class="addon-service-sub">ตรวจจับความผิดปกติ แจ้งเตือน 24 ชม.</p>
+	                    </div>
+	                    <i class="ph-bold ph-caret-right addon-chevron"></i>
+	                  </div>
 
-                  <div class="addon-grouped-row" role="button" tabindex="0">
-                    <div class="addon-service-icon ai-pet">
-                      <i class="ph-bold ph-paw-print"></i>
-                    </div>
-                    <div class="addon-service-content">
-                      <div class="addon-service-header">
-                        <span class="addon-service-name">AI Pet Care</span>
-                        <span class="addon-mini-badge badge-violet">ยอดนิยม</span>
-                      </div>
-                      <p class="addon-service-sub">ติดตามกิจกรรมและพฤติกรรมสัตว์เลี้ยง</p>
-                    </div>
-                    <i class="ph-bold ph-caret-right addon-chevron"></i>
-                  </div>
+	                  <div class="addon-grouped-row" data-service-id="ai-pet" role="button" tabindex="0" aria-label="ดูรายละเอียด AI Pet Care">
+	                    <div class="addon-service-icon ai-pet">
+	                      <i class="ph-bold ph-paw-print"></i>
+	                    </div>
+	                    <div class="addon-service-content">
+	                      <div class="addon-service-header">
+	                        <span class="addon-service-name">AI Pet Care</span>
+	                        <span class="addon-mini-badge badge-violet">ยอดนิยม</span>
+	                      </div>
+	                      <p class="addon-service-sub">ติดตามกิจกรรมและพฤติกรรมสัตว์เลี้ยง</p>
+	                    </div>
+	                    <i class="ph-bold ph-caret-right addon-chevron"></i>
+	                  </div>
 
-                  <div class="addon-grouped-row" role="button" tabindex="0">
-                    <div class="addon-service-icon ai-elder">
-                      <i class="ph-bold ph-heart-straight"></i>
-                    </div>
-                    <div class="addon-service-content">
-                      <div class="addon-service-header">
-                        <span class="addon-service-name">AI Elderly Care</span>
-                        <span class="addon-mini-badge badge-teal">สุขภาพ</span>
-                      </div>
-                      <p class="addon-service-sub">ดูแลความปลอดภัยและตรวจจับการหกล้ม</p>
-                    </div>
-                    <i class="ph-bold ph-caret-right addon-chevron"></i>
-                  </div>
-                </div>
-              </section>
+	                  <div class="addon-grouped-row" data-service-id="ai-elderly" role="button" tabindex="0" aria-label="ดูรายละเอียด AI Elderly Care">
+	                    <div class="addon-service-icon ai-elder">
+	                      <i class="ph-bold ph-heart-straight"></i>
+	                    </div>
+	                    <div class="addon-service-content">
+	                      <div class="addon-service-header">
+	                        <span class="addon-service-name">AI Elderly Care</span>
+	                        <span class="addon-mini-badge badge-teal">เร็วๆ นี้</span>
+	                      </div>
+	                      <p class="addon-service-sub">ดูแลความปลอดภัยและตรวจจับการหกล้ม</p>
+	                    </div>
+	                    <i class="ph-bold ph-caret-right addon-chevron"></i>
+	                  </div>
+	                </div>
+	              </section>
 
               <!-- Section 3: TrueX Solutions Packages -->
               <section aria-labelledby="addonsSolutionsTitle">
@@ -796,18 +796,32 @@
 	          </div>
 
 	          <!-- Device Detail Sheet Modal (Dual-Zone Expand) -->
-          <div class="modal-backdrop" id="deviceDetailModal" onclick="window.appAPI.closeDetailModal(event)">
-            <div class="modal-sheet" onclick="event.stopPropagation()">
-              <div class="sheet-handle"></div>
-              <div class="sheet-head">
-                <div class="sheet-title" id="sheetDeviceTitle">รายละเอียดอุปกรณ์</div>
-                <button class="icon-btn" onclick="window.appAPI.closeDetailModal()" aria-label="ปิดรายละเอียด"><i class="ph-bold ph-x"></i></button>
-              </div>
-              <div id="sheetContentBody">
-                <!-- Dynamically populated -->
-              </div>
-            </div>
-          </div>
+	          <div class="modal-backdrop" id="deviceDetailModal" onclick="window.appAPI.closeDetailModal(event)">
+	            <div class="modal-sheet" onclick="event.stopPropagation()">
+	              <div class="sheet-handle"></div>
+	              <div class="sheet-head">
+	                <div class="sheet-title" id="sheetDeviceTitle">รายละเอียดอุปกรณ์</div>
+	                <button class="icon-btn" onclick="window.appAPI.closeDetailModal()" aria-label="ปิดรายละเอียด"><i class="ph-bold ph-x"></i></button>
+	              </div>
+	              <div id="sheetContentBody">
+	                <!-- Dynamically populated -->
+	              </div>
+	            </div>
+	          </div>
+
+	          <!-- Digital Service Landing Sheet Modal -->
+	          <div class="modal-backdrop" id="serviceDetailModal" role="dialog" aria-modal="true" aria-labelledby="serviceDetailTitle" onclick="window.appAPI.closeServiceDetail(event)">
+	            <div class="modal-sheet service-landing-sheet" onclick="event.stopPropagation()">
+	              <div class="sheet-handle"></div>
+	              <div class="sheet-head">
+	                <div class="sheet-title" id="serviceDetailTitle">รายละเอียดบริการ</div>
+	                <button type="button" class="icon-btn" id="closeServiceDetailBtn" onclick="window.appAPI.closeServiceDetail()" aria-label="ปิดรายละเอียดบริการ"><i class="ph-bold ph-x"></i></button>
+	              </div>
+	              <div class="service-landing-body" id="serviceDetailBody">
+	                <!-- Dynamically populated from JS with header image, features, and CTA -->
+	              </div>
+	            </div>
+	          </div>
 
           <!-- Home Widget Settings Sheet -->
           <div class="modal-backdrop" id="widgetSettingsModal" role="dialog" aria-modal="true" aria-labelledby="widgetSettingsTitle" aria-describedby="widgetSettingsDescription">

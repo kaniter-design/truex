@@ -2574,6 +2574,150 @@ header.shell-header::after {
   flex-shrink: 0;
 }
 
+/* ==========================================================================
+   DIGITAL SERVICE LANDING SHEET
+   ========================================================================== */
+.service-landing-sheet {
+  max-height: 88%;
+  display: flex;
+  flex-direction: column;
+}
+.service-landing-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow-y: auto;
+  padding-bottom: var(--space-2);
+}
+.service-header-banner {
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  background: #000;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+.service-header-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+.service-meta-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.service-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.service-main-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--app-text-primary);
+}
+.service-price-pill {
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  background: var(--app-brand-tint);
+  color: var(--app-brand);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+.service-main-desc {
+  font-size: var(--text-body);
+  color: var(--app-text-secondary);
+  line-height: 1.55;
+}
+.service-features-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+}
+.service-feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--app-text-primary);
+  line-height: 1.45;
+}
+.service-feature-item i {
+  color: var(--status-safe);
+  font-size: 16px;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+.service-cta-btn {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--truex-gradient);
+  color: #fff;
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  box-shadow: 0 4px 14px rgba(255, 23, 68, 0.3);
+  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out);
+}
+.service-cta-btn:active {
+  transform: scale(0.98);
+}
+.service-cta-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.service-coming-soon-box {
+  padding: var(--space-6) var(--space-4);
+  background: var(--app-surface);
+  border: 1px dashed var(--app-border);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+.service-coming-soon-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: rgba(5, 150, 105, 0.12);
+  color: var(--status-safe);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+}
+.service-coming-soon-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--app-text-primary);
+}
+.service-coming-soon-desc {
+  font-size: var(--text-sm);
+  color: var(--app-text-muted);
+  line-height: 1.5;
+  max-width: 280px;
+}
+
 /* Solutions 2x2 Bento Grid */
 .addons-solutions-grid {
   display: grid;
