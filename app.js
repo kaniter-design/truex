@@ -1382,6 +1382,32 @@
         </div>
 
         <div class="energy-section">
+          <div class="energy-section-title">ประหยัดได้มากขึ้นด้วย TrueX</div>
+          <div class="energy-roi-card">
+            <div class="energy-roi-header">
+              <i class="ph-bold ph-piggy-bank"></i>
+              <span>คำนวณผลประหยัด</span>
+            </div>
+            <div class="energy-roi-items">
+              <div class="energy-roi-item">
+                <span class="energy-roi-label">โหมดเข้านอนอัตโนมัติ</span>
+                <span class="energy-roi-save">ประหยัด ~15%</span>
+                <span class="energy-roi-baht">≈ ฿172/เดือน</span>
+              </div>
+              <div class="energy-roi-item">
+                <span class="energy-roi-label">โหมดออกจากบ้าน</span>
+                <span class="energy-roi-save">ประหยัด ~20%</span>
+                <span class="energy-roi-baht">≈ ฿229/เดือน</span>
+              </div>
+              <div class="energy-roi-item total">
+                <span class="energy-roi-label">รวมประหยัดสูงสุด</span>
+                <span class="energy-roi-baht">≈ ฿401/เดือน</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="energy-section">
           <div class="energy-section-title">สินค้าที่ช่วยประหยัดพลังงาน</div>
           <div class="energy-product-recommend">
             <button class="energy-product-card" type="button" onclick="window.appAPI.closeEnergyDetail(); window.appAPI.openProductList();">

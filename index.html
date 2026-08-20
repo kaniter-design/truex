@@ -345,6 +345,18 @@
                 </div>
               </section>
 
+              <!-- Marketing Promotion Banner -->
+              <section class="promo-banner" id="promoBanner" role="complementary" aria-label="โปรโมชัน">
+                <div class="promo-banner-content">
+                  <div class="promo-banner-icon"><i class="ph-bold ph-gift"></i></div>
+                  <div class="promo-banner-text">
+                    <div class="promo-banner-title">สมัคร AI Security Care วันนี้</div>
+                    <div class="promo-banner-desc">ทดลองฟรี 30 วัน • ไม่ผูกมัด • ยกเลิกเมื่อไหร่ก็ได้</div>
+                  </div>
+                  <button class="promo-banner-btn" onclick="document.querySelector('[data-tab=addons]').click()">สมัครเลย</button>
+                </div>
+              </section>
+
 	              <!-- First-run setup home -->
 	              <section class="first-run-setup" id="firstRunSetup" aria-labelledby="firstRunTitle">
 	                <div class="first-run-icon" aria-hidden="true"><i class="ph-bold ph-house-line"></i></div>
@@ -529,19 +541,33 @@
                 <div class="section-head">
                   <div>
                     <h3 class="section-title">สินค้าน่าใช้</h3>
-                    <p class="section-helper">อุปกรณ์ TrueX ที่ช่วยให้บ้านฉลาดขึ้น</p>
+                    <div class="product-social-proof"><span class="product-rating">⭐ 4.8</span><span class="product-review-count">2,340 รีวิว</span></div>
                   </div>
                   <button class="section-link" type="button" onclick="window.appAPI.openProductList()">ดูทั้งหมด</button>
                 </div>
                 <div class="product-gallery-rail">
                   <button class="product-card" type="button" aria-label="กล้อง TrueX Smart Camera 5 PRO AI">
+                    <div class="product-card-badge">ขายดี</div>
                     <img src="assets/products/truex-camera-5-pro-ai.jpg" alt="กล้อง TrueX Smart Camera 5 PRO AI" />
+                    <div class="product-card-overlay">
+                      <span class="product-card-name">TrueX Camera 5 PRO AI</span>
+                      <span class="product-card-rating">⭐ 4.9 • 1,230 รีวิว</span>
+                    </div>
                   </button>
                   <button class="product-card" type="button" aria-label="หลอดไฟอัจฉริยะ TrueX">
                     <img src="assets/products/truex-smart-light-bulb.jpg" alt="หลอดไฟอัจฉริยะ TrueX" />
+                    <div class="product-card-overlay">
+                      <span class="product-card-name">TrueX Smart Bulb</span>
+                      <span class="product-card-rating">⭐ 4.7 • 890 รีวิว</span>
+                    </div>
                   </button>
                   <button class="product-card" type="button" aria-label="รีโมทอัจฉริยะ TrueX">
+                    <div class="product-card-badge new">ใหม่</div>
                     <img src="assets/products/truex-ir-remote.jpg" alt="รีโมทอัจฉริยะ TrueX" />
+                    <div class="product-card-overlay">
+                      <span class="product-card-name">TrueX IR Remote</span>
+                      <span class="product-card-rating">⭐ 4.6 • 420 รีวิว</span>
+                    </div>
                   </button>
                 </div>
               </section>
@@ -593,6 +619,43 @@
               <div class="devices-grid" id="fullDevicesList">
                 <!-- Dynamically rendered based on active filters -->
               </div>
+
+              <!-- Cross-sell: ลูกค้าที่ซื้อกล้องนี้ ยังซื้อ -->
+              <section class="devices-recommend-section" aria-label="สินค้าที่ลูกค้าซื้อคู่กัน">
+                <div class="section-head">
+                  <div>
+                    <h3 class="section-title">ลูกค้าที่ซื้อกล้อง ยังซื้อเพิ่ม</h3>
+                    <p class="section-helper">อุปกรณ์ที่เข้าคู่กัน ช่วยให้บ้านสมบูรณ์ขึ้น</p>
+                  </div>
+                  <button class="section-link" type="button" onclick="window.appAPI.openProductList()">ดูทั้งหมด</button>
+                </div>
+                <div class="cross-sell-rail">
+                  <button class="cross-sell-card" type="button" onclick="window.appAPI.openProductList()">
+                    <img src="assets/products/truex-smart-light-bulb.jpg" alt="TrueX Smart Light Bulb" />
+                    <div class="cross-sell-info">
+                      <div class="cross-sell-name">TrueX Smart Bulb</div>
+                      <div class="cross-sell-rating">⭐ 4.7 • 890 รีวิว</div>
+                      <div class="cross-sell-price">฿590</div>
+                    </div>
+                  </button>
+                  <button class="cross-sell-card" type="button" onclick="window.appAPI.openProductList()">
+                    <img src="assets/products/door-sensor1.png" alt="TrueX Door Sensor" />
+                    <div class="cross-sell-info">
+                      <div class="cross-sell-name">TrueX Door Sensor</div>
+                      <div class="cross-sell-rating">⭐ 4.8 • 650 รีวิว</div>
+                      <div class="cross-sell-price">฿490</div>
+                    </div>
+                  </button>
+                  <button class="cross-sell-card" type="button" onclick="window.appAPI.openProductList()">
+                    <img src="assets/products/truex-ir-remote.jpg" alt="TrueX IR Remote" />
+                    <div class="cross-sell-info">
+                      <div class="cross-sell-name">TrueX IR Remote</div>
+                      <div class="cross-sell-rating">⭐ 4.6 • 420 รีวิว</div>
+                      <div class="cross-sell-price">฿1,290</div>
+                    </div>
+                  </button>
+                </div>
+              </section>
 
               <!-- Recommended Services for Devices -->
               <section class="devices-recommend-section" aria-label="บริการแนะนำสำหรับอุปกรณ์">
