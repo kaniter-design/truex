@@ -2144,6 +2144,7 @@ header.shell-header::after {
   gap: 4px;
   font-size: var(--text-xs);
   font-weight: 700;
+  white-space: nowrap;
   padding: 3px 8px;
   border-radius: var(--radius-pill);
 }
