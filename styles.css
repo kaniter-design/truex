@@ -2587,80 +2587,71 @@ header.shell-header::after {
 }
 
 /* ==========================================================================
-   DIGITAL SERVICE FULL-SCREEN LANDING VIEW
+   DIGITAL SERVICE LANDING SHEET (Tall Panel with Top Clearance)
    ========================================================================== */
-.fullscreen-service-landing {
-  position: absolute;
-  inset: 0;
-  z-index: 95;
-  background: var(--app-bg);
+.service-backdrop {
+  z-index: 105;
+  align-items: flex-end;
+}
+.service-landing-panel {
+  height: 88%;
+  max-height: 88%;
+  min-height: 88%;
+  padding: 0;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  animation: fsoFadeIn 240ms var(--ease-out);
-}
-.fullscreen-service-landing[hidden] {
-  display: none;
-}
-@keyframes fsoFadeIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 
-.service-floating-nav {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 54px;
+.service-panel-head {
   padding: var(--space-2) var(--space-4);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  z-index: 10;
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.75) 0%, rgba(15, 23, 42, 0) 100%);
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-bg);
+  flex-shrink: 0;
 }
 .service-nav-back-btn {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.65);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: var(--app-surface-hover);
+  border: 1px solid var(--app-border);
+  color: var(--app-text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 16px;
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 .service-nav-back-btn:hover {
-  background: rgba(15, 23, 42, 0.85);
+  background: var(--app-border);
 }
 .service-nav-back-btn:active {
   transform: scale(0.95);
 }
 .service-nav-title {
-  color: #ffffff;
+  color: var(--app-text-primary);
   font-size: var(--text-sm);
-  font-weight: 700;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  font-weight: 800;
 }
 
 .service-landing-scroll-body {
   flex: 1;
   overflow-y: auto;
-  padding-bottom: 90px;
+  padding-bottom: var(--space-4);
   display: flex;
   flex-direction: column;
 }
 
-/* Full Bleed Top Poster Cover */
+/* Prominent Hero Banner inside Landing Sheet */
 .service-full-cover-banner {
   width: 100%;
-  height: 360px;
+  height: 230px;
   position: relative;
   overflow: hidden;
   background: #000;
@@ -2678,16 +2669,15 @@ header.shell-header::after {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 90px;
+  height: 60px;
   background: linear-gradient(180deg, transparent 0%, var(--app-bg) 100%);
 }
 
 .service-content-container {
-  padding: 0 var(--space-4) var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  margin-top: -16px;
   position: relative;
   z-index: 2;
 }

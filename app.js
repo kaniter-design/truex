@@ -1113,20 +1113,21 @@
       }
     });
 
-    modal.hidden = false;
+    modal.classList.add('open');
     document.getElementById('closeServiceDetailBtn')?.focus();
   }
 
-  function closeServiceDetail() {
+  function closeServiceDetail(event) {
+    if (event && event.target !== event.currentTarget) return;
     const modal = document.getElementById('serviceDetailModal');
-    if (modal) modal.hidden = true;
+    if (modal) modal.classList.remove('open');
     serviceDetailTrigger?.focus();
     serviceDetailTrigger = null;
   }
 
   function trapServiceDetailFocus(event) {
     const modal = document.getElementById('serviceDetailModal');
-    if (!modal || modal.hidden) return;
+    if (!modal?.classList.contains('open')) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       closeServiceDetail();

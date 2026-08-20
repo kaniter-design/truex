@@ -809,20 +809,23 @@
 	            </div>
 	          </div>
 
-	          <!-- Digital Service Full-Screen Landing View -->
-	          <div class="fullscreen-service-landing" id="serviceDetailModal" role="dialog" aria-modal="true" aria-labelledby="serviceDetailTitle" hidden>
-	            <!-- Floating Top Bar -->
-	            <div class="service-floating-nav">
-	              <button type="button" class="service-nav-back-btn" id="closeServiceDetailBtn" onclick="window.appAPI.closeServiceDetail()" aria-label="ย้อนกลับ">
-	                <i class="ph-bold ph-arrow-left"></i>
-	              </button>
-	              <span class="service-nav-title" id="serviceDetailNavTitle">รายละเอียดบริการ</span>
-	              <div style="width: 38px;"></div>
-	            </div>
+	          <!-- Digital Service Landing Sheet (Top clearance with backdrop tap dismiss) -->
+	          <div class="modal-backdrop service-backdrop" id="serviceDetailModal" role="dialog" aria-modal="true" aria-labelledby="serviceDetailNavTitle" onclick="window.appAPI.closeServiceDetail(event)">
+	            <div class="modal-sheet service-landing-panel" onclick="event.stopPropagation()">
+	              <div class="sheet-handle"></div>
+	              <!-- Floating Top Bar -->
+	              <div class="service-panel-head">
+	                <button type="button" class="service-nav-back-btn" id="closeServiceDetailBtn" onclick="window.appAPI.closeServiceDetail()" aria-label="ย้อนกลับ">
+	                  <i class="ph-bold ph-x"></i>
+	                </button>
+	                <span class="service-nav-title" id="serviceDetailNavTitle">รายละเอียดบริการ</span>
+	                <div style="width: 36px;"></div>
+	              </div>
 
-	            <!-- Scrollable Full-Height Body with Poster Cover -->
-	            <div class="service-landing-scroll-body" id="serviceDetailBody">
-	              <!-- Dynamically populated from JS with full-bleed hero banner, features, and bottom CTA -->
+	              <!-- Scrollable Body with Hero Cover -->
+	              <div class="service-landing-scroll-body" id="serviceDetailBody">
+	                <!-- Dynamically populated from JS with full hero banner, features, and bottom CTA -->
+	              </div>
 	            </div>
 	          </div>
 
