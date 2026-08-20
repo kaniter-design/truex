@@ -720,7 +720,7 @@
         favGrid.innerHTML = `<div class="device-empty-state"><i class="ph-bold ph-device-mobile"></i><strong>ยังไม่มีอุปกรณ์โปรด</strong><span>เพิ่มอุปกรณ์เพื่อเริ่มควบคุมบ้าน</span><button class="section-link" type="button" id="emptyFavoriteAddBtn">+ เพิ่มอุปกรณ์</button></div>`;
         document.getElementById('emptyFavoriteAddBtn')?.addEventListener('click', openAddDevice);
       } else {
-        const kebabHTML = (deviceId) => `<div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${deviceId}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button><div class="dev-card-dropdown"></div></div>`;
+        const kebabHTML = (deviceId) => `<div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${deviceId}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>`;
         favGrid.innerHTML = `
         <!-- Hallway Light (Dual Zone) -->
         <div class="device-card ${state.lights.hallway.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${state.lights.hallway.name}" onclick="window.appAPI.openLightDetail('hallway')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('hallway'); }">
@@ -782,7 +782,7 @@
               <div class="device-card ${d.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openLightDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('${d.id}'); }">
                 <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${d.name}" />
                 <div class="dev-card-top">
-                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button><div class="dev-card-dropdown"></div></div>
+                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>
                   <button class="switch-control" role="switch" aria-checked="${d.on}" onclick="event.stopPropagation(); window.appAPI.toggleLight('${d.id}');"></button>
                 </div>
                 <div class="dev-card-info">
@@ -798,7 +798,7 @@
               <div class="device-card ${d.open ? 'is-alert' : 'is-active'}">
                 <img src="${sensorArtwork}" class="dev-card-artwork" alt="${d.name}" style="${d.open ? 'opacity: 1; filter: drop-shadow(0 0 10px rgba(220,38,38,0.3));' : 'opacity: 0.95;'}" />
                 <div class="dev-card-top">
-                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button><div class="dev-card-dropdown"></div></div>
+                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>
                   <span class="sensor-status-badge ${isSafe ? 'safe' : 'alert'}">
                     <i class="ph-bold ${isSafe ? 'ph-check-circle' : 'ph-warning-circle'}"></i>
                     ${d.open ? 'เปิดแง้มอยู่' : 'ปิดสนิทปลอดภัย'}
@@ -822,7 +822,7 @@
               <div class="device-card ${camConn === 'online' ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดกล้อง${d.name}" onclick="window.appAPI.openCameraControl()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl(); }">
                 <img src="${camArtwork}" class="dev-card-artwork" alt="${d.name}" />
                 <div class="dev-card-top">
-                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button><div class="dev-card-dropdown"></div></div>
+                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>
                   <span class="sensor-status-badge ${camBadgeClass}">
                     <i class="ph-bold ${camBadgeIcon}"></i>
                     ${camStatusLabel}
@@ -841,7 +841,7 @@
               <div class="device-card ${d.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openAcDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('${d.id}'); }">
                 <img src="${artwork}" class="dev-card-artwork" alt="${d.name}" />
                 <div class="dev-card-top">
-                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button><div class="dev-card-dropdown"></div></div>
+                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>
                   <button class="switch-control" role="switch" aria-checked="${d.power}" onclick="event.stopPropagation(); window.appAPI.toggleRemote('${d.id}');"></button>
                 </div>
                 <div class="dev-card-info">
@@ -875,19 +875,16 @@
       `).join('');
   }
 
-  // --- 4b. DEVICE CONTEXT MENU ---
+  // --- 4b. DEVICE CONTEXT MENU (Bottom Sheet) ---
   function getDeviceContextMenu(device) {
-    const items = [
-      { icon: 'ph-arrow-right', label: 'ดูราย节能环保', action: () => {} } // placeholder
-    ];
-    // Universal
+    const iconMap = { light: 'ph-lightbulb', camera: 'ph-video-camera', sensor: 'ph-detective', remote: 'ph-thermometer', speaker: 'ph-speaker-simple' };
+    const catIcon = iconMap[device.type] || iconMap[device.category] || 'ph-device-mobile';
     const universal = [
       { icon: 'ph-arrow-right', label: 'ดูรายละเอียด', action: () => { if (device.type === 'light') openLightDetail(device.id); else if (device.type === 'remote' || device.type === 'speaker') openAcDetail(device.id); else if (device.category === 'cameras') openCameraControl(); } },
       { icon: 'ph-pencil-simple', label: 'ตั้งชื่อใหม่', action: () => showToast('แก้ไขชื่ออุปกรณ์', 'info') },
       { icon: 'ph-arrows-left-right', label: 'ย้ายห้อง', action: () => showToast('ย้ายห้องสำเร็จ', 'info') },
       { icon: 'ph-share-network', label: 'แชร์กับครอบครัว', action: () => showToast('ส่งคำเชิญแล้ว', 'success') },
     ];
-    // Type-specific
     const specific = [];
     if (device.category === 'lights' || device.type === 'light') {
       specific.push({ icon: 'ph-clock', label: 'ตั้งเวลาเปิด/ปิด', action: () => showToast('ตั้งเวลาสำเร็จ', 'success') });
@@ -909,14 +906,9 @@
     const danger = [
       { icon: 'ph-trash', label: 'ลบอุปกรณ์', danger: true, action: () => showToast('ลบอุปกรณ์แล้ว', 'warning') }
     ];
-    return [...universal, ...specific, ...danger];
+    return { catIcon, items: [...universal, ...specific, ...danger] };
   }
 
-  let activeDropdown = null;
-  function closeAllDropdowns() {
-    document.querySelectorAll('.dev-card-dropdown.open').forEach(d => d.classList.remove('open'));
-    activeDropdown = null;
-  }
   function findDeviceById(id) {
     const all = [
       ...state.cameras.list.map(c => ({ ...c, category: 'cameras' })),
@@ -926,39 +918,52 @@
     ];
     return all.find(d => d.id === id);
   }
-  function toggleDeviceMenu(btn) {
-    const dropdown = btn.nextElementSibling;
-    if (!dropdown) return;
-    const isOpen = dropdown.classList.contains('open');
-    closeAllDropdowns();
-    if (isOpen) return;
-    const deviceId = btn.getAttribute('data-device-id');
+
+  let deviceContextTrigger = null;
+  let deviceContextActions = [];
+  function openDeviceContext(deviceId) {
+    const sheet = document.getElementById('deviceContextSheet');
+    const body = document.getElementById('deviceContextBody');
+    const title = document.getElementById('deviceContextTitle');
+    if (!sheet || !body) return;
     const device = findDeviceById(deviceId);
     if (!device) return;
-    const items = getDeviceContextMenu(device);
-    dropdown.innerHTML = items.map((item, i) => `
-      <button class="dev-card-dropdown-item${item.danger ? ' danger' : ''}" data-idx="${i}">
-        <i class="ph-bold ${item.icon}"></i><span>${item.label}</span>
-      </button>`).join('');
-    dropdown.querySelectorAll('.dev-card-dropdown-item').forEach(el => {
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const idx = parseInt(el.getAttribute('data-idx'), 10);
-        closeAllDropdowns();
-        items[idx]?.action();
+    deviceContextTrigger = document.activeElement;
+    const { catIcon, items } = getDeviceContextMenu(device);
+    deviceContextActions = items;
+    if (title) title.textContent = device.name;
+    body.innerHTML = `
+      <div class="device-context-header">
+        <div class="device-context-icon"><i class="ph-bold ${catIcon}"></i></div>
+        <div>
+          <div class="device-context-name">${device.name}</div>
+          <div class="device-context-room">${device.room || ''}</div>
+        </div>
+      </div>
+      ${items.map((item, i) => `
+        <button class="device-context-item${item.danger ? ' danger' : ''}" data-ctx-idx="${i}">
+          <i class="ph-bold ${item.icon}"></i><span>${item.label}</span>
+        </button>`).join('')}
+    `;
+    body.querySelectorAll('.device-context-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const idx = parseInt(el.getAttribute('data-ctx-idx'), 10);
+        closeDeviceContext();
+        deviceContextActions[idx]?.action();
       });
     });
-    dropdown.classList.add('open');
-    activeDropdown = dropdown;
+    sheet.classList.add('open');
   }
-  document.addEventListener('click', (e) => {
-    if (activeDropdown && !activeDropdown.contains(e.target) && !e.target.closest('.dev-card-kebab')) {
-      closeAllDropdowns();
-    }
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAllDropdowns();
-  });
+  function closeDeviceContext() {
+    const sheet = document.getElementById('deviceContextSheet');
+    if (sheet) sheet.classList.remove('open');
+    deviceContextTrigger?.focus();
+    deviceContextTrigger = null;
+  }
+  function toggleDeviceMenu(btn) {
+    const deviceId = btn.getAttribute('data-device-id');
+    if (deviceId) openDeviceContext(deviceId);
+  }
 
   // --- 5. MODAL SYSTEM ---
 
@@ -1336,6 +1341,7 @@
   }
 
   const trapServiceDetailFocus = createFocusTrap('serviceDetailModal', closeServiceDetail);
+  const trapDeviceContextFocus = createFocusTrap('deviceContextSheet', closeDeviceContext, { useOpenClass: true });
 
   // --- PRODUCT LIST SCREEN ---
   let productListTrigger = null;
@@ -2851,6 +2857,7 @@
     });
     document.addEventListener('keydown', trapServiceDetailFocus);
     document.addEventListener('keydown', trapScenarioSettingsFocus);
+    document.addEventListener('keydown', trapDeviceContextFocus);
 
     // AI Assistant: send mock response
     const aiResponses = {
@@ -2915,6 +2922,9 @@
     });
     document.getElementById('scenarioSettingsModal')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeScenarioSettings();
+    });
+    document.getElementById('deviceContextSheet')?.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeDeviceContext();
     });
 
     // Scenario chips in Home tab
@@ -2999,6 +3009,8 @@
     closeWidgetSettings,
     toggleHomeWidget,
     toggleDeviceMenu,
+    openDeviceContext,
+    closeDeviceContext,
     applySimulationPreset
   };
 

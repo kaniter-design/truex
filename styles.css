@@ -2235,49 +2235,43 @@ header.shell-header::after {
 .dev-card-kebab:active { transform: scale(0.92); }
 .mobile-chassis.theme-dark .dev-card-kebab { background: rgba(51, 65, 85, 0.5); color: #e2e8f0; }
 .mobile-chassis.theme-dark .dev-card-kebab:hover { background: rgba(51, 65, 85, 0.7); }
-.dev-card-dropdown {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  min-width: 180px;
-  background: var(--app-surface);
-  border: 1px solid var(--app-border);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-  padding: 4px;
-  z-index: 100;
-  opacity: 0;
-  transform: scale(0.95) translateY(-4px);
-  transform-origin: top left;
-  pointer-events: none;
-  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+/* Device Context Bottom Sheet */
+.device-context-sheet {
+  max-height: 70vh;
+  overflow-y: auto;
 }
-.dev-card-dropdown.open {
-  opacity: 1;
-  transform: scale(1) translateY(0);
-  pointer-events: auto;
+.device-context-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 0 8px;
+  border-bottom: 1px solid var(--app-border);
+  margin-bottom: 4px;
 }
-.dev-card-dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 8px 10px;
-  border: none;
-  background: transparent;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 500;
+.device-context-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  background: var(--app-surface-hover);
+  color: var(--brand-600, #7c3aed);
+  flex-shrink: 0;
+}
+.device-context-name { font-size: var(--text-body); font-weight: 700; }
+.device-context-room { font-size: var(--text-xs); color: var(--app-text-muted); }
+.device-context-item {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 12px 4px;
+  border: none; background: transparent;
+  border-radius: 12px;
+  font-size: 14px; font-weight: 500;
   color: var(--app-text-primary);
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 100ms var(--ease-out);
+  cursor: pointer; text-align: left;
+  transition: background-color 120ms var(--ease-out);
 }
-.dev-card-dropdown-item:hover { background: var(--app-surface-hover); }
-.dev-card-dropdown-item:active { transform: scale(0.97); }
-.dev-card-dropdown-item i { font-size: 15px; color: var(--app-text-muted); flex-shrink: 0; }
-.dev-card-dropdown-item.danger { color: var(--status-alert); }
-.dev-card-dropdown-item.danger i { color: var(--status-alert); }
+.device-context-item:hover { background: var(--app-surface-hover); }
+.device-context-item:active { transform: scale(0.98); }
+.device-context-item i { font-size: 18px; color: var(--app-text-muted); flex-shrink: 0; width: 22px; text-align: center; }
+.device-context-item.danger { color: var(--status-alert); }
+.device-context-item.danger i { color: var(--status-alert); }
+.device-context-sep { height: 1px; background: var(--app-border); margin: 4px 0; }
 
 /* Layer 3: Frosted Glass Capsule for Information (Lightweight Frosted Glass + High Blur) */
 .dev-card-info {
