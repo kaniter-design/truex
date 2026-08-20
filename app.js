@@ -87,11 +87,12 @@
       humidity: 55
     },
     homeWidgets: {
-      visible: ['pm25', 'temperature', 'humidity'],
+      visible: ['pm25', 'temperature', 'humidity', 'energy'],
       available: {
         pm25: { label: 'PM2.5', icon: 'ph-wind', unit: 'µg/m³', source: 'เซนเซอร์คุณภาพอากาศ' },
         temperature: { label: 'อุณหภูมิ', icon: 'ph-thermometer', unit: '°C', source: 'เซนเซอร์ในบ้าน' },
-        humidity: { label: 'ความชื้น', icon: 'ph-drop', unit: '%', source: 'เซนเซอร์ในบ้าน' }
+        humidity: { label: 'ความชื้น', icon: 'ph-drop', unit: '%', source: 'เซนเซอร์ในบ้าน' },
+        energy: { label: 'การใช้พลังงาน', icon: 'ph-lightning', unit: 'kWh', source: 'Smart Meter', today: 12.4, month: 286, cost: 1144 }
       }
     },
 
@@ -174,7 +175,7 @@
         { id: 3, text: 'เซนเซอร์ประตูหน้าปิดสนิท', time: '09:30', category: 'security' }
       ],
       connected: true,
-      widgets: ['pm25', 'temperature', 'humidity'],
+      widgets: ['pm25', 'temperature', 'humidity', 'energy'],
       connectedIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker']
     }
   };
@@ -508,7 +509,8 @@
     const values = {
       pm25: state.conditions.pm25,
       temperature: state.conditions.temp,
-      humidity: state.conditions.humidity
+      humidity: state.conditions.humidity,
+      energy: state.homeWidgets.available.energy?.today ?? null
     };
     return values[widgetId];
   }
@@ -532,7 +534,24 @@
     container.innerHTML = state.homeWidgets.visible.map((widgetId) => {
       const widget = state.homeWidgets.available[widgetId];
       const value = getHomeWidgetValue(widgetId);
-      if (value === null || value === undefined) return '' ;
+      if (value === null || value === undefined) return '';
+      if (widgetId === 'energy') {
+        const e = widget;
+        return `
+        <article class="home-widget-card energy-widget">
+          <div class="home-widget-card-head">
+            <div class="home-widget-icon energy-icon" aria-hidden="true"><i class="ph-bold ${widget.icon}"></i></div>
+            <span class="home-widget-status energy-status">วันนี้</span>
+          </div>
+          <div class="home-widget-label">${widget.label}</div>
+          <div class="home-widget-value" aria-label="การใช้พลังงานวันนี้ ${e.today} kWh">${e.today}<span> ${widget.unit}</span></div>
+          <div class="energy-breakdown">
+            <span>เดือนนี้: ${e.month} kWh</span>
+            <span>≈ ฿${e.cost.toLocaleString()}</span>
+          </div>
+          <div class="home-widget-source">จาก ${widget.source}</div>
+        </article>`;
+      }
       const status = widgetId === 'pm25' ? (value <= 25 ? 'คุณภาพดี' : value <= 50 ? 'ควรเฝ้าระวัง' : 'สูง') : 'อัปเดตจากอุปกรณ์';
       return `
         <article class="home-widget-card">

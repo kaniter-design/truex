@@ -4205,3 +4205,18 @@ header.shell-header::after {
 .why-truex-name { font-size: var(--text-sm); font-weight: 800; color: var(--app-text-primary); }
 .why-truex-desc { font-size: var(--text-xs); color: var(--app-text-muted); line-height: 1.5; }
 @media (max-width: 340px) { .why-truex-grid { grid-template-columns: 1fr; } }
+
+/* Energy Widget */
+.energy-widget { grid-column: 1 / -1; }
+.energy-icon { background: color-mix(in srgb, var(--truex-orange) 12%, transparent); color: var(--truex-orange); }
+.energy-status { color: var(--truex-orange); background: color-mix(in srgb, var(--truex-orange) 10%, transparent); }
+.energy-breakdown {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--app-text-muted);
+  padding-top: 6px;
+  border-top: 1px solid var(--app-border);
+  margin-top: 4px;
+}
+.energy-breakdown span:last-child { font-weight: 700; color: var(--truex-orange); }
