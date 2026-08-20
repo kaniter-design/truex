@@ -192,6 +192,19 @@
     renderActivityView();
   }
 
+  // --- 2b. TOAST / SNACKBAR SYSTEM ---
+  let toastTimer = null;
+  function showToast(message, type = 'info') {
+    const el = document.getElementById('truexToast');
+    if (!el) return;
+    clearTimeout(toastTimer);
+    const icons = { success: 'ph-check-circle', info: 'ph-info', warning: 'ph-warning' };
+    el.className = `truex-toast toast-${type}`;
+    el.innerHTML = `<i class="ph-bold ${icons[type] || icons.info}"></i><span>${message}</span>`;
+    requestAnimationFrame(() => el.classList.add('show'));
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
   // --- 3. CORE LOGIC & COMPUTED GETTERS ---
   function getConnectedDevices() {
     const ids = new Set(state.connectedDeviceIds);
@@ -368,11 +381,11 @@
     const aiSummary = document.getElementById('aiAssistantSummary');
     if (aiSummary) {
       aiSummary.innerHTML = state.hasConnectedDevices
-        ? `<div class="ai-summary-greeting"><i class="ph-bold ph-sparkle" aria-hidden="true"></i><span>สวัสดีครับ ขณะนี้ระบบตรวจพบว่า:</span></div><ul style="margin: 8px 0 0 18px;"><li>ไฟทางเดินโถง เปิดอยู่ (80%)</li><li>เซนเซอร์ประตูและหน้าต่างปิดสนิท</li><li>คุณภาพอากาศ PM2.5 = 18 µg/m³ (ดีมาก)</li></ul>`
+        ? `<div class="ai-summary-greeting"><i class="ph-bold ph-sparkle" aria-hidden="true"></i><span>สวัสดีครับ ขณะนี้ระบบตรวจพบว่า:</span></div><ul><li>ไฟทางเดินโถง เปิดอยู่ (80%)</li><li>เซนเซอร์ประตูและหน้าต่างปิดสนิท</li><li>คุณภาพอากาศ PM2.5 = 18 µg/m³ (ดีมาก)</li></ul>`
         : `<div class="ai-login-banner">
              <strong>เข้าสู่ระบบเพื่อเริ่มใช้งาน TrueX AI</strong>
              <p class="section-helper">AI จะวิเคราะห์และแนะนำการดูแลบ้านเฉพาะคุณ หลังจากเข้าสู่ระบบ TrueID และเชื่อมต่ออุปกรณ์</p>
-             <a href="https://identity.trueid.net/" target="_blank" rel="noopener" class="auth-btn-primary" style="margin-top: 10px; text-decoration: none;">
+             <a href="https://identity.trueid.net/" target="_blank" rel="noopener" class="auth-btn-primary">
                <i class="ph-bold ph-user-circle"></i>
                <span>เข้าสู่ระบบด้วย TrueID</span>
              </a>
@@ -807,10 +820,14 @@
   }
 
   // Activity Feed Renderer
+  let activityFilter = 'all';
   function renderActivityView() {
     const listEl = document.getElementById('activityFeedList');
-    if (listEl) {
-      listEl.innerHTML = state.activities.length === 0 ? '<li class="activity-empty-state" role="status"><strong>ยังไม่มีกิจกรรม</strong><span>กิจกรรมจะแสดงหลังเชื่อมต่ออุปกรณ์และเริ่มใช้งานบ้าน</span></li>' : state.activities.map(act => `
+    if (!listEl) return;
+    const filtered = activityFilter === 'all' ? state.activities : state.activities.filter(a => a.category === activityFilter);
+    listEl.innerHTML = filtered.length === 0
+      ? '<li class="activity-empty-state" role="status"><strong>ยังไม่มีกิจกรรม</strong><span>กิจกรรมจะแสดงหลังเชื่อมต่ออุปกรณ์และเริ่มใช้งานบ้าน</span></li>'
+      : filtered.map(act => `
         <li class="activity-item">
           <div class="activity-dot ${act.category}"></div>
           <div class="activity-text-wrap">
@@ -819,7 +836,6 @@
           </div>
         </li>
       `).join('');
-    }
   }
 
   // --- 5. MODAL SYSTEM ---
@@ -1470,6 +1486,7 @@
     addActivity(`เพิ่ม ${safeName} ใน${room} สำเร็จ`, 'general');
     closeAddDevice();
     renderAll();
+    showToast(`เพิ่ม ${safeName} สำเร็จ`, 'success');
   }
 
   function openLightDetail(lightId) {
@@ -1481,22 +1498,22 @@
     if (!light || !modal) return;
     title.textContent = light.name;
     body.innerHTML = `
-      <div style="display:flex; flex-direction:column; gap:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:14px; font-weight:700;">สถานะสวิตช์</span>
+      <div class="detail-sheet">
+        <div class="detail-row">
+          <span class="detail-label">สถานะสวิตช์</span>
           <button class="btn-ctrl ${light.on ? 'active' : ''}" onclick="window.appAPI.toggleLight('${lightId}'); window.appAPI.openLightDetail('${lightId}');">${light.on ? 'เปิดอยู่' : 'ปิดอยู่'}</button>
         </div>
         <div>
-          <div style="display:flex; justify-content:space-between; font-size:var(--text-body); font-weight:700; margin-bottom:8px;">
+          <div class="detail-row detail-value">
             <span>ความสว่าง (Dimmer)</span>
-            <span style="color:var(--truex-orange);">${light.brightness}%</span>
+            <span class="detail-value-accent">${light.brightness}%</span>
           </div>
           <input type="range" class="range-ctrl" min="0" max="100" value="${light.brightness}" style="--range-progress:${light.brightness}%;" oninput="window.appAPI.setBrightness('${lightId}', this.value); document.getElementById('sheetBrightVal').textContent = this.value + '%';">
           <div id="sheetBrightVal" style="display:none;"></div>
         </div>
         <div>
-          <span style="font-size:var(--text-body); font-weight:700; display:block; margin-bottom:8px;">โทนแสงไฟ</span>
-          <div style="display:flex; gap:8px;">
+          <span class="detail-subtitle">โทนแสงไฟ</span>
+          <div class="detail-mode-row">
             <button class="filter-pill ${light.colorTemp === 'Warm White' ? 'active' : ''}" onclick="window.appAPI.setColorTemp('${lightId}', 'Warm White')">Warm White (ส้มอุ่น)</button>
             <button class="filter-pill ${light.colorTemp === 'Daylight' ? 'active' : ''}" onclick="window.appAPI.setColorTemp('${lightId}', 'Daylight')">Daylight (ขาวสว่าง)</button>
           </div>
@@ -1517,14 +1534,14 @@
     if (!ac || !modal) return;
     title.textContent = ac.name;
     body.innerHTML = `
-      <div style="display:flex; flex-direction:column; gap:16px; text-align:center;">
-        <div style="font-size:36px; font-weight:900; color:var(--app-text-primary); font-family:var(--font-mono);">${ac.temp}°C</div>
-        <div style="font-size:var(--text-body); color:var(--app-text-muted);">${ac.mode} • แรงลม อัตโนมัติ</div>
-        <div style="display:flex; justify-content:center; gap:16px; margin: 8px 0;">
-          <button class="btn-ctrl" style="padding:10px 24px; font-size:18px;" onclick="window.appAPI.adjustTemp(-1); window.appAPI.openAcDetail('${remoteId}');">-</button>
-          <button class="btn-ctrl active" style="padding:10px 24px; font-size:18px;" onclick="window.appAPI.adjustTemp(1); window.appAPI.openAcDetail('${remoteId}');">+</button>
+      <div class="detail-center">
+        <div class="detail-temp-display">${ac.temp}°C</div>
+        <div class="detail-temp-sub">${ac.mode} • แรงลม อัตโนมัติ</div>
+        <div class="detail-controls">
+          <button class="btn-ctrl" onclick="window.appAPI.adjustTemp(-1); window.appAPI.openAcDetail('${remoteId}');">-</button>
+          <button class="btn-ctrl active" onclick="window.appAPI.adjustTemp(1); window.appAPI.openAcDetail('${remoteId}');">+</button>
         </div>
-        <div style="display:flex; gap:8px; justify-content:center;">
+        <div class="detail-modes">
           <button class="filter-pill ${ac.mode === 'โหมดเย็น' ? 'active' : ''}" onclick="window.appAPI.setAcMode('${remoteId}', 'โหมดเย็น')">โหมดเย็น (Cool)</button>
           <button class="filter-pill ${ac.mode === 'โหมดลดความชื้น' ? 'active' : ''}" onclick="window.appAPI.setAcMode('${remoteId}', 'โหมดลดความชื้น')">ลดชื้น (Dry)</button>
           <button class="filter-pill ${ac.mode === 'โหมดพัดลม' ? 'active' : ''}" onclick="window.appAPI.setAcMode('${remoteId}', 'โหมดพัดลม')">พัดลม (Fan)</button>
@@ -1601,14 +1618,12 @@
     if (!modal) return;
     title.textContent = cam.name;
     body.innerHTML = `
-      <div style="display:flex; flex-direction:column; gap:14px;">
-        <div style="border-radius:14px; overflow:hidden; height:180px; position:relative; background:#000;">
-          <img src="${cam.url}" style="width:100%; height:100%; object-fit:cover;" alt="ภาพตัวอย่างกล้อง" />
+      <div class="detail-sheet">
+        <div class="detail-cam-preview">
+          <img src="${cam.url}" alt="ภาพตัวอย่างกล้อง" />
           <div class="cam-badge-live"><span class="cam-pulse-dot"></span> ภาพตัวอย่าง</div>
         </div>
-        <div style="font-size:var(--text-sm); color:var(--app-text-muted); text-align:center;">
-          ภาพตัวอย่างจำลอง • ${cam.room}
-        </div>
+        <div class="detail-cam-info">ภาพตัวอย่างจำลอง • ${cam.room}</div>
         <button class="ptt-button" onmousedown="this.classList.add('is-speaking'); this.querySelector('.ptt-label').textContent='กำลังส่งเสียงพูด...'" onmouseup="this.classList.remove('is-speaking'); this.querySelector('.ptt-label').textContent='กดค้างเพื่อสนทนาสองทาง (Push to Talk)'" ontouchstart="this.classList.add('is-speaking'); this.querySelector('.ptt-label').textContent='กำลังส่งเสียงพูด...'" ontouchend="this.classList.remove('is-speaking'); this.querySelector('.ptt-label').textContent='กดค้างเพื่อสนทนาสองทาง (Push to Talk)'">
           <i class="ph-bold ph-microphone" aria-hidden="true"></i><span class="ptt-label">กดค้างเพื่อสนทนาสองทาง (Push to Talk)</span>
         </button>
@@ -1712,26 +1727,85 @@
 
   // --- HOME SELECTOR ---
   let homeSelectorTrigger = null;
-
   function openHomeSelector() {
     const modal = document.getElementById('homeSelectorModal');
     if (!modal) return;
     homeSelectorTrigger = document.activeElement;
     modal.classList.add('open');
   }
-
   function closeHomeSelector() {
     document.getElementById('homeSelectorModal')?.classList.remove('open');
     homeSelectorTrigger?.focus();
     homeSelectorTrigger = null;
   }
-
+  function selectHome(homeName) {
+    state.homeName = homeName;
+    renderHeader();
+    document.getElementById('ctrlHomeNameInput').value = homeName;
+    document.querySelectorAll('.home-selector-item').forEach(item => {
+      const isActive = item.querySelector('.home-selector-name')?.textContent === homeName;
+      item.classList.toggle('active', isActive);
+      const sub = item.querySelector('.home-selector-sub');
+      if (sub) sub.textContent = isActive ? 'ใช้งานอยู่' : '';
+    });
+    closeHomeSelector();
+    showToast(`สลับไปใช้ "${homeName}" แล้ว`, 'info');
+  }
   function trapHomeSelectorFocus(event) {
     const modal = document.getElementById('homeSelectorModal');
     if (!modal?.classList.contains('open')) return;
     if (event.key === 'Escape') { event.preventDefault(); closeHomeSelector(); return; }
     if (event.key !== 'Tab') return;
     const focusable = [...modal.querySelectorAll('button, [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
+
+  // --- SCENARIO SETTINGS ---
+  let scenarioSettingsTrigger = null;
+  const scenarioDefinitions = [
+    { id: 'arrive', name: 'ถึงบ้านแล้ว', desc: 'เปิดไฟทางเดินและเคลียร์สัญญาณเตือน', icon: 'ph-house-line' },
+    { id: 'leave', name: 'ออกจากบ้าน', desc: 'ปิดไฟทุกดวงและตั้งค่าความปลอดภัย', icon: 'ph-sign-out' },
+    { id: 'night', name: 'เข้านอน', desc: 'ปิดไฟหลักและเปิดการตรวจจับรอบบ้าน', icon: 'ph-moon-stars' },
+    { id: 'movie', name: 'ดูหนัง', desc: 'หรี่ไฟห้องรับแขกเหลือ 20% และเปิดแอร์', icon: 'ph-film-strip' }
+  ];
+  function openScenarioSettings() {
+    const modal = document.getElementById('scenarioSettingsModal');
+    const list = document.getElementById('scenarioSettingsList');
+    if (!modal || !list) return;
+    scenarioSettingsTrigger = document.activeElement;
+    list.innerHTML = scenarioDefinitions.map(sc => {
+      const isActive = state.activeScenario === sc.id;
+      return `<button type="button" class="scenario-setting-item${isActive ? ' active' : ''}" data-scenario-id="${sc.id}">
+        <i class="ph-bold ${sc.icon}"></i>
+        <span class="sc-name">${sc.name}</span>
+        <span class="sc-desc">${sc.desc}</span>
+        ${isActive ? '<span class="sc-active-label">ใช้งานอยู่</span>' : ''}
+      </button>`;
+    }).join('');
+    list.querySelectorAll('.scenario-setting-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setScenario(btn.dataset.scenarioId);
+        closeScenarioSettings();
+        showToast(`เปิดใช้ "${scenarioDefinitions.find(s => s.id === btn.dataset.scenarioId)?.name}" แล้ว`, 'success');
+      });
+    });
+    modal.classList.add('open');
+  }
+  function closeScenarioSettings() {
+    document.getElementById('scenarioSettingsModal')?.classList.remove('open');
+    scenarioSettingsTrigger?.focus();
+    scenarioSettingsTrigger = null;
+  }
+  function trapScenarioSettingsFocus(event) {
+    const modal = document.getElementById('scenarioSettingsModal');
+    if (!modal?.classList.contains('open')) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeScenarioSettings(); return; }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button')].filter(el => !el.disabled && el.getClientRects().length > 0);
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -2266,6 +2340,77 @@
       });
     });
     document.addEventListener('keydown', trapServiceDetailFocus);
+    document.addEventListener('keydown', trapScenarioSettingsFocus);
+
+    // AI Assistant: send mock response
+    const aiResponses = {
+      'ปิดไฟทั้งหมด': 'ปิดไฟทุกดวงในบ้านเรียบร้อยแล้ว 🔌',
+      'เปิดแอร์': 'เปิดแอร์ห้องรับแขกที่ 24°C เรียบร้อย ❄️',
+      'ปิดแอร์': 'ปิดแอร์ห้องรับแขกเรียบร้อยแล้ว',
+      'สถานะบ้าน': `ขณะนี้:\n• ไฟทางเดิน: ${state.lights.hallway.on ? 'เปิด' : 'ปิด'}\n• แอร์: ${state.remotes.livingAc.power ? state.remotes.livingAc.temp + '°C' : 'ปิด'}\n• PM2.5: ${state.conditions.pm25}`,
+      'เปิดไฟทางเดิน': 'เปิดไฟทางเดินโถงเรียบร้อย ✨'
+    };
+    function sendAiMessage() {
+      const input = document.getElementById('aiPromptInput');
+      const responses = document.getElementById('aiChatResponses');
+      if (!input || !responses || !input.value.trim()) return;
+      const msg = input.value.trim();
+      input.value = '';
+      let reply = aiResponses[msg];
+      if (!reply) {
+        const lower = msg.toLowerCase();
+        if (lower.includes('ปิดไฟ')) { reply = 'ปิดไฟทุกดวงเรียบร้อยแล้ว'; state.lights.hallway.on = false; state.lights.livingRoom.on = false; renderSecurity(); renderDeviceCards(); renderControllerState(); }
+        else if (lower.includes('เปิดไฟ')) { reply = 'เปิดไฟทางเดินเรียบร้อย'; state.lights.hallway.on = true; renderSecurity(); renderDeviceCards(); renderControllerState(); }
+        else if (lower.includes('เปิดแอร์')) { reply = 'เปิดแอร์เรียบร้อย'; state.remotes.livingAc.power = true; renderSecurity(); renderDeviceCards(); renderControllerState(); }
+        else if (lower.includes('ปิดแอร์')) { reply = 'ปิดแอร์เรียบร้อย'; state.remotes.livingAc.power = false; renderSecurity(); renderDeviceCards(); renderControllerState(); }
+        else { reply = `เข้าใจคำสั่ง "${msg}" แล้ว ระบบกำลังดำเนินการ`; }
+      }
+      responses.innerHTML += `<div class="ai-chat-response"><div class="ai-msg-role"><i class="ph-bold ph-sparkle"></i>TrueX AI</div><span>${reply.replace(/\n/g, '<br>')}</span></div>`;
+      responses.scrollTop = responses.scrollHeight;
+    }
+    document.getElementById('aiSendBtn')?.addEventListener('click', sendAiMessage);
+    document.getElementById('aiPromptInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAiMessage(); });
+
+    // Activity Filter
+    document.querySelectorAll('.activity-filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.activity-filter-pill').forEach(p => { p.classList.remove('active'); p.setAttribute('aria-selected', 'false'); });
+        pill.classList.add('active');
+        pill.setAttribute('aria-selected', 'true');
+        activityFilter = pill.dataset.activityFilter;
+        renderActivityView();
+      });
+    });
+
+    // Home Selector items
+    document.querySelectorAll('.home-selector-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const name = item.querySelector('.home-selector-name')?.textContent;
+        if (name) selectHome(name);
+      });
+    });
+
+    // Scenario customize sheet
+    document.querySelectorAll('.section-link').forEach(btn => {
+      if (btn.textContent.trim() === 'ปรับแต่ง') {
+        btn.addEventListener('click', openScenarioSettings);
+      }
+    });
+    document.getElementById('scenarioSettingsModal')?.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeScenarioSettings();
+    });
+
+    // Toast toasts for security acknowledge
+    const origAck = acknowledgeSecurityEvent;
+    acknowledgeSecurityEvent = function(eventKey) { origAck(eventKey); showToast('ตรวจสอบเหตุการณ์แล้ว', 'success'); };
+    const origAckAll = acknowledgeAllSecurityEvents;
+    acknowledgeAllSecurityEvents = function() { origAckAll(); showToast('ตรวจสอบทั้งหมดแล้ว', 'success'); };
+
+    // Add toasts to toggle actions
+    const origToggleLight = toggleLight;
+    toggleLight = function(key) { origToggleLight(key); showToast(state.lights[key].on ? 'เปิดไฟแล้ว' : 'ปิดไฟแล้ว', 'info'); };
+    const origToggleRemote = toggleRemote;
+    toggleRemote = function(key) { origToggleRemote(key); showToast(state.remotes[key].power ? `เปิด${state.remotes[key].name}` : `ปิด${state.remotes[key].name}`, 'info'); };
   }
 
   // --- 8. GLOBAL EXPORT & INITIALIZATION ---
@@ -2293,6 +2438,9 @@
     closeGlobalMenu,
     openHomeSelector,
     closeHomeSelector,
+    selectHome,
+    openScenarioSettings,
+    closeScenarioSettings,
     openNotifications,
     closeNotifications,
     openAddDevice,
