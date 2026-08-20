@@ -42,6 +42,7 @@
           capabilities: ['camera', 'motion'], 
           model: 'Cube QHD 4MP (2560×1440P)', 
           status: 'ออนไลน์ • มุมกว้าง เลนส์ 4mm', 
+          connectionStatus: 'online',
           url: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80' 
         },
         { 
@@ -51,6 +52,7 @@
           capabilities: ['camera', 'motion'], 
           model: '5 PRO AI 3K Dual Band', 
           status: 'ออนไลน์ • หมุน 360° AI Tracking', 
+          connectionStatus: 'online',
           url: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=80' 
         },
         { 
@@ -60,6 +62,7 @@
           capabilities: ['camera', 'motion'], 
           model: 'Outdoor 2 4G Solar IP65', 
           status: 'ออนไลน์ • โซลาร์เซลล์ แบตเตอรี่ในตัว', 
+          connectionStatus: 'online',
           url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80' 
         }
       ]
@@ -290,8 +293,9 @@
       ['ctrlHallwayBtn', !hasLight], ['ctrlHallwayRange', !hasLight],
       ['ctrlLivingLightBtn', !hasLight], ['ctrlLivingRange', !hasLight],
       ['ctrlAcPowerBtn', !hasClimate], ['ctrlTempPlusBtn', !hasClimate],
-      ['ctrlTempMinusBtn', !hasClimate], ['ctrlCamSelect', !hasCamera],
-      ['ctrlCamNameInput', !hasCamera]
+      ['ctrlTempMinusBtn', !hasClimate],      ['ctrlCamSelect', !hasCamera],
+      ['ctrlCamNameInput', !hasCamera],
+      ['ctrlCamStatusBtn', !hasCamera]
     ].forEach(([id, disabled]) => setDisabled(id, disabled));
     setInputValue('ctrlPmInput', state.conditions.pm25 ?? '');
     setInputValue('ctrlTempInput', state.conditions.temp ?? '');
@@ -317,6 +321,16 @@
     if (camSelect) camSelect.value = state.cameras.activeId;
     const camName = document.getElementById('ctrlCamNameInput');
     if (camName && activeCam && document.activeElement !== camName) camName.value = activeCam.name;
+
+    const camStatusBtn = document.getElementById('ctrlCamStatusBtn');
+    if (camStatusBtn && activeCam) {
+      const cs = activeCam.connectionStatus || 'online';
+      const labels = { online: 'ออนไลน์', offline: 'ออฟไลน์', loading: 'กำลังเชื่อมต่อ...', error: 'ขัดข้อง' };
+      const icons = { online: 'ph-wifi-high', offline: 'ph-wifi-slash', loading: 'ph-arrows-clockwise', error: 'ph-warning-circle' };
+      camStatusBtn.innerHTML = `<i class="ph-bold ${icons[cs]}"></i> ${labels[cs]}`;
+      camStatusBtn.classList.toggle('active', cs === 'online');
+      camStatusBtn.classList.toggle('danger-active', cs === 'offline' || cs === 'error');
+    }
 
     document.querySelectorAll('[id^="ctrlSc-"]').forEach((button) => button.classList.remove('active'));
     if (state.activeScenario) document.getElementById(`ctrlSc-${state.activeScenario}`)?.classList.add('active');
@@ -585,10 +599,43 @@
     const switcherContainer = document.getElementById('appCamSwitcher');
 
     if (imgEl) {
-      imgEl.src = activeCam.url;
-      imgEl.onerror = function() {
-        this.src = 'https://images.unsplash.com/photo-1558036117-15d82a90b9b1?w=600&auto=format&fit=crop&q=70';
-      };
+      const camStatus = activeCam.connectionStatus || 'online';
+      if (camStatus === 'offline') {
+        imgEl.removeAttribute('src');
+        imgEl.style.display = 'none';
+        let offlineOverlay = cameraCard.querySelector('.cam-offline-overlay');
+        if (!offlineOverlay) {
+          offlineOverlay = document.createElement('div');
+          offlineOverlay.className = 'cam-offline-overlay';
+          offlineOverlay.innerHTML = '<i class="ph-bold ph-video-camera-slash"></i><strong>กล้องออฟไลน์</strong><span>ตรวจสอบการเชื่อมต่อเครือข่าย</span>';
+          cameraCard.querySelector('.camera-viewport')?.appendChild(offlineOverlay);
+        }
+      } else if (camStatus === 'error') {
+        imgEl.removeAttribute('src');
+        imgEl.style.display = 'none';
+        let offlineOverlay = cameraCard.querySelector('.cam-offline-overlay');
+        if (!offlineOverlay) {
+          offlineOverlay = document.createElement('div');
+          offlineOverlay.className = 'cam-offline-overlay error';
+          offlineOverlay.innerHTML = '<i class="ph-bold ph-warning-circle"></i><strong>ภาพขัดข้อง</strong><span>ลองใหม่ในภายหลัง</span>';
+          cameraCard.querySelector('.camera-viewport')?.appendChild(offlineOverlay);
+        }
+      } else {
+        imgEl.style.display = '';
+        const existingOverlay = cameraCard.querySelector('.cam-offline-overlay');
+        if (existingOverlay) existingOverlay.remove();
+        imgEl.src = activeCam.url;
+        imgEl.onerror = function() {
+          imgEl.style.display = 'none';
+          let errOverlay = cameraCard.querySelector('.cam-offline-overlay');
+          if (!errOverlay) {
+            errOverlay = document.createElement('div');
+            errOverlay.className = 'cam-offline-overlay error';
+            errOverlay.innerHTML = '<i class="ph-bold ph-warning-circle"></i><strong>ไม่สามารถโหลดภาพได้</strong><span>ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</span>';
+            cameraCard.querySelector('.camera-viewport')?.appendChild(errOverlay);
+          }
+        };
+      }
     }
     if (titleEl) titleEl.textContent = activeCam.name;
     if (subEl) subEl.textContent = `${activeCam.room} • สตรีมแบบเรียลไทม์`;
@@ -719,18 +766,22 @@
             let camArtwork = 'assets/products/device-camera-cube.png';
             if (d.id === 'cam2') camArtwork = 'assets/products/device-camera-5pro.png';
             if (d.id === 'cam3') camArtwork = 'assets/products/cctv-solar.png';
+            const camConn = d.connectionStatus || 'online';
+            const camStatusLabel = camConn === 'offline' ? 'ออฟไลน์' : camConn === 'error' ? 'ขัดข้อง' : 'ออนไลน์';
+            const camBadgeClass = camConn === 'online' ? 'safe' : camConn === 'offline' ? 'alert' : 'alert';
+            const camBadgeIcon = camConn === 'online' ? 'ph-video-camera' : camConn === 'offline' ? 'ph-video-camera-slash' : 'ph-warning-circle';
             return `
-              <div class="device-card is-active" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openCamDetail()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCamDetail(); }">
+              <div class="device-card ${camConn === 'online' ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openCamDetail()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCamDetail(); }">
                 <img src="${camArtwork}" class="dev-card-artwork" alt="${d.name}" />
                 <div class="dev-card-top">
-                  <span class="sensor-status-badge safe">
-                    <i class="ph-bold ph-video-camera"></i>
-                    ออนไลน์
+                  <span class="sensor-status-badge ${camBadgeClass}">
+                    <i class="ph-bold ${camBadgeIcon}"></i>
+                    ${camStatusLabel}
                   </span>
                 </div>
                 <div class="dev-card-info">
                   <div class="dev-info-name">${d.name}</div>
-                  <div class="dev-info-sub">${d.room} • ออนไลน์</div>
+                  <div class="dev-info-sub">${d.room} • ${camStatusLabel}</div>
                 </div>
               </div>`;
           }
@@ -772,6 +823,34 @@
   }
 
   // --- 5. MODAL SYSTEM ---
+
+  // Reusable focus trap factory
+  function createFocusTrap(modalId, closeFn, options = {}) {
+    const { selector = 'button, a, input, select, textarea, [tabindex]:not([tabindex="-1"])', useOpenClass = false } = options;
+    return function trapFocus(event) {
+      const modal = document.getElementById(modalId);
+      if (!modal) return;
+      if (useOpenClass ? !modal.classList.contains('open') : modal.hidden) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeFn();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = [...modal.querySelectorAll(selector)]
+        .filter(el => !el.disabled && el.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+  }
   let addDeviceTrigger = null;
   let widgetSettingsTrigger = null;
   let globalMenuTrigger = null;
@@ -898,28 +977,7 @@
     notiTrigger = null;
   }
 
-  function trapNotificationsFocus(event) {
-    const modal = document.getElementById('notificationsModal');
-    if (!modal?.classList.contains('open')) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeNotifications();
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const focusable = [...modal.querySelectorAll('button, [tabindex]:not([tabindex="-1"])')]
-      .filter((element) => !element.disabled && element.getClientRects().length > 0);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+  const trapNotificationsFocus = createFocusTrap('notificationsModal', closeNotifications, { useOpenClass: true });
 
   function openAuthGuard(message) {
     const modal = document.getElementById('authGuardModal');
@@ -939,28 +997,7 @@
     authGuardTrigger = null;
   }
 
-  function trapAuthGuardFocus(event) {
-    const modal = document.getElementById('authGuardModal');
-    if (!modal?.classList.contains('open')) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeAuthGuard();
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const focusable = [...modal.querySelectorAll('a, button, [tabindex]:not([tabindex="-1"])')]
-      .filter((element) => !element.disabled && element.getClientRects().length > 0);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+  const trapAuthGuardFocus = createFocusTrap('authGuardModal', closeAuthGuard, { useOpenClass: true });
 
   // --- FULL SCREEN ONBOARDING ENGINE ---
   let currentFsoSlide = 1;
@@ -1159,28 +1196,7 @@
     serviceDetailTrigger = null;
   }
 
-  function trapServiceDetailFocus(event) {
-    const modal = document.getElementById('serviceDetailModal');
-    if (!modal || modal.hidden) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeServiceDetail();
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const focusable = [...modal.querySelectorAll('button, a, [tabindex]:not([tabindex="-1"])')]
-      .filter((element) => !element.disabled && element.getClientRects().length > 0);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+  const trapServiceDetailFocus = createFocusTrap('serviceDetailModal', closeServiceDetail);
 
   function renderGlobalMenu() {
     const content = document.getElementById('globalMenuContent');
@@ -1362,28 +1378,7 @@
     renderHomeWidgets();
   }
 
-  function trapModalFocus(event) {
-    const modal = document.getElementById('widgetSettingsModal');
-    if (!modal?.classList.contains('open')) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeWidgetSettings();
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const focusable = [...modal.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
-      .filter((element) => !element.disabled && element.getClientRects().length > 0);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+  const trapModalFocus = createFocusTrap('widgetSettingsModal', closeWidgetSettings, { useOpenClass: true });
 
   function openAddDevice() {
     const modal = document.getElementById('addDeviceModal');
@@ -1406,31 +1401,7 @@
     addDeviceTrigger = null;
   }
 
-  function trapAddDeviceFocus(event) {
-    const modal = document.getElementById('addDeviceModal');
-    if (!modal?.classList.contains('open')) return;
-
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeAddDevice();
-      return;
-    }
-    if (event.key !== 'Tab') return;
-
-    const focusable = [...modal.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
-      .filter((element) => !element.disabled && element.getClientRects().length > 0);
-    if (!focusable.length) return;
-
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+  const trapAddDeviceFocus = createFocusTrap('addDeviceModal', closeAddDevice, { useOpenClass: true });
 
   function selectPairingMethod(method) {
     const copy = {
@@ -1648,28 +1619,7 @@
     document.getElementById('closeDeviceDetailBtn')?.focus();
   }
 
-  function trapDeviceDetailFocus(event) {
-    const modal = document.getElementById('deviceDetailModal');
-    if (!modal?.classList.contains('open')) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeDetailModal();
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const focusable = [...modal.querySelectorAll('button, input, select, textarea, a, [tabindex]:not([tabindex="-1"])')]
-      .filter(element => !element.disabled && element.getClientRects().length > 0);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+  const trapDeviceDetailFocus = createFocusTrap('deviceDetailModal', closeDetailModal, { useOpenClass: true });
 
   function closeDetailModal(e) {
     if (e && e.target !== e.currentTarget) return;
@@ -1694,42 +1644,43 @@
     cameraWallToastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
   }
 
-  function trapCameraWallFocus(event) {
-    const screen = document.getElementById('cameraWallScreen');
-    if (!screen || screen.hidden || event.key !== 'Tab') return;
-    const focusable = [...screen.querySelectorAll('button, [tabindex]:not([tabindex="-1"])')]
-      .filter(element => !element.disabled && element.getClientRects().length > 0);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+  const trapCameraWallFocus = createFocusTrap('cameraWallScreen', closeCameraWall, { selector: 'button, [tabindex]:not([tabindex="-1"])' });
 
   function renderCameraWall() {
     const grid = document.getElementById('cameraWallGrid');
     const online = document.getElementById('cameraWallOnline');
     if (!grid) return;
     const cameras = state.cameras.list.filter(camera => state.connectedDeviceIds.includes(camera.id));
-    if (online) online.textContent = `${cameras.length} กล้องออนไลน์`;
+    const onlineCount = cameras.filter(c => c.connectionStatus === 'online').length;
+    if (online) online.textContent = `${onlineCount} กล้องออนไลน์`;
     grid.className = `cam-wall-grid ${cameraWallView === 'expanded' ? 'expanded' : ''}`;
-    grid.innerHTML = cameras.length ? cameras.map(camera => `
-        <article class="cam-wall-tile" data-camera-id="${camera.id}" role="button" tabindex="0" aria-label="เปิดกล้อง ${camera.name}">
+    grid.innerHTML = cameras.length ? cameras.map(camera => {
+      const isOffline = camera.connectionStatus === 'offline';
+      const isLoading = camera.connectionStatus === 'loading';
+      const hasError = camera.connectionStatus === 'error';
+      const statusBadge = isOffline
+        ? '<span class="cam-wall-offline-badge"><i class="ph-bold ph-video-camera-slash"></i> ออฟไลน์</span>'
+        : hasError
+        ? '<span class="cam-wall-error-badge"><i class="ph-bold ph-warning-circle"></i> ไม่สามารถเชื่อมต่อได้</span>'
+        : '<span class="cam-wall-live"><span class="cam-pulse-dot"></span> สด (LIVE)</span>';
+      const feedContent = isLoading
+        ? '<div class="cam-wall-skeleton"></div>'
+        : hasError
+        ? `<div class="cam-wall-error-state"><i class="ph-bold ph-video-camera-slash"></i><span>ภาพขัดข้อง</span></div>`
+        : `<img src="${camera.url}" alt="ภาพจาก ${camera.name}" ${isOffline ? 'loading="lazy"' : ''} />`;
+      return `
+        <article class="cam-wall-tile${isOffline ? ' is-offline' : ''}${hasError ? ' has-error' : ''}" data-camera-id="${camera.id}" role="button" tabindex="0" aria-label="เปิดกล้อง ${camera.name}">
         <div class="cam-wall-feed">
-          <img src="${camera.url}" alt="ภาพจาก ${camera.name}" />
+          ${feedContent}
           <div class="cam-wall-top">
-            <span class="cam-wall-live"><span class="cam-pulse-dot"></span> สด (LIVE)</span>
+            ${statusBadge}
             <span class="cam-wall-room">${camera.room}</span>
           </div>
         </div>
         <div class="cam-wall-name"><span>${camera.name}</span></div>
       </article>
-    `).join('') : '<div class="camera-empty-state"><i class="ph-bold ph-video-camera-slash"></i><strong>ยังไม่มีกล้องที่เชื่อมต่อ</strong><span>เพิ่มกล้องเพื่อเริ่มดูหลายกล้อง</span></div>';
+    `;
+    }).join('') : '<div class="camera-empty-state"><i class="ph-bold ph-video-camera-slash"></i><strong>ยังไม่มีกล้องที่เชื่อมต่อ</strong><span>เพิ่มกล้องเพื่อเริ่มดูหลายกล้อง</span></div>';
 
     grid.querySelectorAll('.cam-wall-tile').forEach(tile => {
       const open = () => {
@@ -1757,6 +1708,28 @@
     if (cameraWallRotateTimer) { clearInterval(cameraWallRotateTimer); cameraWallRotateTimer = null; }
     cameraWallTrigger?.focus();
     cameraWallTrigger = null;
+  }
+
+  function cycleCameraConnectionStatus(cameraId) {
+    const cam = state.cameras.list.find(c => c.id === cameraId);
+    if (!cam) return;
+    const cycle = { online: 'loading', loading: 'offline', offline: 'error', error: 'online' };
+    cam.connectionStatus = cycle[cam.connectionStatus] || 'online';
+    if (cam.connectionStatus === 'loading') {
+      setTimeout(() => {
+        if (cam.connectionStatus === 'loading') {
+          cam.connectionStatus = 'online';
+          renderCameraWall();
+          renderCamera();
+          renderDeviceCards();
+          renderControllerState();
+        }
+      }, 1500);
+    }
+    renderCameraWall();
+    renderCamera();
+    renderDeviceCards();
+    renderControllerState();
   }
 
   // --- 6. STATE ACTIONS ---
@@ -2112,12 +2085,7 @@
         }, 7000);
       }
     });
-    document.addEventListener('keydown', event => {
-      const screen = document.getElementById('cameraWallScreen');
-      if (screen?.hidden) return;
-      if (event.key === 'Escape') { event.preventDefault(); closeCameraWall(); }
-      else trapCameraWallFocus(event);
-    });
+    document.addEventListener('keydown', trapCameraWallFocus);
 
     // Sensors
     document.getElementById('ctrlDoorBtn')?.addEventListener('click', () => toggleSensor('frontDoor'));
@@ -2149,6 +2117,9 @@
         renderCamera();
         renderControllerState();
       }
+    });
+    document.getElementById('ctrlCamStatusBtn')?.addEventListener('click', () => {
+      if (state.cameras.activeId) cycleCameraConnectionStatus(state.cameras.activeId);
     });
 
     // Lights
@@ -2281,6 +2252,7 @@
     closeDetailModal,
     openCameraWall,
     closeCameraWall,
+    cycleCameraConnectionStatus,
     openServiceDetail,
     closeServiceDetail,
     openGlobalMenu,

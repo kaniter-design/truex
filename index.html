@@ -21,7 +21,7 @@
   <!-- Global Shell Header -->
   <header class="shell-header">
     <div class="shell-brand">
-      <img src="assets/logo.png" alt="TrueX Logo" style="height: 24px; width: auto; object-fit: contain;" />
+      <img src="assets/logo.png" alt="TrueX Logo" class="shell-brand-logo" />
       <span>Smart Living</span>
       <span class="shell-badge">Streamlined Pro</span>
     </div>
@@ -130,6 +130,10 @@
         </select>
         <label for="ctrlCamNameInput" style="font-size: var(--text-sm); color: var(--ctrl-muted);">แก้ไขชื่อกล้องที่เลือก</label>
         <input type="text" class="input-ctrl" id="ctrlCamNameInput" name="cameraName" value="กล้องหน้าบ้าน" />
+        <div class="ctrl-row">
+          <span>สถานะกล้องที่เลือก</span>
+          <button class="btn-ctrl" id="ctrlCamStatusBtn" type="button"><i class="ph-bold ph-wifi-high"></i> ออนไลน์</button>
+        </div>
       </div>
 
       <!-- Section 4: Lighting Grid -->
@@ -303,7 +307,7 @@
               </button>
               <button class="app-home-selector" aria-label="เลือกบ้านที่ใช้งาน">
                 <span id="appHomeTitle">บ้านของฉัน</span>
-                <i class="ph-bold ph-caret-down" style="font-size: 14px; color: var(--app-text-muted);"></i>
+                <i class="ph-bold ph-caret-down"></i>
               </button>
             </div>
             <div class="app-header-actions">
@@ -912,7 +916,7 @@
               <div class="sheet-head">
                 <div>
                   <div class="sheet-title" id="addDeviceTitle">เพิ่มอุปกรณ์ TrueX</div>
-                  <div id="addDeviceDescription" style="font-size:var(--text-sm); color:var(--app-text-muted); margin-top:2px;">เลือกอุปกรณ์และห้องเพื่อเพิ่มในบ้านนี้</div>
+                  <div id="addDeviceDescription" class="sheet-description">เลือกอุปกรณ์และห้องเพื่อเพิ่มในบ้านนี้</div>
                 </div>
                 <button type="button" class="icon-btn" onclick="window.appAPI.closeAddDevice()" aria-label="ปิดการเพิ่มอุปกรณ์"><i class="ph-bold ph-x"></i></button>
               </div>
@@ -935,7 +939,7 @@
                 สแกน QR บนกล่องหรือใต้ตัวอุปกรณ์ TrueX เพื่อเริ่มเชื่อมต่อ
               </p>
 
-              <label style="display:flex; flex-direction:column; gap:6px; font-size:var(--text-body); font-weight:700;">
+              <label class="add-device-label">
                 ประเภทอุปกรณ์
                 <select class="add-device-select" id="addDeviceType" name="deviceType" required>
                   <option value="light">หลอดไฟอัจฉริยะ</option>
@@ -946,12 +950,12 @@
                 </select>
               </label>
 
-              <label style="display:flex; flex-direction:column; gap:6px; font-size:var(--text-body); font-weight:700;">
+              <label class="add-device-label">
                 ชื่ออุปกรณ์
                 <input class="add-device-input" id="addDeviceName" name="deviceName" required maxlength="48" value="ไฟดวงใหม่" />
               </label>
 
-              <label style="display:flex; flex-direction:column; gap:6px; font-size:var(--text-body); font-weight:700;">
+              <label class="add-device-label">
                 ห้อง
                 <select class="add-device-select" id="addDeviceRoom" name="deviceRoom" required>
                   <option value="ห้องรับแขก">ห้องรับแขก</option>
