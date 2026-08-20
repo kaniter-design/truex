@@ -344,8 +344,14 @@
     if (aiSummary) {
       aiSummary.innerHTML = state.hasConnectedDevices
         ? `👋 สวัสดีครับ ขณะนี้ระบบตรวจพบว่า:<ul style="margin: 8px 0 0 18px;"><li>ไฟทางเดินโถง เปิดอยู่ (80%)</li><li>เซนเซอร์ประตูและหน้าต่างปิดสนิท</li><li>คุณภาพอากาศ PM2.5 = 18 µg/m³ (ดีมาก)</li></ul>`
-        : `<strong>เชื่อมต่ออุปกรณ์เพื่อเริ่มใช้ TrueX AI</strong><p class="section-helper">AI จะแนะนำการควบคุมบ้านจากข้อมูลอุปกรณ์ของคุณ</p><button class="section-link" type="button" id="aiAddDeviceBtn">+ เพิ่มอุปกรณ์</button>`;
-      document.getElementById('aiAddDeviceBtn')?.addEventListener('click', openAddDevice);
+        : `<div class="ai-login-banner">
+             <strong>เข้าสู่ระบบเพื่อเริ่มใช้งาน TrueX AI</strong>
+             <p class="section-helper">AI จะวิเคราะห์และแนะนำการดูแลบ้านเฉพาะคุณ หลังจากเข้าสู่ระบบ TrueID และเชื่อมต่ออุปกรณ์</p>
+             <a href="https://identity.trueid.net/" target="_blank" rel="noopener" class="auth-btn-primary" style="margin-top: 10px; text-decoration: none;">
+               <i class="ph-bold ph-user-circle"></i>
+               <span>เข้าสู่ระบบด้วย TrueID</span>
+             </a>
+           </div>`;
     }
   }
 
@@ -765,6 +771,7 @@
         <div class="global-menu-group">
           <p class="global-menu-section-label">เริ่มต้นใช้งาน</p>
           <div class="global-menu-card">
+            ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { actionName: 'manage-home', detail: 'ต้องเข้าสู่ระบบก่อนจัดการสมาชิก' })}
             ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่อบ้านของคุณกับ TrueX' })}
             ${action('ph-question', 'ช่วยเหลือการเริ่มต้น', { disabled: true, detail: 'พร้อมใช้งานหลังเชื่อมต่ออุปกรณ์' })}
           </div>
@@ -1293,6 +1300,15 @@
       renderHeader();
     });
 
+    function handleAddDeviceRequest(pairingMethod = 'scan') {
+      if (state.simulationPreset === 'initial') {
+        openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อเริ่มเชื่อมต่อและบันทึกอุปกรณ์ของคุณ');
+      } else {
+        openAddDevice();
+        selectPairingMethod(pairingMethod);
+      }
+    }
+
     // Global menu
     document.getElementById('menuButton')?.addEventListener('click', openGlobalMenu);
     document.getElementById('closeGlobalMenuBtn')?.addEventListener('click', closeGlobalMenu);
@@ -1304,11 +1320,10 @@
       const tabButton = event.target.closest('[data-menu-tab]');
       if (actionButton?.dataset.menuAction === 'add-device') {
         closeGlobalMenu();
-        if (state.simulationPreset === 'initial') {
-          openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อเชื่อมต่อและบันทึกอุปกรณ์ของคุณ');
-        } else {
-          openAddDevice();
-        }
+        handleAddDeviceRequest('scan');
+      } else if (actionButton?.dataset.menuAction === 'manage-home') {
+        closeGlobalMenu();
+        openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อจัดการบ้านและเชิญสมาชิกครอบครัว');
       } else if (actionButton?.dataset.menuAction === 'logout') {
         closeGlobalMenu();
         applySimulationPreset('initial');
@@ -1326,9 +1341,9 @@
     });
     document.addEventListener('keydown', trapAuthGuardFocus);
 
-    // Add Device flow
-    document.getElementById('btnAddDeviceQuick')?.addEventListener('click', openAddDevice);
-    document.getElementById('btnAddDevice')?.addEventListener('click', openAddDevice);
+    // Add Device flow (Guarded in Initial State)
+    document.getElementById('btnAddDeviceQuick')?.addEventListener('click', () => handleAddDeviceRequest('scan'));
+    document.getElementById('btnAddDevice')?.addEventListener('click', () => handleAddDeviceRequest('scan'));
     document.querySelectorAll('.pairing-method').forEach((button) => {
       button.addEventListener('click', () => selectPairingMethod(button.dataset.pairing));
     });
@@ -1344,11 +1359,10 @@
     document.addEventListener('keydown', trapAddDeviceFocus);
     document.addEventListener('keydown', trapModalFocus);
     document.getElementById('editHomeWidgetsBtn')?.addEventListener('click', openWidgetSettings);
-    document.getElementById('firstRunAddBtn')?.addEventListener('click', openAddDevice);
+    document.getElementById('firstRunAddBtn')?.addEventListener('click', () => handleAddDeviceRequest('scan'));
     document.querySelectorAll('[data-pairing-start]').forEach((button) => {
       button.addEventListener('click', () => {
-        openAddDevice();
-        selectPairingMethod(button.dataset.pairingStart);
+        handleAddDeviceRequest(button.dataset.pairingStart);
       });
     });
     document.getElementById('closeWidgetSettingsBtn')?.addEventListener('click', closeWidgetSettings);
@@ -1453,12 +1467,14 @@
       });
     });
 
-    document.querySelectorAll('.cat-filter-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.cat-filter-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.deviceFilters.category = btn.getAttribute('data-cat');
-        renderDeviceCards();
+    // Digital Services & TrueX Solutions in Add-ons
+    document.querySelectorAll('.addon-grouped-row, .addon-solution-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        if (state.simulationPreset === 'initial') {
+          openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อสมัครแพ็กเกจและจัดการบริการเสริม');
+        } else {
+          window.open('https://identity.trueid.net/', '_blank', 'noopener');
+        }
       });
     });
   }

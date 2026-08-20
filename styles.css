@@ -2364,6 +2364,23 @@ header.shell-header::after {
   font-weight: 500;
 }
 
+/* AI Assistant Login Banner */
+.ai-login-banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ai-login-banner strong {
+  font-size: var(--text-md);
+  color: var(--app-text-primary);
+  font-weight: 800;
+}
+.ai-login-banner p {
+  color: var(--app-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
 /* Push to talk button in Camera Modal */
 .ptt-button {
   background: var(--app-brand);
