@@ -1380,6 +1380,28 @@
             </div>
           </div>
         </div>
+
+        <div class="energy-section">
+          <div class="energy-section-title">สินค้าที่ช่วยประหยัดพลังงาน</div>
+          <div class="energy-product-recommend">
+            <button class="energy-product-card" type="button" onclick="window.appAPI.closeEnergyDetail(); window.appAPI.openProductList();">
+              <img src="assets/products/truex-ir-remote.jpg" alt="TrueX IR Remote Hub" />
+              <div class="energy-product-info">
+                <div class="energy-product-name">TrueX IR Remote Hub</div>
+                <div class="energy-product-desc">สั่งปิดแอร์-ทีวีอัตโนมัติ ช่วยประหยัดไฟ</div>
+                <div class="energy-product-price">฿1,290</div>
+              </div>
+            </button>
+            <button class="energy-product-card" type="button" onclick="window.appAPI.closeEnergyDetail(); window.appAPI.openProductList();">
+              <img src="assets/products/truex-smart-light-bulb.jpg" alt="TrueX Smart Light Bulb" />
+              <div class="energy-product-info">
+                <div class="energy-product-name">TrueX Smart Light Bulb</div>
+                <div class="energy-product-desc">หรี่ไฟอัตโนมัติเมื่อไม่มีคน ประหยัดได้ 40%</div>
+                <div class="energy-product-price">฿590</div>
+              </div>
+            </button>
+          </div>
+        </div>
       </div>
     `;
     screen.hidden = false;

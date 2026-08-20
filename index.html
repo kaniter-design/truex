@@ -594,6 +594,37 @@
                 <!-- Dynamically rendered based on active filters -->
               </div>
 
+              <!-- Recommended Services for Devices -->
+              <section class="devices-recommend-section" aria-label="บริการแนะนำสำหรับอุปกรณ์">
+                <div class="section-head">
+                  <div>
+                    <h3 class="section-title">บริการแนะนำสำหรับอุปกรณ์ของคุณ</h3>
+                    <p class="section-helper">เพิ่มความปลอดภัยและดูแลอุปกรณ์อัจฉริยะ</p>
+                  </div>
+                  <button class="section-link" type="button" onclick="document.querySelector('[data-tab=addons]').click()">ดูทั้งหมด</button>
+                </div>
+                <div class="devices-recommend-grid">
+                  <button class="devices-recommend-card" type="button" onclick="window.appAPI.openServiceDetail('ai-security')">
+                    <div class="devices-recommend-icon ai-sec"><i class="ph-bold ph-shield-check"></i></div>
+                    <div class="devices-recommend-info">
+                      <div class="devices-recommend-name">AI Security Care</div>
+                      <div class="devices-recommend-desc">ตรวจจับความผิดปกติ แจ้งเตือน 24 ชม.</div>
+                    </div>
+                    <span class="addon-mini-badge badge-brand">แนะนำ</span>
+                    <i class="ph-bold ph-caret-right addon-chevron"></i>
+                  </button>
+                  <button class="devices-recommend-card" type="button" onclick="window.appAPI.openServiceDetail('ai-pet')">
+                    <div class="devices-recommend-icon ai-pet"><i class="ph-bold ph-paw-print"></i></div>
+                    <div class="devices-recommend-info">
+                      <div class="devices-recommend-name">AI Pet Care</div>
+                      <div class="devices-recommend-desc">ติดตามกิจกรรมสัตว์เลี้ยง</div>
+                    </div>
+                    <span class="addon-mini-badge badge-violet">ยอดนิยม</span>
+                    <i class="ph-bold ph-caret-right addon-chevron"></i>
+                  </button>
+                </div>
+              </section>
+
             </div>
 
 

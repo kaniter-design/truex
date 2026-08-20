@@ -4230,6 +4230,57 @@ header.shell-header::after {
 .energy-view-all-btn:hover { background: var(--app-surface-hover); border-color: var(--truex-orange); }
 .energy-view-all-btn:active { transform: scale(0.96); }
 .energy-view-all-btn i { font-size: 13px; }
+
+/* Devices tab service recommendations */
+.devices-recommend-section { margin-top: 16px; }
+.devices-recommend-grid { display: flex; flex-direction: column; gap: 6px; }
+.devices-recommend-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: var(--app-text-primary);
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.devices-recommend-card:hover { background: var(--app-surface-hover); border-color: var(--app-brand); }
+.devices-recommend-card:active { transform: scale(0.98); }
+.devices-recommend-card:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.devices-recommend-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.devices-recommend-icon.ai-sec { background: rgba(255, 23, 68, 0.12); color: var(--truex-orange); }
+.devices-recommend-icon.ai-pet { background: rgba(121, 0, 217, 0.12); color: var(--truex-violet); }
+.devices-recommend-info { flex: 1; min-width: 0; }
+.devices-recommend-name { font-size: var(--text-sm); font-weight: 700; }
+.devices-recommend-desc { font-size: var(--text-xs); color: var(--app-text-muted); margin-top: 1px; }
+
+/* Energy detail product recommendations */
+.energy-product-recommend { display: flex; flex-direction: column; gap: 8px; }
+.energy-product-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: var(--app-text-primary);
+  transition: border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.energy-product-card:hover { border-color: var(--app-brand); }
+.energy-product-card:active { transform: scale(0.98); }
+.energy-product-card img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: var(--app-bg); }
+.energy-product-info { flex: 1; min-width: 0; }
+.energy-product-name { font-size: var(--text-sm); font-weight: 700; }
+.energy-product-desc { font-size: var(--text-xs); color: var(--app-text-muted); line-height: 1.4; margin-top: 2px; }
+.energy-product-price { font-size: var(--text-sm); font-weight: 800; color: var(--truex-orange); margin-top: 4px; }
 .energy-icon { background: color-mix(in srgb, var(--truex-orange) 12%, transparent); color: var(--truex-orange); }
 .energy-trend {
   display: flex;
