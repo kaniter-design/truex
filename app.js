@@ -1862,6 +1862,9 @@
       }
     });
 
+    // Digital Service dedicated screen
+    document.getElementById('closeServiceDetailBtn')?.addEventListener('click', closeServiceDetail);
+
     // Sensors
     document.getElementById('ctrlDoorBtn')?.addEventListener('click', () => toggleSensor('frontDoor'));
     document.getElementById('ctrlWindowBtn')?.addEventListener('click', () => toggleSensor('bedroomWindow'));
