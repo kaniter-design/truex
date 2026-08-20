@@ -449,19 +449,19 @@ header.shell-header::after {
 }
 
 .mobile-chassis.theme-dark {
-  --app-bg: #1e293b;
-  --app-surface: #334155;
-  --app-surface-hover: #475569;
-  --app-surface-active: #334155;
-  --app-border: #475569;
-  --app-text-primary: #ffffff;
-  --app-text-secondary: #e2e8f0;
-  --app-text-muted: #cbd5e1;
+  --app-bg: #0f172a;
+  --app-surface: #1e293b;
+  --app-surface-hover: #334155;
+  --app-surface-active: #263449;
+  --app-border: #334155;
+  --app-text-primary: #f8fafc;
+  --app-text-secondary: #cbd5e1;
+  --app-text-muted: #94a3b8;
   --app-brand: var(--truex-app-accent);
   --app-brand-tint: rgba(255, 23, 68, 0.18);
-  --app-tab-bg: #1e293b;
-  --app-tab-border: #334155;
-  --app-switch-bg: #475569;
+  --app-tab-bg: #0f172a;
+  --app-tab-border: #1e293b;
+  --app-switch-bg: #334155;
 }
 
 /* Viewport Layout */
@@ -1460,7 +1460,7 @@ header.shell-header::after {
 .camera-wall-screen { position: absolute; inset: 0; z-index: 94; background: var(--app-bg); display: flex; flex-direction: column; overflow: hidden; }
 .camera-wall-screen[hidden] { display: none; }
 .camera-wall-header { min-height: 68px; box-sizing: border-box; padding: var(--space-3) 24px; display: flex; align-items: center; gap: var(--space-3); border-bottom: 1px solid var(--app-border); flex-shrink: 0; }
-.camera-wall-back { width: 40px; height: 40px; border: 1px solid var(--app-border); border-radius: var(--radius-control); background: var(--app-surface); color: var(--app-text-primary); font: inherit; font-size: 18px; cursor: pointer; }
+.camera-wall-back { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 40px; width: 40px; height: 40px; padding: 0; border: 1px solid var(--app-border); border-radius: var(--radius-control); background: var(--app-surface); color: var(--app-text-primary); font: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
 .camera-wall-heading { flex: 1; min-width: 0; }
 .camera-wall-heading h2 { font: inherit; font-size: var(--text-md); font-weight: 800; }
 .camera-wall-heading span { color: var(--app-text-muted); font-size: var(--text-xs); }
