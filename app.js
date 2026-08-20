@@ -1641,19 +1641,15 @@
     if (online) online.textContent = `${cameras.length} กล้องออนไลน์`;
     grid.className = `cam-wall-grid ${cameraWallView === 'expanded' ? 'expanded' : ''}`;
     grid.innerHTML = cameras.length ? cameras.map(camera => `
-      <article class="cam-wall-tile" data-camera-id="${camera.id}" role="button" tabindex="0" aria-label="เปิดกล้อง ${camera.name}">
+        <article class="cam-wall-tile" data-camera-id="${camera.id}" role="button" tabindex="0" aria-label="เปิดกล้อง ${camera.name}">
         <div class="cam-wall-feed">
           <img src="${camera.url}" alt="ภาพจาก ${camera.name}" />
           <div class="cam-wall-top">
             <span class="cam-wall-live"><span class="cam-pulse-dot"></span> สด (LIVE)</span>
             <span class="cam-wall-room">${camera.room}</span>
           </div>
-          <div class="cam-wall-bottom">
-            <span class="cam-wall-model">${camera.model.split(' (')[0]}</span>
-            <span class="cam-wall-time">${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span>
-          </div>
         </div>
-        <div class="cam-wall-name"><span>${camera.name}</span><i class="ph-bold ph-corners-out"></i></div>
+        <div class="cam-wall-name"><span>${camera.name}</span></div>
       </article>
     `).join('') : '<div class="camera-empty-state"><i class="ph-bold ph-video-camera-slash"></i><strong>ยังไม่มีกล้องที่เชื่อมต่อ</strong><span>เพิ่มกล้องเพื่อเริ่มดูหลายกล้อง</span></div>';
 
@@ -2023,11 +2019,6 @@
           }
         }, 7000);
       }
-    });
-    document.getElementById('cameraWallSnapshotBtn')?.addEventListener('click', () => showCameraWallToast('บันทึกภาพจากกล้องทั้งหมดแล้ว'));
-    document.getElementById('cameraWallAudioBtn')?.addEventListener('click', event => {
-      event.currentTarget.classList.toggle('active');
-      event.currentTarget.innerHTML = event.currentTarget.classList.contains('active') ? '<i class="ph-bold ph-speaker-simple-high"></i> ปิดเสียง' : '<i class="ph-bold ph-speaker-simple-high"></i> เปิดเสียง';
     });
     document.addEventListener('keydown', event => {
       const screen = document.getElementById('cameraWallScreen');
