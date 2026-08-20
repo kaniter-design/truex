@@ -1964,7 +1964,8 @@
             <span class="cam-wall-room">${camera.room}</span>
           </div>
         </div>
-        <div class="cam-wall-name"><span>${camera.name}</span>${camera.supportedServices && camera.supportedServices.length > 0 ? '<span class="cam-wall-service-pill"><i class="ph-bold ph-sparkle"></i> AI</span>' : ''}</div>
+        <div class="cam-wall-name"><span>${camera.name}</span></div>
+        ${camera.supportedServices && camera.supportedServices.length > 0 ? `<div class="cam-wall-services">${camera.supportedServices.map(s => s === 'ai-security' ? '<span class="cam-wall-svc-badge svc-security"><i class="ph-bold ph-shield-check"></i> Security</span>' : '<span class="cam-wall-svc-badge svc-pet"><i class="ph-bold ph-paw-print"></i> Pet Care</span>').join('')}</div>` : ''}
       </article>
     `;
     }).join('') : '<div class="camera-empty-state"><i class="ph-bold ph-video-camera-slash"></i><strong>ยังไม่มีกล้องที่เชื่อมต่อ</strong><span>เพิ่มกล้องเพื่อเริ่มดูหลายกล้อง</span></div>';

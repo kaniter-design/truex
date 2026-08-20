@@ -4291,7 +4291,10 @@ header.shell-header::after {
 .cam-service-tag.ai-security { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
 .cam-service-tag.ai-pet { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
 .cam-service-hint { font-size: 12px; color: var(--app-text-muted); line-height: 1.4; }
-.cam-wall-service-pill { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 8px; font-size: 10px; font-weight: 700; background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(168,85,247,0.15)); color: var(--brand-600, #7c3aed); margin-left: 4px; vertical-align: middle; }
+.cam-wall-services { display: flex; gap: 4px; padding: 0 8px 6px; }
+.cam-wall-svc-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; line-height: 1; }
+.cam-wall-svc-badge.svc-security { background: rgba(59,130,246,0.12); color: #3b82f6; }
+.cam-wall-svc-badge.svc-pet { background: rgba(168,85,247,0.12); color: #a855f7; }
 .cam-badge-model.has-services::after { content: '✦'; margin-left: 4px; font-size: 9px; color: #a855f7; }
 
 /* Camera detail recommendations */
