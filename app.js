@@ -556,9 +556,22 @@
     if (!cameraCard.querySelector('.camera-viewport')) {
       cameraCard.innerHTML = `
         <button class="camera-viewport" type="button" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพตัวอย่างกล้องหน้าบ้าน">
-          <div class="cam-badge-live"><span class="cam-pulse-dot"></span><span>ภาพตัวอย่าง</span></div>
+          <div class="cam-top-gradient-fade"></div>
+          <div class="cam-badge-live"><span class="cam-pulse-dot"></span><span>สด (LIVE)</span></div>
           <div class="cam-badge-model" id="appCamBadge">กล้อง TrueX</div>
           <img id="appCamImg" class="camera-stream-img" alt="ภาพตัวอย่างมุมกล้องหน้าบ้าน" />
+          <div class="cam-bottom-gradient-fade"></div>
+          <div class="cam-in-feed-osd">
+            <div class="cam-osd-left">
+              <span class="cam-osd-signal"><i class="ph-bold ph-wifi-high"></i></span>
+              <span class="cam-osd-timestamp" id="appCamTimestamp">2026-08-20 10:45:12</span>
+              <span class="cam-osd-fps">25 FPS</span>
+            </div>
+            <div class="cam-osd-right">
+              <span class="cam-osd-action-pill" aria-label="สถานะเสียง"><i class="ph-bold ph-speaker-simple-high"></i></span>
+              <span class="cam-osd-action-pill" aria-label="ขยายเต็มจอ"><i class="ph-bold ph-corners-out"></i></span>
+            </div>
+          </div>
         </button>
         <div class="cam-footer"><div><div class="cam-info-title" id="appCamTitle"></div><div class="cam-info-sub" id="appCamSub"></div></div><div class="cam-actions"><button class="cam-btn-icon" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพกล้องและพูดคุย"><i class="ph-bold ph-corners-out"></i></button></div></div>
         <div class="cam-switcher-row" id="appCamSwitcher"></div>`;
@@ -577,8 +590,13 @@
       };
     }
     if (titleEl) titleEl.textContent = activeCam.name;
-    if (subEl) subEl.textContent = `${activeCam.room} • ภาพตัวอย่าง`;
-    if (badgeEl) badgeEl.textContent = 'กล้อง TrueX';
+    if (subEl) subEl.textContent = `${activeCam.room} • สตรีมแบบเรียลไทม์`;
+    
+    let modelTag = 'กล้อง TrueX';
+    if (activeCam.id === 'cam1') modelTag = 'Cube QHD 4MP';
+    else if (activeCam.id === 'cam2') modelTag = '5 PRO AI 3K';
+    else if (activeCam.id === 'cam3') modelTag = 'Outdoor 4G Solar';
+    if (badgeEl) badgeEl.textContent = modelTag;
 
     if (switcherContainer) {
       switcherContainer.innerHTML = connectedCameras.map(c => `
@@ -1982,10 +2000,20 @@
     applySimulationPreset
   };
 
+  function updateCamOsdClock() {
+    const el = document.getElementById('appCamTimestamp');
+    if (!el) return;
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    el.textContent = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initEventListeners();
     setTheme('light');
     applySimulationPreset('initial');
     switchTab(state.activeTab);
+    updateCamOsdClock();
+    setInterval(updateCamOsdClock, 1000);
   });
 })();

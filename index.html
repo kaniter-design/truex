@@ -395,30 +395,47 @@
                 </div>
               </section>
 
-              <!-- 2. Primary Camera Hero (Streamlined with direct full-view tap) -->
-              <section class="camera-card" aria-label="ภาพตัวอย่างจากกล้องวงจรปิด">
-                <button class="camera-viewport" type="button" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพตัวอย่างกล้องหน้าบ้าน">
-                  <div class="cam-badge-live">
-                    <span class="cam-pulse-dot"></span>
-                    <span>ภาพตัวอย่าง</span>
-                  </div>
-                  <div class="cam-badge-model" id="appCamBadge">Cube QHD 4MP</div>
-                  <img id="appCamImg" class="camera-stream-img" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80" alt="ภาพตัวอย่างมุมกล้องหน้าบ้าน" />
-                </button>
-                <div class="cam-footer">
-                  <div>
-                    <div class="cam-info-title" id="appCamTitle">กล้องหน้าบ้าน</div>
-                    <div class="cam-info-sub" id="appCamSub">ทางเข้าหน้าบ้าน • ภาพตัวอย่าง</div>
-                  </div>
-                  <div class="cam-actions">
-                    <button class="cam-btn-icon" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพกล้องและพูดคุย"><i class="ph-bold ph-corners-out"></i></button>
-                  </div>
-                </div>
-                <!-- Camera Quick Switcher -->
-                <div class="cam-switcher-row" id="appCamSwitcher">
-                  <!-- Dynamically populated -->
-                </div>
-              </section>
+	              <!-- 2. Primary Camera Hero (Streamlined with direct full-view tap) -->
+	              <section class="camera-card" aria-label="ภาพตัวอย่างจากกล้องวงจรปิด">
+	                <button class="camera-viewport" type="button" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพตัวอย่างกล้องหน้าบ้าน">
+	                  <!-- Top Gradient Fade & Badges -->
+	                  <div class="cam-top-gradient-fade"></div>
+	                  <div class="cam-badge-live">
+	                    <span class="cam-pulse-dot"></span>
+	                    <span>สด (LIVE)</span>
+	                  </div>
+	                  <div class="cam-badge-model" id="appCamBadge">Cube QHD 4MP</div>
+
+	                  <img id="appCamImg" class="camera-stream-img" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80" alt="ภาพตัวอย่างมุมกล้องหน้าบ้าน" />
+
+	                  <!-- Bottom Gradient Fade & OSD Info Overlay -->
+	                  <div class="cam-bottom-gradient-fade"></div>
+	                  <div class="cam-in-feed-osd">
+	                    <div class="cam-osd-left">
+	                      <span class="cam-osd-signal"><i class="ph-bold ph-wifi-high"></i></span>
+	                      <span class="cam-osd-timestamp" id="appCamTimestamp">2026-08-20 10:45:12</span>
+	                      <span class="cam-osd-fps">25 FPS</span>
+	                    </div>
+	                    <div class="cam-osd-right">
+	                      <span class="cam-osd-action-pill" aria-label="สถานะเสียง"><i class="ph-bold ph-speaker-simple-high"></i></span>
+	                      <span class="cam-osd-action-pill" aria-label="ขยายเต็มจอ"><i class="ph-bold ph-corners-out"></i></span>
+	                    </div>
+	                  </div>
+	                </button>
+	                <div class="cam-footer">
+	                  <div>
+	                    <div class="cam-info-title" id="appCamTitle">กล้องหน้าบ้าน</div>
+	                    <div class="cam-info-sub" id="appCamSub">ทางเข้าหน้าบ้าน • สตรีมแบบเรียลไทม์</div>
+	                  </div>
+	                  <div class="cam-actions">
+	                    <button class="cam-btn-icon" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพกล้องและพูดคุย"><i class="ph-bold ph-corners-out"></i></button>
+	                  </div>
+	                </div>
+	                <!-- Camera Quick Switcher -->
+	                <div class="cam-switcher-row" id="appCamSwitcher">
+	                  <!-- Dynamically populated -->
+	                </div>
+	              </section>
 
               <!-- 3. Favorite Controls (Dual-Zone Tap: Tap Icon to Toggle, Tap Card to Detail) -->
               <section aria-label="อุปกรณ์โปรด">

@@ -1471,21 +1471,46 @@ header.shell-header::after {
   transform: scale(1.03);
 }
 
+/* Gradient Fade Layers */
+.cam-top-gradient-fade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cam-bottom-gradient-fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.85) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
 .cam-badge-live {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(4px);
-  padding: 4px 10px;
+  top: 10px;
+  left: 10px;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 3px 8px;
   border-radius: 6px;
-  color: white;
+  color: #ffffff;
   font-size: var(--text-xs);
   font-family: var(--font-mono);
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-weight: 700;
+  z-index: 3;
 }
 .cam-pulse-dot {
   width: 6px;
@@ -1502,18 +1527,80 @@ header.shell-header::after {
 
 .cam-badge-model {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(4px);
-  padding: 4px 10px;
+  top: 10px;
+  right: 10px;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 3px 8px;
   border-radius: 6px;
   color: #ffffff;
   font-size: var(--text-xs);
+  font-family: var(--font-mono);
   font-weight: 700;
   display: flex;
   align-items: center;
   gap: 4px;
+  z-index: 3;
+}
+
+/* In-Feed OSD Bottom Row */
+.cam-in-feed-osd {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 3;
+  color: #ffffff;
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.cam-osd-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cam-osd-signal {
+  color: var(--status-safe);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+}
+.cam-osd-timestamp {
+  font-weight: 600;
+  opacity: 0.95;
+}
+.cam-osd-fps {
+  background: rgba(0, 0, 0, 0.45);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 10px;
+  color: #e2e8f0;
+}
+.cam-osd-right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.cam-osd-action-pill {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #ffffff;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+.cam-osd-action-pill:hover {
+  background: rgba(15, 23, 42, 0.9);
 }
 
 .cam-footer {
