@@ -1466,7 +1466,19 @@ header.shell-header::after {
 .cam-wall-name { padding: 10px 12px; display: flex; justify-content: space-between; gap: 8px; font-size: var(--text-sm); font-weight: 800; }
 .camera-wall-footer { position: absolute; bottom: 0; left: 0; right: 0; display: flex; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-4); background: var(--app-bg); border-top: 1px solid var(--app-border); z-index: 3; }
 .camera-wall-footer-btn { flex: 1; padding: 8px 10px; border-color: var(--app-border); background: var(--app-surface); }
-@media (max-width: 380px) { .cam-wall-grid { grid-template-columns: 1fr; } .camera-wall-online { display: none; } }
+.camera-wall-toast { position: absolute; left: 50%; bottom: 76px; z-index: 4; max-width: calc(100% - 32px); padding: 9px 14px; transform: translateX(-50%); border-radius: var(--radius-pill); background: var(--app-text-primary); color: var(--app-bg); font-size: var(--text-sm); font-weight: 700; box-shadow: var(--shadow-md); }
+.camera-wall-toast[hidden] { display: none; }
+.cam-wall-tile:focus-visible, .camera-wall-back:focus-visible, .camera-wall-view-btn:focus-visible, .camera-wall-action:focus-visible, .camera-wall-footer-btn:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 380px) {
+  .camera-wall-header, .camera-wall-controls, .camera-wall-scroll { padding-left: var(--space-3); padding-right: var(--space-3); }
+  .camera-wall-controls { align-items: stretch; flex-direction: column; }
+  .camera-wall-view-switch, .camera-wall-action { width: 100%; }
+  .camera-wall-view-btn { flex: 1; }
+  .camera-wall-action { justify-content: center; }
+  .cam-wall-grid { grid-template-columns: 1fr; }
+  .camera-wall-online { display: none; }
+  .camera-wall-footer { padding-left: var(--space-3); padding-right: var(--space-3); }
+}
 
 /* SECTION 3: PRODUCT-LED HERO CAMERA BLOCK */
 .camera-card {

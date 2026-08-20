@@ -1571,6 +1571,33 @@
   let cameraWallTrigger = null;
   let cameraWallView = 'grid';
   let cameraWallRotateTimer = null;
+  let cameraWallToastTimer = null;
+
+  function showCameraWallToast(message) {
+    const toast = document.getElementById('cameraWallToast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.hidden = false;
+    clearTimeout(cameraWallToastTimer);
+    cameraWallToastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
+  }
+
+  function trapCameraWallFocus(event) {
+    const screen = document.getElementById('cameraWallScreen');
+    if (!screen || screen.hidden || event.key !== 'Tab') return;
+    const focusable = [...screen.querySelectorAll('button, [tabindex]:not([tabindex="-1"])')]
+      .filter(element => !element.disabled && element.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
 
   function renderCameraWall() {
     const grid = document.getElementById('cameraWallGrid');
@@ -1580,7 +1607,7 @@
     if (online) online.textContent = `${cameras.length} กล้องออนไลน์`;
     grid.className = `cam-wall-grid ${cameraWallView === 'expanded' ? 'expanded' : ''}`;
     grid.innerHTML = cameras.length ? cameras.map(camera => `
-      <article class="cam-wall-tile" data-camera-id="${camera.id}" tabindex="0" aria-label="เปิดกล้อง ${camera.name}">
+      <article class="cam-wall-tile" data-camera-id="${camera.id}" role="button" tabindex="0" aria-label="เปิดกล้อง ${camera.name}">
         <div class="cam-wall-feed">
           <img src="${camera.url}" alt="ภาพจาก ${camera.name}" />
           <div class="cam-wall-top">
@@ -1951,14 +1978,16 @@
         }, 7000);
       }
     });
-    document.getElementById('cameraWallSnapshotBtn')?.addEventListener('click', () => window.alert('บันทึกภาพจากกล้องทั้งหมดแล้ว'));
+    document.getElementById('cameraWallSnapshotBtn')?.addEventListener('click', () => showCameraWallToast('บันทึกภาพจากกล้องทั้งหมดแล้ว'));
     document.getElementById('cameraWallAudioBtn')?.addEventListener('click', event => {
       event.currentTarget.classList.toggle('active');
       event.currentTarget.innerHTML = event.currentTarget.classList.contains('active') ? '<i class="ph-bold ph-speaker-simple-high"></i> ปิดเสียง' : '<i class="ph-bold ph-speaker-simple-high"></i> เปิดเสียง';
     });
     document.addEventListener('keydown', event => {
       const screen = document.getElementById('cameraWallScreen');
-      if (!screen?.hidden && event.key === 'Escape') { event.preventDefault(); closeCameraWall(); }
+      if (screen?.hidden) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeCameraWall(); }
+      else trapCameraWallFocus(event);
     });
 
     // Sensors
