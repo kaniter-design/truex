@@ -47,7 +47,16 @@
   - Cameras: Emerald status chip `<i class="ph-video-camera"></i> ออนไลน์`.
   - Toggle: Flat minimal True Red (`#ff1744`) toggle without glow shadow.
 
-### 5. Design System & Dark Mode
+### 5. Full-Screen Onboarding Walkthrough (`#fullscreenOnboarding`)
+- **First-Run Experience**: Full viewport overlay triggered via the **Onboarding** preset in the prototype controller.
+- **4 Storytelling Slides**:
+  1. *01 / ก้าวสู่บ้านอัจฉริยะ*: Ecosystem unification (Matter & Zigbee).
+  2. *02 / ความปลอดภัยอัจฉริยะ*: 24/7 AI Security & Motion tracking.
+  3. *03 / คำสั่งลัดอัจฉริยะ*: Scenarios & Energy savings.
+  4. *04 / สิทธิประโยชน์เฉพาะคุณ*: TrueID integration & True Black Card tier.
+- **Interactivity**: Direct dot-clicking navigation, "ถัดไป" (Next) advancing slides with animated glowing backgrounds, and persistent "ข้าม" (Skip) action.
+
+### 6. Design System & Dark Mode
 - **Dark Mode Palette**: Warm modern slate (`--app-bg: #1e293b`, `--app-surface: #334155`, `--app-border: #475569`).
 - **Thai Typography (IBM Plex Sans Thai)**: Optimized vertical rhythm and line-heights (1.4 - 1.5) preventing Thai diacritics / tone mark collisions.
 

@@ -413,6 +413,11 @@
     state.homeWidgets.visible = [...preset.widgets];
     state.simulationPreset = presetId;
     renderAll();
+    if (presetId === 'onboarding') {
+      openFullscreenOnboarding();
+    } else {
+      closeFullscreenOnboarding();
+    }
   }
 
   // Global & Header
@@ -938,130 +943,63 @@
     }
   }
 
-  // --- ONBOARDING WIZARD ---
-  const onboardingSteps = [
-    {
-      step: 1,
-      title: 'เข้าสู่ระบบด้วย TrueID',
-      desc: 'ผูกบัญชี TrueID เพียงครั้งเดียวเพื่อเข้าถึงการควบคุมบ้านอัจฉริยะ ซิงก์ข้อมูลอุปกรณ์ และรับสิทธิประโยชน์ True Black / True Red Card',
-      icon: 'ph-user-circle',
-      benefits: [
-        'เชื่อมต่ออุปกรณ์ IoT ทุกแบรนด์ภายใต้มาตรฐาน Matter & Zigbee',
-        'จัดการสิทธิ์สมาชิกในครอบครัวอย่างปลอดภัย',
-        'รับประกันอุปกรณ์และการดูแล 24 ชั่วโมงจาก TrueX Care'
-      ],
-      ctaText: 'เข้าสู่ระบบแล้ว (ถัดไป)',
-      skipText: 'ข้ามไปขั้นตอนถัดไป'
-    },
-    {
-      step: 2,
-      title: 'เชื่อมต่ออุปกรณ์เครื่องแรก',
-      desc: 'เพิ่มกล้องวงจรปิด เซนเซอร์ หรือหลอดไฟอัจฉริยะเข้าสู่ระบบผ่านการสแกน QR หรือค้นหาอัตโนมัติ',
-      icon: 'ph-qr-code',
-      benefits: [
-        'สแกน QR Code ใต้ตัวกล่องอุปกรณ์',
-        'ตั้งชื่ออุปกรณ์และเลือกห้องประจำ (ห้องรับแขก, หน้าบ้าน, ห้องนอน)',
-        'ทดสอบการสั่งงานสวิตช์และดูค่าเซนเซอร์ทันที'
-      ],
-      ctaText: 'จำลองเชื่อมต่ออุปกรณ์',
-      skipText: 'ข้าม'
-    },
-    {
-      step: 3,
-      title: 'พร้อมใช้งานเต็มรูปแบบ!',
-      desc: 'ยินดีด้วย! บ้านของคุณพร้อมสำหรับการควบคุมอัจฉริยะ ปรับแต่ง Scenarios ด่วน และรับการดูแลความปลอดภัยอัตโนมัติจาก TrueX AI',
-      icon: 'ph-house-line',
-      benefits: [
-        'สั่งงานเปิด-ปิดแอร์และไฟจากหน้าแรก',
-        'ศูนย์แจ้งเตือนแบบเรียลไทม์เมื่อตรวจพบความเคลื่อนไหว',
-        'ผู้ช่วยอัจฉริยะ TrueX AI คอยสรุปสถานะบ้านตลอดวัน'
-      ],
-      ctaText: 'เข้าสู่หน้าหลักบ้าน (Full state)',
-      skipText: 'ปิด'
-    }
-  ];
+  // --- FULL SCREEN ONBOARDING ENGINE ---
+  let currentFsoSlide = 1;
+  const totalFsoSlides = 4;
 
-  function renderOnboardingStep(stepNumber) {
-    const container = document.getElementById('onboardingStepContent');
-    if (!container) return;
-    const stepData = onboardingSteps.find(s => s.step === stepNumber) || onboardingSteps[0];
-    currentOnboardingStep = stepData.step;
+  function showFsoSlide(slideIndex) {
+    currentFsoSlide = Math.max(1, Math.min(totalFsoSlides, slideIndex));
+    const slides = document.querySelectorAll('.fso-slide');
+    const dots = document.querySelectorAll('.fso-dot');
+    const btnText = document.getElementById('fsoBtnText');
+    const btnIcon = document.getElementById('fsoBtnIcon');
 
-    container.innerHTML = `
-      <div class="onboarding-illustration">
-        <i class="ph-bold ${stepData.icon}"></i>
-        <div class="onboarding-card-badge">ขั้นตอนที่ ${stepData.step} จาก 3</div>
-      </div>
-      <div class="onboarding-step-info">
-        <div class="onboarding-step-title">${stepData.title}</div>
-        <p class="onboarding-step-desc">${stepData.desc}</p>
-        <ul class="onboarding-step-benefits">
-          ${stepData.benefits.map(b => `<li><i class="ph-bold ph-check-circle"></i><span>${b}</span></li>`).join('')}
-        </ul>
-      </div>
-      <div class="onboarding-actions-row">
-        <button type="button" class="onboarding-btn-next" id="onboardingNextBtn">
-          <span>${stepData.ctaText}</span>
-          <i class="ph-bold ph-arrow-right"></i>
-        </button>
-        <button type="button" class="onboarding-btn-skip" id="onboardingSkipBtn">${stepData.skipText}</button>
-      </div>
-    `;
-
-    document.getElementById('onboardingNextBtn')?.addEventListener('click', () => {
-      if (currentOnboardingStep < 3) {
-        renderOnboardingStep(currentOnboardingStep + 1);
-      } else {
-        closeOnboardingModal();
-        applySimulationPreset('full');
-      }
+    slides.forEach(slide => {
+      const isTarget = parseInt(slide.dataset.slide, 10) === currentFsoSlide;
+      slide.classList.toggle('active', isTarget);
     });
 
-    document.getElementById('onboardingSkipBtn')?.addEventListener('click', () => {
-      if (currentOnboardingStep < 3) {
-        renderOnboardingStep(currentOnboardingStep + 1);
-      } else {
-        closeOnboardingModal();
-      }
+    dots.forEach(dot => {
+      const isTarget = parseInt(dot.dataset.goSlide, 10) === currentFsoSlide;
+      dot.classList.toggle('active', isTarget);
+      dot.setAttribute('aria-selected', String(isTarget));
     });
-  }
 
-  function openOnboardingModal() {
-    const modal = document.getElementById('onboardingModal');
-    if (!modal) return;
-    onboardingTrigger = document.activeElement;
-    renderOnboardingStep(1);
-    modal.classList.add('open');
-    document.getElementById('closeOnboardingBtn')?.focus();
-  }
-
-  function closeOnboardingModal() {
-    document.getElementById('onboardingModal')?.classList.remove('open');
-    onboardingTrigger?.focus();
-    onboardingTrigger = null;
-  }
-
-  function trapOnboardingFocus(event) {
-    const modal = document.getElementById('onboardingModal');
-    if (!modal?.classList.contains('open')) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeOnboardingModal();
-      return;
+    if (btnText && btnIcon) {
+      if (currentFsoSlide === totalFsoSlides) {
+        btnText.textContent = 'เริ่มต้นใช้งาน';
+        btnIcon.className = 'ph-bold ph-check-circle';
+      } else {
+        btnText.textContent = 'ถัดไป';
+        btnIcon.className = 'ph-bold ph-arrow-right';
+      }
     }
-    if (event.key !== 'Tab') return;
-    const focusable = [...modal.querySelectorAll('button, [tabindex]:not([tabindex="-1"])')]
-      .filter((element) => !element.disabled && element.getClientRects().length > 0);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
+  }
+
+  function nextFsoSlide() {
+    if (currentFsoSlide < totalFsoSlides) {
+      showFsoSlide(currentFsoSlide + 1);
+    } else {
+      finishFullscreenOnboarding();
     }
+  }
+
+  function openFullscreenOnboarding() {
+    const fso = document.getElementById('fullscreenOnboarding');
+    if (!fso) return;
+    fso.hidden = false;
+    showFsoSlide(1);
+    document.getElementById('fsoPrimaryBtn')?.focus();
+  }
+
+  function closeFullscreenOnboarding() {
+    const fso = document.getElementById('fullscreenOnboarding');
+    if (fso) fso.hidden = true;
+  }
+
+  function finishFullscreenOnboarding() {
+    closeFullscreenOnboarding();
+    applySimulationPreset('initial');
   }
 
   function renderGlobalMenu() {
@@ -1702,6 +1640,16 @@
     document.getElementById('closeWidgetSettingsBtn')?.addEventListener('click', closeWidgetSettings);
     document.getElementById('doneWidgetSettingsBtn')?.addEventListener('click', closeWidgetSettings);
 
+    // Full-Screen Onboarding bindings
+    document.getElementById('fsoPrimaryBtn')?.addEventListener('click', nextFsoSlide);
+    document.getElementById('fsoSkipBtn')?.addEventListener('click', finishFullscreenOnboarding);
+    document.querySelectorAll('.fso-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        const slideNum = parseInt(dot.dataset.goSlide, 10);
+        showFsoSlide(slideNum);
+      });
+    });
+
     // Sensors
     document.getElementById('ctrlDoorBtn')?.addEventListener('click', () => toggleSensor('frontDoor'));
     document.getElementById('ctrlWindowBtn')?.addEventListener('click', () => toggleSensor('bedroomWindow'));
@@ -1845,6 +1793,9 @@
     openAddDevice,
     closeAddDevice,
     selectPairingMethod,
+    openFullscreenOnboarding,
+    closeFullscreenOnboarding,
+    showFsoSlide,
     openWidgetSettings,
     closeWidgetSettings,
     toggleHomeWidget,
