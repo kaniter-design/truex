@@ -1810,10 +1810,10 @@ header.shell-header::after {
   50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
 }
 .cam-expand-btn {
-  background: var(--brand-50, rgba(124,58,237,0.08));
-  color: var(--brand-600, #7c3aed);
+  background: var(--app-surface-hover);
+  color: var(--app-text-primary);
 }
-.cam-expand-btn:hover { background: var(--brand-100, rgba(124,58,237,0.14)); }
+.cam-expand-btn:hover { background: var(--app-surface-active); }
 
 .cam-switcher-row {
   display: flex;
