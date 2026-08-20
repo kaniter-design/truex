@@ -783,21 +783,29 @@ header.shell-header::after {
 .fso-skip-btn {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
+  min-height: 38px;
   background: var(--app-surface-hover);
   color: var(--app-text-secondary);
-  border: 0;
-  padding: 6px 14px;
+  border: 1px solid var(--app-border);
+  padding: 8px 16px;
   border-radius: var(--radius-pill);
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 700;
   cursor: pointer;
-  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 .fso-skip-btn:hover {
   background: var(--app-border);
   color: var(--app-text-primary);
+}
+.fso-skip-btn:active {
+  transform: scale(0.96);
+}
+.fso-skip-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 /* Carousel Slides Container */
@@ -960,7 +968,8 @@ header.shell-header::after {
 .fso-dots-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  min-height: 44px;
 }
 .fso-dot {
   width: 8px;
@@ -970,10 +979,20 @@ header.shell-header::after {
   border: 0;
   padding: 0;
   cursor: pointer;
+  position: relative;
   transition: width 0.25s var(--ease-out), background-color 0.25s var(--ease-out);
 }
+.fso-dot::before {
+  content: '';
+  position: absolute;
+  inset: -10px -4px;
+}
+.fso-dot:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
 .fso-dot.active {
-  width: 24px;
+  width: 26px;
   background: var(--app-brand);
 }
 
