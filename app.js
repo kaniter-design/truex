@@ -804,7 +804,7 @@
                   <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>
                   <span class="sensor-status-badge ${isSafe ? 'safe' : 'alert'}">
                     <i class="ph-bold ${isSafe ? 'ph-check-circle' : 'ph-warning-circle'}"></i>
-                    ${d.open ? 'เปิดแง้มอยู่' : 'ปิดสนิทปลอดภัย'}
+                    ${d.open ? 'เปิดแง้มอยู่' : 'ปิดสนิท'}
                   </span>
                 </div>
                 <div class="dev-card-info">
