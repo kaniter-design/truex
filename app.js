@@ -2370,6 +2370,13 @@
     }
     document.getElementById('aiSendBtn')?.addEventListener('click', sendAiMessage);
     document.getElementById('aiPromptInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAiMessage(); });
+    document.querySelectorAll('.ai-preset-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const input = document.getElementById('aiPromptInput');
+        if (input) input.value = chip.dataset.aiPreset;
+        sendAiMessage();
+      });
+    });
 
     // Activity Filter
     document.querySelectorAll('.activity-filter-pill').forEach(pill => {
