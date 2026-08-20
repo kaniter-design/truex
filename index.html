@@ -87,6 +87,7 @@
         <p class="ctrl-help-text">สลับชุดข้อมูลเริ่มต้นหรือชุดข้อมูลเต็มสำหรับทดสอบหน้าจอฝั่งขวา</p>
         <div class="ctrl-btn-group preset-btn-group" role="group" aria-label="เลือกสถานะจำลอง">
           <button class="btn-ctrl" id="ctrlPresetInitial" type="button">Initial state</button>
+          <button class="btn-ctrl" id="ctrlPresetOnboarding" type="button">Onboarding</button>
           <button class="btn-ctrl active" id="ctrlPresetFull" type="button">Full state</button>
         </div>
       </div>
@@ -253,18 +254,39 @@
                 </div>
               </section>
 
-              <!-- First-run setup home -->
-              <section class="first-run-setup" id="firstRunSetup" aria-labelledby="firstRunTitle">
-                <div class="first-run-icon" aria-hidden="true"><i class="ph-bold ph-house-line"></i></div>
-                <h2 id="firstRunTitle">เชื่อมต่อบ้านของคุณกับ TrueX</h2>
-                <p>เพิ่มอุปกรณ์เพื่อควบคุมและดูสถานะบ้านจากที่เดียว</p>
-                <button class="first-run-primary" id="firstRunAddBtn" type="button"><i class="ph-bold ph-plus-circle"></i> เพิ่มอุปกรณ์</button>
-                <div class="first-run-methods" role="group" aria-label="วิธีเริ่มต้น">
-                  <button type="button" class="first-run-method" data-pairing-start="scan"><i class="ph-bold ph-qr-code"></i><span>สแกน QR</span></button>
-                  <button type="button" class="first-run-method" data-pairing-start="nearby"><i class="ph-bold ph-wifi-high"></i><span>ค้นหาใกล้เคียง</span></button>
-                  <button type="button" class="first-run-method" data-pairing-start="manual"><i class="ph-bold ph-keyboard"></i><span>เพิ่มเอง</span></button>
-                </div>
-              </section>
+	              <!-- First-run setup home -->
+	              <section class="first-run-setup" id="firstRunSetup" aria-labelledby="firstRunTitle">
+	                <div class="first-run-icon" aria-hidden="true"><i class="ph-bold ph-house-line"></i></div>
+	                <h2 id="firstRunTitle">เชื่อมต่อบ้านของคุณกับ TrueX</h2>
+	                <p>เพิ่มอุปกรณ์เพื่อควบคุมและดูสถานะบ้านจากที่เดียว</p>
+	                <button class="first-run-primary" id="firstRunAddBtn" type="button"><i class="ph-bold ph-plus-circle"></i> เพิ่มอุปกรณ์</button>
+	                <div class="first-run-methods" role="group" aria-label="วิธีเริ่มต้น">
+	                  <button type="button" class="first-run-method" data-pairing-start="scan"><i class="ph-bold ph-qr-code"></i><span>สแกน QR</span></button>
+	                  <button type="button" class="first-run-method" data-pairing-start="nearby"><i class="ph-bold ph-wifi-high"></i><span>ค้นหาใกล้เคียง</span></button>
+	                  <button type="button" class="first-run-method" data-pairing-start="manual"><i class="ph-bold ph-keyboard"></i><span>เพิ่มเอง</span></button>
+	                </div>
+	              </section>
+
+	              <!-- Interactive Onboarding Hero Guide (Visible in Onboarding Preset) -->
+	              <section class="onboarding-guide-card" id="onboardingGuideCard" aria-label="คำแนะนำเริ่มต้นใช้งาน TrueX" hidden>
+	                <div class="onboarding-card-badge">
+	                  <i class="ph-bold ph-sparkle"></i>
+	                  <span>เริ่มต้นใช้งาน 3 ขั้นตอน</span>
+	                </div>
+	                <h3 class="onboarding-card-title">ยินดีต้อนรับสู่ TrueX Smart Living</h3>
+	                <p class="onboarding-card-desc">คู่มือเริ่มต้นที่จะพาคุณเชื่อมต่ออุปกรณ์ชิ้นแรก ตั้งค่าห้อง และสัมผัสความสะดวกสบายในบ้าน</p>
+	                <div class="onboarding-stepper-progress">
+	                  <div class="onboarding-step-dot active" data-step="1"><span>1</span> เข้าสู่ระบบ</div>
+	                  <div class="onboarding-step-line"></div>
+	                  <div class="onboarding-step-dot" data-step="2"><span>2</span> ผูกอุปกรณ์</div>
+	                  <div class="onboarding-step-line"></div>
+	                  <div class="onboarding-step-dot" data-step="3"><span>3</span> พร้อมใช้</div>
+	                </div>
+	                <button type="button" class="onboarding-start-btn" id="startOnboardingFlowBtn">
+	                  <span>เริ่มตั้งค่าบ้าน</span>
+	                  <i class="ph-bold ph-arrow-right"></i>
+	                </button>
+	              </section>
 
               <!-- UNIFIED TOP GLANCE & SUMMARY (Consolidated & Clean) -->
               <div class="glance-chips-rail" role="region" aria-label="สรุปหมวดหมู่ด่วน">
@@ -712,7 +734,23 @@
             </div>
           </div>
 
-          <!-- Device Detail Sheet Modal (Dual-Zone Expand) -->
+	          <!-- Onboarding Interactive Modal Sheet -->
+	          <div class="modal-backdrop" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="onboardingModalTitle">
+	            <div class="modal-sheet onboarding-sheet" onclick="event.stopPropagation()">
+	              <div class="sheet-handle"></div>
+	              <div class="sheet-head">
+	                <div class="sheet-title" id="onboardingModalTitle">คู่มือเริ่มต้นใช้งาน TrueX</div>
+	                <button type="button" class="icon-btn" id="closeOnboardingBtn" aria-label="ปิดคู่มือ"><i class="ph-bold ph-x"></i></button>
+	              </div>
+
+	              <!-- Multi-step Wizard Container -->
+	              <div class="onboarding-step-body" id="onboardingStepContent">
+	                <!-- Dynamically rendered step 1, 2, 3 -->
+	              </div>
+	            </div>
+	          </div>
+
+	          <!-- Device Detail Sheet Modal (Dual-Zone Expand) -->
           <div class="modal-backdrop" id="deviceDetailModal" onclick="window.appAPI.closeDetailModal(event)">
             <div class="modal-sheet" onclick="event.stopPropagation()">
               <div class="sheet-handle"></div>
