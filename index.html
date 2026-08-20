@@ -651,12 +651,14 @@
             </button>
           </nav>
 
-          <!-- Global Menu Sheet -->
-          <div class="modal-backdrop" id="globalMenu" role="dialog" aria-modal="true" aria-labelledby="globalMenuTitle">
-            <section class="modal-sheet global-menu-sheet">
-              <div class="sheet-handle"></div>
-              <div class="sheet-head">
-                <div class="sheet-title" id="globalMenuTitle">เมนูบ้าน</div>
+          <!-- Global Menu Drawer (Slide from Left) -->
+          <div class="modal-backdrop drawer-backdrop" id="globalMenu" role="dialog" aria-modal="true" aria-labelledby="globalMenuTitle">
+            <section class="drawer-panel" onclick="event.stopPropagation()">
+              <div class="drawer-head">
+                <div class="drawer-brand">
+                  <i class="ph-bold ph-house-line"></i>
+                  <span class="sheet-title" id="globalMenuTitle">เมนูบ้าน</span>
+                </div>
                 <button type="button" class="icon-btn" id="closeGlobalMenuBtn" aria-label="ปิดเมนูบ้าน"><i class="ph-bold ph-x"></i></button>
               </div>
               <div class="global-menu-list" id="globalMenuContent"></div>

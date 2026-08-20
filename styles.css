@@ -2126,6 +2126,52 @@ header.shell-header::after {
   display: flex;
 }
 
+/* Side Drawer Variant (Swift from Left) */
+.drawer-backdrop {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.drawer-panel {
+  position: relative;
+  z-index: 101;
+  background: var(--app-bg);
+  border-right: 1px solid var(--app-border);
+  width: 82%;
+  max-width: 320px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 44px var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  box-shadow: 10px 0 40px rgba(0, 0, 0, 0.45);
+  animation: drawerSlideRight 250ms var(--ease-drawer);
+}
+@keyframes drawerSlideRight {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.drawer-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--app-brand);
+  font-size: 20px;
+}
+.drawer-brand .sheet-title {
+  color: var(--app-text-primary);
+}
+
 .modal-sheet {
   position: relative;
   z-index: 101;
