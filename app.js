@@ -1086,11 +1086,13 @@
     const modal = document.getElementById('serviceDetailModal');
     const navTitleEl = document.getElementById('serviceDetailNavTitle');
     const bodyEl = document.getElementById('serviceDetailBody');
+    const btnTextEl = document.getElementById('serviceSubscribeBtnText');
     const service = digitalServicesData[serviceId];
     if (!modal || !service || !bodyEl || service.isComingSoon) return;
 
     serviceDetailTrigger = document.activeElement;
     if (navTitleEl) navTitleEl.textContent = service.title;
+    if (btnTextEl) btnTextEl.textContent = `สมัครรับบริการ (${service.price})`;
 
     bodyEl.innerHTML = `
       <div class="service-full-cover-banner">
@@ -1113,23 +1115,20 @@
             </li>
           `).join('')}
         </ul>
-        <div class="service-cta-container">
-          <button type="button" class="service-cta-btn" id="serviceSubscribeBtn">
-            <i class="ph-bold ph-sparkle"></i>
-            <span>สมัครรับบริการ (${service.price})</span>
-          </button>
-        </div>
       </div>
     `;
 
-    document.getElementById('serviceSubscribeBtn')?.addEventListener('click', () => {
-      closeServiceDetail();
-      if (state.simulationPreset === 'initial') {
-        openAuthGuard(`คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อสมัครบริการ ${service.title}`);
-      } else {
-        window.open('https://identity.trueid.net/', '_blank', 'noopener');
-      }
-    });
+    const subBtn = document.getElementById('serviceSubscribeBtn');
+    if (subBtn) {
+      subBtn.onclick = () => {
+        closeServiceDetail();
+        if (state.simulationPreset === 'initial') {
+          openAuthGuard(`คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อสมัครบริการ ${service.title}`);
+        } else {
+          window.open('https://identity.trueid.net/', '_blank', 'noopener');
+        }
+      };
+    }
 
     modal.classList.add('open');
     document.getElementById('closeServiceDetailBtn')?.focus();

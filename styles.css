@@ -2735,6 +2735,15 @@ header.shell-header::after {
   flex-direction: column;
 }
 
+.service-fixed-bottom-bar {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--app-bg);
+  border-top: 1px solid var(--app-border);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
 /* Prominent Hero Banner inside Landing Sheet */
 .service-full-cover-banner {
   width: 100%;
@@ -2825,12 +2834,9 @@ header.shell-header::after {
   margin-top: 2px;
   flex-shrink: 0;
 }
-.service-cta-container {
-  padding: var(--space-2) 0;
-}
 .service-cta-btn {
   width: 100%;
-  min-height: 50px;
+  min-height: 48px;
   border: 0;
   border-radius: var(--radius-control);
   background: var(--truex-gradient);
