@@ -2220,8 +2220,10 @@ header.shell-header::after {
   height: 28px;
   border-radius: 8px;
   border: none;
-  background: transparent;
-  color: var(--app-text-muted);
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  color: var(--app-text-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2229,8 +2231,10 @@ header.shell-header::after {
   cursor: pointer;
   transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
 }
-.dev-card-kebab:hover { background: var(--app-surface-hover); color: var(--app-text-primary); }
+.dev-card-kebab:hover { background: rgba(255, 255, 255, 0.7); color: var(--app-text-primary); }
 .dev-card-kebab:active { transform: scale(0.92); }
+.mobile-chassis.theme-dark .dev-card-kebab { background: rgba(51, 65, 85, 0.5); color: #e2e8f0; }
+.mobile-chassis.theme-dark .dev-card-kebab:hover { background: rgba(51, 65, 85, 0.7); }
 .dev-card-dropdown {
   position: absolute;
   top: calc(100% + 4px);
