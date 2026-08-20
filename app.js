@@ -606,7 +606,7 @@
     if (!cameraCard) return;
     if (!cameraCard.querySelector('.camera-viewport')) {
       cameraCard.innerHTML = `
-        <button class="camera-viewport" type="button" onclick="window.appAPI.openCameraWall()" aria-label="เปิดดูภาพกล้องทั้งหมด">
+        <button class="camera-viewport" type="button" onclick="window.appAPI.openCameraControl()" aria-label="เปิดกล้อง">
           <div class="cam-top-gradient-fade"></div>
           <div class="cam-badge-live"><span class="cam-pulse-dot"></span><span>สด (LIVE)</span></div>
           <div class="cam-badge-model" id="appCamBadge">กล้อง TrueX</div>
