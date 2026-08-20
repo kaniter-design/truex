@@ -720,11 +720,13 @@
         favGrid.innerHTML = `<div class="device-empty-state"><i class="ph-bold ph-device-mobile"></i><strong>ยังไม่มีอุปกรณ์โปรด</strong><span>เพิ่มอุปกรณ์เพื่อเริ่มควบคุมบ้าน</span><button class="section-link" type="button" id="emptyFavoriteAddBtn">+ เพิ่มอุปกรณ์</button></div>`;
         document.getElementById('emptyFavoriteAddBtn')?.addEventListener('click', openAddDevice);
       } else {
+        const kebabHTML = (deviceId) => `<div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${deviceId}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button><div class="dev-card-dropdown"></div></div>`;
         favGrid.innerHTML = `
         <!-- Hallway Light (Dual Zone) -->
         <div class="device-card ${state.lights.hallway.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${state.lights.hallway.name}" onclick="window.appAPI.openLightDetail('hallway')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('hallway'); }">
           <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${state.lights.hallway.name}" />
           <div class="dev-card-top">
+            ${kebabHTML('hallway')}
             <button class="switch-control" role="switch" aria-checked="${state.lights.hallway.on}" aria-label="สลับไฟทางเดินโถง" onclick="event.stopPropagation(); window.appAPI.toggleLight('hallway');"></button>
           </div>
           <div class="dev-card-info">
@@ -737,6 +739,7 @@
         <div class="device-card ${state.remotes.livingAc.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${state.remotes.livingAc.name}" onclick="window.appAPI.openAcDetail('livingAc')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('livingAc'); }">
           <img src="assets/products/ac.png" class="dev-card-artwork" alt="${state.remotes.livingAc.name}" />
           <div class="dev-card-top">
+            ${kebabHTML('livingAc')}
             <button class="switch-control" role="switch" aria-checked="${state.remotes.livingAc.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="event.stopPropagation(); window.appAPI.toggleRemote('livingAc');"></button>
           </div>
           <div class="dev-card-info">
@@ -779,6 +782,7 @@
               <div class="device-card ${d.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openLightDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('${d.id}'); }">
                 <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${d.name}" />
                 <div class="dev-card-top">
+                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button><div class="dev-card-dropdown"></div></div>
                   <button class="switch-control" role="switch" aria-checked="${d.on}" onclick="event.stopPropagation(); window.appAPI.toggleLight('${d.id}');"></button>
                 </div>
                 <div class="dev-card-info">
@@ -794,6 +798,7 @@
               <div class="device-card ${d.open ? 'is-alert' : 'is-active'}">
                 <img src="${sensorArtwork}" class="dev-card-artwork" alt="${d.name}" style="${d.open ? 'opacity: 1; filter: drop-shadow(0 0 10px rgba(220,38,38,0.3));' : 'opacity: 0.95;'}" />
                 <div class="dev-card-top">
+                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button><div class="dev-card-dropdown"></div></div>
                   <span class="sensor-status-badge ${isSafe ? 'safe' : 'alert'}">
                     <i class="ph-bold ${isSafe ? 'ph-check-circle' : 'ph-warning-circle'}"></i>
                     ${d.open ? 'เปิดแง้มอยู่' : 'ปิดสนิทปลอดภัย'}
@@ -817,6 +822,7 @@
               <div class="device-card ${camConn === 'online' ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openCamDetail()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCamDetail(); }">
                 <img src="${camArtwork}" class="dev-card-artwork" alt="${d.name}" />
                 <div class="dev-card-top">
+                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button><div class="dev-card-dropdown"></div></div>
                   <span class="sensor-status-badge ${camBadgeClass}">
                     <i class="ph-bold ${camBadgeIcon}"></i>
                     ${camStatusLabel}
@@ -835,6 +841,7 @@
               <div class="device-card ${d.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openAcDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('${d.id}'); }">
                 <img src="${artwork}" class="dev-card-artwork" alt="${d.name}" />
                 <div class="dev-card-top">
+                  <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button><div class="dev-card-dropdown"></div></div>
                   <button class="switch-control" role="switch" aria-checked="${d.power}" onclick="event.stopPropagation(); window.appAPI.toggleRemote('${d.id}');"></button>
                 </div>
                 <div class="dev-card-info">
@@ -867,6 +874,91 @@
         </li>
       `).join('');
   }
+
+  // --- 4b. DEVICE CONTEXT MENU ---
+  function getDeviceContextMenu(device) {
+    const items = [
+      { icon: 'ph-arrow-right', label: 'ดูราย节能环保', action: () => {} } // placeholder
+    ];
+    // Universal
+    const universal = [
+      { icon: 'ph-arrow-right', label: 'ดูรายละเอียด', action: () => { if (device.type === 'light') openLightDetail(device.id); else if (device.type === 'remote' || device.type === 'speaker') openAcDetail(device.id); else if (device.category === 'cameras') openCamDetail(); } },
+      { icon: 'ph-pencil-simple', label: 'ตั้งชื่อใหม่', action: () => showToast('แก้ไขชื่ออุปกรณ์', 'info') },
+      { icon: 'ph-arrows-left-right', label: 'ย้ายห้อง', action: () => showToast('ย้ายห้องสำเร็จ', 'info') },
+      { icon: 'ph-share-network', label: 'แชร์กับครอบครัว', action: () => showToast('ส่งคำเชิญแล้ว', 'success') },
+    ];
+    // Type-specific
+    const specific = [];
+    if (device.category === 'lights' || device.type === 'light') {
+      specific.push({ icon: 'ph-clock', label: 'ตั้งเวลาเปิด/ปิด', action: () => showToast('ตั้งเวลาสำเร็จ', 'success') });
+      specific.push({ icon: 'ph-star', label: 'เพิ่มเป็นโปรด', action: () => showToast('เพิ่มในรายการโปรดแล้ว', 'success') });
+    }
+    if (device.category === 'cameras' || device.capabilities?.includes('camera')) {
+      specific.push({ icon: 'ph-shield-check', label: 'ตั้งค่า AI Services', action: () => openCamDetail() });
+      specific.push({ icon: 'ph-camera', label: 'บันทึกภาพหน้าจอ', action: () => showToast('บันทึกภาพแล้ว', 'success') });
+      specific.push({ icon: 'ph-bell', label: 'ตั้งการแจ้งเตือน', action: () => showToast('การแจ้งเตือนอัปเดตแล้ว', 'success') });
+    }
+    if (device.category === 'sensors' || device.type === 'sensor') {
+      specific.push({ icon: 'ph-clock-counter-clockwise', label: 'ประวัติสถานะ', action: () => showToast('เปิดดูประวัติ', 'info') });
+      specific.push({ icon: 'ph-bell-ringing', label: 'ตั้งค่าการแจ้งเตือน', action: () => showToast('การแจ้งเตือนอัปเดตแล้ว', 'success') });
+    }
+    if (device.category === 'remotes' && (device.target === 'เครื่องปรับอากาศ' || device.id === 'livingAc')) {
+      specific.push({ icon: 'ph-clock', label: 'ตั้งเวลา', action: () => showToast('ตั้งเวลาสำเร็จ', 'success') });
+      specific.push({ icon: 'ph-leaf', label: 'โหมดประหยัดพลังงาน', action: () => showToast('เปิดโหมดประหยัดแล้ว', 'success') });
+    }
+    const danger = [
+      { icon: 'ph-trash', label: 'ลบอุปกรณ์', danger: true, action: () => showToast('ลบอุปกรณ์แล้ว', 'warning') }
+    ];
+    return [...universal, ...specific, ...danger];
+  }
+
+  let activeDropdown = null;
+  function closeAllDropdowns() {
+    document.querySelectorAll('.dev-card-dropdown.open').forEach(d => d.classList.remove('open'));
+    activeDropdown = null;
+  }
+  function findDeviceById(id) {
+    const all = [
+      ...state.cameras.list.map(c => ({ ...c, category: 'cameras' })),
+      ...Object.values(state.lights).map(l => ({ ...l, category: 'lights' })),
+      ...Object.values(state.sensors).map(s => ({ ...s, category: 'sensors' })),
+      ...Object.values(state.remotes).map(r => ({ ...r, category: 'remotes' }))
+    ];
+    return all.find(d => d.id === id);
+  }
+  function toggleDeviceMenu(btn) {
+    const dropdown = btn.nextElementSibling;
+    if (!dropdown) return;
+    const isOpen = dropdown.classList.contains('open');
+    closeAllDropdowns();
+    if (isOpen) return;
+    const deviceId = btn.getAttribute('data-device-id');
+    const device = findDeviceById(deviceId);
+    if (!device) return;
+    const items = getDeviceContextMenu(device);
+    dropdown.innerHTML = items.map((item, i) => `
+      <button class="dev-card-dropdown-item${item.danger ? ' danger' : ''}" data-idx="${i}">
+        <i class="ph-bold ${item.icon}"></i><span>${item.label}</span>
+      </button>`).join('');
+    dropdown.querySelectorAll('.dev-card-dropdown-item').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = parseInt(el.getAttribute('data-idx'), 10);
+        closeAllDropdowns();
+        items[idx]?.action();
+      });
+    });
+    dropdown.classList.add('open');
+    activeDropdown = dropdown;
+  }
+  document.addEventListener('click', (e) => {
+    if (activeDropdown && !activeDropdown.contains(e.target) && !e.target.closest('.dev-card-kebab')) {
+      closeAllDropdowns();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAllDropdowns();
+  });
 
   // --- 5. MODAL SYSTEM ---
 
@@ -2739,6 +2831,7 @@
     openWidgetSettings,
     closeWidgetSettings,
     toggleHomeWidget,
+    toggleDeviceMenu,
     applySimulationPreset
   };
 

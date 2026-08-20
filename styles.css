@@ -2210,9 +2210,70 @@ header.shell-header::after {
   z-index: 3;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   min-height: 28px;
 }
+/* 3-dot kebab menu */
+.dev-card-menu-wrap { position: relative; z-index: 20; }
+.dev-card-kebab {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--app-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+}
+.dev-card-kebab:hover { background: var(--app-surface-hover); color: var(--app-text-primary); }
+.dev-card-kebab:active { transform: scale(0.92); }
+.dev-card-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 180px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  padding: 4px;
+  z-index: 100;
+  opacity: 0;
+  transform: scale(0.95) translateY(-4px);
+  transform-origin: top left;
+  pointer-events: none;
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.dev-card-dropdown.open {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+}
+.dev-card-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--app-text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 100ms var(--ease-out);
+}
+.dev-card-dropdown-item:hover { background: var(--app-surface-hover); }
+.dev-card-dropdown-item:active { transform: scale(0.97); }
+.dev-card-dropdown-item i { font-size: 15px; color: var(--app-text-muted); flex-shrink: 0; }
+.dev-card-dropdown-item.danger { color: var(--status-alert); }
+.dev-card-dropdown-item.danger i { color: var(--status-alert); }
 
 /* Layer 3: Frosted Glass Capsule for Information (Lightweight Frosted Glass + High Blur) */
 .dev-card-info {
