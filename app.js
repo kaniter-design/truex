@@ -912,6 +912,7 @@
 
   const notificationsData = {
     promos: [
+      { id: 'p0', type: 'promo', icon: 'ph-shield-check', title: 'สมัคร AI Security Care วันนี้', desc: 'ทดลองฟรี 30 วัน • ไม่ผูกมัด • ยกเลิกเมื่อไหร่ก็ได้', time: 'วันนี้', unread: true },
       { id: 'p1', type: 'promo', icon: 'ph-gift', title: 'TrueX Welcome Bonus', desc: 'รับฟรี! สิทธิความคุ้มครองดูแลบ้าน 30 วัน เมื่อเชื่อมต่ออุปกรณ์ชิ้นแรก', time: '10:00', unread: true },
       { id: 'p2', type: 'system', icon: 'ph-arrows-clockwise', title: 'อัปเดตระบบ Hub 2.4', desc: 'TrueX Hub พร้อมรองรับมาตรฐาน Matter 1.3 และประหยัดพลังงานขึ้น 20%', time: 'เมื่อวาน', unread: false },
       { id: 'p3', type: 'promo', icon: 'ph-sparkle', title: 'TrueX AI Care มิติใหม่', desc: 'เปิดตัวแพ็กเกจดูแลสัตว์เลี้ยงและผู้สูงอายุ แจ้งเตือนผ่าน LINE 24 ชม.', time: '2 วันที่แล้ว', unread: false }
