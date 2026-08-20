@@ -239,7 +239,7 @@
         primaryEvent,
         eventCount: events.length,
         extraCount: Math.max(0, events.length - 1),
-        healthIssue: events.some(event => event.key === 'health')
+        healthIssue: state.securityHealthIssue
       };
     }
     return {
@@ -438,7 +438,10 @@
     setChipVisible(chipAir, hasCapability('pm25') && Number.isFinite(state.conditions.pm25));
 
     if (status.eventCount) {
-      if (alertBanner) alertBanner.style.display = 'flex';
+      if (alertBanner) {
+        alertBanner.className = `alert-banner severity-${status.primaryEvent.severity}`;
+        alertBanner.style.display = 'flex';
+      }
       if (alertTitle) alertTitle.textContent = status.alertTitle;
       if (alertSub) alertSub.textContent = status.affected;
       if (alertExtra) {
@@ -451,7 +454,10 @@
         txtSec.textContent = status.extraCount ? `${status.headline} · +${status.extraCount}` : status.headline;
       }
     } else {
-      if (alertBanner) alertBanner.style.display = 'none';
+      if (alertBanner) {
+        alertBanner.className = 'alert-banner';
+        alertBanner.style.display = 'none';
+      }
       if (alertExtra) alertExtra.hidden = true;
       if (alertViewAll) alertViewAll.hidden = true;
       if (chipSec) {
@@ -1526,7 +1532,9 @@
         </div>
       </div>
     `;
+    if (!modal.classList.contains('open')) deviceDetailTrigger = document.activeElement;
     modal.classList.add('open');
+    document.getElementById('closeDeviceDetailBtn')?.focus();
   }
 
   function openAcDetail(remoteId) {
@@ -1552,7 +1560,9 @@
         </div>
       </div>
     `;
+    if (!modal.classList.contains('open')) deviceDetailTrigger = document.activeElement;
     modal.classList.add('open');
+    document.getElementById('closeDeviceDetailBtn')?.focus();
   }
 
   function getDeviceTechnicalName(device) {
@@ -1571,24 +1581,20 @@
   }
 
   function acknowledgeSecurityEvent(eventKey) {
-    if (eventKey === 'motion') acknowledgeMotion();
-    else if (eventKey === 'frontDoor') toggleSensor('frontDoor');
-    else if (eventKey === 'bedroomWindow') toggleSensor('bedroomWindow');
-    else if (eventKey === 'health') {
-      state.securityHealthIssue = false;
-      refreshSecurityViews();
-    }
+    if (eventKey === 'motion') state.motion.acknowledged = true;
+    else if (eventKey === 'frontDoor' || eventKey === 'bedroomWindow' || eventKey === 'health') addActivity(`ตรวจสอบเหตุการณ์ ${eventKey} แล้ว`, 'security');
+    refreshSecurityViews();
     closeDetailModal();
   }
 
   function acknowledgeAllSecurityEvents() {
     if (state.motion.alertActive) state.motion.acknowledged = true;
-    state.sensors.frontDoor.open = false;
-    state.sensors.bedroomWindow.open = false;
-    state.securityHealthIssue = false;
+    addActivity('ตรวจสอบเหตุการณ์ความปลอดภัยทั้งหมดแล้ว', 'security');
     refreshSecurityViews();
     closeDetailModal();
   }
+
+  let deviceDetailTrigger = null;
 
   function openSecurityDetail() {
     const modal = document.getElementById('deviceDetailModal');
@@ -1610,7 +1616,9 @@
         </div>
         ${events.length > 1 ? '<button type="button" class="security-ack-all" onclick="window.appAPI.acknowledgeAllSecurityEvents()">ฉันตรวจสอบทั้งหมดแล้ว</button>' : ''}
       </div>` : '<div class="device-empty-state"><i class="ph-bold ph-shield-check"></i><strong>บ้านปลอดภัย</strong><span>ไม่มีเหตุการณ์ที่ต้องจัดการ</span></div>';
+    if (!modal.classList.contains('open')) deviceDetailTrigger = document.activeElement;
     modal.classList.add('open');
+    document.getElementById('closeDeviceDetailBtn')?.focus();
   }
 
   function openCamDetail() {
@@ -1635,12 +1643,40 @@
         </button>
       </div>
     `;
+    if (!modal.classList.contains('open')) deviceDetailTrigger = document.activeElement;
     modal.classList.add('open');
+    document.getElementById('closeDeviceDetailBtn')?.focus();
+  }
+
+  function trapDeviceDetailFocus(event) {
+    const modal = document.getElementById('deviceDetailModal');
+    if (!modal?.classList.contains('open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeDetailModal();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button, input, select, textarea, a, [tabindex]:not([tabindex="-1"])')]
+      .filter(element => !element.disabled && element.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   function closeDetailModal(e) {
+    if (e && e.target !== e.currentTarget) return;
     const modal = document.getElementById('deviceDetailModal');
     if (modal) modal.classList.remove('open');
+    deviceDetailTrigger?.focus();
+    deviceDetailTrigger = null;
   }
 
   // --- CAMERA WALL ---
@@ -1884,7 +1920,8 @@
     document.querySelectorAll('.tab-nav-btn').forEach(btn => {
       const isActive = btn.getAttribute('data-tab') === tabId;
       btn.classList.toggle('active', isActive);
-      btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+      if (isActive) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
       const icon = btn.querySelector('i');
       if (icon) {
         icon.classList.toggle('ph-fill', isActive);
@@ -1994,6 +2031,7 @@
     });
     document.addEventListener('keydown', trapAddDeviceFocus);
     document.addEventListener('keydown', trapModalFocus);
+    document.addEventListener('keydown', trapDeviceDetailFocus);
     document.getElementById('editHomeWidgetsBtn')?.addEventListener('click', openWidgetSettings);
     document.getElementById('firstRunAddBtn')?.addEventListener('click', () => handleAddDeviceRequest('scan'));
     document.querySelectorAll('[data-pairing-start]').forEach((button) => {
@@ -2193,20 +2231,32 @@
 
     // Digital Services & TrueX Solutions in Add-ons
     document.querySelectorAll('.addon-grouped-row').forEach((row) => {
-      row.addEventListener('click', () => {
+      const open = () => {
         const serviceId = row.dataset.serviceId;
-        if (serviceId) {
-          openServiceDetail(serviceId);
+        if (serviceId) openServiceDetail(serviceId);
+      };
+      row.addEventListener('click', open);
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
         }
       });
     });
 
     document.querySelectorAll('.addon-solution-card').forEach((card) => {
-      card.addEventListener('click', () => {
+      const open = () => {
         if (state.simulationPreset === 'initial') {
           openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อสมัครแพ็กเกจและจัดการบริการเสริม');
         } else {
           window.open('https://identity.trueid.net/', '_blank', 'noopener');
+        }
+      };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          open();
         }
       });
     });
