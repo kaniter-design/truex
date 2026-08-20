@@ -373,7 +373,9 @@
 
     if (setup) setup.hidden = state.hasConnectedDevices || isOnboarding;
     if (onboardingGuide) onboardingGuide.hidden = !isOnboarding || state.hasConnectedDevices;
-    document.querySelector('.why-truex-section')?.toggleAttribute('hidden', state.hasConnectedDevices);
+    const whyTruex = document.querySelector('.why-truex-section');
+    whyTruex?.toggleAttribute('hidden', state.hasConnectedDevices);
+    if (whyTruex) whyTruex.classList.toggle('init-compact', !state.hasConnectedDevices);
 
     const hasCamera = hasCapability('camera');
     const hasFavorite = hasCapability('light') || hasCapability('climate');
@@ -381,11 +383,11 @@
     const hasScenes = hasFavorite || hasCapability('security');
 
     document.querySelector('.glance-chips-rail')?.toggleAttribute('hidden', !state.hasConnectedDevices);
-    document.querySelector('.camera-card-section')?.toggleAttribute('hidden', !hasCamera);
-    document.querySelector('#pane-home section[aria-label="อุปกรณ์โปรด"]')?.toggleAttribute('hidden', !hasFavorite);
-    document.querySelector('.home-widget-zone')?.toggleAttribute('hidden', !hasMetric);
+    document.querySelector('.camera-card-section')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasCamera);
+    document.querySelector('#pane-home section[aria-label="อุปกรณ์โปรด"]')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasFavorite);
+    document.querySelector('.home-widget-zone')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasMetric);
     const scenarios = document.querySelector('#pane-home section[aria-label="โหมดคำสั่งลัดด่วน"]');
-    if (scenarios) scenarios.hidden = !hasScenes;
+    if (scenarios) scenarios.hidden = !state.hasConnectedDevices || !hasScenes;
 
     const aiSummary = document.getElementById('aiAssistantSummary');
     if (aiSummary) {
@@ -559,7 +561,7 @@
             <span class="energy-meta-item"><i class="ph-bold ph-calendar-blank"></i> เดือนนี้ ${e.month} kWh</span>
             <span class="energy-meta-item energy-meta-cost">≈ ฿${e.cost.toLocaleString()}</span>
           </div>
-          <button type="button" class="energy-view-all-btn" onclick="window.appAPI.openEnergyDetail()"><i class="ph-bold ph-arrow-right"></i> ดูพลังงานทั้งหมด</button>
+          <button type="button" class="energy-view-all-btn" onclick="window.appAPI.openEnergyDetail()"><i class="ph-bold ph-arrow-right"></i> ตรวจสอบการใช้พลังงาน</button>
         </article>`;
       }
       const status = widgetId === 'pm25' ? (value <= 25 ? 'คุณภาพดี' : value <= 50 ? 'ควรเฝ้าระวัง' : 'สูง') : 'อัปเดตจากอุปกรณ์';
@@ -1152,7 +1154,9 @@
     modal.classList.add('open');
     lockScroll();
     document.getElementById('btnNotifications')?.setAttribute('aria-expanded', 'true');
-    document.getElementById('closeNotiBtn')?.focus();
+    modal.querySelector('.modal-sheet')?.addEventListener('animationend', () => {
+      document.getElementById('closeNotiBtn')?.focus({ preventScroll: true });
+    }, { once: true });
   }
 
   function closeNotifications() {
@@ -1249,6 +1253,33 @@
     closeFullscreenOnboarding();
     applySimulationPreset('initial');
   }
+
+  // --- HELP CENTER ---
+  let helpCenterTrigger = null;
+
+  function openHelpCenter() {
+    const screen = document.getElementById('helpCenterScreen');
+    if (!screen) return;
+    closeGlobalMenu();
+    helpCenterTrigger = document.activeElement;
+    closeFullscreenOnboarding();
+    closeServiceDetail();
+    closeCameraWall();
+    closeCameraControl();
+    closeProductList();
+    closeEnergyDetail();
+    screen.hidden = false;
+    document.getElementById('closeHelpCenterBtn')?.focus();
+  }
+
+  function closeHelpCenter() {
+    const screen = document.getElementById('helpCenterScreen');
+    if (screen) screen.hidden = true;
+    helpCenterTrigger?.focus();
+    helpCenterTrigger = null;
+  }
+
+  const trapHelpCenterFocus = createFocusTrap('helpCenterScreen', closeHelpCenter, { selector: 'button, summary, [tabindex]:not([tabindex="-1"])' });
 
   // --- DIGITAL SERVICES LANDING SYSTEM ---
   let serviceDetailTrigger = null;
@@ -1611,7 +1642,7 @@
           <div class="global-menu-card">
             ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { actionName: 'manage-home', detail: 'ต้องเข้าสู่ระบบก่อนจัดการสมาชิก' })}
             ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่อบ้านของคุณกับ TrueX' })}
-            ${action('ph-question', 'ช่วยเหลือการเริ่มต้น', { disabled: true, detail: 'พร้อมใช้งานหลังเชื่อมต่ออุปกรณ์' })}
+            ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
           </div>
         </div>
         <div class="global-menu-group">
@@ -1662,7 +1693,8 @@
         <div class="global-menu-card">
           ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { disabled: true, detail: 'ฟีเจอร์นี้อยู่ระหว่างพัฒนา' })}
           ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่ออุปกรณ์ใหม่เข้าบ้าน' })}
-        </div>
+          ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
+          </div>
       </div>
 
       <div class="global-menu-group">
@@ -1786,7 +1818,9 @@
     selectPairingMethod('scan');
     modal.classList.add('open');
     lockScroll();
-    document.querySelector('.pairing-method[data-pairing="scan"]')?.focus();
+    modal.querySelector('.modal-sheet')?.addEventListener('animationend', () => {
+      document.querySelector('.pairing-method[data-pairing="scan"]')?.focus({ preventScroll: true });
+    }, { once: true });
   }
 
   function closeAddDevice() {
@@ -2493,6 +2527,7 @@
     closeFullscreenOnboarding();
     closeServiceDetail();
     closeCameraWall();
+    closeHelpCenter();
     state.activeTab = tabId;
     document.querySelectorAll('.tab-nav-btn').forEach(btn => {
       const isActive = btn.getAttribute('data-tab') === tabId;
@@ -2535,6 +2570,7 @@
     // Global menu
     document.getElementById('menuButton')?.addEventListener('click', openGlobalMenu);
     document.getElementById('closeGlobalMenuBtn')?.addEventListener('click', closeGlobalMenu);
+    document.getElementById('whyTruexHelpBtn')?.addEventListener('click', openHelpCenter);
     document.getElementById('globalMenu')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeGlobalMenu();
     });
@@ -2561,6 +2597,8 @@
       } else if (actionButton?.dataset.menuAction === 'logout') {
         closeGlobalMenu();
         applySimulationPreset('initial');
+      } else if (actionButton?.dataset.menuAction === 'help-center') {
+        openHelpCenter();
       } else if (tabButton?.dataset.menuTab) {
         closeGlobalMenu();
         switchTab(tabButton.dataset.menuTab);
@@ -2664,6 +2702,10 @@
         }
       }
     });
+
+    // Help Center screen
+    document.getElementById('closeHelpCenterBtn')?.addEventListener('click', closeHelpCenter);
+    document.addEventListener('keydown', trapHelpCenterFocus);
 
     // Digital Service dedicated screen
     document.getElementById('closeServiceDetailBtn')?.addEventListener('click', closeServiceDetail);
@@ -3059,6 +3101,8 @@
     closeProductList,
     openEnergyDetail,
     closeEnergyDetail,
+    openHelpCenter,
+    closeHelpCenter,
     openGlobalMenu,
     closeGlobalMenu,
     openHomeSelector,

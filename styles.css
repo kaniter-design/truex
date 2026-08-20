@@ -720,7 +720,7 @@ header.shell-header::after {
 
 /* TOP GLANCE SUMMARY CHIPS (Best Practice: 1-Tap Category Filters) */
 .first-run-setup {
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-5) var(--space-4);
   border: 1px solid var(--app-border);
   border-radius: var(--radius-card);
   background: var(--app-surface);
@@ -743,7 +743,7 @@ header.shell-header::after {
 }
 .first-run-setup h2 {
   color: var(--app-text-primary);
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   font-weight: 800;
 }
 .first-run-setup p {
@@ -2982,6 +2982,74 @@ header.shell-header::after {
 /* ==========================================================================
    DIGITAL SERVICE LANDING SHEET (Tall Panel with Top Clearance)
    ========================================================================== */
+/* TrueX Help Center */
+.help-center-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  background: var(--app-bg);
+  color: var(--app-text-primary);
+}
+.help-center-screen[hidden] { display: none; }
+.help-center-scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+.help-center-hero {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  background: var(--app-surface);
+}
+.help-center-hero-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--app-brand);
+  color: #fff;
+  font-size: 22px;
+}
+.help-center-eyebrow {
+  margin: 0 0 4px;
+  color: var(--app-brand);
+  font: 700 var(--text-xs)/1.2 var(--font-mono);
+  letter-spacing: .08em;
+}
+.help-center-hero h2 { margin: 0 0 6px; font-size: var(--text-md); }
+.help-center-hero p:last-child { margin: 0; color: var(--app-text-muted); font-size: var(--text-sm); line-height: 1.55; }
+.help-center-faq-list { display: flex; flex-direction: column; gap: var(--space-4); }
+.help-center-faq-group h3 { margin: 0 0 var(--space-2); font-size: var(--text-sm); }
+.help-center-faq-group details { border-bottom: 1px solid var(--app-border); background: var(--app-surface); }
+.help-center-faq-group details:first-of-type { border-top: 1px solid var(--app-border); border-radius: 12px 12px 0 0; }
+.help-center-faq-group details:last-of-type { border-radius: 0 0 12px 12px; }
+.help-center-faq-group summary {
+  min-height: var(--touch-min);
+  padding: 14px 42px 14px 14px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  list-style: none;
+}
+.help-center-faq-group summary::-webkit-details-marker { display: none; }
+.help-center-faq-group summary::after { content: '+'; position: absolute; right: 16px; color: var(--app-brand); font-size: 22px; }
+.help-center-faq-group details[open] summary::after { content: '−'; }
+.help-center-faq-group summary:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.help-center-faq-group details p { margin: 0; padding: 0 42px 16px 14px; color: var(--app-text-muted); font-size: var(--text-sm); line-height: 1.65; }
+
 .service-detail-screen {
   position: absolute;
   inset: 0;
@@ -4311,6 +4379,12 @@ header.shell-header::after {
 
 /* ===== WHY TRUX SECTION ===== */
 .why-truex-section { padding: 0 0 4px; }
+.why-truex-section.init-compact .why-truex-grid { display: flex; gap: 8px; padding: 0; overflow-x: auto; }
+.why-truex-section.init-compact .why-truex-card { display: none; }
+.why-truex-section.init-compact .why-truex-card:nth-child(-n+3) { display: flex; flex: 1 0 0; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 0; min-height: 68px; padding: 9px 6px; border: 1px solid var(--app-border); border-radius: 10px; background: var(--app-surface); text-align: center; }
+.why-truex-section.init-compact .why-truex-desc { display: none; }
+.why-truex-section.init-compact .why-truex-icon { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 8px; font-size: 15px; }
+.why-truex-section.init-compact .why-truex-name { display: -webkit-box; overflow: hidden; font-size: var(--text-xs); line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .why-truex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 4px; }
 .why-truex-card {
   display: flex;
