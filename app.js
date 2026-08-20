@@ -593,7 +593,7 @@
 
         <!-- Living Room AC (Dual Zone) -->
         <div class="device-card ${state.remotes.livingAc.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${state.remotes.livingAc.name}" onclick="window.appAPI.openAcDetail('livingAc')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('livingAc'); }">
-          <div class="dev-card-watermark"><i class="ph-bold ph-snowflake"></i></div>
+          <img src="assets/products/ac.png" class="dev-card-artwork" alt="${state.remotes.livingAc.name}" />
           <div class="dev-card-top">
             <button class="switch-control" role="switch" aria-checked="${state.remotes.livingAc.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="event.stopPropagation(); window.appAPI.toggleRemote('livingAc');"></button>
           </div>
@@ -673,9 +673,10 @@
               </div>`;
           }
           if (d.category === 'remotes') {
+            const isAc = d.id === 'livingAc' || d.target === 'เครื่องปรับอากาศ';
             return `
               <div class="device-card ${d.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openAcDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('${d.id}'); }">
-                <div class="dev-card-watermark"><i class="ph-bold ${d.target === 'โทรทัศน์' ? 'ph-television' : 'ph-snowflake'}"></i></div>
+                ${isAc ? `<img src="assets/products/ac.png" class="dev-card-artwork" alt="${d.name}" />` : `<div class="dev-card-watermark"><i class="ph-bold ph-television"></i></div>`}
                 <div class="dev-card-top">
                   <button class="switch-control" role="switch" aria-checked="${d.power}" onclick="event.stopPropagation(); window.appAPI.toggleRemote('${d.id}');"></button>
                 </div>
