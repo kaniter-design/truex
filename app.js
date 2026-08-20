@@ -1,0 +1,1401 @@
+/**
+ * TrueX Smart Home Hub - State Management & Interaction Engine (Streamlined Pro)
+ * Specification-compliant Plain JavaScript Implementation
+ */
+
+(function () {
+  'use strict';
+
+  // --- 1. CENTRAL STATE STORE ---
+  const state = {
+    // Theme & Global (Default: Light Mode per TrueX CI)
+    theme: 'light', 
+    homeName: 'บ้านของฉัน',
+    activeTab: 'home', // 'home' | 'devices' | 'ai' | 'activity' | 'addons'
+    simulationPreset: 'initial',
+    activeScenario: 'arrive',
+    hasConnectedDevices: true,
+    connectedDeviceIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'tv'],
+    
+    // Security & Sensors
+    sensors: {
+      frontDoor: { id: 'frontDoor', name: 'เซนเซอร์ประตูหน้า', room: 'ทางเข้าหน้าบ้าน', type: 'sensor', capabilities: ['security'], open: false, battery: 94 },
+      bedroomWindow: { id: 'bedroomWindow', name: 'เซนเซอร์หน้าต่างห้องนอน', room: 'ห้องนอน', type: 'sensor', capabilities: ['security', 'pm25'], open: false, battery: 88 }
+    },
+    motion: {
+      alertActive: false,
+      acknowledged: true,
+      location: 'Cube QHD Camera หน้าบ้าน',
+      timestamp: null
+    },
+
+    // Camera State (household scene previews)
+    cameras: {
+      activeId: 'cam1',
+      list: [
+        { 
+          id: 'cam1', 
+          name: 'กล้องหน้าบ้าน', 
+          room: 'ทางเข้าหน้าบ้าน',
+          capabilities: ['camera', 'motion'], 
+          model: 'Cube QHD 4MP (2560×1440P)', 
+          status: 'ออนไลน์ • มุมกว้าง เลนส์ 4mm', 
+          url: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80' 
+        },
+        { 
+          id: 'cam2', 
+          name: 'กล้องห้องรับแขก', 
+          room: 'ห้องรับแขก',
+          capabilities: ['camera', 'motion'], 
+          model: '5 PRO AI 3K Dual Band', 
+          status: 'ออนไลน์ • หมุน 360° AI Tracking', 
+          url: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=80' 
+        },
+        { 
+          id: 'cam3', 
+          name: 'กล้องโรงจอดรถ', 
+          room: 'ทางเข้าหน้าบ้าน',
+          capabilities: ['camera', 'motion'], 
+          model: 'Outdoor 2 4G Solar IP65', 
+          status: 'ออนไลน์ • โซลาร์เซลล์ แบตเตอรี่ในตัว', 
+          url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80' 
+        }
+      ]
+    },
+
+    // Lighting Devices
+    lights: {
+      hallway: { id: 'hallway', name: 'ไฟทางเดิน', room: 'ทางเข้าหน้าบ้าน', type: 'light', capabilities: ['light', 'power', 'brightness'], on: true, brightness: 80, colorTemp: 'Warm White' },
+      livingRoom: { id: 'livingRoom', name: 'ไฟห้องรับแขก', room: 'ห้องรับแขก', type: 'light', capabilities: ['light', 'power', 'brightness'], on: false, brightness: 60, colorTemp: 'Daylight' }
+    },
+
+    // IR Remote Appliances
+    remotes: {
+      livingAc: { id: 'livingAc', name: 'แอร์ห้องรับแขก', room: 'ห้องรับแขก', type: 'remote', target: 'เครื่องปรับอากาศ', capabilities: ['climate', 'power', 'temperature'], power: true, temp: 24, mode: 'โหมดเย็น', target: 'เครื่องปรับอากาศ' },
+      tv: { id: 'tv', name: 'ทีวีห้องรับแขก', room: 'ห้องรับแขก', type: 'remote', capabilities: ['power'], power: true, target: 'โทรทัศน์' }
+    },
+
+    // Environmental Conditions / Home Widgets
+    conditions: {
+      pm25: 18,
+      temp: 24,
+      humidity: 55
+    },
+    homeWidgets: {
+      visible: ['pm25', 'temperature', 'humidity'],
+      available: {
+        pm25: { label: 'PM2.5', icon: 'ph-wind', unit: 'µg/m³', source: 'เซนเซอร์คุณภาพอากาศ' },
+        temperature: { label: 'อุณหภูมิ', icon: 'ph-thermometer', unit: '°C', source: 'เซนเซอร์ในบ้าน' },
+        humidity: { label: 'ความชื้น', icon: 'ph-drop', unit: '%', source: 'เซนเซอร์ในบ้าน' }
+      }
+    },
+
+    // Active Filters in Devices View
+    deviceFilters: {
+      room: 'all',
+      category: 'all'
+    },
+
+    // Chronological Activity Feed
+    activities: [
+      { id: 1, text: 'ระบบความปลอดภัยเริ่มทำงาน', time: '09:00', category: 'general' },
+      { id: 2, text: 'ไฟทางเดินปรับความสว่างเป็น 80%', time: '09:15', category: 'energy' },
+      { id: 3, text: 'เซนเซอร์ประตูหน้าปิดสนิท', time: '09:30', category: 'security' }
+    ]
+  };
+
+  const simulationPresets = {
+    initial: {
+      sensors: {
+        frontDoor: { open: false },
+        bedroomWindow: { open: false }
+      },
+      motion: { alertActive: false, acknowledged: true, timestamp: null },
+      lights: {
+        hallway: { on: false, brightness: 60 },
+        livingRoom: { on: false, brightness: 60 }
+      },
+      remotes: {
+        livingAc: { power: false, temp: 24, mode: 'โหมดเย็น' },
+        tv: { power: false }
+      },
+      conditions: { pm25: null, temp: null, humidity: null },
+      activeCamera: null,
+      activities: [],
+      connected: false,
+      widgets: [],
+      connectedIds: []
+    },
+    full: {
+      sensors: {
+        frontDoor: { open: false },
+        bedroomWindow: { open: false }
+      },
+      motion: { alertActive: false, acknowledged: true, timestamp: null },
+      lights: {
+        hallway: { on: true, brightness: 80 },
+        livingRoom: { on: false, brightness: 60 }
+      },
+      remotes: {
+        livingAc: { power: true, temp: 24, mode: 'โหมดเย็น' },
+        tv: { power: true }
+      },
+      conditions: { pm25: 18, temp: 24, humidity: 55 },
+      activeCamera: 'cam1',
+      activities: [
+        { id: 1, text: 'ระบบความปลอดภัยเริ่มทำงาน', time: '09:00', category: 'general' },
+        { id: 2, text: 'ไฟทางเดินปรับความสว่างเป็น 80%', time: '09:15', category: 'energy' },
+        { id: 3, text: 'เซนเซอร์ประตูหน้าปิดสนิท', time: '09:30', category: 'security' }
+      ],
+      connected: true,
+      widgets: ['pm25', 'temperature', 'humidity'],
+      connectedIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'tv']
+    }
+  };
+
+  // --- 2. ACTIVITY LOGGER ---
+  function addActivity(text, category = 'general') {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+    state.activities.unshift({
+      id: Date.now(),
+      text: text,
+      time: timeStr,
+      category: category
+    });
+    renderActivityView();
+  }
+
+  // --- 3. CORE LOGIC & COMPUTED GETTERS ---
+  function getConnectedDevices() {
+    const ids = new Set(state.connectedDeviceIds);
+    return [
+      ...state.cameras.list,
+      ...Object.values(state.lights),
+      ...Object.values(state.sensors),
+      ...Object.values(state.remotes)
+    ].filter((device) => ids.has(device.id));
+  }
+
+  function hasCapability(capability) {
+    return getConnectedDevices().some((device) => (device.capabilities || []).includes(capability));
+  }
+
+  function getSecurityStatus() {
+    const isDoorOpen = state.sensors.frontDoor.open;
+    const isWindowOpen = state.sensors.bedroomWindow.open;
+    const isMotionAlert = state.motion.alertActive && !state.motion.acknowledged;
+
+    if (!hasCapability('security') && !hasCapability('motion')) {
+      return {
+        secure: false,
+        headline: 'ยังไม่ได้เชื่อมต่อระบบความปลอดภัย',
+        subtext: 'เพิ่มเซนเซอร์หรือกล้องที่รองรับเพื่อเริ่มปกป้องบ้าน',
+        alertActive: false,
+        unconnected: true
+      };
+    }
+
+    if (!state.hasConnectedDevices) {
+      return {
+        secure: false,
+        headline: 'ยังไม่ได้เชื่อมต่อระบบความปลอดภัย',
+        subtext: 'เพิ่มเซนเซอร์เพื่อเริ่มปกป้องบ้าน',
+        alertActive: false,
+        unconnected: true
+      };
+    }
+
+    if (state.motion.alertActive && state.motion.acknowledged && !isDoorOpen && !isWindowOpen) {
+      return {
+        secure: false,
+        headline: 'ตรวจสอบเหตุการณ์แล้ว',
+        subtext: 'เหตุการณ์การเคลื่อนไหวยังอยู่ในประวัติกิจกรรม',
+        alertActive: false
+      };
+    }
+
+    if (isMotionAlert || isDoorOpen || isWindowOpen) {
+      let alertMsg = '';
+      let affectedDevice = '';
+      if (isMotionAlert) {
+        alertMsg = 'ตรวจพบบุคคลและเสียง (AI Motion)!';
+        affectedDevice = `แจ้งเตือนทันทีจาก ${state.motion.location}`;
+      } else if (isDoorOpen && isWindowOpen) {
+        alertMsg = 'มีการเปิดประตูและหน้าต่าง!';
+        affectedDevice = 'ประตูหน้าบ้าน และ หน้าต่างห้องนอน';
+      } else if (isDoorOpen) {
+        alertMsg = 'ประตูหน้าบ้านเปิดอยู่!';
+        affectedDevice = 'เซนเซอร์ประตูหน้า';
+      } else {
+        alertMsg = 'หน้าต่างห้องนอนเปิดอยู่!';
+        affectedDevice = 'เซนเซอร์หน้าต่างห้องนอน';
+      }
+
+      return {
+        secure: false,
+        headline: 'ต้องตรวจสอบความปลอดภัย',
+        subtext: 'เซนเซอร์เปิดอยู่หรือตรวจพบบุคคลรอบตัวบ้าน',
+        alertActive: true,
+        alertTitle: alertMsg,
+        affected: affectedDevice
+      };
+    }
+
+    return {
+      secure: true,
+      headline: 'บ้านปลอดภัยเรียบร้อย',
+      subtext: 'เซนเซอร์ปิดสนิททั้งหมด 2 จุด',
+      alertActive: false
+    };
+  }
+
+  // --- 4. RENDERERS ---
+
+  function renderControllerState() {
+    const setInputValue = (id, value) => {
+      const input = document.getElementById(id);
+      if (input && document.activeElement !== input) input.value = value;
+    };
+    const setButton = (id, text, active, danger = false) => {
+      const button = document.getElementById(id);
+      if (!button) return;
+      button.textContent = text;
+      button.classList.toggle('active', active && !danger);
+      button.classList.toggle('danger-active', danger);
+    };
+
+    setButton('ctrlThemeLight', '☀ สว่าง', state.theme === 'light');
+    setButton('ctrlThemeDark', '◐ มืด', state.theme === 'dark');
+    setButton('ctrlDoorBtn', state.sensors.frontDoor.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.frontDoor.open);
+    setButton('ctrlWindowBtn', state.sensors.bedroomWindow.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.bedroomWindow.open);
+    setButton('ctrlHallwayBtn', state.lights.hallway.on ? 'เปิด' : 'ปิด', state.lights.hallway.on);
+    setButton('ctrlLivingLightBtn', state.lights.livingRoom.on ? 'เปิด' : 'ปิด', state.lights.livingRoom.on);
+    setButton('ctrlAcPowerBtn', state.remotes.livingAc.power ? 'เปิดแอร์' : 'ปิดแอร์', state.remotes.livingAc.power);
+    const setDisabled = (id, disabled) => {
+      const control = document.getElementById(id);
+      if (control) control.disabled = disabled;
+    };
+    const hasSecurity = hasCapability('security') || hasCapability('motion');
+    const hasLight = hasCapability('light');
+    const hasClimate = hasCapability('climate');
+    const hasCamera = hasCapability('camera');
+    [
+      ['ctrlDoorBtn', !hasSecurity], ['ctrlWindowBtn', !hasSecurity],
+      ['ctrlMotionBtn', !hasSecurity], ['ctrlAckBtn', !hasSecurity],
+      ['ctrlHallwayBtn', !hasLight], ['ctrlHallwayRange', !hasLight],
+      ['ctrlLivingLightBtn', !hasLight], ['ctrlLivingRange', !hasLight],
+      ['ctrlAcPowerBtn', !hasClimate], ['ctrlTempPlusBtn', !hasClimate],
+      ['ctrlTempMinusBtn', !hasClimate], ['ctrlCamSelect', !hasCamera],
+      ['ctrlCamNameInput', !hasCamera]
+    ].forEach(([id, disabled]) => setDisabled(id, disabled));
+    setInputValue('ctrlPmInput', state.conditions.pm25 ?? '');
+    setInputValue('ctrlTempInput', state.conditions.temp ?? '');
+    setInputValue('ctrlHumInput', state.conditions.humidity ?? '');
+
+    ['ctrlHallwayRange', 'ctrlLivingRange'].forEach((id, index) => {
+      const light = index === 0 ? state.lights.hallway : state.lights.livingRoom;
+      const range = document.getElementById(id);
+      if (range) {
+        range.value = light.brightness;
+        range.style.setProperty('--range-progress', `${light.brightness}%`);
+      }
+    });
+    const hallwayLabel = document.getElementById('ctrlHallwayBrightTxt');
+    const livingLabel = document.getElementById('ctrlLivingBrightTxt');
+    if (hallwayLabel) hallwayLabel.textContent = `${state.lights.hallway.brightness}%`;
+    if (livingLabel) livingLabel.textContent = `${state.lights.livingRoom.brightness}%`;
+
+    const acTemp = document.getElementById('ctrlAcTempTxt');
+    if (acTemp) acTemp.textContent = `${state.remotes.livingAc.temp}°C`;
+    const camSelect = document.getElementById('ctrlCamSelect');
+    const activeCam = state.cameras.list.find((camera) => camera.id === state.cameras.activeId);
+    if (camSelect) camSelect.value = state.cameras.activeId;
+    const camName = document.getElementById('ctrlCamNameInput');
+    if (camName && activeCam && document.activeElement !== camName) camName.value = activeCam.name;
+
+    document.querySelectorAll('[id^="ctrlSc-"]').forEach((button) => button.classList.remove('active'));
+    if (state.activeScenario) document.getElementById(`ctrlSc-${state.activeScenario}`)?.classList.add('active');
+    document.getElementById('ctrlPresetInitial')?.classList.toggle('active', state.simulationPreset === 'initial');
+    document.getElementById('ctrlPresetFull')?.classList.toggle('active', state.simulationPreset === 'full');
+  }
+
+  function renderScenarioState() {
+    const section = document.querySelector('#pane-home section[aria-label="โหมดคำสั่งลัดด่วน"]');
+    if (!section) return;
+    section.hidden = !state.hasConnectedDevices;
+  }
+
+  function renderFirstRunState() {
+    const setup = document.getElementById('firstRunSetup');
+    const hasCamera = hasCapability('camera');
+    const hasFavorite = hasCapability('light') || hasCapability('climate');
+    const hasMetric = hasCapability('pm25') || hasCapability('temperature') || hasCapability('humidity');
+    const hasScenes = hasFavorite || hasCapability('security');
+    if (setup) setup.hidden = state.hasConnectedDevices;
+    document.querySelector('.glance-chips-rail')?.toggleAttribute('hidden', !state.hasConnectedDevices);
+    document.querySelector('.camera-card')?.toggleAttribute('hidden', !hasCamera);
+    document.querySelector('#pane-home section[aria-label="อุปกรณ์โปรด"]')?.toggleAttribute('hidden', !hasFavorite);
+    document.querySelector('.home-widget-zone')?.toggleAttribute('hidden', !hasMetric);
+    const scenarios = document.querySelector('#pane-home section[aria-label="โหมดคำสั่งลัดด่วน"]');
+    if (scenarios) scenarios.hidden = !hasScenes;
+
+    const aiSummary = document.getElementById('aiAssistantSummary');
+    if (aiSummary) {
+      aiSummary.innerHTML = state.hasConnectedDevices
+        ? `👋 สวัสดีครับ ขณะนี้ระบบตรวจพบว่า:<ul style="margin: 8px 0 0 18px;"><li>ไฟทางเดินโถง เปิดอยู่ (80%)</li><li>เซนเซอร์ประตูและหน้าต่างปิดสนิท</li><li>คุณภาพอากาศ PM2.5 = 18 µg/m³ (ดีมาก)</li></ul>`
+        : `<strong>เชื่อมต่ออุปกรณ์เพื่อเริ่มใช้ TrueX AI</strong><p class="section-helper">AI จะแนะนำการควบคุมบ้านจากข้อมูลอุปกรณ์ของคุณ</p><button class="section-link" type="button" id="aiAddDeviceBtn">+ เพิ่มอุปกรณ์</button>`;
+      document.getElementById('aiAddDeviceBtn')?.addEventListener('click', openAddDevice);
+    }
+  }
+
+  function renderAll() {
+    renderControllerState();
+    renderScenarioState();
+    renderFirstRunState();
+    renderHeader();
+    renderSecurity();
+    renderHomeWidgets();
+    renderCamera();
+    renderDeviceCards();
+    renderActivityView();
+    renderGlobalMenu();
+  }
+
+  function applySimulationPreset(presetId) {
+    const preset = simulationPresets[presetId];
+    if (!preset) return;
+    Object.entries(preset.sensors).forEach(([id, values]) => Object.assign(state.sensors[id], values));
+    Object.entries(preset.lights).forEach(([id, values]) => Object.assign(state.lights[id], values));
+    Object.entries(preset.remotes).forEach(([id, values]) => Object.assign(state.remotes[id], values));
+    Object.assign(state.motion, preset.motion);
+    Object.assign(state.conditions, preset.conditions);
+    state.cameras.activeId = preset.activeCamera || state.cameras.list[0]?.id || null;
+    state.activities = preset.activities.map((activity) => ({ ...activity }));
+    state.activeScenario = presetId === 'initial' ? null : 'arrive';
+    state.hasConnectedDevices = preset.connected;
+    state.connectedDeviceIds = [...preset.connectedIds];
+    state.homeWidgets.visible = [...preset.widgets];
+    state.simulationPreset = presetId;
+    renderAll();
+  }
+
+  // Global & Header
+  function renderHeader() {
+    const titleEl = document.getElementById('appHomeTitle');
+    if (titleEl) titleEl.textContent = state.homeName;
+  }
+
+  // Security Status & Alert Banner
+  function renderSecurity() {
+    const status = getSecurityStatus();
+    const alertBanner = document.getElementById('appAlertBanner');
+    const alertTitle = document.getElementById('appAlertTitle');
+    const alertSub = document.getElementById('appAlertSub');
+    const chipSec = document.getElementById('chipGlanceSec');
+    const txtSec = document.getElementById('txtGlanceSec');
+    const txtLights = document.getElementById('txtGlanceLights');
+    const txtAc = document.getElementById('txtGlanceAc');
+    const chipLights = document.getElementById('chipGlanceLights');
+    const chipAc = document.getElementById('chipGlanceAc');
+    const chipAir = document.getElementById('chipGlanceAir');
+    const setChipVisible = (chip, visible) => {
+      if (!chip) return;
+      chip.hidden = !visible;
+      chip.setAttribute('aria-hidden', String(!visible));
+    };
+    setChipVisible(chipSec, hasCapability('security') || hasCapability('motion'));
+    setChipVisible(chipLights, hasCapability('light'));
+    setChipVisible(chipAc, hasCapability('climate') && Number.isFinite(state.remotes.livingAc.temp));
+    setChipVisible(chipAir, hasCapability('pm25') && Number.isFinite(state.conditions.pm25));
+
+    if (status.alertActive) {
+      if (alertBanner) alertBanner.style.display = 'flex';
+      if (alertTitle) alertTitle.textContent = status.alertTitle;
+      if (alertSub) alertSub.textContent = status.affected;
+      if (chipSec) {
+        chipSec.className = 'glance-chip chip-alert';
+        txtSec.textContent = 'เตือนภัย!';
+      }
+    } else {
+      if (alertBanner) alertBanner.style.display = 'none';
+      if (chipSec) {
+        chipSec.className = status.unconnected ? 'glance-chip' : 'glance-chip chip-safe';
+        txtSec.textContent = status.unconnected ? 'ยังไม่ได้เชื่อมต่อ' : 'บ้านปลอดภัย';
+      }
+    }
+
+    const connectedLights = Object.values(state.lights).filter((light) => state.connectedDeviceIds.includes(light.id));
+    const connectedAc = state.connectedDeviceIds.includes('livingAc');
+    const onCount = connectedLights.filter((light) => light.on).length;
+    if (txtLights) txtLights.textContent = `ไฟเปิดอยู่ ${onCount} ดวง`;
+    if (txtAc) txtAc.textContent = `แอร์ ${state.remotes.livingAc.temp}°C`;
+    const txtPm = document.getElementById('txtGlancePm');
+    if (txtPm) txtPm.textContent = state.conditions.pm25 === null ? 'ยังไม่มีข้อมูลอากาศ' : `PM2.5: ${state.conditions.pm25}`;
+  }
+
+  // Home Environment Widgets
+  function getHomeWidgetValue(widgetId) {
+    const values = {
+      pm25: state.conditions.pm25,
+      temperature: state.conditions.temp,
+      humidity: state.conditions.humidity
+    };
+    return values[widgetId];
+  }
+
+  function renderHomeWidgets() {
+    const container = document.getElementById('homeWidgets');
+    if (!container) return;
+
+    if (!state.hasConnectedDevices || state.homeWidgets.visible.length === 0) {
+      container.innerHTML = `
+        <div class="home-widget-empty" role="status">
+          <i class="ph-bold ph-sliders-horizontal"></i>
+          <strong>${state.hasConnectedDevices ? 'ยังไม่ได้เลือกข้อมูล' : 'ยังไม่มีข้อมูลจากเซนเซอร์'}</strong>
+          <span>${state.hasConnectedDevices ? 'เลือกข้อมูลบ้านที่ต้องการดูได้ในเมนูแก้ไข' : 'เพิ่มอุปกรณ์ที่มีเซนเซอร์เพื่อเริ่มดูข้อมูลบ้าน'}</span>
+          <button class="section-link" type="button" id="emptyHomeWidgetsEditBtn">${state.hasConnectedDevices ? '+ เพิ่มข้อมูล' : '+ เพิ่มอุปกรณ์'}</button>
+        </div>`;
+      document.getElementById('emptyHomeWidgetsEditBtn')?.addEventListener('click', state.hasConnectedDevices ? openWidgetSettings : openAddDevice);
+      return;
+    }
+
+    container.innerHTML = state.homeWidgets.visible.map((widgetId) => {
+      const widget = state.homeWidgets.available[widgetId];
+      const value = getHomeWidgetValue(widgetId);
+      if (value === null || value === undefined) return '' ;
+      const status = widgetId === 'pm25' ? (value <= 25 ? 'คุณภาพดี' : value <= 50 ? 'ควรเฝ้าระวัง' : 'สูง') : 'อัปเดตจากอุปกรณ์';
+      return `
+        <article class="home-widget-card">
+          <div class="home-widget-card-head">
+            <div class="home-widget-icon" aria-hidden="true"><i class="ph-bold ${widget.icon}"></i></div>
+            <span class="home-widget-status">${status}</span>
+          </div>
+          <div class="home-widget-label">${widget.label}</div>
+          <div class="home-widget-value" aria-label="${widget.label} ${value} ${widget.unit}">${value}<span>${widget.unit}</span></div>
+          <div class="home-widget-source">จาก ${widget.source}</div>
+        </article>`;
+    }).join('');
+  }
+
+  function renderWidgetSettings() {
+    const list = document.getElementById('widgetSettingsList');
+    if (!list) return;
+    list.innerHTML = Object.entries(state.homeWidgets.available).map(([id, widget]) => {
+      const selected = state.homeWidgets.visible.includes(id);
+      return `
+        <label class="widget-setting-row">
+          <span class="widget-setting-copy">
+            <span class="widget-setting-title"><i class="ph-bold ${widget.icon}" aria-hidden="true"></i>${widget.label}</span>
+            <span class="widget-setting-source">${widget.source} • ${widget.unit}</span>
+          </span>
+          <input class="widget-setting-toggle" type="checkbox" data-widget-id="${id}" ${selected ? 'checked' : ''} aria-label="แสดง${widget.label}">
+        </label>`;
+    }).join('');
+    list.querySelectorAll('.widget-setting-toggle').forEach((input) => {
+      input.addEventListener('change', () => toggleHomeWidget(input.dataset.widgetId, input.checked));
+    });
+  }
+
+  // Active Camera
+  function renderCamera() {
+    const cameraCard = document.querySelector('.camera-card');
+    const connectedCameras = state.cameras.list.filter((camera) => state.connectedDeviceIds.includes(camera.id));
+    if (!state.hasConnectedDevices || connectedCameras.length === 0) {
+      if (cameraCard) cameraCard.innerHTML = `
+        <div class="camera-empty-state" role="status">
+          <i class="ph-bold ph-video-camera-slash"></i>
+          <strong>ยังไม่มีกล้องที่เชื่อมต่อ</strong>
+          <span>เพิ่มกล้องเพื่อดูภาพตัวอย่างบนหน้าแรก</span>
+          <button class="section-link" type="button" id="emptyCameraAddBtn">+ เพิ่มกล้อง</button>
+        </div>`;
+      document.getElementById('emptyCameraAddBtn')?.addEventListener('click', openAddDevice);
+      return;
+    }
+    if (!cameraCard) return;
+    if (!cameraCard.querySelector('.camera-viewport')) {
+      cameraCard.innerHTML = `
+        <button class="camera-viewport" type="button" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพตัวอย่างกล้องหน้าบ้าน">
+          <div class="cam-badge-live"><span class="cam-pulse-dot"></span><span>ภาพตัวอย่าง</span></div>
+          <div class="cam-badge-model" id="appCamBadge">กล้อง TrueX</div>
+          <img id="appCamImg" class="camera-stream-img" alt="ภาพตัวอย่างมุมกล้องหน้าบ้าน" />
+        </button>
+        <div class="cam-footer"><div><div class="cam-info-title" id="appCamTitle"></div><div class="cam-info-sub" id="appCamSub"></div></div><div class="cam-actions"><button class="cam-btn-icon" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพกล้องและพูดคุย"><i class="ph-bold ph-corners-out"></i></button></div></div>
+        <div class="cam-switcher-row" id="appCamSwitcher"></div>`;
+    }
+    const activeCam = connectedCameras.find(c => c.id === state.cameras.activeId) || connectedCameras[0];
+    const imgEl = document.getElementById('appCamImg');
+    const titleEl = document.getElementById('appCamTitle');
+    const subEl = document.getElementById('appCamSub');
+    const badgeEl = document.getElementById('appCamBadge');
+    const switcherContainer = document.getElementById('appCamSwitcher');
+
+    if (imgEl) {
+      imgEl.src = activeCam.url;
+      imgEl.onerror = function() {
+        this.src = 'https://images.unsplash.com/photo-1558036117-15d82a90b9b1?w=600&auto=format&fit=crop&q=70';
+      };
+    }
+    if (titleEl) titleEl.textContent = activeCam.name;
+    if (subEl) subEl.textContent = `${activeCam.room} • ภาพตัวอย่าง`;
+    if (badgeEl) badgeEl.textContent = 'กล้อง TrueX';
+
+    if (switcherContainer) {
+      switcherContainer.innerHTML = connectedCameras.map(c => `
+        <button class="cam-switch-tab ${c.id === activeCam.id ? 'active' : ''}" data-cam-id="${c.id}" aria-pressed="${c.id === activeCam.id}">
+          ${c.name.replace('TrueX Smart Camera ', '').replace('TrueX Outdoor 2 4G Solar Camera', 'โรงจอดรถ')}
+        </button>
+      `).join('');
+
+      switcherContainer.querySelectorAll('.cam-switch-tab').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const camId = btn.getAttribute('data-cam-id');
+          state.cameras.activeId = camId;
+          const target = state.cameras.list.find(c => c.id === camId);
+          document.getElementById('ctrlCamSelect').value = camId;
+          document.getElementById('ctrlCamNameInput').value = target.name;
+          renderCamera();
+        });
+      });
+    }
+  }
+
+  // Home Favorites & Devices View Grid (DUAL-ZONE INTERACTION WITH HERO ARTWORK)
+  function renderDeviceCards() {
+    // 1. Home Favorites
+    const favGrid = document.getElementById('appFavoriteGrid');
+    const hasFavoriteDevices = state.connectedDeviceIds.includes('hallway') || state.connectedDeviceIds.includes('livingAc');
+    if (favGrid) {
+      if (!hasFavoriteDevices) {
+        favGrid.innerHTML = `<div class="device-empty-state"><i class="ph-bold ph-device-mobile"></i><strong>ยังไม่มีอุปกรณ์โปรด</strong><span>เพิ่มอุปกรณ์เพื่อเริ่มควบคุมบ้าน</span><button class="section-link" type="button" id="emptyFavoriteAddBtn">+ เพิ่มอุปกรณ์</button></div>`;
+        document.getElementById('emptyFavoriteAddBtn')?.addEventListener('click', openAddDevice);
+      } else {
+        favGrid.innerHTML = `
+        <!-- Hallway Light (Dual Zone) -->
+        <div class="device-card ${state.lights.hallway.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${state.lights.hallway.name}" onclick="window.appAPI.openLightDetail('hallway')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('hallway'); }">
+          <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${state.lights.hallway.name}" />
+          <div class="dev-card-top">
+            <button class="switch-control" role="switch" aria-checked="${state.lights.hallway.on}" aria-label="สลับไฟทางเดินโถง" onclick="event.stopPropagation(); window.appAPI.toggleLight('hallway');"></button>
+          </div>
+          <div class="dev-card-info">
+            <div class="dev-info-name">${state.lights.hallway.name}</div>
+            <div class="dev-info-sub">${state.lights.hallway.on ? `เปิดอยู่ • สว่าง ${state.lights.hallway.brightness}%` : 'ปิดอยู่'}</div>
+          </div>
+        </div>
+
+        <!-- Living Room AC (Dual Zone) -->
+        <div class="device-card ${state.remotes.livingAc.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${state.remotes.livingAc.name}" onclick="window.appAPI.openAcDetail('livingAc')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('livingAc'); }">
+          <div class="dev-card-watermark"><i class="ph-bold ph-snowflake"></i></div>
+          <div class="dev-card-top">
+            <button class="switch-control" role="switch" aria-checked="${state.remotes.livingAc.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="event.stopPropagation(); window.appAPI.toggleRemote('livingAc');"></button>
+          </div>
+          <div class="dev-card-info">
+            <div class="dev-info-name">${state.remotes.livingAc.name}</div>
+            <div class="dev-info-sub">${state.remotes.livingAc.power ? `${state.remotes.livingAc.temp}°C • ${state.remotes.livingAc.mode}` : 'ปิดอยู่'}</div>
+          </div>
+        </div>
+        `;
+      }
+    }
+
+    // 2. Full Device List (Devices Tab)
+    const devListGrid = document.getElementById('fullDevicesList');
+    if (devListGrid) {
+      const allDevices = state.hasConnectedDevices ? [
+        ...state.cameras.list.filter(camera => state.connectedDeviceIds.includes(camera.id)).map(camera => ({ ...camera, category: 'cameras' })),
+        ...Object.values(state.lights).filter(light => state.connectedDeviceIds.includes(light.id)).map(light => ({ ...light, category: 'lights' })),
+        ...Object.values(state.sensors).filter(sensor => state.connectedDeviceIds.includes(sensor.id)).map(sensor => ({ ...sensor, category: 'sensors' })),
+        ...Object.values(state.remotes).filter(remote => state.connectedDeviceIds.includes(remote.id)).map(remote => ({ ...remote, category: 'remotes' }))
+      ] : [];
+
+      const filtered = allDevices.filter(d => {
+        const matchRoom = state.deviceFilters.room === 'all' || d.room === state.deviceFilters.room;
+        const matchCat = state.deviceFilters.category === 'all' || d.category === state.deviceFilters.category;
+        return matchRoom && matchCat;
+      });
+
+      if (filtered.length === 0) {
+        devListGrid.innerHTML = `
+          <div class="device-empty-state">
+            <i class="ph-bold ph-device-mobile"></i>
+            <strong>ยังไม่มีอุปกรณ์ในพื้นที่นี้</strong>
+            <span>เพิ่มอุปกรณ์เครื่องแรกเพื่อเริ่มควบคุมบ้าน</span>
+            <button class="section-link" type="button" onclick="window.appAPI.openAddDevice()">+ เพิ่มอุปกรณ์</button>
+          </div>`;
+      } else {
+        devListGrid.innerHTML = filtered.map(d => {
+          if (d.category === 'lights') {
+            return `
+              <div class="device-card ${d.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openLightDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('${d.id}'); }">
+                <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${d.name}" />
+                <div class="dev-card-top">
+                  <button class="switch-control" role="switch" aria-checked="${d.on}" onclick="event.stopPropagation(); window.appAPI.toggleLight('${d.id}');"></button>
+                </div>
+                <div class="dev-card-info">
+                  <div class="dev-info-name">${d.name}</div>
+                  <div class="dev-info-sub">${d.room} • ${d.on ? `สว่าง ${d.brightness}%` : 'ปิดอยู่'}</div>
+                </div>
+              </div>`;
+          }
+          if (d.category === 'sensors') {
+            return `
+              <div class="device-card ${d.open ? 'is-alert' : ''}">
+                <div class="dev-card-watermark"><i class="ph-bold ph-door"></i></div>
+                <div class="dev-card-top">
+                  <span style="font-size: var(--text-sm); font-weight: 700; color: ${d.open ? 'var(--status-alert)' : 'var(--status-safe)'};">${d.open ? 'เปิดอยู่' : 'ปิดสนิท'}</span>
+                </div>
+                <div class="dev-card-info">
+                  <div class="dev-info-name">${d.name}</div>
+                  <div class="dev-info-sub">${d.room} • แบต ${d.battery}%</div>
+                </div>
+              </div>`;
+          }
+          if (d.category === 'cameras') {
+            const camArtwork = d.id === 'cam2' ? 'assets/products/device-camera-5pro.png' : 'assets/products/device-camera-cube.png';
+            return `
+              <div class="device-card is-active" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openCamDetail()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCamDetail(); }">
+                <img src="${camArtwork}" class="dev-card-artwork" alt="${d.name}" />
+                <div class="dev-card-top">
+                  <span style="font-size: var(--text-sm); font-weight: 700; color: var(--status-safe);">ออนไลน์</span>
+                </div>
+                <div class="dev-card-info">
+                  <div class="dev-info-name">${d.name}</div>
+                  <div class="dev-info-sub">${d.room} • ออนไลน์</div>
+                </div>
+              </div>`;
+          }
+          if (d.category === 'remotes') {
+            return `
+              <div class="device-card ${d.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openAcDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('${d.id}'); }">
+                <div class="dev-card-watermark"><i class="ph-bold ${d.target === 'โทรทัศน์' ? 'ph-television' : 'ph-snowflake'}"></i></div>
+                <div class="dev-card-top">
+                  <button class="switch-control" role="switch" aria-checked="${d.power}" onclick="event.stopPropagation(); window.appAPI.toggleRemote('${d.id}');"></button>
+                </div>
+                <div class="dev-card-info">
+                  <div class="dev-info-name">${d.name}</div>
+                  <div class="dev-info-sub">${d.room} • ${d.temp ? `${d.temp}°C ${d.mode}` : (d.power ? 'เปิดอยู่' : 'ปิดอยู่')}</div>
+                </div>
+              </div>`;
+          }
+          return '';
+        }).join('');
+      }
+    }
+  }
+
+  // Activity Feed Renderer
+  function renderActivityView() {
+    const listEl = document.getElementById('activityFeedList');
+    if (listEl) {
+      listEl.innerHTML = state.activities.length === 0 ? '<li class="activity-empty-state" role="status"><strong>ยังไม่มีกิจกรรม</strong><span>กิจกรรมจะแสดงหลังเชื่อมต่ออุปกรณ์และเริ่มใช้งานบ้าน</span></li>' : state.activities.map(act => `
+        <li class="activity-item">
+          <div class="activity-dot ${act.category}"></div>
+          <div class="activity-text-wrap">
+            <div class="activity-msg">${act.text}</div>
+            <div class="activity-time">${act.time}</div>
+          </div>
+        </li>
+      `).join('');
+    }
+  }
+
+  // --- 5. MODAL SYSTEM ---
+  let addDeviceTrigger = null;
+  let widgetSettingsTrigger = null;
+  let globalMenuTrigger = null;
+
+  function renderGlobalMenu() {
+    const content = document.getElementById('globalMenuContent');
+    if (!content) return;
+
+    const action = (icon, label, options = {}) => {
+      const { detail = '', actionName = '', tab = '', disabled = false, external = false } = options;
+      const contentMarkup = `<span class="global-menu-action-copy"><span>${label}</span>${detail ? `<small>${detail}</small>` : ''}</span>`;
+      if (external) {
+        return `<a class="global-menu-action" href="https://identity.trueid.net/" target="_blank" rel="noopener"><i class="ph-bold ${icon}"></i>${contentMarkup}<i class="ph-bold ph-arrow-square-out"></i></a>`;
+      }
+      return `<button class="global-menu-action" type="button"${disabled ? ' disabled' : ''}${actionName ? ` data-menu-action="${actionName}"` : ''}${tab ? ` data-menu-tab="${tab}"` : ''}><i class="ph-bold ${icon}"></i>${contentMarkup}${disabled ? '<i class="ph-bold ph-lock-key"></i>' : '<i class="ph-bold ph-caret-right"></i>'}</button>`;
+    };
+
+    if (state.simulationPreset === 'initial') {
+      content.innerHTML = `
+        <p class="global-menu-section-label">เริ่มต้นใช้งาน</p>
+        ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่อบ้านของคุณกับ TrueX' })}
+        ${action('ph-question', 'ช่วยเหลือการเริ่มต้น', { disabled: true, detail: 'พร้อมใช้งานหลังเชื่อมต่ออุปกรณ์' })}
+        <p class="global-menu-section-label">บัญชี</p>
+        ${action('ph-user-circle', 'เข้าสู่ระบบด้วย TrueID', { external: true, detail: 'จัดการบัญชีและบริการ TrueX' })}
+      `;
+      return;
+    }
+
+    content.innerHTML = `
+      <p class="global-menu-section-label">บ้านของคุณ</p>
+      ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { disabled: true, detail: 'ฟีเจอร์นี้อยู่ระหว่างพัฒนา' })}
+      ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่ออุปกรณ์ใหม่เข้าบ้าน' })}
+      <p class="global-menu-section-label">การตั้งค่า</p>
+      ${action('ph-plugs-connected', 'อุปกรณ์และการเชื่อมต่อ', { tab: 'addons', detail: 'Matter, Thread และ Zigbee Hub' })}
+      ${action('ph-bell', 'การแจ้งเตือน', { tab: 'activity', detail: 'ดูกิจกรรมและการแจ้งเตือนล่าสุด' })}
+      <p class="global-menu-section-label">บัญชี</p>
+      ${action('ph-user-circle', 'เข้าสู่ระบบด้วย TrueID', { external: true, detail: 'จัดการบัญชีและบริการ TrueX' })}
+    `;
+  }
+
+  function openGlobalMenu() {
+    const modal = document.getElementById('globalMenu');
+    if (!modal) return;
+    globalMenuTrigger = document.activeElement;
+    renderGlobalMenu();
+    modal.classList.add('open');
+    document.getElementById('menuButton')?.setAttribute('aria-expanded', 'true');
+    document.getElementById('closeGlobalMenuBtn')?.focus();
+  }
+
+  function closeGlobalMenu() {
+    document.getElementById('globalMenu')?.classList.remove('open');
+    document.getElementById('menuButton')?.setAttribute('aria-expanded', 'false');
+    globalMenuTrigger?.focus();
+    globalMenuTrigger = null;
+  }
+
+  function trapGlobalMenuFocus(event) {
+    const modal = document.getElementById('globalMenu');
+    if (!modal?.classList.contains('open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeGlobalMenu();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('a, button, [tabindex]:not([tabindex="-1"])')]
+      .filter((element) => !element.disabled && element.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function openWidgetSettings() {
+    const modal = document.getElementById('widgetSettingsModal');
+    if (!modal) return;
+    widgetSettingsTrigger = document.activeElement;
+    renderWidgetSettings();
+    modal.classList.add('open');
+    document.getElementById('closeWidgetSettingsBtn')?.focus();
+  }
+
+  function closeWidgetSettings() {
+    document.getElementById('widgetSettingsModal')?.classList.remove('open');
+    widgetSettingsTrigger?.focus();
+    widgetSettingsTrigger = null;
+  }
+
+  function toggleHomeWidget(widgetId, shouldShow) {
+    const visible = state.homeWidgets.visible;
+    if (shouldShow && !visible.includes(widgetId)) {
+      if (visible.length >= 3) {
+        renderWidgetSettings();
+        const input = document.querySelector(`.widget-setting-toggle[data-widget-id="${widgetId}"]`);
+        if (input) input.checked = false;
+        return;
+      }
+      visible.push(widgetId);
+    } else if (!shouldShow) {
+      state.homeWidgets.visible = visible.filter((id) => id !== widgetId);
+    }
+    renderHomeWidgets();
+  }
+
+  function trapModalFocus(event) {
+    const modal = document.getElementById('widgetSettingsModal');
+    if (!modal?.classList.contains('open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeWidgetSettings();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+      .filter((element) => !element.disabled && element.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function openAddDevice() {
+    const modal = document.getElementById('addDeviceModal');
+    const form = document.getElementById('addDeviceForm');
+    if (!modal || !form) return;
+
+    addDeviceTrigger = document.activeElement;
+    form.reset();
+    document.getElementById('addDeviceType').value = 'light';
+    document.getElementById('addDeviceName').value = 'ไฟดวงใหม่';
+    document.getElementById('addDeviceRoom').value = 'ห้องรับแขก';
+    selectPairingMethod('scan');
+    modal.classList.add('open');
+    document.querySelector('.pairing-method[data-pairing="scan"]')?.focus();
+  }
+
+  function closeAddDevice() {
+    document.getElementById('addDeviceModal')?.classList.remove('open');
+    addDeviceTrigger?.focus();
+    addDeviceTrigger = null;
+  }
+
+  function trapAddDeviceFocus(event) {
+    const modal = document.getElementById('addDeviceModal');
+    if (!modal?.classList.contains('open')) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeAddDevice();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+
+    const focusable = [...modal.querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+      .filter((element) => !element.disabled && element.getClientRects().length > 0);
+    if (!focusable.length) return;
+
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function selectPairingMethod(method) {
+    const copy = {
+      scan: 'สแกน QR บนกล่องหรือใต้ตัวอุปกรณ์ TrueX เพื่อเริ่มเชื่อมต่อ',
+      nearby: 'ค้นหาอุปกรณ์ TrueX ที่อยู่ใกล้และอยู่ในโหมดจับคู่',
+      manual: 'กรอกรายละเอียดอุปกรณ์เพื่อเพิ่มในโหมดสาธิต'
+    };
+    if (!copy[method]) return;
+
+    document.querySelectorAll('.pairing-method').forEach((button) => {
+      const selected = button.dataset.pairing === method;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    document.getElementById('pairingMethodCopy').textContent = copy[method];
+  }
+
+  function updateSuggestedDeviceName(type) {
+    const input = document.getElementById('addDeviceName');
+    if (!input) return;
+    const names = {
+      light: 'ไฟดวงใหม่',
+      camera: 'กล้องตัวใหม่',
+      sensor: 'เซนเซอร์ตัวใหม่',
+      remote: 'รีโมทตัวใหม่'
+    };
+    input.value = names[type] || 'อุปกรณ์ TrueX';
+  }
+
+  function addDevice(type, name, room) {
+    const id = `device-${Date.now()}`;
+    const safeName = name.trim() || 'อุปกรณ์ TrueX';
+
+    if (type === 'light') {
+      state.lights[id] = { id, name: safeName, room, type: 'light', capabilities: ['light', 'power', 'brightness'], on: false, brightness: 60, colorTemp: 'Daylight' };
+    } else if (type === 'sensor') {
+      state.sensors[id] = { id, name: safeName, room, type: 'sensor', capabilities: ['security'], open: false, battery: 100 };
+    } else if (type === 'remote') {
+      state.remotes[id] = { id, name: safeName, room, type: 'remote', capabilities: ['power'], power: false, target: 'อุปกรณ์อินฟราเรด' };
+    } else {
+      state.cameras.list.push({
+        id,
+        name: safeName,
+        room,
+        model: 'TrueX Smart Camera',
+        status: 'ออนไลน์ • พร้อมตั้งค่า',
+        capabilities: ['camera', 'motion'],
+        url: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80'
+      });
+    }
+
+    state.deviceFilters.room = 'all';
+    state.deviceFilters.category = 'all';
+    document.querySelectorAll('.room-filter-pill, .cat-filter-pill').forEach(button => button.classList.remove('active'));
+    document.querySelector('.room-filter-pill[data-room="all"]')?.classList.add('active');
+    document.querySelector('.cat-filter-pill[data-cat="all"]')?.classList.add('active');
+
+    state.hasConnectedDevices = true;
+    state.connectedDeviceIds.push(id);
+    state.simulationPreset = null;
+    state.homeWidgets.visible = state.homeWidgets.visible.filter((widgetId) => {
+      return widgetId === 'pm25' ? hasCapability('pm25') : false;
+    });
+    addActivity(`เพิ่ม ${safeName} ใน${room} สำเร็จ`, 'general');
+    closeAddDevice();
+    renderAll();
+  }
+
+  function openLightDetail(lightId) {
+    const light = state.lights[lightId];
+    const modal = document.getElementById('deviceDetailModal');
+    const title = document.getElementById('sheetDeviceTitle');
+    const body = document.getElementById('sheetContentBody');
+
+    if (!light || !modal) return;
+    title.textContent = light.name;
+    body.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:14px; font-weight:700;">สถานะสวิตช์</span>
+          <button class="btn-ctrl ${light.on ? 'active' : ''}" onclick="window.appAPI.toggleLight('${lightId}'); window.appAPI.openLightDetail('${lightId}');">${light.on ? 'เปิดอยู่' : 'ปิดอยู่'}</button>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:var(--text-body); font-weight:700; margin-bottom:8px;">
+            <span>ความสว่าง (Dimmer)</span>
+            <span style="color:var(--truex-orange);">${light.brightness}%</span>
+          </div>
+          <input type="range" class="range-ctrl" min="0" max="100" value="${light.brightness}" style="--range-progress:${light.brightness}%;" oninput="window.appAPI.setBrightness('${lightId}', this.value); document.getElementById('sheetBrightVal').textContent = this.value + '%';">
+          <div id="sheetBrightVal" style="display:none;"></div>
+        </div>
+        <div>
+          <span style="font-size:var(--text-body); font-weight:700; display:block; margin-bottom:8px;">โทนแสงไฟ</span>
+          <div style="display:flex; gap:8px;">
+            <button class="filter-pill ${light.colorTemp === 'Warm White' ? 'active' : ''}" onclick="window.appAPI.setColorTemp('${lightId}', 'Warm White')">Warm White (ส้มอุ่น)</button>
+            <button class="filter-pill ${light.colorTemp === 'Daylight' ? 'active' : ''}" onclick="window.appAPI.setColorTemp('${lightId}', 'Daylight')">Daylight (ขาวสว่าง)</button>
+          </div>
+        </div>
+      </div>
+    `;
+    modal.classList.add('open');
+  }
+
+  function openAcDetail(remoteId) {
+    const ac = state.remotes[remoteId];
+    const modal = document.getElementById('deviceDetailModal');
+    const title = document.getElementById('sheetDeviceTitle');
+    const body = document.getElementById('sheetContentBody');
+
+    if (!ac || !modal) return;
+    title.textContent = ac.name;
+    body.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:16px; text-align:center;">
+        <div style="font-size:36px; font-weight:900; color:var(--app-text-primary); font-family:var(--font-mono);">${ac.temp}°C</div>
+        <div style="font-size:var(--text-body); color:var(--app-text-muted);">${ac.mode} • แรงลม อัตโนมัติ</div>
+        <div style="display:flex; justify-content:center; gap:16px; margin: 8px 0;">
+          <button class="btn-ctrl" style="padding:10px 24px; font-size:18px;" onclick="window.appAPI.adjustTemp(-1); window.appAPI.openAcDetail('${remoteId}');">-</button>
+          <button class="btn-ctrl active" style="padding:10px 24px; font-size:18px;" onclick="window.appAPI.adjustTemp(1); window.appAPI.openAcDetail('${remoteId}');">+</button>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:center;">
+          <button class="filter-pill ${ac.mode === 'โหมดเย็น' ? 'active' : ''}" onclick="window.appAPI.setAcMode('${remoteId}', 'โหมดเย็น')">โหมดเย็น (Cool)</button>
+          <button class="filter-pill ${ac.mode === 'โหมดลดความชื้น' ? 'active' : ''}" onclick="window.appAPI.setAcMode('${remoteId}', 'โหมดลดความชื้น')">ลดชื้น (Dry)</button>
+          <button class="filter-pill ${ac.mode === 'โหมดพัดลม' ? 'active' : ''}" onclick="window.appAPI.setAcMode('${remoteId}', 'โหมดพัดลม')">พัดลม (Fan)</button>
+        </div>
+      </div>
+    `;
+    modal.classList.add('open');
+  }
+
+  function getDeviceTechnicalName(device) {
+    if (device?.model) return device.model;
+    if (device?.type === 'light') return 'TrueX Smart Light Bulb';
+    if (device?.type === 'sensor') return 'TrueX Smart Door / Window Sensor';
+    if (device?.type === 'remote') return 'TrueX IR Remote';
+    return 'TrueX Smart Device';
+  }
+
+  function openCamDetail() {
+    const cam = state.cameras.list.find(c => c.id === state.cameras.activeId) || state.cameras.list[0];
+    const modal = document.getElementById('deviceDetailModal');
+    const title = document.getElementById('sheetDeviceTitle');
+    const body = document.getElementById('sheetContentBody');
+
+    if (!modal) return;
+    title.textContent = cam.name;
+    body.innerHTML = `
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="border-radius:14px; overflow:hidden; height:180px; position:relative; background:#000;">
+          <img src="${cam.url}" style="width:100%; height:100%; object-fit:cover;" alt="ภาพตัวอย่างกล้อง" />
+          <div class="cam-badge-live"><span class="cam-pulse-dot"></span> ภาพตัวอย่าง</div>
+        </div>
+        <div style="font-size:var(--text-sm); color:var(--app-text-muted); text-align:center;">
+          ภาพตัวอย่างจำลอง • ${cam.room}
+        </div>
+        <button class="ptt-button" onmousedown="this.textContent='🎙️ กำลังส่งเสียงพูด...'" onmouseup="this.textContent='🎙️ กดค้างเพื่อสนทนาสองทาง (Push to Talk)'" ontouchstart="this.textContent='🎙️ กำลังส่งเสียงพูด...'" ontouchend="this.textContent='🎙️ กดค้างเพื่อสนทนาสองทาง (Push to Talk)'">
+          🎙️ กดค้างเพื่อสนทนาสองทาง (Push to Talk)
+        </button>
+      </div>
+    `;
+    modal.classList.add('open');
+  }
+
+  function closeDetailModal(e) {
+    const modal = document.getElementById('deviceDetailModal');
+    if (modal) modal.classList.remove('open');
+  }
+
+  // --- 6. STATE ACTIONS ---
+
+  function setTheme(theme) {
+    state.theme = theme;
+    const chassis = document.getElementById('mobileAppChassis');
+    const btnL = document.getElementById('ctrlThemeLight');
+    const btnD = document.getElementById('ctrlThemeDark');
+
+    if (theme === 'light') {
+      chassis.className = 'mobile-chassis theme-light';
+      btnL.classList.add('active');
+      btnD.classList.remove('active');
+    } else {
+      chassis.className = 'mobile-chassis theme-dark';
+      btnD.classList.add('active');
+      btnL.classList.remove('active');
+    }
+    renderControllerState();
+  }
+
+  function toggleSensor(sensorKey) {
+    const s = state.sensors[sensorKey];
+    s.open = !s.open;
+    const btn = document.getElementById(sensorKey === 'frontDoor' ? 'ctrlDoorBtn' : 'ctrlWindowBtn');
+    if (btn) {
+      btn.textContent = s.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)';
+      btn.classList.toggle('danger-active', s.open);
+    }
+    addActivity(`${s.name} ${s.open ? 'เปิด' : 'ปิด'}`, 'security');
+    renderSecurity();
+    renderDeviceCards();
+    renderControllerState();
+  }
+
+  function triggerMotion() {
+    state.motion.alertActive = true;
+    state.motion.acknowledged = false;
+    state.motion.timestamp = new Date();
+    document.getElementById('ctrlMotionBtn')?.classList.add('danger-active');
+    addActivity(`ตรวจพบการเคลื่อนไหวที่ ${state.motion.location}`, 'security');
+    renderSecurity();
+    renderControllerState();
+  }
+
+  function acknowledgeMotion() {
+    if (!state.motion.alertActive) return;
+    state.motion.acknowledged = true;
+    document.getElementById('ctrlMotionBtn')?.classList.remove('danger-active');
+    addActivity('ผู้ใช้รับทราบสัญญาณเตือนการเคลื่อนไหวแล้ว', 'security');
+    renderSecurity();
+    renderControllerState();
+  }
+
+  function toggleLight(lightKey) {
+    const l = state.lights[lightKey];
+    l.on = !l.on;
+    const btn = document.getElementById(lightKey === 'hallway' ? 'ctrlHallwayBtn' : 'ctrlLivingLightBtn');
+    if (btn) {
+      btn.textContent = l.on ? 'เปิด' : 'ปิด';
+      btn.classList.toggle('active', l.on);
+    }
+    addActivity(`${l.name} ถูกเปลี่ยนเป็น ${l.on ? 'เปิด' : 'ปิด'}`, 'energy');
+    renderSecurity();
+    renderDeviceCards();
+    renderControllerState();
+  }
+
+  function setBrightness(lightKey, val) {
+    state.lights[lightKey].brightness = parseInt(val, 10);
+    const label = document.getElementById(lightKey === 'hallway' ? 'ctrlHallwayBrightTxt' : 'ctrlLivingBrightTxt');
+    if (label) label.textContent = `${val}%`;
+    const range = document.getElementById(lightKey === 'hallway' ? 'ctrlHallwayRange' : 'ctrlLivingRange');
+    if (range) range.style.setProperty('--range-progress', `${val}%`);
+    renderDeviceCards();
+    renderControllerState();
+  }
+
+  function setColorTemp(lightKey, val) {
+    state.lights[lightKey].colorTemp = val;
+    addActivity(`ปรับโทนแสง ${state.lights[lightKey].name} เป็น ${val}`, 'energy');
+    openLightDetail(lightKey);
+  }
+
+  function toggleRemote(remoteKey) {
+    const r = state.remotes[remoteKey];
+    r.power = !r.power;
+    addActivity(`${r.name} ถูกเปลี่ยนสถานะเป็น ${r.power ? 'เปิด' : 'ปิด'}`, 'energy');
+    renderSecurity();
+    renderDeviceCards();
+    renderControllerState();
+  }
+
+  function adjustTemp(delta) {
+    const ac = state.remotes.livingAc;
+    ac.temp = Math.min(30, Math.max(16, ac.temp + delta));
+    const txt = document.getElementById('ctrlAcTempTxt');
+    if (txt) txt.textContent = `${ac.temp}°C`;
+    addActivity(`ปรับอุณหภูมิ ${ac.name} เป็น ${ac.temp}°C`, 'energy');
+    renderSecurity();
+    renderDeviceCards();
+    renderControllerState();
+  }
+
+  function setAcMode(remoteId, mode) {
+    state.remotes[remoteId].mode = mode;
+    addActivity(`เปลี่ยนโหมด ${state.remotes[remoteId].name} เป็น ${mode}`, 'energy');
+    renderSecurity();
+    renderDeviceCards();
+    renderControllerState();
+    openAcDetail(remoteId);
+  }
+
+  function setScenario(sc) {
+    document.querySelectorAll('.scenario-chip').forEach(b => b.classList.remove('active'));
+    document.getElementById(`sc-${sc}`)?.classList.add('active');
+
+    if (sc === 'leave') {
+      state.lights.hallway.on = false;
+      state.lights.livingRoom.on = false;
+      addActivity("เปิดใช้งานโหมด 'ออกจากบ้าน': ปิดไฟทุกดวงและตั้งค่าความปลอดภัย", 'automation');
+    } else if (sc === 'arrive') {
+      state.lights.hallway.on = true;
+      acknowledgeMotion();
+      addActivity("เปิดใช้งานโหมด 'ถึงบ้านแล้ว': เปิดไฟทางเดินและเคลียร์สัญญาณเตือน", 'automation');
+    } else if (sc === 'night') {
+      state.lights.hallway.on = false;
+      state.lights.livingRoom.on = false;
+      addActivity("เปิดใช้งานโหมด 'เข้านอน': ปิดไฟหลักและเปิดการตรวจจับรอบบ้าน", 'automation');
+    } else if (sc === 'movie') {
+      state.lights.livingRoom.on = true;
+      state.lights.livingRoom.brightness = 20;
+      state.remotes.livingAc.power = true;
+      addActivity("เปิดใช้งานโหมด 'ดูหนัง': หรี่ไฟห้องรับแขกเหลือ 20% และเปิดแอร์", 'automation');
+    }
+
+    state.activeScenario = sc;
+    renderSecurity();
+    renderDeviceCards();
+    renderControllerState();
+  }
+
+  function switchTab(tabId) {
+    state.activeTab = tabId;
+    document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+      btn.setAttribute('aria-current', btn.getAttribute('data-tab') === tabId ? 'page' : 'false');
+    });
+
+    document.querySelectorAll('.tab-pane').forEach(pane => {
+      pane.classList.toggle('active', pane.id === `pane-${tabId}`);
+    });
+  }
+
+  // --- 7. EVENT BINDINGS ---
+  function initEventListeners() {
+    // Theme Switch
+    document.getElementById('ctrlThemeLight')?.addEventListener('click', () => setTheme('light'));
+    document.getElementById('ctrlThemeDark')?.addEventListener('click', () => setTheme('dark'));
+
+    // Home Name
+    document.getElementById('ctrlHomeNameInput')?.addEventListener('input', (e) => {
+      state.homeName = e.target.value || 'บ้านของฉัน';
+      renderHeader();
+    });
+
+    // Global menu
+    document.getElementById('menuButton')?.addEventListener('click', openGlobalMenu);
+    document.getElementById('closeGlobalMenuBtn')?.addEventListener('click', closeGlobalMenu);
+    document.getElementById('globalMenu')?.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeGlobalMenu();
+    });
+    document.getElementById('globalMenuContent')?.addEventListener('click', (event) => {
+      const actionButton = event.target.closest('[data-menu-action]');
+      const tabButton = event.target.closest('[data-menu-tab]');
+      if (actionButton?.dataset.menuAction === 'add-device') {
+        closeGlobalMenu();
+        openAddDevice();
+      } else if (tabButton?.dataset.menuTab) {
+        closeGlobalMenu();
+        switchTab(tabButton.dataset.menuTab);
+      }
+    });
+    document.addEventListener('keydown', trapGlobalMenuFocus);
+
+    // Add Device flow
+    document.getElementById('btnAddDeviceQuick')?.addEventListener('click', openAddDevice);
+    document.getElementById('btnAddDevice')?.addEventListener('click', openAddDevice);
+    document.querySelectorAll('.pairing-method').forEach((button) => {
+      button.addEventListener('click', () => selectPairingMethod(button.dataset.pairing));
+    });
+    document.getElementById('addDeviceType')?.addEventListener('change', (e) => updateSuggestedDeviceName(e.target.value));
+    document.getElementById('addDeviceForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      addDevice(
+        document.getElementById('addDeviceType').value,
+        document.getElementById('addDeviceName').value,
+        document.getElementById('addDeviceRoom').value
+      );
+    });
+    document.addEventListener('keydown', trapAddDeviceFocus);
+    document.addEventListener('keydown', trapModalFocus);
+    document.getElementById('editHomeWidgetsBtn')?.addEventListener('click', openWidgetSettings);
+    document.getElementById('firstRunAddBtn')?.addEventListener('click', openAddDevice);
+    document.querySelectorAll('[data-pairing-start]').forEach((button) => {
+      button.addEventListener('click', () => {
+        openAddDevice();
+        selectPairingMethod(button.dataset.pairingStart);
+      });
+    });
+    document.getElementById('closeWidgetSettingsBtn')?.addEventListener('click', closeWidgetSettings);
+    document.getElementById('doneWidgetSettingsBtn')?.addEventListener('click', closeWidgetSettings);
+
+    // Sensors
+    document.getElementById('ctrlDoorBtn')?.addEventListener('click', () => toggleSensor('frontDoor'));
+    document.getElementById('ctrlWindowBtn')?.addEventListener('click', () => toggleSensor('bedroomWindow'));
+    document.getElementById('ctrlMotionBtn')?.addEventListener('click', triggerMotion);
+    document.getElementById('ctrlAckBtn')?.addEventListener('click', acknowledgeMotion);
+    document.getElementById('alertAckBtn')?.addEventListener('click', acknowledgeMotion);
+    document.getElementById('ctrlPresetInitial')?.addEventListener('click', () => applySimulationPreset('initial'));
+    document.getElementById('ctrlPresetFull')?.addEventListener('click', () => applySimulationPreset('full'));
+
+    // Camera Switcher / Name
+    document.getElementById('ctrlCamSelect')?.addEventListener('change', (e) => {
+      state.cameras.activeId = e.target.value;
+      const target = state.cameras.list.find(c => c.id === e.target.value);
+      document.getElementById('ctrlCamNameInput').value = target.name;
+      renderCamera();
+      renderControllerState();
+    });
+
+    document.getElementById('ctrlCamNameInput')?.addEventListener('input', (e) => {
+      const activeCam = state.cameras.list.find(c => c.id === state.cameras.activeId);
+      if (activeCam) {
+        activeCam.name = e.target.value || 'กล้องวงจรปิด';
+        renderCamera();
+        renderControllerState();
+      }
+    });
+
+    // Lights
+    document.getElementById('ctrlHallwayBtn')?.addEventListener('click', () => toggleLight('hallway'));
+    document.getElementById('ctrlHallwayRange')?.addEventListener('input', (e) => setBrightness('hallway', e.target.value));
+    document.getElementById('ctrlLivingLightBtn')?.addEventListener('click', () => toggleLight('livingRoom'));
+    document.getElementById('ctrlLivingRange')?.addEventListener('input', (e) => setBrightness('livingRoom', e.target.value));
+
+    // IR Remote
+    document.getElementById('ctrlAcPowerBtn')?.addEventListener('click', () => toggleRemote('livingAc'));
+    document.getElementById('ctrlTempPlusBtn')?.addEventListener('click', () => adjustTemp(1));
+    document.getElementById('ctrlTempMinusBtn')?.addEventListener('click', () => adjustTemp(-1));
+
+    // Conditions
+    document.getElementById('ctrlPmInput')?.addEventListener('input', (e) => {
+      state.conditions.pm25 = parseInt(e.target.value, 10) || 0;
+      const txt = document.getElementById('txtGlancePm');
+      if (txt) txt.textContent = `PM2.5: ${state.conditions.pm25}`;
+      renderHomeWidgets();
+      renderControllerState();
+    });
+    document.getElementById('ctrlTempInput')?.addEventListener('input', (e) => {
+      state.conditions.temp = parseInt(e.target.value, 10) || 0;
+      renderHomeWidgets();
+      renderControllerState();
+    });
+    document.getElementById('ctrlHumInput')?.addEventListener('input', (e) => {
+      state.conditions.humidity = parseInt(e.target.value, 10) || 0;
+      renderHomeWidgets();
+      renderControllerState();
+    });
+
+    // Scenarios (Controller & Mobile Rail)
+    ['leave', 'arrive', 'night', 'movie'].forEach(sc => {
+      document.getElementById(`ctrlSc-${sc}`)?.addEventListener('click', () => setScenario(sc));
+      document.getElementById(`sc-${sc}`)?.addEventListener('click', () => setScenario(sc));
+    });
+
+    // Top Glance Category Chips
+    document.getElementById('chipGlanceSec')?.addEventListener('click', () => {
+      document.querySelector('[data-tab=devices]').click();
+      document.querySelector('[data-cat=sensors]').click();
+    });
+    document.getElementById('chipGlanceLights')?.addEventListener('click', () => {
+      document.querySelector('[data-tab=devices]').click();
+      document.querySelector('[data-cat=lights]').click();
+    });
+    document.getElementById('chipGlanceAc')?.addEventListener('click', () => {
+      document.querySelector('[data-tab=devices]').click();
+      document.querySelector('[data-cat=remotes]').click();
+    });
+    document.getElementById('chipGlanceAir')?.addEventListener('click', () => {
+      document.querySelector('[data-tab=devices]').click();
+      document.querySelector('[data-cat=sensors]').click();
+    });
+
+    // Bottom Navigation Tabs
+    document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-tab');
+        switchTab(tab);
+      });
+    });
+
+    // Devices View Filter Pills (Room & Category)
+    document.querySelectorAll('.room-filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.room-filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.deviceFilters.room = btn.getAttribute('data-room');
+        renderDeviceCards();
+      });
+    });
+
+    document.querySelectorAll('.cat-filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.deviceFilters.category = btn.getAttribute('data-cat');
+        renderDeviceCards();
+      });
+    });
+  }
+
+  // --- 8. GLOBAL EXPORT & INITIALIZATION ---
+  window.appAPI = {
+    toggleLight,
+    setBrightness,
+    setColorTemp,
+    toggleRemote,
+    adjustTemp,
+    setAcMode,
+    acknowledgeMotion,
+    openLightDetail,
+    openAcDetail,
+    openCamDetail,
+    closeDetailModal,
+    openGlobalMenu,
+    closeGlobalMenu,
+    openAddDevice,
+    closeAddDevice,
+    selectPairingMethod,
+    openWidgetSettings,
+    closeWidgetSettings,
+    toggleHomeWidget,
+    applySimulationPreset
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initEventListeners();
+    setTheme('light');
+    applySimulationPreset('initial');
+    switchTab(state.activeTab);
+  });
+})();

@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrueX Smart Home Hub - Interactive Architecture Prototype</title>
+  <!-- Google Fonts: Inter & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Phosphor Icons (Vector Only) -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Accessibility Skip Navigation Link -->
+  <a href="#mainContent" class="skip-link">ข้ามไปยังเนื้อหาหลัก (Skip to Content)</a>
+
+  <!-- Global Shell Header -->
+  <header class="shell-header">
+    <div class="shell-brand">
+      <div class="shell-brand-icon">
+        <i class="ph-bold ph-house-line"></i>
+      </div>
+      <span><span class="brand-true">true</span><span class="brand-x">X</span> Smart Living</span>
+      <span class="shell-badge">Streamlined Pro</span>
+    </div>
+    <div class="shell-meta">
+      Clean IA • Dual-Zone Control • Fast Actions • No Clutter
+    </div>
+  </header>
+
+  <!-- Split Main Container -->
+  <div class="workbench-container">
+
+    <!-- ======================================================================
+         REGION 1: PROTOTYPE CONTROLLER (TESTING SURFACE)
+         ====================================================================== -->
+    <aside class="controller-region" aria-label="Prototype Simulation Controller">
+      
+      <div class="controller-header">
+        <h2>Prototype Controller</h2>
+        <p>แผงควบคุมจำลองสถานะฮาร์ดแวร์เพื่อทดสอบพฤติกรรมบนแอปพลิเคชัน</p>
+      </div>
+
+      <!-- Section 1: Global & Theme -->
+      <div class="ctrl-card">
+        <div class="ctrl-card-title">
+          <span>01 / สภาพแวดล้อมและธีม</span>
+          <i class="ph-bold ph-sliders"></i>
+        </div>
+        <div class="ctrl-row">
+          <span>โหมดหน้าจอ</span>
+          <div class="ctrl-btn-group">
+            <button class="btn-ctrl active" id="ctrlThemeLight"><i class="ph-bold ph-sun"></i> สว่าง</button>
+            <button class="btn-ctrl" id="ctrlThemeDark"><i class="ph-bold ph-moon"></i> มืด</button>
+          </div>
+        </div>
+        <div class="ctrl-row">
+          <label for="ctrlHomeNameInput">ชื่อบ้าน</label>
+          <input type="text" class="input-ctrl" id="ctrlHomeNameInput" name="homeName" value="บ้านของฉัน" style="max-width: 170px;" />
+        </div>
+        <div style="display: flex; gap: 6px; margin-top: 4px;">
+          <div style="flex: 1;">
+            <label for="ctrlPmInput" style="font-size: var(--text-xs); color: var(--ctrl-muted); font-family: var(--font-mono);">PM2.5</label>
+            <input type="number" class="input-ctrl" id="ctrlPmInput" name="pm25" value="18" min="0" max="300" />
+          </div>
+          <div style="flex: 1;">
+            <label for="ctrlTempInput" style="font-size: var(--text-xs); color: var(--ctrl-muted); font-family: var(--font-mono);">อุณหภูมิ (°C)</label>
+            <input type="number" class="input-ctrl" id="ctrlTempInput" name="temperature" value="24" min="10" max="45" />
+          </div>
+          <div style="flex: 1;">
+            <label for="ctrlHumInput" style="font-size: var(--text-xs); color: var(--ctrl-muted); font-family: var(--font-mono);">ความชื้น (%)</label>
+            <input type="number" class="input-ctrl" id="ctrlHumInput" name="humidity" value="55" min="10" max="100" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Security & Sensors -->
+      <div class="ctrl-card simulation-preset-card">
+        <div class="ctrl-card-title">
+          <span>02 / สถานะจำลองของแอป</span>
+          <i class="ph-bold ph-play-circle"></i>
+        </div>
+        <p class="ctrl-help-text">สลับชุดข้อมูลเริ่มต้นหรือชุดข้อมูลเต็มสำหรับทดสอบหน้าจอฝั่งขวา</p>
+        <div class="ctrl-btn-group preset-btn-group" role="group" aria-label="เลือกสถานะจำลอง">
+          <button class="btn-ctrl" id="ctrlPresetInitial" type="button">Initial state</button>
+          <button class="btn-ctrl active" id="ctrlPresetFull" type="button">Full state</button>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-card-title">
+          <span>03 / ระบบความปลอดภัยและเซนเซอร์</span>
+          <i class="ph-bold ph-shield-check"></i>
+        </div>
+        <div class="ctrl-row">
+          <span>ประตูหน้าบ้าน</span>
+          <button class="btn-ctrl" id="ctrlDoorBtn">ปิดสนิท (ปกติ)</button>
+        </div>
+        <div class="ctrl-row">
+          <span>หน้าต่างห้องนอน</span>
+          <button class="btn-ctrl" id="ctrlWindowBtn">ปิดสนิท (ปกติ)</button>
+        </div>
+        <div class="ctrl-row">
+          <span>ตรวจจับการเคลื่อนไหว</span>
+          <div class="ctrl-btn-group">
+            <button class="btn-ctrl" id="ctrlMotionBtn"><i class="ph-bold ph-person-simple-walk"></i> จำลองเดินผ่าน</button>
+            <button class="btn-ctrl" id="ctrlAckBtn"><i class="ph-bold ph-check"></i> รับทราบเตือน</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: CCTV Camera Feeds -->
+      <div class="ctrl-card">
+        <div class="ctrl-card-title">
+          <span>04 / สตรีมกล้องวงจรปิด TrueX</span>
+          <i class="ph-bold ph-video-camera"></i>
+        </div>
+        <label for="ctrlCamSelect" style="font-size: var(--text-sm); color: var(--ctrl-muted);">เลือกรุ่นกล้อง TrueX</label>
+        <select class="select-ctrl" id="ctrlCamSelect" name="cameraModel">
+          <option value="cam1">TrueX Smart Camera Cube QHD (4MP)</option>
+          <option value="cam2">TrueX Smart Camera 5 PRO AI (3K)</option>
+          <option value="cam3">TrueX Outdoor 2 4G Solar Camera</option>
+        </select>
+        <label for="ctrlCamNameInput" style="font-size: var(--text-sm); color: var(--ctrl-muted);">แก้ไขชื่อกล้องที่เลือก</label>
+        <input type="text" class="input-ctrl" id="ctrlCamNameInput" name="cameraName" value="กล้องหน้าบ้าน" />
+      </div>
+
+      <!-- Section 4: Lighting Grid -->
+      <div class="ctrl-card">
+        <div class="ctrl-card-title">
+          <span>05 / ระบบไฟส่องสว่าง</span>
+          <i class="ph-bold ph-lightbulb"></i>
+        </div>
+        <div class="ctrl-row">
+          <span>ไฟทางเดินโถง</span>
+          <button class="btn-ctrl active" id="ctrlHallwayBtn">เปิด</button>
+        </div>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: var(--text-xs); font-family: var(--font-mono);">
+              <label for="ctrlHallwayRange" style="color: var(--ctrl-muted);">ความสว่าง:</label>
+              <span id="ctrlHallwayBrightTxt" style="color: var(--truex-orange); font-weight: 700;">80%</span>
+            </div>
+            <input type="range" class="range-ctrl" id="ctrlHallwayRange" name="hallwayBrightness" min="0" max="100" value="80" style="--range-progress: 80%;" aria-describedby="ctrlHallwayBrightTxt" />
+          </div>
+        <hr style="border: 0; border-top: 1px solid var(--ctrl-border); margin: 4px 0;">
+        <div class="ctrl-row">
+          <span>ไฟเพดานห้องรับแขก</span>
+          <button class="btn-ctrl" id="ctrlLivingLightBtn">ปิด</button>
+        </div>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="display: flex; justify-content: space-between; font-size: var(--text-xs); font-family: var(--font-mono);">
+              <label for="ctrlLivingRange" style="color: var(--ctrl-muted);">ความสว่าง:</label>
+              <span id="ctrlLivingBrightTxt" style="color: var(--truex-orange); font-weight: 700;">60%</span>
+            </div>
+            <input type="range" class="range-ctrl" id="ctrlLivingRange" name="livingRoomBrightness" min="0" max="100" value="60" style="--range-progress: 60%;" aria-describedby="ctrlLivingBrightTxt" />
+          </div>
+      </div>
+
+      <!-- Section 5: IR Remote Appliance -->
+      <div class="ctrl-card">
+        <div class="ctrl-card-title">
+          <span>06 / รีโมทอินฟราเรด (IR)</span>
+          <i class="ph-bold ph-broadcast"></i>
+        </div>
+        <div class="ctrl-row">
+          <span>เป้าหมาย: แอร์ห้องรับแขก</span>
+          <button class="btn-ctrl active" id="ctrlAcPowerBtn">สวิตช์เปิด/ปิด</button>
+        </div>
+        <div class="ctrl-row">
+          <span style="font-size: var(--text-sm); color: var(--ctrl-muted);">อุณหภูมิ: <b id="ctrlAcTempTxt" style="color: #fff;">24°C</b></span>
+          <div class="ctrl-btn-group">
+            <button class="btn-ctrl" id="ctrlTempMinusBtn" style="padding: 4px 10px;">-</button>
+            <button class="btn-ctrl" id="ctrlTempPlusBtn" style="padding: 4px 10px;">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 6: Scenarios (Macros) -->
+      <div class="ctrl-card">
+        <div class="ctrl-card-title">
+          <span>07 / โหมดคำสั่งลัด (Scenarios)</span>
+          <i class="ph-bold ph-sparkle"></i>
+        </div>
+        <div class="scenario-grid">
+          <button class="btn-ctrl" id="ctrlSc-leave"><i class="ph-bold ph-sign-out"></i> ออกจากบ้าน</button>
+          <button class="btn-ctrl" id="ctrlSc-arrive"><i class="ph-bold ph-house-line"></i> ถึงบ้านแล้ว</button>
+          <button class="btn-ctrl" id="ctrlSc-night"><i class="ph-bold ph-moon-stars"></i> เข้านอน</button>
+          <button class="btn-ctrl" id="ctrlSc-movie"><i class="ph-bold ph-film-strip"></i> ดูหนัง</button>
+        </div>
+      </div>
+
+    </aside>
+
+
+    <!-- ======================================================================
+         REGION 2: MOBILE APP PREVIEW (TRUEX STREAMLINED PRO)
+         ====================================================================== -->
+    <main class="preview-region" id="mainContent" aria-label="Customer Mobile Preview">
+      
+      <div class="mobile-chassis theme-light" id="mobileAppChassis">
+        
+        <!-- Hardware Island -->
+        <div class="mobile-notch"></div>
+
+        <div class="mobile-viewport">
+          
+          <!-- Global App Header -->
+          <header class="app-header">
+            <div class="app-header-leading">
+              <button class="icon-btn" id="menuButton" aria-label="เปิดเมนูบ้าน" aria-controls="globalMenu" aria-expanded="false">
+                <i class="ph-bold ph-list"></i>
+              </button>
+              <button class="app-home-selector" aria-label="เลือกบ้านที่ใช้งาน">
+                <span id="appHomeTitle">บ้านของฉัน</span>
+                <i class="ph-bold ph-caret-down" style="font-size: 14px; color: var(--app-text-muted);"></i>
+              </button>
+            </div>
+            <div class="app-header-actions">
+              <button class="icon-btn" aria-label="ศูนย์การแจ้งเตือน">
+                <i class="ph-bold ph-bell"></i>
+                <div class="badge-dot"></div>
+              </button>
+              <button class="icon-btn" id="btnAddDeviceQuick" aria-label="เพิ่มอุปกรณ์">
+                <i class="ph-bold ph-plus"></i>
+              </button>
+            </div>
+          </header>
+
+          <!-- Main Scrollable Body (Streamlined & Cleaned) -->
+          <div class="app-scroll-body">
+            
+            <!-- ================= TAB 1: HOME DESTINATION ================= -->
+            <div class="tab-pane active" id="pane-home">
+              
+              <!-- P0 Critical Alert Banner (Conditional) -->
+              <section class="alert-banner" id="appAlertBanner" style="display: none;" role="alert" aria-live="assertive">
+                <div class="alert-banner-header">
+                  <div class="alert-icon-box">
+                    <i class="ph-bold ph-warning-octagon"></i>
+                  </div>
+                  <div class="alert-text-group">
+                    <div class="alert-title" id="appAlertTitle">ตรวจพบบุคคลและเสียง (AI Motion)!</div>
+                    <div class="alert-affected" id="appAlertSub">แจ้งเตือนทันทีจาก Cube QHD Camera หน้าบ้าน</div>
+                  </div>
+                </div>
+                <div class="alert-action-row">
+                  <button class="alert-btn-action" id="alertAckBtn">รับทราบ</button>
+                  <button class="alert-btn-secondary" onclick="window.appAPI.toggleLight('hallway')">เปิดไฟหน้าบ้าน</button>
+                </div>
+              </section>
+
+              <!-- First-run setup home -->
+              <section class="first-run-setup" id="firstRunSetup" aria-labelledby="firstRunTitle">
+                <div class="first-run-icon" aria-hidden="true"><i class="ph-bold ph-house-line"></i></div>
+                <h2 id="firstRunTitle">เชื่อมต่อบ้านของคุณกับ TrueX</h2>
+                <p>เพิ่มอุปกรณ์เพื่อควบคุมและดูสถานะบ้านจากที่เดียว</p>
+                <button class="first-run-primary" id="firstRunAddBtn" type="button"><i class="ph-bold ph-plus-circle"></i> เพิ่มอุปกรณ์</button>
+                <div class="first-run-methods" role="group" aria-label="วิธีเริ่มต้น">
+                  <button type="button" class="first-run-method" data-pairing-start="scan"><i class="ph-bold ph-qr-code"></i><span>สแกน QR</span></button>
+                  <button type="button" class="first-run-method" data-pairing-start="nearby"><i class="ph-bold ph-wifi-high"></i><span>ค้นหาใกล้เคียง</span></button>
+                  <button type="button" class="first-run-method" data-pairing-start="manual"><i class="ph-bold ph-keyboard"></i><span>เพิ่มเอง</span></button>
+                </div>
+              </section>
+
+              <!-- UNIFIED TOP GLANCE & SUMMARY (Consolidated & Clean) -->
+              <div class="glance-chips-rail" role="region" aria-label="สรุปหมวดหมู่ด่วน">
+                <button class="glance-chip chip-safe" id="chipGlanceSec" data-capability="security">
+                  <i class="ph-bold ph-shield-check"></i>
+                  <span id="txtGlanceSec">บ้านปลอดภัย</span>
+                </button>
+                <button class="glance-chip" id="chipGlanceLights" data-capability="light">
+                  <i class="ph-bold ph-lightbulb"></i>
+                  <span id="txtGlanceLights">ไฟเปิดอยู่ 1 ดวง</span>
+                </button>
+                <button class="glance-chip" id="chipGlanceAc" data-capability="climate">
+                  <i class="ph-bold ph-snowflake"></i>
+                  <span id="txtGlanceAc">แอร์ 24°C</span>
+                </button>
+                <button class="glance-chip" id="chipGlanceAir" data-capability="pm25">
+                  <i class="ph-bold ph-wind"></i>
+                  <span id="txtGlancePm">PM2.5: 18</span>
+                </button>
+              </div>
+
+              <!-- 1. Quick Scenarios (Macro Presets) -->
+              <section aria-label="โหมดคำสั่งลัดด่วน">
+                <div class="section-head">
+                  <h3 class="section-title">โหมดคำสั่งลัด (Scenes)</h3>
+                  <button class="section-link">ปรับแต่ง</button>
+                </div>
+                <div class="scenarios-rail">
+                  <button class="scenario-chip active" id="sc-arrive">
+                    <i class="ph-bold ph-house-line"></i>
+                    <span>ถึงบ้านแล้ว</span>
+                  </button>
+                  <button class="scenario-chip" id="sc-leave">
+                    <i class="ph-bold ph-sign-out"></i>
+                    <span>ออกจากบ้าน</span>
+                  </button>
+                  <button class="scenario-chip" id="sc-night">
+                    <i class="ph-bold ph-moon-stars"></i>
+                    <span>เข้านอน</span>
+                  </button>
+                  <button class="scenario-chip" id="sc-movie">
+                    <i class="ph-bold ph-film-strip"></i>
+                    <span>ดูหนัง</span>
+                  </button>
+                </div>
+              </section>
+
+              <!-- 2. Primary Camera Hero (Streamlined with direct full-view tap) -->
+              <section class="camera-card" aria-label="ภาพตัวอย่างจากกล้องวงจรปิด">
+                <button class="camera-viewport" type="button" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพตัวอย่างกล้องหน้าบ้าน">
+                  <div class="cam-badge-live">
+                    <span class="cam-pulse-dot"></span>
+                    <span>ภาพตัวอย่าง</span>
+                  </div>
+                  <div class="cam-badge-model" id="appCamBadge">Cube QHD 4MP</div>
+                  <img id="appCamImg" class="camera-stream-img" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80" alt="ภาพตัวอย่างมุมกล้องหน้าบ้าน" />
+                </button>
+                <div class="cam-footer">
+                  <div>
+                    <div class="cam-info-title" id="appCamTitle">กล้องหน้าบ้าน</div>
+                    <div class="cam-info-sub" id="appCamSub">ทางเข้าหน้าบ้าน • ภาพตัวอย่าง</div>
+                  </div>
+                  <div class="cam-actions">
+                    <button class="cam-btn-icon" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพกล้องและพูดคุย"><i class="ph-bold ph-corners-out"></i></button>
+                  </div>
+                </div>
+                <!-- Camera Quick Switcher -->
+                <div class="cam-switcher-row" id="appCamSwitcher">
+                  <!-- Dynamically populated -->
+                </div>
+              </section>
+
+              <!-- 3. Favorite Controls (Dual-Zone Tap: Tap Icon to Toggle, Tap Card to Detail) -->
+              <section aria-label="อุปกรณ์โปรด">
+                <div class="section-head">
+                  <h3 class="section-title">อุปกรณ์โปรด</h3>
+                  <button class="section-link" onclick="document.querySelector('[data-tab=devices]').click()">ดูทั้งหมด</button>
+                </div>
+                <div class="devices-grid" id="appFavoriteGrid">
+                  <!-- Dynamically rendered with dual-zone interaction -->
+                </div>
+              </section>
+
+              <!-- Home Environment Widgets -->
+              <section class="home-widget-zone" aria-labelledby="homeWidgetsTitle">
+                <div class="section-head">
+                  <div>
+                    <h3 class="section-title" id="homeWidgetsTitle">ข้อมูลบ้าน</h3>
+                    <p class="section-helper">ข้อมูลจากเซนเซอร์ที่เชื่อมต่ออยู่</p>
+                  </div>
+                  <button class="section-link" id="editHomeWidgetsBtn" type="button">แก้ไข</button>
+                </div>
+                <div class="home-widgets-grid" id="homeWidgets" aria-live="polite"></div>
+              </section>
+
+              <!-- Digital Service Gallery -->
+              <section class="service-gallery" aria-label="บริการดิจิทัล TrueX">
+                <div class="section-head">
+                  <div>
+                    <h3 class="section-title">บริการสำหรับบ้าน</h3>
+                    <p class="section-helper">เลือกบริการดิจิทัลที่ช่วยดูแลบ้านของคุณ</p>
+                  </div>
+                  <button class="section-link" type="button">ดูทั้งหมด</button>
+                </div>
+                <div class="service-gallery-rail">
+                  <button class="service-card" type="button" aria-label="AI Security Care">
+                    <img src="assets/truex-ai-security-care.jpg" alt="บริการ AI Security Care" />
+                  </button>
+                </div>
+              </section>
+
+              <!-- Product Gallery -->
+              <section class="product-gallery" aria-label="สินค้าน่าใช้จาก TrueX">
+                <div class="section-head">
+                  <div>
+                    <h3 class="section-title">สินค้าน่าใช้</h3>
+                    <p class="section-helper">อุปกรณ์ TrueX ที่ช่วยให้บ้านฉลาดขึ้น</p>
+                  </div>
+                  <button class="section-link" type="button">ดูทั้งหมด</button>
+                </div>
+                <div class="product-gallery-rail">
+                  <button class="product-card" type="button" aria-label="กล้อง TrueX Smart Camera 5 PRO AI">
+                    <img src="assets/products/truex-camera-5-pro-ai.jpg" alt="กล้อง TrueX Smart Camera 5 PRO AI" />
+                  </button>
+                  <button class="product-card" type="button" aria-label="หลอดไฟอัจฉริยะ TrueX">
+                    <img src="assets/products/truex-smart-light-bulb.jpg" alt="หลอดไฟอัจฉริยะ TrueX" />
+                  </button>
+                  <button class="product-card" type="button" aria-label="รีโมทอัจฉริยะ TrueX">
+                    <img src="assets/products/truex-ir-remote.jpg" alt="รีโมทอัจฉริยะ TrueX" />
+                  </button>
+                </div>
+              </section>
+
+            </div>
+
+
+            <!-- ================= TAB 2: DEVICES DESTINATION ================= -->
+            <div class="tab-pane" id="pane-devices">
+              
+              <div class="section-head">
+                <div>
+                  <h3 class="section-title">อุปกรณ์ทั้งหมด</h3>
+                  <p class="section-helper">ค้นหา ควบคุม และจัดการอุปกรณ์ในบ้าน</p>
+                </div>
+                <button class="section-link" id="btnAddDevice">+ เพิ่มอุปกรณ์</button>
+              </div>
+
+              <!-- Room Filters -->
+              <div class="filter-group filter-group-room">
+                <div class="filter-group-label"><i class="ph-bold ph-map-pin"></i><span>พื้นที่</span></div>
+                <div class="filter-pills-row" role="tablist" aria-label="กรองตามห้อง">
+                <button class="filter-pill room-filter-pill active" data-room="all">ทั้งบ้าน</button>
+                <button class="filter-pill room-filter-pill" data-room="ทางเข้าหน้าบ้าน">ทางเข้าหน้าบ้าน</button>
+                <button class="filter-pill room-filter-pill" data-room="ห้องรับแขก">ห้องรับแขก</button>
+                <button class="filter-pill room-filter-pill" data-room="ห้องนอน">ห้องนอน</button>
+                </div>
+              </div>
+
+              <!-- Category Filters -->
+              <div class="filter-group filter-group-category">
+                <div class="filter-group-label"><i class="ph-bold ph-squares-four"></i><span>ประเภทอุปกรณ์</span></div>
+                <div class="filter-pills-row" role="tablist" aria-label="กรองตามหมวดหมู่">
+                <button class="filter-pill cat-filter-pill active" data-cat="all">ทุกประเภท</button>
+                <button class="filter-pill cat-filter-pill" data-cat="cameras">กล้องวงจรปิด</button>
+                <button class="filter-pill cat-filter-pill" data-cat="sensors">เซนเซอร์</button>
+                <button class="filter-pill cat-filter-pill" data-cat="lights">หลอดไฟ</button>
+                <button class="filter-pill cat-filter-pill" data-cat="remotes">รีโมท</button>
+                </div>
+              </div>
+
+              <!-- Filtered Devices Grid -->
+              <div class="devices-grid" id="fullDevicesList">
+                <!-- Dynamically rendered based on active filters -->
+              </div>
+
+            </div>
+
+
+            <!-- ================= TAB 3: AI ASSISTANT DESTINATION ================= -->
+            <div class="tab-pane" id="pane-ai">
+              <div class="section-head">
+                <h3 class="section-title">ผู้ช่วยอัจฉริยะ TrueX AI</h3>
+                <span class="shell-badge">พร้อมใช้งาน</span>
+              </div>
+              <div class="activity-card" id="aiAssistantCard" style="min-height: 240px; justify-content: space-between;">
+                <div id="aiAssistantSummary" style="font-size: var(--text-body); color: var(--app-text-secondary); line-height: 1.6;">
+                  👋 สวัสดีครับ ขณะนี้ระบบตรวจพบว่า:
+                  <ul style="margin: 8px 0 0 18px;">
+                    <li>ไฟทางเดินโถง เปิดอยู่ (80%)</li>
+                    <li>เซนเซอร์ประตูและหน้าต่างปิดสนิท</li>
+                    <li>คุณภาพอากาศ PM2.5 = 18 µg/m³ (ดีมาก)</li>
+                  </ul>
+                </div>
+                <div style="display: flex; gap: 8px; margin-top: 16px;">
+                  <label for="aiPromptInput" class="sr-only">คำสั่งสำหรับผู้ช่วย TrueX AI</label>
+                  <input type="text" class="input-ctrl" id="aiPromptInput" name="aiPrompt" placeholder="พิมพ์สั่งงาน เช่น ปิดไฟทั้งหมด หรือ เปิดแอร์..." style="padding: 10px;" />
+                  <button class="btn-ctrl active" style="padding: 0 16px;" aria-label="ส่งคำสั่งให้ผู้ช่วย TrueX AI"><i class="ph-bold ph-paper-plane-right"></i></button>
+                </div>
+              </div>
+            </div>
+
+
+            <!-- ================= TAB 4: ACTIVITY DESTINATION ================= -->
+            <div class="tab-pane" id="pane-activity">
+              <div class="section-head">
+                <h3 class="section-title">ประวัติเหตุการณ์ย้อนหลัง</h3>
+                <button class="section-link" id="activityFilterBtn">ตัวกรอง</button>
+              </div>
+              <div class="activity-card">
+                <ul class="activity-list" id="activityFeedList">
+                  <!-- Chronologically rendered -->
+                </ul>
+              </div>
+            </div>
+
+
+            <!-- ================= TAB 5: ADD-ONS DESTINATION ================= -->
+            <div class="tab-pane" id="pane-addons">
+              
+              <!-- Hero Ecosystem Banner -->
+              <div class="addon-hero-card">
+                <div class="addon-hero-badge">
+                  <i class="ph-bold ph-sparkle"></i>
+                  <span>TrueX Ecosystem</span>
+                </div>
+                <h3 class="addon-hero-title">เชื่อมต่อทุกบริการในบ้าน</h3>
+                <p class="addon-hero-desc">รวมเครือข่าย AI Care และแพ็กเกจ TrueX Solutions ครบวงจร</p>
+              </div>
+
+              <!-- Section 1: Network & Connectivity -->
+              <section aria-labelledby="addonsNetworkTitle">
+                <div class="section-head">
+                  <div>
+                    <h3 class="section-title" id="addonsNetworkTitle">เครือข่ายและการเชื่อมต่อ</h3>
+                    <p class="section-helper">มาตรฐานอุปกรณ์ IoT เพื่อการทำงานร่วมกัน</p>
+                  </div>
+                </div>
+                <div class="addons-grid-2col">
+                  <div class="addon-network-card">
+                    <div class="addon-card-top">
+                      <div class="addon-icon-box network-matter">
+                        <i class="ph-bold ph-cpu"></i>
+                      </div>
+                      <span class="addon-status-pill online">พร้อมใช้</span>
+                    </div>
+                    <div class="addon-card-title">Matter &amp; Thread</div>
+                    <div class="addon-card-desc">เชื่อมต่อข้ามแบรนด์ Mesh Network</div>
+                  </div>
+
+                  <div class="addon-network-card">
+                    <div class="addon-card-top">
+                      <div class="addon-icon-box network-zigbee">
+                        <i class="ph-bold ph-broadcast"></i>
+                      </div>
+                      <span class="addon-status-pill standby">สแตนด์บาย</span>
+                    </div>
+                    <div class="addon-card-title">Zigbee Hub</div>
+                    <div class="addon-card-desc">เกตเวย์ประหยัดพลังงานสำหรับเซนเซอร์</div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Section 2: Digital Services (AI Care Suite) -->
+              <section aria-labelledby="addonsDigitalTitle">
+                <div class="section-head">
+                  <div>
+                    <h3 class="section-title" id="addonsDigitalTitle">Digital Services</h3>
+                    <p class="section-helper">บริการ AI อัจฉริยะสำหรับทุกคนในบ้าน</p>
+                  </div>
+                </div>
+                <div class="addon-grouped-card">
+                  <div class="addon-grouped-row" role="button" tabindex="0">
+                    <div class="addon-service-icon ai-sec">
+                      <i class="ph-bold ph-shield-check"></i>
+                    </div>
+                    <div class="addon-service-content">
+                      <div class="addon-service-header">
+                        <span class="addon-service-name">AI Security Care</span>
+                        <span class="addon-mini-badge badge-brand">แนะนำ</span>
+                      </div>
+                      <p class="addon-service-sub">ตรวจจับความผิดปกติ แจ้งเตือน 24 ชม.</p>
+                    </div>
+                    <i class="ph-bold ph-caret-right addon-chevron"></i>
+                  </div>
+
+                  <div class="addon-grouped-row" role="button" tabindex="0">
+                    <div class="addon-service-icon ai-pet">
+                      <i class="ph-bold ph-paw-print"></i>
+                    </div>
+                    <div class="addon-service-content">
+                      <div class="addon-service-header">
+                        <span class="addon-service-name">AI Pet Care</span>
+                        <span class="addon-mini-badge badge-violet">ยอดนิยม</span>
+                      </div>
+                      <p class="addon-service-sub">ติดตามกิจกรรมและพฤติกรรมสัตว์เลี้ยง</p>
+                    </div>
+                    <i class="ph-bold ph-caret-right addon-chevron"></i>
+                  </div>
+
+                  <div class="addon-grouped-row" role="button" tabindex="0">
+                    <div class="addon-service-icon ai-elder">
+                      <i class="ph-bold ph-heart-straight"></i>
+                    </div>
+                    <div class="addon-service-content">
+                      <div class="addon-service-header">
+                        <span class="addon-service-name">AI Elderly Care</span>
+                        <span class="addon-mini-badge badge-teal">สุขภาพ</span>
+                      </div>
+                      <p class="addon-service-sub">ดูแลความปลอดภัยและตรวจจับการหกล้ม</p>
+                    </div>
+                    <i class="ph-bold ph-caret-right addon-chevron"></i>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Section 3: TrueX Solutions Packages -->
+              <section aria-labelledby="addonsSolutionsTitle">
+                <div class="section-head">
+                  <div>
+                    <h3 class="section-title" id="addonsSolutionsTitle">TrueX Solutions</h3>
+                    <p class="section-helper">แพ็กเกจบริการครบวงจรสำหรับการอยู่อาศัย</p>
+                  </div>
+                </div>
+                <div class="addons-solutions-grid">
+                  <div class="addon-solution-card" role="button" tabindex="0">
+                    <div class="addon-solution-icon sol-home">
+                      <i class="ph-bold ph-house-line"></i>
+                    </div>
+                    <div class="addon-solution-title">X Home</div>
+                    <div class="addon-solution-tag">ดูแลบ้าน</div>
+                  </div>
+
+                  <div class="addon-solution-card" role="button" tabindex="0">
+                    <div class="addon-solution-icon sol-ent">
+                      <i class="ph-bold ph-film-strip"></i>
+                    </div>
+                    <div class="addon-solution-title">X Entertainment</div>
+                    <div class="addon-solution-tag">ความบันเทิง</div>
+                  </div>
+
+                  <div class="addon-solution-card" role="button" tabindex="0">
+                    <div class="addon-solution-icon sol-utility">
+                      <i class="ph-bold ph-lightning"></i>
+                    </div>
+                    <div class="addon-solution-title">X Utility</div>
+                    <div class="addon-solution-tag">ประหยัดพลังงาน</div>
+                  </div>
+
+                  <div class="addon-solution-card" role="button" tabindex="0">
+                    <div class="addon-solution-icon sol-shop">
+                      <i class="ph-bold ph-shopping-bag"></i>
+                    </div>
+                    <div class="addon-solution-title">X Shopping</div>
+                    <div class="addon-solution-tag">ช้อปสุดคุ้ม</div>
+                  </div>
+                </div>
+              </section>
+
+            </div>
+
+          </div>
+
+          <!-- Bottom Navigation Bar (5 Persistent Destinations) -->
+          <nav class="bottom-tab-bar" aria-label="แถบนำทางหลัก">
+            <button class="tab-nav-btn active" data-tab="home" aria-label="หน้าแรก" aria-current="page">
+              <i class="ph-bold ph-house"></i>
+              <span>หน้าแรก</span>
+            </button>
+            <button class="tab-nav-btn" data-tab="devices" aria-label="อุปกรณ์ทั้งหมด">
+              <i class="ph-bold ph-squares-four"></i>
+              <span>อุปกรณ์</span>
+            </button>
+            <button class="tab-nav-btn" data-tab="ai" aria-label="ผู้ช่วย AI">
+              <i class="ph-bold ph-sparkle"></i>
+              <span>AI</span>
+            </button>
+            <button class="tab-nav-btn" data-tab="activity" aria-label="ประวัติกิจกรรม">
+              <i class="ph-bold ph-clock-counter-clockwise"></i>
+              <span>ประวัติ</span>
+            </button>
+            <button class="tab-nav-btn" data-tab="addons" aria-label="บริการเสริม">
+              <i class="ph-bold ph-puzzle-piece"></i>
+              <span>บริการเสริม</span>
+            </button>
+          </nav>
+
+          <!-- Global Menu Sheet -->
+          <div class="modal-backdrop" id="globalMenu" role="dialog" aria-modal="true" aria-labelledby="globalMenuTitle">
+            <section class="modal-sheet global-menu-sheet">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div class="sheet-title" id="globalMenuTitle">เมนูบ้าน</div>
+                <button type="button" class="icon-btn" id="closeGlobalMenuBtn" aria-label="ปิดเมนูบ้าน"><i class="ph-bold ph-x"></i></button>
+              </div>
+              <div class="global-menu-list" id="globalMenuContent"></div>
+            </section>
+          </div>
+
+          <!-- Device Detail Sheet Modal (Dual-Zone Expand) -->
+          <div class="modal-backdrop" id="deviceDetailModal" onclick="window.appAPI.closeDetailModal(event)">
+            <div class="modal-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div class="sheet-title" id="sheetDeviceTitle">รายละเอียดอุปกรณ์</div>
+                <button class="icon-btn" onclick="window.appAPI.closeDetailModal()" aria-label="ปิดรายละเอียด"><i class="ph-bold ph-x"></i></button>
+              </div>
+              <div id="sheetContentBody">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Home Widget Settings Sheet -->
+          <div class="modal-backdrop" id="widgetSettingsModal" role="dialog" aria-modal="true" aria-labelledby="widgetSettingsTitle" aria-describedby="widgetSettingsDescription">
+            <form class="modal-sheet" id="widgetSettingsForm">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div>
+                  <div class="sheet-title" id="widgetSettingsTitle">ปรับข้อมูลบ้าน</div>
+                  <div id="widgetSettingsDescription" class="sheet-description">เลือกข้อมูลที่ต้องการแสดงบนหน้าแรก</div>
+                </div>
+                <button type="button" class="icon-btn" id="closeWidgetSettingsBtn" aria-label="ปิดการตั้งค่าข้อมูลบ้าน"><i class="ph-bold ph-x"></i></button>
+              </div>
+              <div class="widget-settings-list" id="widgetSettingsList"></div>
+              <button type="button" class="add-device-submit" id="doneWidgetSettingsBtn">เสร็จสิ้น</button>
+            </form>
+          </div>
+
+          <!-- Add Device Sheet: prototype pairing and setup flow -->
+          <div class="modal-backdrop" id="addDeviceModal" role="dialog" aria-modal="true" aria-labelledby="addDeviceTitle" aria-describedby="addDeviceDescription" onclick="window.appAPI.closeAddDevice(event)">
+            <form class="modal-sheet" id="addDeviceForm" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div>
+                  <div class="sheet-title" id="addDeviceTitle">เพิ่มอุปกรณ์ TrueX</div>
+                  <div id="addDeviceDescription" style="font-size:var(--text-sm); color:var(--app-text-muted); margin-top:2px;">เลือกอุปกรณ์และห้องเพื่อเพิ่มในบ้านนี้</div>
+                </div>
+                <button type="button" class="icon-btn" onclick="window.appAPI.closeAddDevice()" aria-label="ปิดการเพิ่มอุปกรณ์"><i class="ph-bold ph-x"></i></button>
+              </div>
+
+              <div class="pairing-methods" role="group" aria-label="วิธีเพิ่มอุปกรณ์">
+                <button type="button" class="pairing-method active" data-pairing="scan" aria-pressed="true">
+                  <i class="ph-bold ph-qr-code"></i>
+                  สแกน QR
+                </button>
+                <button type="button" class="pairing-method" data-pairing="nearby" aria-pressed="false">
+                  <i class="ph-bold ph-wifi-high"></i>
+                  ค้นหาใกล้เคียง
+                </button>
+                <button type="button" class="pairing-method" data-pairing="manual" aria-pressed="false">
+                  <i class="ph-bold ph-keyboard"></i>
+                  เพิ่มเอง
+                </button>
+              </div>
+              <p class="pairing-method-copy" id="pairingMethodCopy" role="status">
+                สแกน QR บนกล่องหรือใต้ตัวอุปกรณ์ TrueX เพื่อเริ่มเชื่อมต่อ
+              </p>
+
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:var(--text-body); font-weight:700;">
+                ประเภทอุปกรณ์
+                <select class="add-device-select" id="addDeviceType" name="deviceType" required>
+                  <option value="light">หลอดไฟอัจฉริยะ</option>
+                  <option value="camera">กล้องวงจรปิด</option>
+                  <option value="sensor">เซนเซอร์ประตู / หน้าต่าง</option>
+                  <option value="remote">รีโมทอินฟราเรด</option>
+                </select>
+              </label>
+
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:var(--text-body); font-weight:700;">
+                ชื่ออุปกรณ์
+                <input class="add-device-input" id="addDeviceName" name="deviceName" required maxlength="48" value="ไฟดวงใหม่" />
+              </label>
+
+              <label style="display:flex; flex-direction:column; gap:6px; font-size:var(--text-body); font-weight:700;">
+                ห้อง
+                <select class="add-device-select" id="addDeviceRoom" name="deviceRoom" required>
+                  <option value="ห้องรับแขก">ห้องรับแขก</option>
+                  <option value="ทางเข้าหน้าบ้าน">ทางเข้าหน้าบ้าน</option>
+                  <option value="ห้องนอน">ห้องนอน</option>
+                </select>
+              </label>
+
+              <div class="pairing-note" role="status">
+                <i class="ph-bold ph-wifi-high"></i>
+                <span>โหมดสาธิต: พบอุปกรณ์และเพิ่มลงในบ้านทันที</span>
+              </div>
+
+              <button type="submit" class="add-device-submit"><i class="ph-bold ph-plus-circle"></i> เพิ่มอุปกรณ์</button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Application Engine Script -->
+  <script src="app.js"></script>
+</body>
+</html>

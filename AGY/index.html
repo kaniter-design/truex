@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="TrueX Smart Home — Interactive, security-first smart living prototype">
+    <title>TrueX — Smart Living System Prototype</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="prototype-shell">
+      <header class="intro" aria-labelledby="page-title">
+        <div class="intro-brand">
+          <div class="brand-pill">
+            <span class="brand-dot"></span>
+            <span class="brand-name">TrueX Smart Living</span>
+            <span class="brand-divider">/</span>
+            <span class="brand-sub">Prototype Studio</span>
+          </div>
+          <h1 id="page-title">Home, in a clearer light.</h1>
+        </div>
+        <div class="intro-caption">
+          <p>An interactive, security-first home dashboard. Shape simulated device telemetry, motion events, and ambience on the control rail to observe the instant customer-facing mobile response.</p>
+          <div class="intro-stats" aria-label="System status">
+            <span class="stat-badge"><strong class="stat-num">100%</strong> Offline &amp; Local</span>
+            <span class="stat-badge"><strong class="stat-num">0ms</strong> Latency Sync</span>
+            <span class="stat-badge"><strong class="stat-num">WCAG AA</strong> Contrast Compliant</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <!-- Controller Rail -->
+        <aside id="controller" class="controller control-rail" aria-labelledby="controller-title">
+          <div class="section-heading">
+            <div class="rail-meta">
+              <span class="rail-indicator"></span>
+              <span class="eyebrow">Prototype Simulator</span>
+            </div>
+            <h2 id="controller-title">State Controller</h2>
+            <p class="rail-desc">Drive simulated devices and sensory events in real time.</p>
+          </div>
+
+          <!-- Section 1: Prototype & Scope Settings -->
+          <article class="control-card">
+            <header class="card-header">
+              <span class="card-num">01</span>
+              <h3>System &amp; Scope</h3>
+            </header>
+            <div class="fields-group">
+              <label class="field">
+                <span class="field-label">Mobile Appearance</span>
+                <select id="theme-control" aria-label="Mobile appearance theme">
+                  <option value="light">True White (Light Mode)</option>
+                  <option value="dark">Charcoal Studio (Dark Mode)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Residence Title</span>
+                <input id="home-name-control" value="Kaniter’s Home" type="text" maxlength="28" aria-label="Home name">
+              </label>
+              <div class="split-fields">
+                <label class="field">
+                  <span class="field-label">Room View</span>
+                  <select id="room-filter" aria-label="Room filter">
+                    <option>All Home</option>
+                    <option>Living Room</option>
+                    <option>Bedroom</option>
+                    <option>Entrance</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span class="field-label">Device Type</span>
+                  <select id="category-filter" aria-label="Category filter">
+                    <option>All devices</option>
+                    <option>Cameras</option>
+                    <option>Sensors</option>
+                    <option>Lights</option>
+                    <option>Remotes</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div class="mini-summary" aria-label="Home summary">
+              <span class="summary-chip">2 cameras active</span>
+              <span class="summary-chip">2 entry sensors armed</span>
+              <span class="summary-chip">2 lights online</span>
+            </div>
+          </article>
+
+          <!-- Section 2: Security & Surveillance -->
+          <article class="control-card">
+            <header class="card-header">
+              <span class="card-num">02</span>
+              <h3>Security &amp; Surveillance</h3>
+            </header>
+            <div class="fields-group">
+              <label class="field">
+                <span class="field-label">Active Camera Feed</span>
+                <select id="camera-control" aria-label="Select active camera">
+                  <option value="frontDoor">Front Door (Cube QHD)</option>
+                  <option value="livingRoom">Living Room (Compact 4 AI)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Camera Name</span>
+                <input id="camera-name-control" type="text" value="Front Door" maxlength="28" aria-label="Active camera display name">
+              </label>
+              <div class="switch-row">
+                <div class="switch-info">
+                  <strong>Front Door Entry</strong>
+                  <span>Magnetic contact sensor</span>
+                </div>
+                <label class="switch">
+                  <input id="front-door-control" type="checkbox" aria-label="Front door contact sensor state">
+                  <span class="slider"></span>
+                  <b class="switch-state">Closed</b>
+                </label>
+              </div>
+              <div class="switch-row">
+                <div class="switch-info">
+                  <strong>Bedroom Window</strong>
+                  <span>Perimeter vibration sensor</span>
+                </div>
+                <label class="switch">
+                  <input id="window-control" type="checkbox" aria-label="Bedroom window sensor state">
+                  <span class="slider"></span>
+                  <b class="switch-state">Closed</b>
+                </label>
+              </div>
+              <div class="button-row">
+                <button class="button button-alert" data-action="motion" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  Simulate Motion
+                </button>
+                <button class="button button-quiet" data-action="acknowledge" type="button">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  Acknowledge Alert
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Section 3: Ambience & Lighting -->
+          <article class="control-card">
+            <header class="card-header">
+              <span class="card-num">03</span>
+              <h3>Lighting &amp; Ambience</h3>
+            </header>
+            <div class="fields-group">
+              <div class="light-control">
+                <div class="light-heading">
+                  <div>
+                    <strong>Hallway Entry Light</strong>
+                    <span id="hallway-light-label">On · 75%</span>
+                  </div>
+                  <label class="switch">
+                    <input id="hallway-toggle" type="checkbox" checked aria-label="Hallway light power toggle">
+                    <span class="slider"></span>
+                    <b class="switch-state">On</b>
+                  </label>
+                </div>
+                <div class="slider-row">
+                  <span class="slider-min">5%</span>
+                  <input id="hallway-dimmer" type="range" min="5" max="100" value="75" aria-label="Hallway brightness">
+                  <span class="slider-max">100%</span>
+                </div>
+              </div>
+
+              <div class="light-control">
+                <div class="light-heading">
+                  <div>
+                    <strong>Living Room Main Light</strong>
+                    <span id="living-room-light-label">On · 60%</span>
+                  </div>
+                  <label class="switch">
+                    <input id="living-room-toggle" type="checkbox" checked aria-label="Living room light power toggle">
+                    <span class="slider"></span>
+                    <b class="switch-state">On</b>
+                  </label>
+                </div>
+                <div class="slider-row">
+                  <span class="slider-min">5%</span>
+                  <input id="living-room-dimmer" type="range" min="5" max="100" value="60" aria-label="Living Room brightness">
+                  <span class="slider-max">100%</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Section 4: IR & Climate Telemetry -->
+          <article class="control-card">
+            <header class="card-header">
+              <span class="card-num">04</span>
+              <h3>Climate &amp; IR Remotes</h3>
+            </header>
+            <div class="fields-group">
+              <label class="field">
+                <span class="field-label">Target Appliance</span>
+                <select id="ir-target" aria-label="Target IR appliance">
+                  <option>Living Room AC</option>
+                  <option>Living Room TV</option>
+                </select>
+              </label>
+              <div class="command-row">
+                <button class="button button-quiet" data-ir="Power" type="button">Power Toggle</button>
+                <button class="button button-quiet" data-ir="Temperature +" type="button">Temp +1°C</button>
+                <button class="button button-quiet" data-ir="Temperature −" type="button">Temp −1°C</button>
+              </div>
+              <div class="split-fields conditions-grid">
+                <label class="field">
+                  <span class="field-label">PM2.5 (µg/m³)</span>
+                  <input id="pm25-control" type="number" value="12" min="0" max="300" aria-label="PM2.5 value">
+                </label>
+                <label class="field">
+                  <span class="field-label">Outside Temp (°C)</span>
+                  <input id="weather-control" type="number" value="31" min="0" max="50" aria-label="Outside temperature">
+                </label>
+                <label class="field">
+                  <span class="field-label">Humidity (%)</span>
+                  <input id="humidity-control" type="number" value="52" min="0" max="100" aria-label="Humidity percentage">
+                </label>
+              </div>
+            </div>
+          </article>
+
+          <!-- Section 5: Lifestyle Scenarios -->
+          <article class="control-card scenario-card">
+            <header class="card-header">
+              <span class="card-num">05</span>
+              <h3>Lifestyle Scenarios</h3>
+            </header>
+            <div class="scenario-grid" role="group" aria-label="Preset Scenarios">
+              <button class="scenario-btn-rail" data-scenario="leavingHome" type="button">
+                <span class="scenario-icon">🔒</span>
+                <span class="scenario-label">Leaving Home</span>
+              </button>
+              <button class="scenario-btn-rail" data-scenario="arrivingHome" type="button">
+                <span class="scenario-icon">🏡</span>
+                <span class="scenario-label">Arriving Home</span>
+              </button>
+              <button class="scenario-btn-rail" data-scenario="goodNight" type="button">
+                <span class="scenario-icon">🌙</span>
+                <span class="scenario-label">Good Night</span>
+              </button>
+              <button class="scenario-btn-rail" data-scenario="movieNight" type="button">
+                <span class="scenario-icon">🎬</span>
+                <span class="scenario-label">Movie Night</span>
+              </button>
+            </div>
+          </article>
+        </aside>
+
+        <!-- Preview Stage -->
+        <section class="preview-area preview-stage" aria-labelledby="preview-title">
+          <div class="preview-header-bar">
+            <div class="preview-label">
+              <span class="pulse"></span>
+              <span id="preview-title">Live Mobile Surface</span>
+            </div>
+            <span class="preview-badge">390 × 844 px · TrueX OS</span>
+          </div>
+
+          <div class="phone-frame">
+            <div class="phone-notch">
+              <div class="phone-camera-lens"></div>
+              <div class="phone-speaker" aria-hidden="true"></div>
+            </div>
+            <div id="phone-preview" class="phone-preview" aria-live="polite"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Global Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
