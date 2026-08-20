@@ -354,7 +354,7 @@
     const aiSummary = document.getElementById('aiAssistantSummary');
     if (aiSummary) {
       aiSummary.innerHTML = state.hasConnectedDevices
-        ? `👋 สวัสดีครับ ขณะนี้ระบบตรวจพบว่า:<ul style="margin: 8px 0 0 18px;"><li>ไฟทางเดินโถง เปิดอยู่ (80%)</li><li>เซนเซอร์ประตูและหน้าต่างปิดสนิท</li><li>คุณภาพอากาศ PM2.5 = 18 µg/m³ (ดีมาก)</li></ul>`
+        ? `<div class="ai-summary-greeting"><i class="ph-bold ph-sparkle" aria-hidden="true"></i><span>สวัสดีครับ ขณะนี้ระบบตรวจพบว่า:</span></div><ul style="margin: 8px 0 0 18px;"><li>ไฟทางเดินโถง เปิดอยู่ (80%)</li><li>เซนเซอร์ประตูและหน้าต่างปิดสนิท</li><li>คุณภาพอากาศ PM2.5 = 18 µg/m³ (ดีมาก)</li></ul>`
         : `<div class="ai-login-banner">
              <strong>เข้าสู่ระบบเพื่อเริ่มใช้งาน TrueX AI</strong>
              <p class="section-helper">AI จะวิเคราะห์และแนะนำการดูแลบ้านเฉพาะคุณ หลังจากเข้าสู่ระบบ TrueID และเชื่อมต่ออุปกรณ์</p>
@@ -705,7 +705,7 @@
                 </div>
                 <div class="dev-card-info">
                   <div class="dev-info-name">${d.name}</div>
-                  <div class="dev-info-sub" style="color: ${d.open ? 'var(--status-alert)' : 'var(--app-text-muted)'}; font-weight: ${d.open ? '700' : '500'};">${d.open ? '⚠️ มีการเปิดทิ้งไว้' : `${d.room} • แบต ${d.battery}%`}</div>
+                  <div class="dev-info-sub ${d.open ? 'device-alert-copy' : ''}" style="color: ${d.open ? 'var(--status-alert)' : 'var(--app-text-muted)'}; font-weight: ${d.open ? '700' : '500'};">${d.open ? '<i class="ph-bold ph-warning-circle" aria-hidden="true"></i> มีการเปิดทิ้งไว้' : `${d.room} • แบต ${d.battery}%`}</div>
                 </div>
               </div>`;
           }
@@ -1630,8 +1630,8 @@
         <div style="font-size:var(--text-sm); color:var(--app-text-muted); text-align:center;">
           ภาพตัวอย่างจำลอง • ${cam.room}
         </div>
-        <button class="ptt-button" onmousedown="this.textContent='🎙️ กำลังส่งเสียงพูด...'" onmouseup="this.textContent='🎙️ กดค้างเพื่อสนทนาสองทาง (Push to Talk)'" ontouchstart="this.textContent='🎙️ กำลังส่งเสียงพูด...'" ontouchend="this.textContent='🎙️ กดค้างเพื่อสนทนาสองทาง (Push to Talk)'">
-          🎙️ กดค้างเพื่อสนทนาสองทาง (Push to Talk)
+        <button class="ptt-button" onmousedown="this.classList.add('is-speaking'); this.querySelector('.ptt-label').textContent='กำลังส่งเสียงพูด...'" onmouseup="this.classList.remove('is-speaking'); this.querySelector('.ptt-label').textContent='กดค้างเพื่อสนทนาสองทาง (Push to Talk)'" ontouchstart="this.classList.add('is-speaking'); this.querySelector('.ptt-label').textContent='กำลังส่งเสียงพูด...'" ontouchend="this.classList.remove('is-speaking'); this.querySelector('.ptt-label').textContent='กดค้างเพื่อสนทนาสองทาง (Push to Talk)'">
+          <i class="ph-bold ph-microphone" aria-hidden="true"></i><span class="ptt-label">กดค้างเพื่อสนทนาสองทาง (Push to Talk)</span>
         </button>
       </div>
     `;

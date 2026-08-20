@@ -2437,6 +2437,12 @@ header.shell-header::after {
 .security-ack-all { width: 100%; padding: 9px 12px; background: var(--app-text-primary); color: var(--app-bg); }
 .security-event-action:focus-visible, .security-ack-all:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
+.ai-summary-greeting, .device-alert-copy { display: inline-flex; align-items: center; gap: 6px; }
+.ai-summary-greeting i { color: var(--app-brand); }
+.device-alert-copy i { font-size: 16px; }
+.ptt-button { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ptt-button.is-speaking { background: var(--status-alert-bg); color: var(--status-alert); }
+
 .device-empty-state {
   grid-column: 1 / -1;
   min-height: 180px;
