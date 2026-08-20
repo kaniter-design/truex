@@ -606,7 +606,7 @@
     if (!cameraCard) return;
     if (!cameraCard.querySelector('.camera-viewport')) {
       cameraCard.innerHTML = `
-        <button class="camera-viewport" type="button" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพตัวอย่างกล้องหน้าบ้าน">
+        <button class="camera-viewport" type="button" onclick="window.appAPI.openCameraWall()" aria-label="เปิดดูภาพกล้องทั้งหมด">
           <div class="cam-top-gradient-fade"></div>
           <div class="cam-badge-live"><span class="cam-pulse-dot"></span><span>สด (LIVE)</span></div>
           <div class="cam-badge-model" id="appCamBadge">กล้อง TrueX</div>
@@ -620,11 +620,11 @@
             </div>
             <div class="cam-osd-right">
               <span class="cam-osd-action-pill" aria-label="สถานะเสียง"><i class="ph-bold ph-speaker-simple-high"></i></span>
-              <span class="cam-osd-action-pill" aria-label="ขยายเต็มจอ"><i class="ph-bold ph-corners-out"></i></span>
+              <span class="cam-osd-action-pill" aria-label="เปิดกล้องทั้งหมด"><i class="ph-bold ph-corners-out"></i></span>
             </div>
           </div>
         </button>
-        <div class="cam-footer"><div><div class="cam-info-title" id="appCamTitle"></div><div class="cam-info-sub" id="appCamSub"></div></div><div class="cam-actions"><button class="cam-btn-icon" onclick="window.appAPI.openCamDetail()" aria-label="เปิดภาพกล้องและพูดคุย"><i class="ph-bold ph-corners-out"></i></button></div></div>
+        <div class="cam-footer"><div><div class="cam-info-title" id="appCamTitle"></div><div class="cam-info-sub" id="appCamSub"></div></div><div class="cam-actions"><button class="cam-btn-icon" onclick="window.appAPI.openCamDetail()" aria-label="ดูรายละเอียดกล้อง"><i class="ph-bold ph-info"></i></button></div></div>
         <div class="cam-switcher-row" id="appCamSwitcher"></div>`;
     }
     const activeCam = connectedCameras.find(c => c.id === state.cameras.activeId) || connectedCameras[0];
