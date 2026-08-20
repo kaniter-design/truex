@@ -1,7 +1,7 @@
 # TrueX Smart Home Hub — Session Handoff
 
-> **Last updated:** 2026-08-20
-> **Branch:** `main` | **Latest commit:** `8aa173c`
+> **Last updated:** 2026-08-21
+> **Branch:** `main` | **Latest commit:** `5cc4611`
 > **Repo:** https://github.com/kaniter-design/truex.git
 
 ---
@@ -13,9 +13,9 @@ Plain HTML + CSS + Vanilla JS prototype of a Thai smart home app called **TrueX 
 ### Files
 | File | Purpose | Lines |
 |------|---------|-------|
-| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | ~1085 |
-| `styles.css` | All styling: design tokens, components, responsive, dark mode | ~4354 |
-| `app.js` | State management, renderers, event bindings, app logic | ~2550 |
+| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | ~1291 |
+| `styles.css` | All styling: design tokens, components, responsive, dark mode | ~4963 |
+| `app.js` | State management, renderers, event bindings, app logic | ~3102 |
 | `assets/` | Images, logos, product photos, onboarding graphics | — |
 
 ### Architecture Pattern
@@ -48,313 +48,422 @@ Default: **`full`** preset loaded on startup.
 ```js
 state = {
   theme: 'light' | 'dark',
-  language: 'th' | 'en',
+  language: 'th',
   homeName: 'บ้านของฉัน',
   activeTab: 'home' | 'devices' | 'ai' | 'activity' | 'addons',
-  simulationPreset: 'initial' | 'onboarding' | 'full' | null,
+  simulationPreset: 'initial' | 'onboarding' | 'full',
   activeScenario: 'arrive' | 'leave' | 'night' | 'movie' | null,
   hasConnectedDevices: boolean,
   securityHealthIssue: boolean,
   connectedDeviceIds: string[],
 
-  sensors: { frontDoor, bedroomWindow },
-  motion: { alertActive, acknowledged, location, timestamp },
+  // Security & Sensors
+  sensors: { frontDoor, bedroomWindow } — { id, name, room, type, capabilities, open, battery }
+  motion: { alertActive, acknowledged, location, timestamp }
+
+  // Cameras
   cameras: {
     activeId: string,
-    list: [{ id, name, room, model, status, connectionStatus, url }]
-  },
-  lights: { hallway, livingRoom },
-  remotes: { livingAc, speaker },
-  conditions: { pm25, temp, humidity },
-  homeWidgets: { visible: string[], available: { pm25, temperature, humidity, energy } },
-  deviceFilters: { room: 'all' | string, category: 'all' | string },
+    list: [{ id, name, room, capabilities, model, status, connectionStatus, supportedServices[], url }]
+  }
+  // connectionStatus: 'online' | 'offline' | 'loading' | 'error'
+  // supportedServices: ['ai-security'] | ['ai-security', 'ai-pet'] | []
+
+  // Lights
+  lights: { hallway, livingRoom } — { id, name, room, type, capabilities, on, brightness, colorTemp }
+
+  // IR Remotes
+  remotes: { livingAc, speaker } — { id, name, room, type, target, capabilities, power, temp, mode }
+
+  // Environmental Conditions
+  conditions: { pm25, temp, humidity }
+
+  // Home Widgets
+  homeWidgets: {
+    visible: string[],
+    available: { pm25, temperature, humidity, energy }
+  }
+  // energy: { today: 12.4, month: 286, cost: 1144 }
+
+  // Device Filters
+  deviceFilters: { room: 'all' | string, category: 'all' | string }
+
+  // Activity Feed
   activities: [{ id, text, time, category }]
 }
 ```
 
-### Camera Connection Status
-Each camera has `connectionStatus: 'online' | 'offline' | 'loading' | 'error'`
-- `loading` auto-resolves to `online` after 1.5s
-- Prototype panel button cycles: online → loading → offline → error → online
-- Camera Wall shows skeleton shimmer (loading), offline badge, error overlay
-- Hero camera card shows offline/error overlay
-- Device list badges reflect connection status
-
-### Security Events
-- `getSecurityEvents()` — derives events from motion, sensors, health
-- `getSecurityStatus()` — returns status summary with primary event
-- Events are sorted by severity: critical > warning
-- Acknowledging events does NOT change physical sensor state (intentional)
+### Camera Model (per camera)
+```js
+{
+  id: 'cam1' | 'cam2' | 'cam3',
+  name: 'กล้องหน้าบ้าน' | 'กล้องห้องรับแขก' | 'กล้องโรงจอดรถ',
+  room: string,
+  model: 'Cube QHD 4MP (2560×1440P)' | '5 PRO AI 3K Dual Band' | 'Outdoor 2 4G Solar IP65',
+  connectionStatus: 'online' | 'offline' | 'loading' | 'error',
+  supportedServices: [] | ['ai-security'] | ['ai-security', 'ai-pet'],
+  url: string (unsplash)
+}
+```
 
 ---
 
-## 4. Tab Destinations
+## 4. Screens & Navigation
 
+### Bottom Tab Bar (5 destinations)
 | Tab | ID | Content |
 |-----|----|---------|
-| หน้าแรก | `pane-home` | Alert banner, glance chips, scenarios, camera hero, favorite devices, home widgets, services gallery, product gallery |
-| อุปกรณ์ | `pane-devices` | Room/category filters, camera wall link, full device grid |
-| AI | `pane-ai` | AI assistant with preset chips, chat responses, text input |
-| ประวัติ | `pane-activity` | Activity filter pills, chronological event feed |
-| บริการเสริม | `pane-addons` | Hero banner, network cards, digital services (AI Care), TrueX Solutions |
+| หน้าแรก | `pane-home` | Alert banner, glance chips, scenarios, camera hero, favorites, widgets, services, products |
+| อุปกรณ์ | `pane-devices` | Device grid with room/category filters, cross-sell, service recommendations |
+| AI | `pane-ai` | AI Assistant chat (disabled when no devices), login CTA in initial state |
+| ประวัติ | `pane-activity` | Activity feed with category filters |
+| บริการเสริม | `pane-addons` | Network, Digital Services (AI Care), TrueX Solutions |
+
+### Full-Screen Overlays
+| Screen | ID | Trigger |
+|--------|-----|---------|
+| Onboarding walkthrough | `fullscreenOnboarding` | Onboarding preset |
+| Camera Wall | `cameraWallScreen` | "ดูกล้องทั้งหมด" button, fullscreen btn in Camera Control |
+| Camera Control | `cameraControlScreen` | Camera preview, device card, kebab menu, expand btn |
+| Service Detail | `serviceDetailModal` | Service cards in Add-ons tab, kebab menu |
+| Product List | `productListScreen` | "ดูทั้งหมด" in product gallery |
+| Energy Detail | `energyDetailScreen` | Energy widget "ดูพลังงานทั้งหมด" button |
+
+### Bottom Sheet Modals
+| Sheet | ID | Trigger |
+|-------|-----|---------|
+| Notification Center | `notificationsModal` | Bell icon in header |
+| Global Menu | `globalMenu` | Hamburger icon |
+| Auth Guard | `authGuardModal` | Restricted actions in initial state |
+| Device Detail | `deviceDetailModal` | Light/AC/camera detail from cards |
+| Widget Settings | `widgetSettingsModal` | "แก้ไข" in home widgets section |
+| Add Device | `addDeviceModal` | "เพิ่มอุปกรณ์" buttons |
+| Scenario Settings | `scenarioSettingsModal` | "ปรับแต่ง" in scenes section |
+| Home Selector | `homeSelectorModal` | "บ้านของฉัน" header button |
+| Device Context | `deviceContextSheet` | 3-dot kebab on device cards |
 
 ---
 
-## 5. All Interactive Flows (Working)
+## 5. All Working Interactive Flows
 
 ### Home Tab
-- [x] Alert banner: acknowledge single / view all → opens security detail sheet
-- [x] Glance chips: tap security → security detail; tap lights → devices tab filtered; tap AC → devices tab; tap PM2.5 → devices tab
-- [x] Scenarios: tap chip → activates preset (changes lights, AC, motion)
-- [x] Scenario "ปรับแต่ง" → opens scenario settings sheet with all 4 scenarios
-- [x] Camera hero: tap viewport → camera detail sheet (PTT mockup)
-- [x] Camera switcher tabs → switches active camera
-- [x] "ดูกล้องทั้งหมด" → Camera Wall screen
-- [x] Favorite devices: tap switch → toggles light/AC; tap card → opens detail sheet
-- [x] Home widgets: tap energy widget → energy detail screen
-- [x] Widget settings: edit button → toggle widgets on/off
-- [x] Services gallery "ดูทั้งหมด" → Add-ons tab
-- [x] Product gallery "ดูทั้งหมด" → Product list screen
+- ✅ Alert banner: "ฉันตรวจสอบแล้ว" / "ดูทั้งหมด" → opens security detail
+- ✅ Glance chips: click → navigate to relevant tab (security detail, devices filter)
+- ✅ Scenario chips: click → activates scene + toast + aria-pressed update
+- ✅ "ปรับแต่ง" → opens scenario settings sheet
+- ✅ Camera preview: click → opens Camera Control
+- ✅ Camera mic button: hold-to-speak PTT
+- ✅ Camera expand button: → Camera Control
+- ✅ Camera switcher tabs: switch active camera
+- ✅ "ดูกล้องทั้งหมด" → opens Camera Wall
+- ✅ Favorite device cards: toggle switch + click → detail sheet
+- ✅ Home widgets: "แก้ไข" → widget settings sheet
+- ✅ Energy widget: "ดูพลังงานทั้งหมด" → energy detail screen
+- ✅ Service gallery card: click → service detail
+- ✅ "ดูทั้งหมด" services → Add-ons tab
+- ✅ Product gallery cards: click → product list
+- ✅ "ดูทั้งหมด" products → product list
+- ✅ Home selector: click → bottom sheet with 3 homes
 
 ### Devices Tab
-- [x] Room filter pills → filters device grid by room
-- [x] Category filter pills → filters by device type
-- [x] Camera wall link → opens Camera Wall
-- [x] Device cards: dual-zone (switch toggle + card tap to detail)
-- [x] "+ เพิ่มอุปกรณ์" → opens Add Device sheet
+- ✅ Room filter pills: filter by room
+- ✅ Category filter pills: filter by device type
+- ✅ Device cards: toggle switches, click → detail sheets
+- ✅ Camera device card: click → Camera Control
+- ✅ 3-dot kebab: click → device context bottom sheet
+- ✅ "ดูสดหลายกล้อง" → Camera Wall
+- ✅ Cross-sell cards → product list
+- ✅ Service recommendation cards → service detail
+- ✅ "+ เพิ่มอุปกรณ์" → add device sheet
 
 ### AI Tab
-- [x] Preset chips: tap → auto-sends command
-- [x] Text input + send button → mock AI response
-- [x] Enter key submits
-- [x] Commands: ปิดไฟทั้งหมด, เปิดไฟทางเดิน, เปิดแอร์, ปิดแอร์, สถานะบ้าน
-- [x] Unknown commands get generic response
+- ✅ Initial state: login CTA only, chat hidden
+- ✅ Full state: chat input, preset chips, mock responses
+- ✅ Preset chips: click sends command
+- ✅ Free text input: Enter or send button → mock AI response
+- ✅ AI responses change actual device state (lights, AC)
 
 ### Activity Tab
-- [x] Category filter: ทั้งหมด / ความปลอดภัย / พลังงาน / อัตโนมัติ
-- [x] Chronological feed with color-coded dots
+- ✅ Filter pills: All / Security / Energy / Automation
 
 ### Add-ons Tab
-- [x] Digital services: tap AI Security Care / AI Pet Care → service detail screen
-- [x] AI Elderly Care → disabled (เร็วๆ นี้)
-- [x] Solution cards → auth guard or external link
+- ✅ Network cards (Matter, Zigbee)
+- ✅ AI service rows → service detail screen
+- ✅ Elderly Care "เร็วๆ นี้" disabled
+- ✅ Solution cards → auth guard or external link
 
-### Modals/Sheets (all with focus trap, Escape close, backdrop dismiss)
-- [x] Home selector sheet
-- [x] Scenario settings sheet
-- [x] Notification center
-- [x] Global menu drawer (slide from left)
-- [x] Auth guard modal
-- [x] Device detail sheet (light, AC, camera, security)
-- [x] Add device sheet
-- [x] Widget settings sheet
-- [x] Service detail screen (full page)
-- [x] Product list screen (full page)
-- [x] Energy detail screen (full page)
-- [x] Camera Wall screen (full page)
+### Camera Control Screen
+- ✅ PTZ pad: directional pan with visual feedback
+- ✅ Zoom: +/- scales feed image (1.0x–4.0x)
+- ✅ Quick toggles: Night, Motion, AI Track, QHD
+- ✅ Snapshot: white flash animation
+- ✅ Record: toggle with REC indicator + red dot animation
+- ✅ PTT: hold-to-speak with glow pulse
+- ✅ Speaker toggle
+- ✅ Fullscreen: → Camera Wall
+- ✅ Digital services section: shows supported AI services
+- ✅ Back button: returns to trigger element
+- ✅ Status: shows LIVE/offline/error per camera
+
+### Camera Wall
+- ✅ Grid/List view toggle
+- ✅ Auto-rotate cycle
+- ✅ Click tile → Camera Control
+- ✅ Service badges on tiles (Security/Pet Care)
+
+### Device Context Bottom Sheet (3-dot kebab)
+- ✅ Header: device icon, name, room
+- ✅ Universal actions: details, rename, move room, share
+- ✅ Type-specific actions (light/camera/sensor/AC)
+- ✅ Digital services section: active status or promo
+- ✅ Danger action: remove device
+- ✅ Closes on backdrop, Escape, or action select
 
 ---
 
-## 6. All Interactive Flows (NOT Working / Missing)
+## 6. Missing Flows / Not Yet Implemented
 
-- [ ] Home selector: selecting a different house doesn't persist visually (toast shows but no real state change)
-- [ ] Product list cards: tapping shows toast but no detail page
-- [ ] Service gallery first card "AI Security Care" → doesn't open service detail (only works from Add-ons tab)
-- [ ] Activity filter: "ตัวกรอง" button in section head has no handler (filter pills below it work)
-- [ ] Notification items: tapping individual notification has no action
-- [ ] Camera OSD buttons (speaker, fullscreen) in hero card are non-functional icons
-- [ ] Onboarding guide card (hidden by default) not fully wired
-- [ ] Global menu "จัดการบ้านและสมาชิก" → auth guard only, no real page
-- [ ] Pull-to-refresh / swipe gestures not implemented
-- [ ] Page transitions between tabs are instant (no animation)
-- [ ] No skeleton loading states for async-like content
+| # | Flow | Status |
+|---|------|--------|
+| 1 | Dark mode: controller panel has no dark styles | Partial |
+| 2 | Pairing method switch: only changes copy text | Partial |
+| 3 | Widget settings: doesn't persist after close | Prototype OK |
+| 4 | Camera detail sheet (openCamDetail): still accessible but deprioritized | Legacy |
+| 5 | Page transition animations between tabs | Not started |
+| 6 | Skeleton loading states | Not started |
+| 7 | Conversation history in AI chat | Not started |
 
 ---
 
 ## 7. CSS Architecture
 
-### Design Tokens (`:root`)
+### Design Tokens
 ```
---app-bg, --app-surface, --app-border, --app-text-primary/secondary/muted
---app-brand (TrueX Red #ff1744), --app-brand-tint
---motion-fast: 150ms, --motion-standard: 180ms
+--app-bg, --app-surface, --app-surface-hover, --app-surface-active
+--app-text-primary, --app-text-secondary, --app-text-muted
+--app-border, --brand-50..900 (purple), --truex-orange
+--status-alert, --status-safe, --status-warning
+--text-xs, --text-sm, --text-body, --text-lg
+--radius-card, --radius-pill, --space-2..5
 --ease-out: cubic-bezier(0.23, 1, 0.32, 1)
 --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)
---touch-min: 44px, --focus-ring: 2px solid var(--truex-orange)
+--motion-fast: 120ms, --motion-normal: 200ms
 ```
 
 ### Theme System
-- Light mode: `.theme-light` on `.mobile-chassis`
-- Dark mode: `.theme-dark` on `.mobile-chassis`
-- Controller panel always dark (`--ctrl-bg: #0f172a`)
-- Theme switch via `setTheme()` function
+- `.mobile-chassis.theme-light` / `.mobile-chassis.theme-dark`
+- Dark mode: swaps token values on `.theme-dark`
+- Controller panel: no dark mode styles (light only)
 
 ### Modal Pattern
-- `.modal-backdrop.open` shows the modal (display: flex)
-- `.modal-sheet` slides up with `sheetSlideUp` keyframe
-- `.drawer-panel` slides from left with `drawerSlideRight` keyframe
-- Full-screen screens use `[hidden]` attribute
+- `.modal-backdrop` → `.modal-sheet` → `.sheet-handle` + `.sheet-head` + content
+- `.modal-backdrop.open` → `display: flex` (was broken in CSS, now fixed)
+- Sheet animation: `sheetSlideUp` 220ms with `--ease-drawer`
+- Full-screen sections use `[hidden]` attribute
+
+### Key Component Classes
+- `.device-card` — device card with `.dev-card-top`, `.dev-card-info`, `.dev-card-kebab`
+- `.cam-wall-tile` — camera wall grid tile
+- `.cam-control-screen` — full-screen camera control
+- `.home-widget-card` — environment data card
+- `.service-card`, `.product-card` — gallery cards
+- `.truex-toast` — snackbar inside mobile viewport
 
 ---
 
-## 8. Animation & Motion (Current State)
+## 8. All Full-Screen Sections (hidden by default)
 
-### What's Good
-- `--ease-out` custom curve used consistently on most interactions
-- `scale(0.95-0.98)` on `:active` for press feedback
-- `prefers-reduced-motion` properly handled
-- `@media (hover: hover) and (pointer: fine)` gates hover transforms
-- Toggle switch uses iOS-like snap curve
-
-### Known Issues (from design review)
-1. **`transition: all 0.15s`** on `.ai-preset-chip` and `.activity-filter-pill` — should specify exact properties
-2. **`ease` fallback** on hover states (camera-stream-img, device-card, service-card, product-card, dev-icon-box, tab-nav-btn, security-summary-card) — should use `var(--ease-out)`
-3. **`.energy-bar { transition: height 0.4s }`** — duration too long, animates layout property
-4. **`floatPoster` keyframe** — 4.5s infinite loop decorative animation, heavy
-5. **Missing `:active`** on `.first-run-primary` and `.first-run-method` buttons
-6. **No stagger animations** on widget cards, notification items, or feature cards
-7. **Keyframes on sheets/drawers** — not interruptible; `@starting-style` transitions would be better
-
-### Decision: **Approve with minor fixes** — prototype-quality animation code
+| Section | ID | Close Method |
+|---------|-----|-------------|
+| Camera Wall | `cameraWallScreen` | Back button → trigger element |
+| Camera Control | `cameraControlScreen` | Back button → trigger element |
+| Service Detail | `serviceDetailModal` | Back button |
+| Product List | `productListScreen` | Back button |
+| Energy Detail | `energyDetailScreen` | Back button |
+| Onboarding | `fullscreenOnboarding` | Skip / Get Started |
 
 ---
 
-## 9. Inline Styles Remaining
-
-### In `index.html` (controller panel — ~15 places)
-Controller panel has inline styles for grid layouts, labels, separators. These are lower priority since the controller is a testing surface, not the app UI.
-
-### In `app.js` (dynamically generated HTML — ~5 places)
-- Sensor card conditional `opacity`/`filter`/`color` in `renderDeviceCards()`
-- `sheetBrightVal` hidden div in light detail
-- Some minor `margin`/`padding` in AI summary templates
-
-### Migrated to CSS classes (done)
-- Add device form labels → `.add-device-label`
-- Shell logo → `.shell-brand-logo`
-- Header caret → `.app-home-selector .ph-caret-down`
-- Add device description → `.sheet-description`
-- Controller labels → `.ctrl-env-label`, `.ctrl-range-group`, etc.
-- Detail sheets → `.detail-sheet`, `.detail-center`, `.detail-cam-preview`, etc.
-
----
-
-## 10. Key Functions Reference
+## 9. Key Functions Reference
 
 ### Renderers
-| Function | Purpose |
-|----------|---------|
-| `renderAll()` | Master render — calls all sub-renderers |
-| `renderControllerState()` | Syncs prototype panel UI with state |
-| `renderSecurity()` | Security chip, alert banner, glance updates |
-| `renderCamera()` | Hero camera card, switcher tabs |
-| `renderDeviceCards()` | Favorite grid + full device list |
-| `renderCameraWall()` | Multi-camera grid/list view |
-| `renderHomeWidgets()` | Widget cards including energy |
-| `renderActivityView()` | Activity feed with filter |
-| `renderNotifications()` | Notification center content |
-| `renderGlobalMenu()` | Global menu drawer content |
+- `renderAll()` — master re-render
+- `renderControllerState()` — syncs left panel UI
+- `renderFirstRunState()` — initial/onboarding vs full state
+- `renderHeader()` — home title
+- `renderSecurity()` — alert banner + glance chips
+- `renderHomeWidgets()` — environment data cards
+- `renderCamera()` — hero camera card
+- `renderDeviceCards()` — favorites + full device grid
+- `renderActivityView()` — activity feed
+- `renderNotifications()` — notification list
+- `renderGlobalMenu()` — menu drawer
+- `renderCameraWall()` — camera wall grid
+- `renderWidgetSettings()` — widget settings sheet
+- `renderScenarioSettings()` — scenario settings sheet
 
 ### State Actions
-| Function | Purpose |
-|----------|---------|
-| `setTheme(theme)` | Switch light/dark |
-| `toggleLight(key)` | Toggle light on/off + toast |
-| `toggleRemote(key)` | Toggle AC/speaker + toast |
-| `setBrightness(key, val)` | Set light brightness |
-| `adjustTemp(delta)` | Adjust AC temperature |
-| `setScenario(sc)` | Activate scenario preset |
-| `toggleSensor(key)` | Toggle door/window sensor |
-| `triggerMotion()` | Simulate motion detection |
-| `acknowledgeMotion()` | Acknowledge motion alert |
-| `acknowledgeSecurityEvent(key)` | Acknowledge single event + toast |
-| `acknowledgeAllSecurityEvents()` | Acknowledge all + toast |
-| `cycleCameraConnectionStatus(id)` | Cycle camera states |
+- `toggleLight(key)`, `setBrightness(key, val)`, `setColorTemp(key, temp)`
+- `toggleRemote(key)`, `adjustTemp(key, delta)`, `setAcMode(key, mode)`
+- `toggleSensor(key)`, `triggerMotion()`, `acknowledgeMotion()`
+- `toggleSecurityHealth()`
+- `cycleCameraConnectionStatus()`
+- `toggleHomeWidget(id, visible)`
+- `selectHome(name)`
+- `sendAiMessage()`
 
-### Modal/System
-| Function | Purpose |
-|----------|---------|
-| `showToast(message, type)` | Show toast notification (info/success/warning) |
-| `openHomeSelector()` / `closeHomeSelector()` | Home selector sheet |
-| `openScenarioSettings()` / `closeScenarioSettings()` | Scenario customize sheet |
-| `openEnergyDetail()` / `closeEnergyDetail()` | Energy detail screen |
-| `openProductList()` / `closeProductList()` | Product list screen |
-| `openCameraWall()` / `closeCameraWall()` | Camera Wall screen |
-| `openServiceDetail(id)` / `closeServiceDetail()` | Service detail screen |
-| `sendAiMessage()` | AI chat mock response |
-| `createFocusTrap(id, closeFn, opts)` | Reusable focus trap factory |
+### Modal/Screen System
+- `openCameraWall()` / `closeCameraWall()`
+- `openCameraControl()` / `closeCameraControl()`
+- `openServiceDetail(id)` / `closeServiceDetail()`
+- `openProductList()` / `closeProductList()`
+- `openEnergyDetail()` / `closeEnergyDetail()`
+- `openLightDetail(id)`, `openAcDetail(id)`, `openCamDetail()`, `openSecurityDetail()`
+- `openNotifications()` / `closeNotifications()`
+- `openGlobalMenu()` / `closeGlobalMenu()`
+- `openHomeSelector()` / `closeHomeSelector()`
+- `openAddDevice()` / `closeAddDevice()`
+- `openWidgetSettings()` / `closeWidgetSettings()`
+- `openScenarioSettings()` / `closeScenarioSettings()`
+- `openDeviceContext(id)` / `closeDeviceContext()`
+- `openAuthGuard(message)` / `closeAuthGuard()`
+- `openFullscreenOnboarding()` / `closeFullscreenOnboarding()`
+- `showFsoSlide(n)`
+- `createFocusTrap(modalId, closeFn, options)` — reusable focus trap factory
 
-### Window API (exposed for inline handlers)
-All functions above plus device-specific openers (`openLightDetail`, `openAcDetail`, `openCamDetail`, `openSecurityDetail`) are exported on `window.appAPI`.
+### Toast System
+- `showToast(message, type)` — type: 'success' | 'info' | 'warning'
 
----
+### Scroll Lock
+- `lockScroll()` / `unlockScroll()` — used by Notifications and Add Device modals
 
-## 11. Prototype Controller Sections
-
-| # | Section | Controls |
-|---|---------|----------|
-| 01 | สภาพแวดล้อมและธีม | Theme (light/dark), home name, PM2.5, temp, humidity |
-| 02 | สถานะจำลอง | Initial / Onboarding / Full presets |
-| 03 | ระบบความปลอดภัย | Door, window, security health, motion trigger/ack |
-| 04 | สตรีมกล้องวงจรปิด | Camera select, name, connection status toggle |
-| 05 | ระบบไฟส่องสว่าง | Hallway/Living light toggle + brightness sliders |
-| 06 | รีโมทอินฟราเรด | AC power toggle, temperature +/- |
-| 07 | โหมดคำสั่งลัด | 4 scenario triggers |
+### Window API
+All above functions are exported on `window.appAPI` for inline onclick handlers.
 
 ---
 
-## 12. Remaining Recommended Work
+## 10. Camera Digital Services Model
 
-### Priority 1 — Polish
-- [ ] Apply animation fixes from design review (transition: all, ease → ease-out, stagger)
-- [ ] Add page transition animation when switching tabs
-- [ ] Home selector: make selection actually persist and change title
-- [ ] Wire service gallery first card to service detail
+### Supported Services per Camera
+| Camera | Model | supportedServices |
+|--------|-------|-------------------|
+| cam1 | Cube QHD 4MP | `['ai-security']` |
+| cam2 | 5 PRO AI 3K | `['ai-security', 'ai-pet']` |
+| cam3 | Outdoor 4G Solar | `[]` |
 
-### Priority 2 — Completeness
-- [ ] Add skeleton loading states for content sections
-- [ ] Add pull-to-refresh mockup gesture
-- [ ] Notification items should navigate to relevant detail on tap
-- [ ] Camera OSD buttons should have mock actions
-- [ ] Product list cards should show detail mockup
+### Where Services Appear
+- **Camera Control screen**: services section below quick toggles (dark glass style)
+- **Device context bottom sheet**: "บริการดิจิทัล" section with active/promo badges
+- **Camera detail sheet** (openCamDetail): service badges below camera info
+- **Camera Wall tiles**: named service badges (Security/Pet Care)
+- **Hero camera badge**: diamond indicator for AI-enabled cameras
 
-### Priority 3 — Quality
-- [ ] Remaining inline styles in app.js dynamic HTML
-- [ ] Controller panel inline styles (lower priority)
-- [ ] Dark mode audit for hardcoded colors
-- [ ] Test at viewport widths: 320, 360, 375, 390, 420, 768px
-
-### Priority 4 — Future
-- [ ] Consider moving product gallery out of Home tab
-- [ ] Energy monitoring: add weekly/monthly historical data mockup
-- [ ] AI assistant: add conversation history persistence
-- [ ] Multi-language support: English translations for all labels
-
----
-
-## 13. Verification Commands
-
-```bash
-# Syntax check
-node --check app.js
-
-# Whitespace check
-git diff --check
-
-# Commit & push
-git add app.js index.html styles.css
-git commit -m "Description"
-git push origin main
+### Service Data
+```js
+{ id: 'ai-security', name: 'AI Security Care', icon: 'ph-shield-check', color: 'ai-sec' (blue) }
+{ id: 'ai-pet', name: 'AI Pet Care', icon: 'ph-paw-print', color: 'ai-pet' (purple) }
 ```
 
 ---
 
-## 14. Important Gotchas
+## 11. Remaining Inline Styles
 
-1. **Camera Wall grid classes** — `.camera-wall-scroll` owns flex/scroll/padding, `.cam-wall-grid` owns grid columns. Never assign both to same element.
-2. **`renderCamera()` dynamically creates `.cam-offline-overlay`** — removed when camera returns online.
-3. **`createFocusTrap` uses `useOpenClass` option** — some modals use `classList.contains('open')` instead of `hidden` attribute.
-4. **Toast system** — `showToast(msg, type)` with auto-dismiss after 2.6s.
-5. **AI chat wraps original functions** — `toggleLight`, `toggleRemote`, `acknowledgeSecurityEvent` are wrapped to add toast feedback. Originals stored as `origXxx`.
-6. **Optimized asset PNGs/JPGs** in working tree — do NOT commit these unless explicitly requested.
-7. **Phosphor Icons** — loaded from unpkg CDN, use `ph-bold ph-*` classes, active tabs use `ph-fill`.
+| Location | Style | Status |
+|----------|-------|--------|
+| `index.html` controller range inputs | `style="--range-progress: 80%"` | ✅ CSS variable, acceptable |
+| `index.html` alert banner | `style="display: none"` | ✅ Initial state, acceptable |
+| `app.js` sensor card (was) | `style="color/font-weight"` | ✅ Migrated to `.device-alert-copy` / `.device-safe` |
+| `app.js` energy dots (was) | `style="background: #8b5cf6"` | ✅ Migrated to `.energy-dot-camera` / `.energy-dot-other` |
+
+No remaining problematic inline styles.
+
+---
+
+## 12. Animation Review Summary
+
+### Current State
+- Custom easing curves: `--ease-out`, `--ease-drawer` used consistently
+- `scale(0.93-0.98)` on `:active` for press feedback
+- `prefers-reduced-motion` partially handled
+- Camera feed animations use CSS transitions
+
+### Previous Review Verdict: **Approve with minor fixes**
+- Two `transition: all` declarations fixed (preset chips, filter pills)
+- `ease` replaced with `var(--ease-out)` on hover states
+- Energy bar duration reduced from 400ms to 250ms
+
+---
+
+## 13. Gotchas & Important Notes
+
+1. **CSS brace break**: Previous session broke `.app-scroll-body` CSS by closing `}` too early. Always verify CSS block completeness after edits.
+2. **`hidden` attribute vs `display: flex`**: `.cam-control-screen` had `display: flex` overriding `hidden`. Use `[hidden] { display: none !important }` for full-screen sections.
+3. **Toast position**: Toast is inside `.mobile-viewport` with `position: absolute; z-index: 9999`. It renders correctly within the phone frame.
+4. **Inline onclick**: Still 25+ inline onclick handlers in index.html. Not ideal for CSP but acceptable for prototype.
+5. **Sensor names**: Shortened from "เซนเซอร์ประตูหน้า" to "ประตูหน้า", "เซนเซอร์หน้าต่างห้องนอน" to "หน้าต่างห้องนอน".
+6. **Camera flow**: Home preview → Camera Control (not Camera Wall). Camera Wall is accessible from Camera Control's fullscreen button.
+7. **AI chat disabled in initial state**: Entire `#aiChatSection` hidden, only login CTA shown.
+8. **Device context uses bottom sheet**: Not dropdown (overflow:hidden on device cards clips dropdowns).
+9. **Unsupported cameras don't show service upsell**: Only cameras with `supportedServices.length > 0` show services in context sheet.
+10. **Scroll lock**: Only applied to Notifications and Add Device modals via `lockScroll()`/`unlockScroll()`.
+
+---
+
+## 14. Verification Checklist (Before Commit)
+
+```bash
+node --check app.js          # JS syntax check
+git diff --check             # Whitespace check
+git status                   # Review changes
+```
+
+---
+
+## 15. What Was Done This Session
+
+### New Features
+- Camera connection states (online/offline/loading/error) with visual feedback
+- Consolidated focus trap factory (`createFocusTrap()`)
+- Home selector mockup (3 homes, bottom sheet)
+- Toast/snackbar system for all actions
+- AI Assistant chat with mock responses + preset chips
+- Activity filter (All/Security/Energy/Automation)
+- Camera Control screen (PTZ, zoom, record, snapshot, PTT, toggles, services)
+- Device context bottom sheet (3-dot kebab → full action menu + digital services)
+- Digital service cross-sell in Camera Control and device context sheets
+- Scenario chips activation + toast feedback
+- Energy widget with detail screen (bar chart, breakdown, tips, product recs)
+- Product list screen with grid layout
+- Service gallery + cross-sell in Devices tab
+- "Why TrueX" section in initial state
+- Camera service compatibility badges (Security/Pet Care named badges)
+
+### Bug Fixes
+- Camera preview → Camera Control (not Camera Wall)
+- Sensor badge "ปิดสนิทปลอดภัย" wrapping to 2 lines → nowrap
+- Record icon invalid class → valid Phosphor icon
+- CSS brace break causing app viewport shift on modal open
+- Body scroll during modal open (scroll lock for Noti + Add Device)
+- AI chat disabled in initial state (entire section hidden)
+- Camera Wall back flow from Camera Control
+- Home expand button color (purple → neutral)
+
+### Cleanup
+- Removed promotion banner from Home → moved to Notification center
+- Migrated sensor card inline styles to CSS classes
+- Migrated energy dot inline colors to CSS classes
+- Removed dropdown menu (replaced with bottom sheet)
+- Shortened sensor names
+- Removed upsell for unsupported cameras
+
+---
+
+## 16. Next Recommended Work
+
+1. **Dark mode audit**: Controller panel needs dark mode styles
+2. **Page transition animations**: Smooth tab switching
+3. **Skeleton loading states**: For sections loading data
+4. **Conversation history**: AI chat should persist during session
+5. **Widget settings persistence**: Remember toggle state
+6. **Remaining inline onclick handlers**: Migrate to addEventListener
+7. **Accessibility**: Add aria-live for dynamic content, improve screen reader support
