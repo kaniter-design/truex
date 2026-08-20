@@ -916,9 +916,7 @@
       if (camSupported.includes('ai-pet')) {
         services.push({ id: 'ai-pet', icon: 'ph-paw-print', name: 'AI Pet Care', desc: 'ติดตามกิจกรรมสัตว์เลี้ยง', subscribed: true, color: 'ai-pet' });
       }
-      if (!camSupported.includes('ai-security') && !camSupported.includes('ai-pet')) {
-        services.push({ id: 'ai-security', icon: 'ph-shield-check', name: 'AI Security Care', desc: 'อัปเกรดเป็น 4 PRO หรือ 5 PRO เพื่อใช้งาน', subscribed: false, color: 'ai-sec' });
-      }
+
     }
     if (device.category === 'sensors' || device.type === 'sensor') {
       services.push({ id: 'ai-security', icon: 'ph-shield-check', name: 'AI Security Care', desc: 'เพิ่มความปลอดภัยด้วย AI ตรวจจับอัตโนมัติ', subscribed: false, color: 'ai-sec' });
