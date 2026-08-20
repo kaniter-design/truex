@@ -1486,6 +1486,8 @@ header.shell-header::after {
 
 .scenarios-rail {
   display: flex;
+  width: max-content;
+  max-width: 100%;
   gap: var(--space-2);
   overflow-x: auto;
   scrollbar-width: none;
@@ -1493,6 +1495,7 @@ header.shell-header::after {
 }
 .scenario-chip {
   display: flex;
+  flex: 0 0 auto;
   align-items: stretch;
   min-height: var(--touch-min);
   overflow: hidden;
@@ -1506,6 +1509,7 @@ header.shell-header::after {
 .scenario-chip-main,
 .scenario-chip-settings { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .scenario-chip-main { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 10px 14px; font-size: var(--text-sm); font-weight: 700; white-space: nowrap; }
+.scenario-chip.active .scenario-chip-main { padding-right: 12px; }
 .scenario-chip-settings { display: none; align-items: center; justify-content: center; width: 46px; min-height: var(--touch-min); border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent); font-size: 17px; }
 .scenario-chip.active .scenario-chip-settings { display: inline-flex; }
 .scenario-chip-main:focus-visible,
