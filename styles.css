@@ -449,19 +449,19 @@ header.shell-header::after {
 }
 
 .mobile-chassis.theme-dark {
-  --app-bg: #090d16;
-  --app-surface: #131b2e;
-  --app-surface-hover: #1c2742;
-  --app-surface-active: #131b2e;
-  --app-border: #1e293b;
+  --app-bg: #121826;
+  --app-surface: #1a2234;
+  --app-surface-hover: #242f47;
+  --app-surface-active: #1a2234;
+  --app-border: #28354d;
   --app-text-primary: #f8fafc;
-  --app-text-secondary: #94a3b8;
-  --app-text-muted: #64748b;
+  --app-text-secondary: #cbd5e1;
+  --app-text-muted: #94a3b8;
   --app-brand: var(--truex-app-accent);
-  --app-brand-tint: var(--truex-app-accent-tint);
-  --app-tab-bg: #0e1626;
-  --app-tab-border: #1a253a;
-  --app-switch-bg: #334155;
+  --app-brand-tint: rgba(255, 23, 68, 0.14);
+  --app-tab-bg: #151d2d;
+  --app-tab-border: #242f47;
+  --app-switch-bg: #3b4963;
 }
 
 /* Viewport Layout */
@@ -1411,11 +1411,11 @@ header.shell-header::after {
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
 }
 .mobile-chassis.theme-dark .dev-card-info {
-  background: rgba(19, 27, 46, 0.5);
+  background: rgba(26, 34, 52, 0.65);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 }
 
 /* Icon Target Zone (Fast Toggle) */
