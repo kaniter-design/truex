@@ -16,6 +16,7 @@
     simulationPreset: 'initial',
     activeScenario: 'arrive',
     hasConnectedDevices: true,
+    securityHealthIssue: false,
     connectedDeviceIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker'],
     
     // Security & Sensors
@@ -208,6 +209,10 @@
     const isWindowOpen = state.sensors.bedroomWindow.open;
     const isMotionAlert = state.motion.alertActive && !state.motion.acknowledged;
 
+    if (state.securityHealthIssue) {
+      return { secure: false, headline: 'ระบบความปลอดภัยมีปัญหา', subtext: 'ตรวจสอบอุปกรณ์ความปลอดภัยที่ขัดข้อง', alertActive: false, healthIssue: true };
+    }
+
     if (!hasCapability('security') && !hasCapability('motion')) {
       return {
         secure: false,
@@ -256,7 +261,7 @@
 
       return {
         secure: false,
-        headline: 'ต้องตรวจสอบความปลอดภัย',
+        headline: isMotionAlert ? 'ตรวจพบการเคลื่อนไหว' : isDoorOpen ? 'ประตูหน้าบ้านเปิดอยู่' : 'หน้าต่างห้องนอนเปิดอยู่',
         subtext: 'เซนเซอร์เปิดอยู่หรือตรวจพบบุคคลรอบตัวบ้าน',
         alertActive: true,
         alertTitle: alertMsg,
@@ -291,6 +296,7 @@
     setButton('ctrlThemeDark', '◐ มืด', state.theme === 'dark');
     setButton('ctrlDoorBtn', state.sensors.frontDoor.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.frontDoor.open);
     setButton('ctrlWindowBtn', state.sensors.bedroomWindow.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.bedroomWindow.open);
+    setButton('ctrlSecurityHealthBtn', state.securityHealthIssue ? 'ขัดข้อง' : 'ทำงานปกติ', !state.securityHealthIssue, state.securityHealthIssue);
     setButton('ctrlHallwayBtn', state.lights.hallway.on ? 'เปิด' : 'ปิด', state.lights.hallway.on);
     setButton('ctrlLivingLightBtn', state.lights.livingRoom.on ? 'เปิด' : 'ปิด', state.lights.livingRoom.on);
     setButton('ctrlAcPowerBtn', state.remotes.livingAc.power ? 'เปิดแอร์' : 'ปิดแอร์', state.remotes.livingAc.power);
@@ -458,13 +464,13 @@
       if (alertSub) alertSub.textContent = status.affected;
       if (chipSec) {
         chipSec.className = 'glance-chip chip-alert';
-        txtSec.textContent = 'เตือนภัย!';
+        txtSec.textContent = status.headline;
       }
     } else {
       if (alertBanner) alertBanner.style.display = 'none';
       if (chipSec) {
-        chipSec.className = status.unconnected ? 'glance-chip' : 'glance-chip chip-safe';
-        txtSec.textContent = status.unconnected ? 'ยังไม่ได้เชื่อมต่อ' : 'บ้านปลอดภัย';
+        chipSec.className = status.unconnected ? 'glance-chip' : status.healthIssue ? 'glance-chip chip-warning' : status.secure ? 'glance-chip chip-safe' : 'glance-chip chip-warning';
+        txtSec.textContent = status.unconnected ? 'ยังไม่ได้เชื่อมต่อ' : status.healthIssue ? 'ระบบความปลอดภัยมีปัญหา' : status.secure ? 'บ้านปลอดภัย' : status.headline;
       }
     }
 
@@ -1707,6 +1713,12 @@
     renderControllerState();
   }
 
+  function toggleSecurityHealth() {
+    state.securityHealthIssue = !state.securityHealthIssue;
+    renderSecurity();
+    renderControllerState();
+  }
+
   function toggleSensor(sensorKey) {
     const s = state.sensors[sensorKey];
     s.open = !s.open;
@@ -2030,6 +2042,7 @@
     // Sensors
     document.getElementById('ctrlDoorBtn')?.addEventListener('click', () => toggleSensor('frontDoor'));
     document.getElementById('ctrlWindowBtn')?.addEventListener('click', () => toggleSensor('bedroomWindow'));
+    document.getElementById('ctrlSecurityHealthBtn')?.addEventListener('click', toggleSecurityHealth);
     document.getElementById('ctrlMotionBtn')?.addEventListener('click', triggerMotion);
     document.getElementById('ctrlAckBtn')?.addEventListener('click', acknowledgeMotion);
     document.getElementById('alertAckBtn')?.addEventListener('click', acknowledgeMotion);

@@ -1305,6 +1305,7 @@ header.shell-header::after {
   background: var(--status-safe-bg);
   border-color: transparent;
 }
+.glance-chip.chip-warning { color: var(--status-warning); background: var(--status-warning-bg); }
 .glance-chip.chip-alert {
   color: var(--status-alert);
   background: var(--status-alert-bg);
