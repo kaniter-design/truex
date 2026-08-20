@@ -538,7 +538,7 @@
       if (widgetId === 'energy') {
         const e = widget;
         return `
-        <article class="home-widget-card energy-widget" role="button" tabindex="0" onclick="window.appAPI.openEnergyDetail()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openEnergyDetail(); }">
+        <article class="home-widget-card energy-widget">
           <div class="home-widget-card-head">
             <div class="home-widget-icon energy-icon" aria-hidden="true"><i class="ph-bold ${widget.icon}"></i></div>
             <span class="home-widget-status energy-trend"><i class="ph-bold ph-trend-down"></i> -8%</span>
@@ -549,7 +549,7 @@
             <span class="energy-meta-item"><i class="ph-bold ph-calendar-blank"></i> เดือนนี้ ${e.month} kWh</span>
             <span class="energy-meta-item energy-meta-cost">≈ ฿${e.cost.toLocaleString()}</span>
           </div>
-          <div class="home-widget-source">จาก ${widget.source} <i class="ph-bold ph-caret-right" style="font-size:12px; opacity:0.5;"></i></div>
+          <button type="button" class="energy-view-all-btn" onclick="window.appAPI.openEnergyDetail()"><i class="ph-bold ph-arrow-right"></i> ดูพลังงานทั้งหมด</button>
         </article>`;
       }
       const status = widgetId === 'pm25' ? (value <= 25 ? 'คุณภาพดี' : value <= 50 ? 'ควรเฝ้าระวัง' : 'สูง') : 'อัปเดตจากอุปกรณ์';

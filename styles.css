@@ -4207,9 +4207,29 @@ header.shell-header::after {
 @media (max-width: 340px) { .why-truex-grid { grid-template-columns: 1fr; } }
 
 /* Energy Widget */
-.energy-widget { grid-column: 1 / -1; cursor: pointer; transition: transform 120ms var(--ease-out), border-color 150ms var(--ease-out); }
-.energy-widget:hover { border-color: var(--truex-orange); }
-.energy-widget:active { transform: scale(0.98); }
+.energy-widget { grid-column: 1 / -1; }
+.energy-view-all-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-bg);
+  color: var(--truex-orange);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.energy-view-all-btn:hover { background: var(--app-surface-hover); border-color: var(--truex-orange); }
+.energy-view-all-btn:active { transform: scale(0.96); }
+.energy-view-all-btn i { font-size: 13px; }
 .energy-icon { background: color-mix(in srgb, var(--truex-orange) 12%, transparent); color: var(--truex-orange); }
 .energy-trend {
   display: flex;
