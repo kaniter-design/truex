@@ -2160,6 +2160,31 @@
     document.getElementById('ptzZoomLabel').textContent = '1.0x';
     camCtrlRecording = false;
     updateRecUI();
+    // Render digital services for this camera
+    const svcContainer = document.getElementById('camCtrlServices');
+    if (svcContainer) {
+      const supported = cam.supportedServices || [];
+      if (supported.length > 0) {
+        const svcData = [
+          { id: 'ai-security', icon: 'ph-shield-check', name: 'AI Security Care', desc: 'ตรวจจับความผิดปกติ แจ้งเตือน 24 ชม.', color: 'ai-sec' },
+          { id: 'ai-pet', icon: 'ph-paw-print', name: 'AI Pet Care', desc: 'ติดตามกิจกรรมสัตว์เลี้ยง', color: 'ai-pet' }
+        ].filter(s => supported.includes(s.id));
+        svcContainer.innerHTML = `
+          <div class="cam-ctrl-svc-title">บริการดิจิทัล</div>
+          ${svcData.map(s => `
+            <button class="cam-ctrl-svc-card" onclick="window.appAPI.closeCameraControl(); window.appAPI.openServiceDetail('${s.id}')">
+              <div class="cam-ctrl-svc-icon ${s.color}"><i class="ph-bold ${s.icon}"></i></div>
+              <div class="cam-ctrl-svc-info">
+                <div class="cam-ctrl-svc-name">${s.name}</div>
+                <div class="cam-ctrl-svc-desc">${s.desc}</div>
+              </div>
+              <span class="cam-ctrl-svc-badge active"><i class="ph-bold ph-check-circle"></i> เปิดใช้งาน</span>
+            </button>
+          `).join('')}`;
+      } else {
+        svcContainer.innerHTML = '';
+      }
+    }
     screen.hidden = false;
     updateCamCtrlClock();
   }
