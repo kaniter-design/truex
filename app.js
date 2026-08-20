@@ -2089,6 +2089,14 @@
         renderDeviceCards();
       });
     });
+    document.querySelectorAll('.cat-filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.deviceFilters.category = btn.getAttribute('data-cat');
+        renderDeviceCards();
+      });
+    });
 
     // Digital Services & TrueX Solutions in Add-ons
     document.querySelectorAll('.addon-grouped-row').forEach((row) => {
