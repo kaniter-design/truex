@@ -43,6 +43,7 @@
           model: 'Cube QHD 4MP (2560×1440P)', 
           status: 'ออนไลน์ • มุมกว้าง เลนส์ 4mm', 
           connectionStatus: 'online',
+          supportedServices: ['ai-security'],
           url: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80' 
         },
         { 
@@ -53,6 +54,7 @@
           model: '5 PRO AI 3K Dual Band', 
           status: 'ออนไลน์ • หมุน 360° AI Tracking', 
           connectionStatus: 'online',
+          supportedServices: ['ai-security', 'ai-pet'],
           url: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=80' 
         },
         { 
@@ -63,6 +65,7 @@
           model: 'Outdoor 2 4G Solar IP65', 
           status: 'ออนไลน์ • โซลาร์เซลล์ แบตเตอรี่ในตัว', 
           connectionStatus: 'online',
+          supportedServices: [],
           url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80' 
         }
       ]
@@ -677,7 +680,17 @@
     if (activeCam.id === 'cam1') modelTag = 'Cube QHD 4MP';
     else if (activeCam.id === 'cam2') modelTag = '5 PRO AI 3K';
     else if (activeCam.id === 'cam3') modelTag = 'Outdoor 4G Solar';
-    if (badgeEl) badgeEl.textContent = modelTag;
+    if (badgeEl) {
+      const hasServices = activeCam.supportedServices && activeCam.supportedServices.length > 0;
+      badgeEl.textContent = modelTag;
+      if (hasServices) {
+        badgeEl.classList.add('has-services');
+        badgeEl.title = `รองรับ: ${activeCam.supportedServices.map(s => s === 'ai-security' ? 'AI Security Care' : 'AI Pet Care').join(', ')}`;
+      } else {
+        badgeEl.classList.remove('has-services');
+        badgeEl.title = '';
+      }
+    }
 
     if (switcherContainer) {
       switcherContainer.innerHTML = connectedCameras.map(c => `
@@ -1856,6 +1869,18 @@
           <div class="cam-badge-live"><span class="cam-pulse-dot"></span> ภาพตัวอย่าง</div>
         </div>
         <div class="detail-cam-info">ภาพตัวอย่างจำลอง • ${cam.room}</div>
+        ${cam.supportedServices && cam.supportedServices.length > 0 ? `
+        <div class="cam-service-badges">
+          <span class="cam-service-label">รองรับบริการดิจิทัล:</span>
+          <div class="cam-service-list">
+            ${cam.supportedServices.includes('ai-security') ? '<span class="cam-service-tag ai-security"><i class="ph-bold ph-shield-check"></i> AI Security Care</span>' : ''}
+            ${cam.supportedServices.includes('ai-pet') ? '<span class="cam-service-tag ai-pet"><i class="ph-bold ph-paw-print"></i> AI Pet Care</span>' : ''}
+          </div>
+        </div>` : `
+        <div class="cam-service-badges unsupported">
+          <span class="cam-service-label"><i class="ph-bold ph-info"></i> รุ่นนี้ไม่รองรับบริการดิจิทัล</span>
+          <span class="cam-service-hint">อัปเกรดเป็น TrueX 4 PRO หรือ 5 PRO เพื่อใช้ AI Security Care และ AI Pet Care</span>
+        </div>`}
         <button class="ptt-button" onmousedown="this.classList.add('is-speaking'); this.querySelector('.ptt-label').textContent='กำลังส่งเสียงพูด...'" onmouseup="this.classList.remove('is-speaking'); this.querySelector('.ptt-label').textContent='กดค้างเพื่อสนทนาสองทาง (Push to Talk)'" ontouchstart="this.classList.add('is-speaking'); this.querySelector('.ptt-label').textContent='กำลังส่งเสียงพูด...'" ontouchend="this.classList.remove('is-speaking'); this.querySelector('.ptt-label').textContent='กดค้างเพื่อสนทนาสองทาง (Push to Talk)'">
           <i class="ph-bold ph-microphone" aria-hidden="true"></i><span class="ptt-label">กดค้างเพื่อสนทนาสองทาง (Push to Talk)</span>
         </button>
@@ -1938,7 +1963,7 @@
             <span class="cam-wall-room">${camera.room}</span>
           </div>
         </div>
-        <div class="cam-wall-name"><span>${camera.name}</span></div>
+        <div class="cam-wall-name"><span>${camera.name}</span>${camera.supportedServices && camera.supportedServices.length > 0 ? '<span class="cam-wall-service-pill"><i class="ph-bold ph-sparkle"></i> AI</span>' : ''}</div>
       </article>
     `;
     }).join('') : '<div class="camera-empty-state"><i class="ph-bold ph-video-camera-slash"></i><strong>ยังไม่มีกล้องที่เชื่อมต่อ</strong><span>เพิ่มกล้องเพื่อเริ่มดูหลายกล้อง</span></div>';
