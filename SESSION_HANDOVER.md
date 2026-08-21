@@ -1,13 +1,14 @@
 # 📋 Session Handover: Home Alert Collapse/Expand & Glance Chip Integration
 
-**บันทึกสถานะล่าสุด: ปรับปรุง UX ตำแหน่ง Alert ใต้ Glance Rail, ย้ายปุ่มซ่อนไว้ฝั่งซ้าย และตกแต่ง Glance Chip ใหม่**
+**บันทึกสถานะล่าสุด: ปรับปรุง UX ตำแหน่ง Alert ใต้ Glance Rail, ย้ายปุ่มซ่อนไว้ฝั่งซ้าย, ปรับระยะชิด และตกแต่ง Glance Chip ใหม่**
 
 ---
 
 ## 🎯 1. สรุปสิ่งที่ปรับปรุงล่าสุด (Latest UX Improvements)
 
-1. ✅ **ลำดับเลย์เอาต์ (Visual Hierarchy & Mental Model):**
+1. ✅ **ลำดับเลย์เอาต์ & ระยะชิดกระชับ (Visual Proximity & Hierarchy):**
    - ย้าย `#appAlertZone` มาอยู่ **"ใต้"** แถบ `.glance-chips-rail` (Glance Chips Rail อยู่ด้านบนสุด)
+   - ปรับระยะ Spacing ให้ **ชิดกระชับเข้าหาแถบ Glance Chips** (~6-8px) เพื่อสะท้อนความสัมพันธ์ว่าเป็นกลุ่มข้อมูลเดียวกันอย่างแนบเนียน
    - เมื่อ User กดปุ่ม `∧` (ชี้ขึ้น) บนการ์ด Alert ➜ การ์ด Alert จะหุบ **"ขึ้นไปรวมกับ Glance Chip ด้านบนซ้าย"**
    - เมื่อ User กดปุ่ม `∨` (ชี้ลง) บน Glance Chip ➜ การ์ด Alert จะกาง **"ลงมาด้านล่าง"** สอดคล้องกับทิศทางและตำแหน่งจริงอย่างเป็นธรรมชาติ 100%
 
@@ -21,8 +22,10 @@
    - แสดงไอคอนเตือนความปลอดภัย + ข้อความ `มี X การแจ้งเตือน`
    - เพิ่ม Tag ปุ่มขยาย `.glance-expand-pill` พร้อมข้อความ `ขยาย ∨` (`ph-caret-down`) สไตล์โมเดิร์น คมชัด มีมิติ และมี micro-interaction กดแล้วลูกศรขยับลงอย่างนุ่มนวล
 
-4. ✅ **Git Commit:**
-   - `8cb2cc3` (`feat(alerts): move collapse button to left, place alert zone below glance rail, and polish glance chip collapsed UI`)
+4. ✅ **Git Commits:**
+   - `8cb2cc3`: `feat(alerts): move collapse button to left, place alert zone below glance rail, and polish glance chip collapsed UI`
+   - `fcebda2`: `fix(styles): ensure .alert-pill-edge resets button styling cleanly`
+   - `90aef4b`: `style(alerts): tighten spacing between glance chips rail and alert banner`
 
 ---
 
@@ -33,5 +36,6 @@
 | [`index.html`](file:///d:/Works/TrueX/TrueX/index.html) | `#pane-home` (~L370–L410) | จัดลำดับ `.glance-chips-rail` อยู่บน `#appAlertZone` |
 | [`app.js`](file:///d:/Works/TrueX/TrueX/app.js) | `renderSecurityAlerts()` | ปรับปุ่ม Collapse ทั้ง 4 สไตล์มาอยู่ฝั่งซ้าย |
 | [`app.js`](file:///d:/Works/TrueX/TrueX/app.js) | `renderSecurity()` | เรนเดอร์ Glance Chip แบบใหม่พร้อม Tag `ขยาย ∨` |
+| [`styles.css`](file:///d:/Works/TrueX/TrueX/styles.css) | `.app-alert-zone` | ปรับ margin-top กระชับชิดกับ glance-chips-rail |
 | [`styles.css`](file:///d:/Works/TrueX/TrueX/styles.css) | `.glance-chip.chip-collapsed-alert`, `.glance-expand-pill` | สไตล์ Glance Chip สถานะซ่อนเตือน |
 | [`styles.css`](file:///d:/Works/TrueX/TrueX/styles.css) | `.collapse-left`, `.matrix-head-left`, `.deck-head-left` | สไตล์ปุ่มซ่อนฝั่งซ้ายของการ์ด Alert |
