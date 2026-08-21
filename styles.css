@@ -57,15 +57,44 @@ html.dark-theme { color-scheme: dark; }
   --color-slate-700: #334155;
   --color-slate-900: #0f172a;
 
-  /* Semantic State Colors */
-  --status-safe: #059669;
-  --status-safe-bg: #ecfdf5;
-  --status-safe-text: #065f46;
-  --status-alert: #dc2626;
-  --status-alert-bg: #fef2f2;
-  --status-alert-text: #991b1b;
-  --status-warning: #d97706;
-  --status-warning-bg: #fffbeb;
+  /* --- Unified TrueX Semantic Severity Palette --- */
+  /* Critical (Red) */
+  --sev-critical-solid: #e11d48;
+  --sev-critical-bg: #fff1f2;
+  --sev-critical-border: #f43f5e;
+  --sev-critical-text: #9f1239;
+  --sev-critical-glow: rgba(225, 29, 72, 0.22);
+
+  /* Warning (Amber) */
+  --sev-warning-solid: #d97706;
+  --sev-warning-bg: #fffbeb;
+  --sev-warning-border: #f59e0b;
+  --sev-warning-text: #92400e;
+  --sev-warning-glow: rgba(217, 119, 6, 0.22);
+
+  /* Info (Slate) */
+  --sev-info-solid: #334155;
+  --sev-info-bg: #f1f5f9;
+  --sev-info-border: #cbd5e1;
+  --sev-info-text: #334155;
+  --sev-info-glow: rgba(51, 65, 85, 0.22);
+
+  /* Safe (Emerald Green) */
+  --sev-safe-solid: #059669;
+  --sev-safe-bg: #ecfdf5;
+  --sev-safe-border: #10b981;
+  --sev-safe-text: #065f46;
+
+  /* Standard status aliases */
+  --status-safe: var(--sev-safe-solid);
+  --status-safe-bg: var(--sev-safe-bg);
+  --status-safe-text: var(--sev-safe-text);
+  --status-alert: var(--sev-critical-border);
+  --status-alert-bg: var(--sev-critical-bg);
+  --status-alert-text: var(--sev-critical-text);
+  --status-warning: var(--sev-warning-solid);
+  --status-warning-bg: var(--sev-warning-bg);
+  --status-warning-text: var(--sev-warning-text);
 
   /* Controller Surface Tokens */
   --ctrl-bg: #0f172a;
@@ -530,14 +559,40 @@ header.shell-header::after {
   --truex-violet: #c084fc;
   --truex-violet-tint: rgba(192, 132, 252, 0.18);
   --truex-orange-light: rgba(255, 23, 68, 0.18);
-  --status-safe: #34d399;
-  --status-safe-bg: rgba(16, 185, 129, 0.16);
-  --status-safe-text: #a7f3d0;
-  --status-alert: #f87171;
-  --status-alert-bg: rgba(239, 68, 68, 0.16);
-  --status-alert-text: #fecaca;
-  --status-warning: #fbbf24;
-  --status-warning-bg: rgba(245, 158, 11, 0.16);
+
+  /* Unified TrueX Semantic Severity Tokens - Dark Mode */
+  --sev-critical-solid: #e11d48;
+  --sev-critical-bg: rgba(225, 29, 72, 0.16);
+  --sev-critical-border: #f43f5e;
+  --sev-critical-text: #ffe4e6;
+  --sev-critical-glow: rgba(225, 29, 72, 0.35);
+
+  --sev-warning-solid: #d97706;
+  --sev-warning-bg: rgba(217, 119, 6, 0.16);
+  --sev-warning-border: #f59e0b;
+  --sev-warning-text: #fef3c7;
+  --sev-warning-glow: rgba(217, 119, 6, 0.35);
+
+  --sev-info-solid: #334155;
+  --sev-info-bg: rgba(51, 65, 85, 0.35);
+  --sev-info-border: #475569;
+  --sev-info-text: #f8fafc;
+  --sev-info-glow: rgba(0, 0, 0, 0.4);
+
+  --sev-safe-solid: #10b981;
+  --sev-safe-bg: rgba(16, 185, 129, 0.16);
+  --sev-safe-border: #059669;
+  --sev-safe-text: #a7f3d0;
+
+  --status-safe: var(--sev-safe-solid);
+  --status-safe-bg: var(--sev-safe-bg);
+  --status-safe-text: var(--sev-safe-text);
+  --status-alert: var(--sev-critical-border);
+  --status-alert-bg: var(--sev-critical-bg);
+  --status-alert-text: var(--sev-critical-text);
+  --status-warning: var(--sev-warning-border);
+  --status-warning-bg: var(--sev-warning-bg);
+  --status-warning-text: var(--sev-warning-text);
 }
 .mobile-chassis.theme-dark,
 .mobile-chassis.theme-dark * {
@@ -835,7 +890,7 @@ header.shell-header::after {
 
 /* Solid Critical (Red) */
 .alert-pill-capsule.sev-critical {
-  background: #e11d48;
+  background: var(--sev-critical-solid);
   color: #ffffff;
 }
 .alert-pill-capsule.sev-critical .alert-pill-edge {
@@ -860,9 +915,9 @@ header.shell-header::after {
   background: #ffffff;
 }
 
-/* Solid Warning (Amber/Yellow) */
+/* Solid Warning (Amber) */
 .alert-pill-capsule.sev-warning {
-  background: #d97706;
+  background: var(--sev-warning-solid);
   color: #ffffff;
 }
 .alert-pill-capsule.sev-warning .alert-pill-edge {
@@ -889,7 +944,7 @@ header.shell-header::after {
 
 /* Solid Info (Cool Slate Gray) */
 .alert-pill-capsule.sev-info {
-  background: #334155;
+  background: var(--sev-info-solid);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
@@ -1078,7 +1133,7 @@ header.shell-header::after {
 /* Solid Critical Card */
 .matrix-card.critical {
   grid-column: 1 / -1;
-  background: #e11d48;
+  background: var(--sev-critical-solid);
   color: #ffffff;
 }
 .matrix-card.critical .matrix-tag-text {
@@ -1096,7 +1151,7 @@ header.shell-header::after {
 
 /* Solid Warning Card */
 .matrix-card.warning {
-  background: #d97706;
+  background: var(--sev-warning-solid);
   color: #ffffff;
 }
 .matrix-card.warning .matrix-tag-text {
@@ -1114,7 +1169,7 @@ header.shell-header::after {
 
 /* Solid Info Card (Cool Slate Gray) */
 .matrix-card.info {
-  background: #334155;
+  background: var(--sev-info-solid);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
@@ -1216,20 +1271,20 @@ header.shell-header::after {
 
 /* Deck Top Card Solid Colors */
 .deck-top-card.sev-critical {
-  background: #e11d48;
+  background: var(--sev-critical-solid);
   color: #ffffff;
-  box-shadow: 0 8px 24px rgba(225, 29, 72, 0.28);
+  box-shadow: 0 8px 24px var(--sev-critical-glow);
 }
 .deck-top-card.sev-warning {
-  background: #d97706;
+  background: var(--sev-warning-solid);
   color: #ffffff;
-  box-shadow: 0 8px 24px rgba(217, 119, 6, 0.28);
+  box-shadow: 0 8px 24px var(--sev-warning-glow);
 }
 .deck-top-card.sev-info {
-  background: #334155;
+  background: var(--sev-info-solid);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #ffffff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 24px var(--sev-info-glow);
 }
 
 .deck-card-head {
@@ -2657,14 +2712,18 @@ header.shell-header::after {
   transform: scale(0.96);
 }
 .glance-chip.chip-safe {
-  color: var(--status-safe);
-  background: var(--status-safe-bg);
+  color: var(--sev-safe-text);
+  background: var(--sev-safe-bg);
   border-color: transparent;
 }
-.glance-chip.chip-warning { color: var(--status-warning); background: var(--status-warning-bg); }
+.glance-chip.chip-warning {
+  color: var(--sev-warning-text);
+  background: var(--sev-warning-bg);
+  border-color: transparent;
+}
 .glance-chip.chip-alert {
-  color: var(--status-alert);
-  background: var(--status-alert-bg);
+  color: var(--sev-critical-text);
+  background: var(--sev-critical-bg);
   border-color: transparent;
 }
 .glance-chip.chip-collapsed-alert {
@@ -2676,57 +2735,37 @@ header.shell-header::after {
   overflow: visible;
 }
 .glance-chip.chip-collapsed-alert.chip-warning {
-  border-color: #f59e0b;
-  background: #fffbeb;
-  color: #92400e;
-  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.12);
+  border-color: var(--sev-warning-border);
+  background: var(--sev-warning-bg);
+  color: var(--sev-warning-text);
+  box-shadow: 0 2px 8px var(--sev-warning-glow);
 }
-.glance-chip.chip-collapsed-alert.chip-warning .glance-expand-pill {
-  background: #d97706;
+.glance-chip.chip-collapsed-alert.chip-warning .glance-expand-pill,
+.glance-chip.chip-collapsed-alert.chip-warning .glance-collapse-pill {
+  background: var(--sev-warning-solid);
   color: #ffffff;
-  box-shadow: 0 1px 4px rgba(217, 119, 6, 0.35);
+  box-shadow: 0 1px 4px var(--sev-warning-glow);
 }
-.glance-chip.chip-collapsed-alert.chip-warning:hover .glance-expand-pill {
-  background: #b45309;
+.glance-chip.chip-collapsed-alert.chip-warning:hover .glance-expand-pill,
+.glance-chip.chip-collapsed-alert.chip-warning:hover .glance-collapse-pill {
+  filter: brightness(0.92);
 }
 
 .glance-chip.chip-collapsed-alert.chip-alert {
-  border-color: #f43f5e;
-  background: #fff1f2;
-  color: #9f1239;
-  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.14);
+  border-color: var(--sev-critical-border);
+  background: var(--sev-critical-bg);
+  color: var(--sev-critical-text);
+  box-shadow: 0 2px 8px var(--sev-critical-glow);
 }
-.glance-chip.chip-collapsed-alert.chip-alert .glance-expand-pill {
-  background: #e11d48;
+.glance-chip.chip-collapsed-alert.chip-alert .glance-expand-pill,
+.glance-chip.chip-collapsed-alert.chip-alert .glance-collapse-pill {
+  background: var(--sev-critical-solid);
   color: #ffffff;
-  box-shadow: 0 1px 4px rgba(225, 29, 72, 0.35);
+  box-shadow: 0 1px 4px var(--sev-critical-glow);
 }
-.glance-chip.chip-collapsed-alert.chip-alert:hover .glance-expand-pill {
-  background: #be123c;
-}
-
-/* Dark Mode Harmonization */
-.theme-dark .glance-chip.chip-collapsed-alert.chip-warning {
-  background: rgba(120, 53, 15, 0.35);
-  border-color: #d97706;
-  color: #fef3c7;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-.theme-dark .glance-chip.chip-collapsed-alert.chip-warning .glance-expand-pill {
-  background: #d97706;
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-}
-.theme-dark .glance-chip.chip-collapsed-alert.chip-alert {
-  background: rgba(136, 19, 55, 0.35);
-  border-color: #f43f5e;
-  color: #ffe4e6;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-.theme-dark .glance-chip.chip-collapsed-alert.chip-alert .glance-expand-pill {
-  background: #e11d48;
-  color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+.glance-chip.chip-collapsed-alert.chip-alert:hover .glance-expand-pill,
+.glance-chip.chip-collapsed-alert.chip-alert:hover .glance-collapse-pill {
+  filter: brightness(0.92);
 }
 
 .glance-collapsed-label {
