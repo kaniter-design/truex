@@ -1363,7 +1363,7 @@
   }
 
   function getSubscriptions() {
-    const cams = state.cameras || [];
+    const cams = (state.cameras && state.cameras.list) || [];
     let hasSecurity = false, hasPet = false;
     let secCams = 0, petCams = 0;
     cams.forEach(c => {
