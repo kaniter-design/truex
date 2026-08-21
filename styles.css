@@ -1516,6 +1516,81 @@ header.shell-header::after {
   outline: var(--focus-ring);
   border-radius: 4px;
 }
+
+/* === Device View Toggle === */
+.devices-view-toggle {
+  display: flex; gap: 2px;
+  background: var(--app-surface); border: 1px solid var(--app-border);
+  border-radius: var(--radius-control); padding: 2px;
+}
+.devices-view-btn {
+  width: 36px; height: 32px; border: none; border-radius: 8px;
+  background: transparent; color: var(--app-text-muted);
+  font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+.devices-view-btn.active { background: var(--app-bg); color: var(--app-text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.devices-view-btn:active { transform: scale(0.93); }
+
+/* === List View (with image) === */
+.devices-grid.devices-list {
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+.devices-grid.devices-list .device-card {
+  flex-direction: row;
+  align-items: center;
+  aspect-ratio: auto;
+  padding: var(--space-3);
+  gap: var(--space-3);
+  min-height: 72px;
+}
+.devices-grid.devices-list .dev-card-artwork {
+  position: relative;
+  left: auto; top: auto; transform: none;
+  height: 48px; width: 48px;
+  max-width: 48px; flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--app-surface-hover);
+  padding: 6px;
+}
+.devices-grid.devices-list .dev-card-top {
+  position: static; display: flex; flex-direction: column; gap: 4px;
+}
+.devices-grid.devices-list .dev-card-info {
+  position: static; background: none; border: none; padding: 0;
+  backdrop-filter: none; box-shadow: none;
+  flex: 1; min-width: 0;
+}
+.devices-grid.devices-list .dev-card-kebab { position: absolute; top: 8px; right: 8px; }
+.devices-grid.devices-list .switch-control { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
+
+/* === List View (no image) === */
+.devices-grid.devices-list-no-img {
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+.devices-grid.devices-list-no-img .device-card {
+  flex-direction: row;
+  align-items: center;
+  aspect-ratio: auto;
+  padding: var(--space-3);
+  gap: var(--space-3);
+  min-height: 60px;
+}
+.devices-grid.devices-list-no-img .dev-card-artwork { display: none; }
+.devices-grid.devices-list-no-img .dev-card-top {
+  position: static; display: flex; flex-direction: column; gap: 4px;
+}
+.devices-grid.devices-list-no-img .dev-card-info {
+  position: static; background: none; border: none; padding: 0;
+  backdrop-filter: none; box-shadow: none;
+  flex: 1; min-width: 0;
+}
+.devices-grid.devices-list-no-img .dev-card-kebab { position: absolute; top: 8px; right: 8px; }
+.devices-grid.devices-list-no-img .switch-control { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
+
 .devices-camera-wall-link {
   display: flex;
   align-items: center;

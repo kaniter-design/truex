@@ -110,6 +110,7 @@
       room: 'all',
       category: 'all'
     },
+    deviceViewMode: 'grid',
 
     // Chronological Activity Feed
     activities: [
@@ -821,6 +822,7 @@
         return matchRoom && matchCat;
       });
 
+      devListGrid.className = 'devices-grid' + (state.deviceViewMode === 'list' ? ' devices-list' : state.deviceViewMode === 'list-no-img' ? ' devices-list-no-img' : '');
       if (filtered.length === 0) {
         devListGrid.innerHTML = `
           <div class="device-empty-state">
@@ -3393,6 +3395,14 @@
         document.querySelectorAll('.cat-filter-pill').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         state.deviceFilters.category = btn.getAttribute('data-cat');
+        renderDeviceCards();
+      });
+    });
+    document.querySelectorAll('.devices-view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.devices-view-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.deviceViewMode = btn.getAttribute('data-device-view');
         renderDeviceCards();
       });
     });

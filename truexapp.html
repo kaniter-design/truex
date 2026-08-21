@@ -406,6 +406,11 @@
                   <button class="section-link" id="btnAddDevice">+ เพิ่มอุปกรณ์</button>
                 </div>
               </div>
+              <div class="devices-view-toggle" role="group" aria-label="รูปแบบการแสดงอุปกรณ์">
+                <button class="devices-view-btn active" data-device-view="grid" aria-label="ตาราง"><i class="ph-bold ph-squares-four"></i></button>
+                <button class="devices-view-btn" data-device-view="list" aria-label="รายการพร้อมรูป"><i class="ph-bold ph-list"></i></button>
+                <button class="devices-view-btn" data-device-view="list-no-img" aria-label="รายการ"><i class="ph-bold ph-list-dashes"></i></button>
+              </div>
               <button class="devices-camera-wall-link" id="openCamWallDevicesBtn" type="button">
                 <i class="ph-bold ph-squares-four"></i>
                 <span>ดูสดหลายกล้อง</span>
@@ -1413,23 +1418,23 @@
   <script src="app.js"></script>
   <script>
     (function() {
-      var fab = document.getElementById('ctrlFabBtn');
-      var drawer = document.getElementById('ctrlDrawer');
-      var overlay = document.getElementById('ctrlDrawerOverlay');
-      var closeBtn = document.getElementById('ctrlDrawerClose');
-      function openDrawer() { drawer.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow = 'hidden'; }
-      function closeDrawer() { drawer.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow = ''; }
-      fab.addEventListener('click', function() { if (drawer.classList.contains('open')) closeDrawer(); else openDrawer(); });
-      overlay.addEventListener('click', closeDrawer);
-      closeBtn.addEventListener('click', closeDrawer);
-      var chassis = document.getElementById('mobileAppChassis');
+      var fab = document.getElementById("ctrlFabBtn");
+      var drawer = document.getElementById("ctrlDrawer");
+      var overlay = document.getElementById("ctrlDrawerOverlay");
+      var closeBtn = document.getElementById("ctrlDrawerClose");
+      function openDrawer() { drawer.classList.add("open"); overlay.classList.add("open"); document.body.style.overflow = "hidden"; }
+      function closeDrawer() { drawer.classList.remove("open"); overlay.classList.remove("open"); document.body.style.overflow = ""; }
+      fab.addEventListener("click", function() { if (drawer.classList.contains("open")) closeDrawer(); else openDrawer(); });
+      overlay.addEventListener("click", closeDrawer);
+      closeBtn.addEventListener("click", closeDrawer);
+      var chassis = document.getElementById("mobileAppChassis");
       if (chassis) {
         var obs = new MutationObserver(function() {
-          if (chassis.classList.contains('theme-dark')) { document.documentElement.classList.add('dark-theme'); document.querySelector('meta[name="color-scheme"]').content = 'dark'; }
-          else { document.documentElement.classList.remove('dark-theme'); document.querySelector('meta[name="color-scheme"]').content = 'light'; }
+          if (chassis.classList.contains("theme-dark")) { document.documentElement.classList.add("dark-theme"); document.querySelector('meta[name="color-scheme"]').content = "dark"; }
+          else { document.documentElement.classList.remove("dark-theme"); document.querySelector('meta[name="color-scheme"]').content = "light"; }
         });
-        obs.observe(chassis, { attributes: true, attributeFilter: ['class'] });
-        if (chassis.classList.contains('theme-dark')) document.documentElement.classList.add('dark-theme');
+        obs.observe(chassis, { attributes: true, attributeFilter: ["class"] });
+        if (chassis.classList.contains("theme-dark")) document.documentElement.classList.add("dark-theme");
       }
     })();
   </script>
