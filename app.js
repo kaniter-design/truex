@@ -2894,22 +2894,35 @@
     const chassis = document.getElementById('mobileAppChassis');
     const btnL = document.getElementById('ctrlThemeLight');
     const btnD = document.getElementById('ctrlThemeDark');
+    const isDark = theme === 'dark';
 
-    if (theme === 'light') {
-      chassis.className = 'mobile-chassis theme-light';
+    if (!isDark) {
+      if (chassis) chassis.className = 'mobile-chassis theme-light';
       btnL?.classList.add('active');
       btnD?.classList.remove('active');
       document.documentElement.classList.remove('dark-theme');
       const metaCs = document.querySelector('meta[name="color-scheme"]');
-      if (metaCs) metaCs.content = 'light';
+      if (metaCs) metaCs.content = 'only light';
     } else {
-      chassis.className = 'mobile-chassis theme-dark';
+      if (chassis) chassis.className = 'mobile-chassis theme-dark';
       btnD?.classList.add('active');
       btnL?.classList.remove('active');
       document.documentElement.classList.add('dark-theme');
       const metaCs = document.querySelector('meta[name="color-scheme"]');
-      if (metaCs) metaCs.content = 'dark';
+      if (metaCs) metaCs.content = 'only dark';
     }
+
+    // Immediately sync all open/closed hamburger theme switch toggles and icons
+    document.querySelectorAll('[data-menu-theme-toggle]').forEach(toggle => {
+      toggle.classList.toggle('active', isDark);
+      toggle.setAttribute('aria-checked', String(isDark));
+      const row = toggle.closest('.global-menu-preference-row');
+      const icon = row?.querySelector('.global-menu-preference-label i');
+      if (icon) {
+        icon.className = isDark ? 'ph-bold ph-moon' : 'ph-bold ph-sun';
+      }
+    });
+
     renderControllerState();
   }
 
