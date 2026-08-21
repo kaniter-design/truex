@@ -1252,7 +1252,7 @@ header.shell-header::after {
   color: var(--status-safe);
 }
 .onboarding-step-dot.completed span {
-  background: var(--status-safe);
+  background: var(--truex-app-accent);
   color: #fff;
 }
 .onboarding-step-line {
@@ -1554,12 +1554,13 @@ header.shell-header::after {
 .devices-grid.devices-list .dev-card-artwork {
   position: relative;
   left: auto; top: auto; transform: none;
+  order: 2;
   height: 44px; width: 44px;
   max-width: 44px; flex-shrink: 0;
   object-fit: contain;
   border-radius: 12px;
-  background: var(--app-surface-hover);
-  padding: 6px;
+  background: transparent;
+  padding: 0;
 }
 .devices-grid.devices-list .dev-card-top {
   position: static;
@@ -1567,20 +1568,19 @@ header.shell-header::after {
   flex: 1; min-width: 0;
 }
 .devices-grid.devices-list .dev-card-menu-wrap {
-  position: static; order: 1;
+  order: 1; flex-shrink: 0;
 }
 .devices-grid.devices-list .dev-card-info {
-  position: static; background: none; border: none; padding: 0;
+  background: none; border: none; padding: 0;
   backdrop-filter: none; box-shadow: none;
   flex: 1; min-width: 0;
-  order: 2;
+  order: 4;
 }
 .devices-grid.devices-list .switch-control {
-  position: static; order: 3;
-  flex-shrink: 0;
+  order: 5; flex-shrink: 0;
 }
 .devices-grid.devices-list .sensor-status-badge {
-  position: static; order: 2; flex-shrink: 0;
+  order: 3; flex-shrink: 0;
 }
 
 /* === List View (no image) === */
@@ -1602,6 +1602,7 @@ header.shell-header::after {
 .devices-grid.devices-list-no-img .dev-card-artwork { display: none; }
 .dev-card-type-icon { display: none; }
 .devices-grid.devices-list-no-img .dev-card-type-icon {
+  order: 2;
   width: 36px; height: 36px; flex-shrink: 0;
   border-radius: 10px;
   background: var(--app-surface-hover);
@@ -1614,20 +1615,19 @@ header.shell-header::after {
   flex: 1; min-width: 0;
 }
 .devices-grid.devices-list-no-img .dev-card-menu-wrap {
-  position: static; order: 1;
+  order: 1; flex-shrink: 0;
 }
 .devices-grid.devices-list-no-img .dev-card-info {
-  position: static; background: none; border: none; padding: 0;
+  background: none; border: none; padding: 0;
   backdrop-filter: none; box-shadow: none;
   flex: 1; min-width: 0;
-  order: 2;
+  order: 4;
 }
 .devices-grid.devices-list-no-img .switch-control {
-  position: static; order: 3;
-  flex-shrink: 0;
+  order: 5; flex-shrink: 0;
 }
 .devices-grid.devices-list-no-img .sensor-status-badge {
-  position: static; order: 2; flex-shrink: 0;
+  order: 3; flex-shrink: 0;
 }
 
 .devices-camera-wall-link {
@@ -2580,7 +2580,7 @@ header.shell-header::after {
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .switch-control[aria-checked="true"] {
-  background: var(--status-safe);
+  background: var(--truex-app-accent);
 }
 .switch-control[aria-checked="true"]::after {
   transform: translateX(20px);
