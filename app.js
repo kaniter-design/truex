@@ -659,9 +659,6 @@
       const sevClass = activeEvent.severity || 'critical';
       html = `
         <div class="alert-pill-capsule sev-${sevClass}" role="alert">
-          <div class="alert-pill-edge collapse-left" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อนการแจ้งเตือน">
-            <i class="ph-bold ph-caret-up"></i>
-          </div>
           <div class="alert-pill-center" onclick="window.appAPI.openAlertHubModal()">
             <div class="alert-pill-header">
               <span class="alert-live-pulse-dot"></span>
@@ -686,14 +683,9 @@
       html = `
         <div class="alert-matrix-container" role="region" aria-label="สรุปเหตุการณ์ความปลอดภัย" onclick="window.appAPI.openAlertHubModal()">
           <div class="alert-matrix-head">
-            <div class="matrix-head-left" onclick="event.stopPropagation()">
-              <button type="button" class="matrix-btn-collapse" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
-                <i class="ph-bold ph-caret-up"></i> <span>ซ่อน</span>
-              </button>
-              <div class="matrix-beacon-label">
-                <span class="alert-live-pulse-dot"></span>
-                <span>บันทึกเหตุการณ์ความปลอดภัย</span>
-              </div>
+            <div class="matrix-beacon-label">
+              <span class="alert-live-pulse-dot"></span>
+              <span>บันทึกเหตุการณ์ความปลอดภัย</span>
             </div>
             <span class="matrix-total-badge">${events.length} รายการเฝ้าระวัง</span>
           </div>
@@ -736,18 +728,13 @@
           ${events.length > 1 ? `<div class="deck-underlay-1 sev-${sevClass}"></div>` : ''}
           <div class="deck-top-card sev-${sevClass}" onclick="window.appAPI.openAlertHubModal()">
             <div class="deck-card-head">
-              <div class="deck-head-left">
-                <button type="button" class="deck-btn-collapse" onclick="event.stopPropagation(); window.appAPI.collapseAlert(event);" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
-                  <i class="ph-bold ph-caret-up"></i>
-                </button>
-                <div class="deck-card-main">
-                  <div class="deck-icon-wrap ${sevClass}">
-                    <i class="ph-bold ${activeEvent.icon}"></i>
-                  </div>
-                  <div class="deck-meta">
-                    <div class="deck-title">${activeEvent.title}</div>
-                    <div class="deck-sub">${activeEvent.location} • ${activeEvent.time} ${activeEvent.aiConfidence ? `• AI ${activeEvent.aiConfidence}` : ''}</div>
-                  </div>
+              <div class="deck-card-main">
+                <div class="deck-icon-wrap ${sevClass}">
+                  <i class="ph-bold ${activeEvent.icon}"></i>
+                </div>
+                <div class="deck-meta">
+                  <div class="deck-title">${activeEvent.title}</div>
+                  <div class="deck-sub">${activeEvent.location} • ${activeEvent.time} ${activeEvent.aiConfidence ? `• AI ${activeEvent.aiConfidence}` : ''}</div>
                 </div>
               </div>
               <button type="button" class="deck-btn-expand" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal()">ดูทั้งหมด</button>
@@ -764,10 +751,7 @@
       html = `
         <div class="alert-live-feed-card sev-${sevClass}" role="alert" onclick="window.appAPI.openAlertHubModal()">
           <div class="live-feed-header">
-            <div class="live-feed-header-left" onclick="event.stopPropagation()">
-              <button type="button" class="live-feed-collapse-btn" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
-                <i class="ph-bold ph-caret-up"></i>
-              </button>
+            <div class="live-feed-header-left">
               <span class="live-dot-blink"></span>
               <span class="live-feed-cam-name">${activeEvent.deviceTitle || 'TrueX Security'}</span>
             </div>
@@ -832,8 +816,12 @@
             <span class="glance-expand-pill">ขยาย <i class="ph-bold ph-caret-down"></i></span>
           `;
         } else {
-          chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert' : 'glance-chip chip-warning';
-          chipSec.innerHTML = `<i class="ph-bold ${status.primaryEvent?.severity === 'critical' ? 'ph-shield-warning' : 'ph-shield-warning'}"></i> <span id="txtGlanceSec">${status.extraCount ? `${status.headline} · +${status.extraCount}` : status.headline}</span>`;
+          chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert chip-collapsed-alert is-expanded' : 'glance-chip chip-warning chip-collapsed-alert is-expanded';
+          chipSec.innerHTML = `
+            <i class="ph-bold ${status.primaryEvent?.severity === 'critical' ? 'ph-bell-ringing' : 'ph-shield-warning'}"></i>
+            <span class="glance-collapsed-label">มี ${status.eventCount} การแจ้งเตือน</span>
+            <span class="glance-expand-pill glance-collapse-pill">ซ่อน <i class="ph-bold ph-caret-up"></i></span>
+          `;
         }
       }
     } else {
@@ -929,10 +917,12 @@
   function handleGlanceSecClick(e) {
     if (e) e.stopPropagation();
     const events = getSecurityEvents();
-    if (state.isAlertCollapsed && events.length > 0) {
-      expandAlert(e);
-    } else if (events.length > 0) {
-      openAlertHubModal();
+    if (events.length > 0) {
+      if (state.isAlertCollapsed) {
+        expandAlert(e);
+      } else {
+        collapseAlert(e);
+      }
     } else {
       openSecurityDetail();
     }

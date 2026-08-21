@@ -951,7 +951,7 @@ header.shell-header::after {
 .alert-pill-center {
   flex: 1;
   min-width: 0;
-  padding: 10px 6px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2754,6 +2754,9 @@ header.shell-header::after {
 }
 .glance-chip:active .glance-expand-pill i {
   transform: translateY(2px);
+}
+.glance-chip:active .glance-collapse-pill i {
+  transform: translateY(-2px);
 }
 .glance-chip[hidden] {
   display: none;
