@@ -40,7 +40,11 @@
 </head>
 <body>
   <div class="mobile-chassis theme-light" id="mobileAppChassis">
-    <div class="mobile-viewport">
+        
+        <!-- Hardware Island -->
+        <div class="mobile-notch"></div>
+
+        <div class="mobile-viewport">
 
           <!-- ======================================================================
                FULL-SCREEN ONBOARDING WALKTHROUGH OVERLAY
@@ -154,22 +158,6 @@
             <!-- ================= TAB 1: HOME DESTINATION ================= -->
             <div class="tab-pane active" id="pane-home">
               
-              <!-- Multi-Alert Zone (Supports all 4 Alert Designs: Pill, Chips, Stack, Marquee) -->
-              <div id="appAlertZone" class="app-alert-zone"></div>
-
-              <!-- Marketing Promotion Banner -->
-	              <!-- First-run setup home -->
-	              <section class="first-run-setup" id="firstRunSetup" aria-labelledby="firstRunTitle">
-	                <div class="first-run-icon" aria-hidden="true"><i class="ph-bold ph-house-line"></i></div>
-	                <h2 id="firstRunTitle">เริ่มต้นใช้งาน TrueX</h2>
-	                <p>เลือกวิธีเชื่อมต่ออุปกรณ์เครื่องแรกของคุณ</p>
-	                <div class="first-run-methods" role="group" aria-label="วิธีเริ่มต้นเชื่อมต่ออุปกรณ์">
-	                  <button type="button" class="first-run-method first-run-method-featured" id="firstRunAddBtn" data-pairing-start="scan"><i class="ph-bold ph-qr-code"></i><span>สแกน QR</span></button>
-	                  <button type="button" class="first-run-method" data-pairing-start="nearby"><i class="ph-bold ph-wifi-high"></i><span>ค้นหาใกล้เคียง</span></button>
-	                  <button type="button" class="first-run-method" data-pairing-start="manual"><i class="ph-bold ph-keyboard"></i><span>เพิ่มเอง</span></button>
-	                </div>
-	              </section>
-
               <!-- UNIFIED TOP GLANCE & SUMMARY (Consolidated & Clean) -->
               <div class="glance-chips-rail" role="region" aria-label="สรุปหมวดหมู่ด่วน">
                 <button class="glance-chip chip-safe" id="chipGlanceSec" data-capability="security">
@@ -189,6 +177,21 @@
                   <span id="txtGlancePm">PM2.5: 18</span>
                 </button>
               </div>
+
+              <!-- Multi-Alert Zone (Supports all 4 Alert Designs: Pill, Chips, Stack, Marquee) -->
+              <div id="appAlertZone" class="app-alert-zone"></div>
+
+              <!-- First-run setup home -->
+              <section class="first-run-setup" id="firstRunSetup" aria-labelledby="firstRunTitle">
+                <div class="first-run-icon" aria-hidden="true"><i class="ph-bold ph-house-line"></i></div>
+                <h2 id="firstRunTitle">เริ่มต้นใช้งาน TrueX</h2>
+                <p>เลือกวิธีเชื่อมต่ออุปกรณ์เครื่องแรกของคุณ</p>
+                <div class="first-run-methods" role="group" aria-label="วิธีเริ่มต้นเชื่อมต่ออุปกรณ์">
+                  <button type="button" class="first-run-method first-run-method-featured" id="firstRunAddBtn" data-pairing-start="scan"><i class="ph-bold ph-qr-code"></i><span>สแกน QR</span></button>
+                  <button type="button" class="first-run-method" data-pairing-start="nearby"><i class="ph-bold ph-wifi-high"></i><span>ค้นหาใกล้เคียง</span></button>
+                  <button type="button" class="first-run-method" data-pairing-start="manual"><i class="ph-bold ph-keyboard"></i><span>เพิ่มเอง</span></button>
+                </div>
+              </section>
 
               <!-- Why TrueX Feature Highlights -->
               <section class="why-truex-section" aria-labelledby="whyTruexTitle">
@@ -789,25 +792,25 @@
 
           <!-- Alert Hub Modal (Full Active AI Detections & Safety Hub) -->
           <div class="modal-backdrop" id="alertHubModal" role="dialog" aria-modal="true" aria-labelledby="alertHubTitle">
-            <div class="modal-sheet alert-hub-sheet" onclick="event.stopPropagation()">
+            <div class="modal-sheet alert-hub-sheet noti-sheet-style" onclick="event.stopPropagation()">
               <div class="sheet-handle"></div>
               <div class="sheet-head">
-                <div class="sheet-title-group">
-                  <div class="sheet-title" id="alertHubTitle"><i class="ph-bold ph-shield-warning"></i> ศูนย์ความปลอดภัย & แจ้งเตือน AI</div>
-                  <span class="sheet-sub" id="alertHubCountSub">ตรวจพบ 5 เหตุการณ์ที่กำลังเฝ้าระวัง • Real-time</span>
+                <div class="noti-head-meta">
+                  <div class="sheet-title" id="alertHubTitle">เหตุการณ์ความปลอดภัย</div>
+                  <span class="noti-unread-count" id="alertHubUnreadCount">5 รายการ</span>
                 </div>
                 <button type="button" class="icon-btn" id="closeAlertHubBtn" aria-label="ปิด"><i class="ph-bold ph-x"></i></button>
               </div>
 
               <!-- Category Filter Rail inside Alert Hub -->
-              <div class="alert-hub-filter-rail" id="alertHubFilterRail" role="tablist" aria-label="ตัวกรองเหตุการณ์">
-                <button type="button" class="alert-hub-filter-pill active" data-hub-filter="all">ทั้งหมด (<span id="hubCntAll">5</span>)</button>
-                <button type="button" class="alert-hub-filter-pill filter-critical" data-hub-filter="critical">🚨 ฉุกเฉิน (<span id="hubCntCrit">2</span>)</button>
-                <button type="button" class="alert-hub-filter-pill filter-warning" data-hub-filter="warning">🟡 เฝ้าระวัง (<span id="hubCntWarn">2</span>)</button>
-                <button type="button" class="alert-hub-filter-pill filter-info" data-hub-filter="info">ℹ️ ทั่วไป (<span id="hubCntInfo">1</span>)</button>
+              <div class="noti-filter-row alert-hub-filter-row" id="alertHubFilterRail" role="tablist" aria-label="ตัวกรองเหตุการณ์">
+                <button type="button" class="noti-pill active" data-hub-filter="all">ทั้งหมด (<span id="hubCntAll">5</span>)</button>
+                <button type="button" class="noti-pill" data-hub-filter="critical">ฉุกเฉิน (<span id="hubCntCrit">2</span>)</button>
+                <button type="button" class="noti-pill" data-hub-filter="warning">เฝ้าระวัง (<span id="hubCntWarn">2</span>)</button>
+                <button type="button" class="noti-pill" data-hub-filter="info">ทั่วไป (<span id="hubCntInfo">1</span>)</button>
               </div>
 
-              <div class="alert-hub-body" id="alertHubBody">
+              <div class="noti-body-scroll alert-hub-body" id="alertHubBody">
                 <!-- Dynamically populated -->
               </div>
 
@@ -1323,12 +1326,15 @@
           <!-- Toast / Snackbar (inside mobile viewport) -->
           <div class="truex-toast" id="truexToast" role="status" aria-live="polite"></div>
 
-    </div>
-  </div>
+        </div>
+      </div>
+
   <div class="ctrl-drawer-overlay" id="ctrlDrawerOverlay"></div>
   <div class="ctrl-drawer" id="ctrlDrawer">
-    <div class="controller-header"><h2>Controller</h2><button class="ctrl-drawer-close" id="ctrlDrawerClose" aria-label="ปิดแผงควบคุม"><i class="ph-bold ph-x"></i></button></div>
-         ====================================================================== -->
+    <div class="controller-header">
+      <h2>Controller</h2>
+      <button class="ctrl-drawer-close" id="ctrlDrawerClose" aria-label="ปิดแผงควบคุม"><i class="ph-bold ph-x"></i></button>
+    </div>
     <aside class="controller-region" aria-label="Prototype Simulation Controller">
       
       <div class="controller-header">
@@ -1383,9 +1389,46 @@
         </div>
       </div>
 
+      <!-- Section 3: Multi-Alert UI Switcher & Simulation -->
+      <div class="ctrl-card alert-style-ctrl-card">
+        <div class="ctrl-card-title">
+          <span>03 / รูปแบบ Alert แจ้งเตือน AI (4 ดีไซน์)</span>
+          <i class="ph-bold ph-bell-ringing"></i>
+        </div>
+        <p class="ctrl-help-text">เลือกรูปแบบการแสดงผล Alert ด้านบนหน้าแรก เมื่อมีแจ้งเตือนหลายรายการพร้อมกัน</p>
+        
+        <div class="ctrl-alert-style-grid" role="group" aria-label="เลือกสไตล์ Alert">
+          <button class="btn-ctrl active" id="ctrlStylePill" data-alert-style="pill">
+            <i class="ph-bold ph-capsule"></i>
+            <span>แบบ 1: Dynamic Pill</span>
+          </button>
+          <button class="btn-ctrl" id="ctrlStyleChips" data-alert-style="chips">
+            <i class="ph-bold ph-rows"></i>
+            <span>แบบ 2: Grouped Chips</span>
+          </button>
+          <button class="btn-ctrl" id="ctrlStyleStack" data-alert-style="stack">
+            <i class="ph-bold ph-cards"></i>
+            <span>แบบ 3: Stacked Deck</span>
+          </button>
+          <button class="btn-ctrl" id="ctrlStyleMarquee" data-alert-style="marquee">
+            <i class="ph-bold ph-broadcast"></i>
+            <span>แบบ 4: AI Marquee</span>
+          </button>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <span class="ctrl-sub-label">จำลองจำนวนแจ้งเตือน:</span>
+          <div class="ctrl-btn-group alert-count-group">
+            <button class="btn-ctrl active" id="ctrlAlertSimMulti" data-alert-sim="multi"><i class="ph-bold ph-warning-octagon"></i> 5 เหตุการณ์ (มีด/ล้ม/บุกรุก)</button>
+            <button class="btn-ctrl" id="ctrlAlertSimSingle" data-alert-sim="single">1 เหตุการณ์</button>
+            <button class="btn-ctrl" id="ctrlAlertSimNone" data-alert-sim="none">ปกติ (0 เตือน)</button>
+          </div>
+        </div>
+      </div>
+
       <div class="ctrl-card">
         <div class="ctrl-card-title">
-          <span>03 / ระบบความปลอดภัยและเซนเซอร์</span>
+          <span>04 / ระบบความปลอดภัยและเซนเซอร์</span>
           <i class="ph-bold ph-shield-check"></i>
         </div>
         <div class="ctrl-row">
@@ -1409,10 +1452,10 @@
         </div>
       </div>
 
-      <!-- Section 3: CCTV Camera Feeds -->
+      <!-- Section 4: CCTV Camera Feeds -->
       <div class="ctrl-card">
         <div class="ctrl-card-title">
-          <span>04 / สตรีมกล้องวงจรปิด TrueX</span>
+          <span>05 / สตรีมกล้องวงจรปิด TrueX</span>
           <i class="ph-bold ph-video-camera"></i>
         </div>
         <label for="ctrlCamSelect" class="ctrl-label">เลือกรุ่นกล้อง TrueX</label>
@@ -1492,7 +1535,10 @@
           <button class="btn-ctrl" id="ctrlSc-movie"><i class="ph-bold ph-film-strip"></i> ดูหนัง</button>
         </div>
       </div>
+
+    </aside>
   </div>
+
   <button class="ctrl-fab" id="ctrlFabBtn" aria-label="เปิดแผงควบคุม"><i class="ph-bold ph-sliders"></i></button>
   <script src="app.js"></script>
   <script>
