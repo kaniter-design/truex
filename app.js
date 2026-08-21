@@ -826,15 +826,8 @@
       document.querySelectorAll('.devices-view-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-device-view') === state.deviceViewMode);
       });
-      const roomSelect = document.getElementById('roomFilterSelect');
-      const catSelect = document.getElementById('catFilterSelect');
-      if (roomSelect) {
-        roomSelect.value = state.deviceFilters.room;
-        roomSelect.classList.toggle('has-value', state.deviceFilters.room !== 'all');
-      }
-      if (catSelect) {
-        catSelect.value = state.deviceFilters.category;
-        catSelect.classList.toggle('has-value', state.deviceFilters.category !== 'all');
+      if (typeof window._syncDevicesPopovers === 'function') {
+        window._syncDevicesPopovers();
       }
       if (filtered.length === 0) {
         devListGrid.innerHTML = `
@@ -2156,10 +2149,9 @@
 
     state.deviceFilters.room = 'all';
     state.deviceFilters.category = 'all';
-    const roomSel = document.getElementById('roomFilterSelect');
-    const catSel = document.getElementById('catFilterSelect');
-    if (roomSel) { roomSel.value = 'all'; roomSel.classList.remove('has-value'); }
-    if (catSel) { catSel.value = 'all'; catSel.classList.remove('has-value'); }
+    if (typeof window._syncDevicesPopovers === 'function') {
+      window._syncDevicesPopovers();
+    }
 
     state.hasConnectedDevices = true;
     state.connectedDeviceIds.push(id);
@@ -3418,23 +3410,173 @@
       });
     });
 
-    // Devices View Filter Dropdowns (Room & Category)
-    const roomFilterEl = document.getElementById('roomFilterSelect');
-    if (roomFilterEl) {
-      roomFilterEl.addEventListener('change', (e) => {
-        state.deviceFilters.room = e.target.value;
-        roomFilterEl.classList.toggle('has-value', e.target.value !== 'all');
-        renderDeviceCards();
+    // Initialize Option 2 Floating Glass Popovers for Devices Tab
+    function initDevicesGlassPopovers() {
+      const roomWrap = document.getElementById('roomDropdownWrap');
+      const catWrap = document.getElementById('catDropdownWrap');
+      const roomBtn = document.getElementById('roomDropdownBtn');
+      const catBtn = document.getElementById('catDropdownBtn');
+      const roomPopover = document.getElementById('roomPopover');
+      const catPopover = document.getElementById('catPopover');
+
+      if (!roomWrap || !catWrap) return;
+
+      const roomOptions = [
+        { value: 'all', label: 'ทุกห้อง', icon: 'ph-house' },
+        { value: 'ทางเข้าหน้าบ้าน', label: 'ทางเข้าหน้าบ้าน', icon: 'ph-door' },
+        { value: 'ห้องรับแขก', label: 'ห้องรับแขก', icon: 'ph-armchair' },
+        { value: 'ห้องนอน', label: 'ห้องนอน', icon: 'ph-bed' }
+      ];
+
+      const catOptions = [
+        { value: 'all', label: 'ทุกประเภท', icon: 'ph-squares-four' },
+        { value: 'cameras', label: 'กล้องวงจรปิด', icon: 'ph-video-camera' },
+        { value: 'sensors', label: 'เซนเซอร์', icon: 'ph-shield-check' },
+        { value: 'lights', label: 'หลอดไฟ', icon: 'ph-lightbulb' },
+        { value: 'remotes', label: 'รีโมท', icon: 'ph-device-mobile' }
+      ];
+
+      function renderPopovers() {
+        const allDevices = [
+          ...state.cameras.list.map(c => ({ ...c, category: 'cameras' })),
+          ...Object.values(state.lights).map(l => ({ ...l, category: 'lights' })),
+          ...Object.values(state.sensors).map(s => ({ ...s, category: 'sensors' })),
+          ...Object.values(state.remotes).map(r => ({ ...r, category: 'remotes' }))
+        ];
+
+        // Render Room Popover
+        if (roomPopover) {
+          roomPopover.innerHTML = roomOptions.map(opt => {
+            const count = opt.value === 'all' 
+              ? allDevices.length 
+              : allDevices.filter(d => d.room === opt.value).length;
+            const isSelected = state.deviceFilters.room === opt.value;
+            return `
+              <button type="button" class="popover-item ${isSelected ? 'is-selected' : ''}" data-value="${opt.value}" role="option" aria-selected="${isSelected}">
+                <div class="popover-item-left">
+                  <span class="popover-item-icon"><i class="ph-bold ${opt.icon}"></i></span>
+                  <span class="popover-item-label">${opt.label}</span>
+                </div>
+                <div class="popover-item-right">
+                  <span class="popover-item-count">${count}</span>
+                  <i class="ph-bold ph-check popover-item-check"></i>
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          roomPopover.querySelectorAll('.popover-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const val = item.getAttribute('data-value');
+              state.deviceFilters.room = val;
+              closePopovers();
+              renderDeviceCards();
+            });
+          });
+        }
+
+        // Render Category Popover
+        if (catPopover) {
+          catPopover.innerHTML = catOptions.map(opt => {
+            const count = opt.value === 'all'
+              ? allDevices.length
+              : allDevices.filter(d => d.category === opt.value).length;
+            const isSelected = state.deviceFilters.category === opt.value;
+            return `
+              <button type="button" class="popover-item ${isSelected ? 'is-selected' : ''}" data-value="${opt.value}" role="option" aria-selected="${isSelected}">
+                <div class="popover-item-left">
+                  <span class="popover-item-icon"><i class="ph-bold ${opt.icon}"></i></span>
+                  <span class="popover-item-label">${opt.label}</span>
+                </div>
+                <div class="popover-item-right">
+                  <span class="popover-item-count">${count}</span>
+                  <i class="ph-bold ph-check popover-item-check"></i>
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          catPopover.querySelectorAll('.popover-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const val = item.getAttribute('data-value');
+              state.deviceFilters.category = val;
+              closePopovers();
+              renderDeviceCards();
+            });
+          });
+        }
+
+        // Update trigger labels & icons
+        const curRoom = roomOptions.find(o => o.value === state.deviceFilters.room) || roomOptions[0];
+        const curCat = catOptions.find(o => o.value === state.deviceFilters.category) || catOptions[0];
+
+        const roomLabel = document.getElementById('roomDropdownLabel');
+        if (roomLabel) roomLabel.textContent = curRoom.label;
+        if (roomBtn) {
+          roomBtn.classList.toggle('is-active-filter', state.deviceFilters.room !== 'all');
+          const iconEl = roomBtn.querySelector('.dropdown-trigger-icon i');
+          if (iconEl) iconEl.className = `ph-bold ${curRoom.icon}`;
+        }
+
+        const catLabel = document.getElementById('catDropdownLabel');
+        if (catLabel) catLabel.textContent = curCat.label;
+        if (catBtn) {
+          catBtn.classList.toggle('is-active-filter', state.deviceFilters.category !== 'all');
+          const iconEl = catBtn.querySelector('.dropdown-trigger-icon i');
+          if (iconEl) iconEl.className = `ph-bold ${curCat.icon}`;
+        }
+      }
+
+      function closePopovers() {
+        roomWrap?.classList.remove('is-open');
+        catWrap?.classList.remove('is-open');
+        roomBtn?.setAttribute('aria-expanded', 'false');
+        catBtn?.setAttribute('aria-expanded', 'false');
+      }
+
+      roomBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = roomWrap.classList.contains('is-open');
+        closePopovers();
+        if (!isOpen) {
+          renderPopovers();
+          roomWrap.classList.add('is-open');
+          roomBtn.setAttribute('aria-expanded', 'true');
+        }
       });
-    }
-    const catFilterEl = document.getElementById('catFilterSelect');
-    if (catFilterEl) {
-      catFilterEl.addEventListener('change', (e) => {
-        state.deviceFilters.category = e.target.value;
-        catFilterEl.classList.toggle('has-value', e.target.value !== 'all');
-        renderDeviceCards();
+
+      catBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = catWrap.classList.contains('is-open');
+        closePopovers();
+        if (!isOpen) {
+          renderPopovers();
+          catWrap.classList.add('is-open');
+          catBtn.setAttribute('aria-expanded', 'true');
+        }
       });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.devices-dropdown-wrap')) {
+          closePopovers();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closePopovers();
+        }
+      });
+
+      // Expose to state/renderDeviceCards
+      window._syncDevicesPopovers = renderPopovers;
+      renderPopovers();
     }
+
+    initDevicesGlassPopovers();
+
     document.querySelectorAll('.devices-view-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.devices-view-btn').forEach(b => b.classList.remove('active'));

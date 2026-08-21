@@ -410,27 +410,30 @@
                 </div>
               </div>
 
-              <!-- Row 1: Dropdown Filters -->
+              <!-- Row 1: Floating Glass Dropdown Filters (Option 2) -->
               <div class="devices-filter-bar">
-                <!-- Room Dropdown -->
-                <div class="devices-select-wrap">
-                  <select class="devices-select" id="roomFilterSelect" aria-label="กรองตามพื้นที่">
-                    <option value="all">ทุกห้อง</option>
-                    <option value="ทางเข้าหน้าบ้าน">ทางเข้าหน้าบ้าน</option>
-                    <option value="ห้องรับแขก">ห้องรับแขก</option>
-                    <option value="ห้องนอน">ห้องนอน</option>
-                  </select>
+                <!-- Room Popover Dropdown -->
+                <div class="devices-dropdown-wrap" id="roomDropdownWrap">
+                  <button type="button" class="devices-dropdown-trigger" id="roomDropdownBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="กรองตามพื้นที่">
+                    <span class="dropdown-trigger-icon"><i class="ph-bold ph-map-pin"></i></span>
+                    <span class="dropdown-trigger-text" id="roomDropdownLabel">ทุกห้อง</span>
+                    <i class="ph-bold ph-caret-down dropdown-trigger-arrow"></i>
+                  </button>
+                  <div class="devices-glass-popover" id="roomPopover" role="listbox" aria-label="เลือกพื้นที่">
+                    <!-- Populated dynamically by JS -->
+                  </div>
                 </div>
 
-                <!-- Category Dropdown -->
-                <div class="devices-select-wrap">
-                  <select class="devices-select" id="catFilterSelect" aria-label="กรองตามประเภทอุปกรณ์">
-                    <option value="all">ทุกประเภท</option>
-                    <option value="cameras">กล้องวงจรปิด</option>
-                    <option value="sensors">เซนเซอร์</option>
-                    <option value="lights">หลอดไฟ</option>
-                    <option value="remotes">รีโมท</option>
-                  </select>
+                <!-- Category Popover Dropdown -->
+                <div class="devices-dropdown-wrap" id="catDropdownWrap">
+                  <button type="button" class="devices-dropdown-trigger" id="catDropdownBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="กรองตามประเภทอุปกรณ์">
+                    <span class="dropdown-trigger-icon"><i class="ph-bold ph-squares-four"></i></span>
+                    <span class="dropdown-trigger-text" id="catDropdownLabel">ทุกประเภท</span>
+                    <i class="ph-bold ph-caret-down dropdown-trigger-arrow"></i>
+                  </button>
+                  <div class="devices-glass-popover" id="catPopover" role="listbox" aria-label="เลือกประเภทอุปกรณ์">
+                    <!-- Populated dynamically by JS -->
+                  </div>
                 </div>
               </div>
 
