@@ -2750,6 +2750,7 @@
       btnD.classList.add('active');
       btnL.classList.remove('active');
     }
+    document.documentElement.classList.toggle('dark-theme', theme === 'dark');
     renderControllerState();
   }
 
