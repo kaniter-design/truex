@@ -1868,7 +1868,7 @@
           ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { disabled: true, detail: 'ฟีเจอร์นี้อยู่ระหว่างพัฒนา' })}
           ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่ออุปกรณ์ใหม่เข้าบ้าน' })}
           ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
-          ${action("ph-receipt", "การสมัครของฉัน", { actionName: "subscription", detail: "บริการดิจิทัลและประวัติการชำระเงิน" })}
+          ${action('ph-receipt', 'การสมัครของฉัน', { actionName: 'subscription', detail: 'บริการดิจิทัลและประวัติการชำระเงิน' })}
           </div>
       </div>
 
