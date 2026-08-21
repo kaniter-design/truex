@@ -1380,9 +1380,9 @@
 
   function getPaymentHistory() {
     return [
-      { month: 'ส.ค. 2026', amount: 228, status: 'paid', label: 'ชำระแล้ว' },
-      { month: 'ก.ค. 2026', amount: 228, status: 'paid', label: 'ชำระแล้ว' },
-      { month: 'มิ.ย. 2026', amount: 149, status: 'paid', label: 'ชำระแล้ว' },
+      { month: 'ส.ค. 2026', amount: 228, status: 'paid', label: 'ชำระแล้ว', service: 'AI Security Care + AI Pet Care', method: 'TrueMoney Wallet', date: '1 ส.ค. 2026 08:30' },
+      { month: 'ก.ค. 2026', amount: 228, status: 'paid', label: 'ชำระแล้ว', service: 'AI Security Care + AI Pet Care', method: 'TrueMoney Wallet', date: '1 ก.ค. 2026 09:15' },
+      { month: 'มิ.ย. 2026', amount: 149, status: 'paid', label: 'ชำระแล้ว', service: 'AI Security Care', method: 'Visa •••• 4242', date: '1 มิ.ย. 2026 08:45' },
     ];
   }
 
@@ -1426,11 +1426,19 @@
 
     const historyHTML = history.map(h =>
       '<div class="sub-history-item">'
+      + '<div class="sub-history-left">'
+      + '<div class="sub-history-top">'
       + '<span class="sub-history-month">' + h.month + '</span>'
-      + '<div class="sub-history-right">'
       + '<span class="sub-history-amount">฿' + h.amount + '</span>'
       + '<span class="sub-history-badge ' + h.status + '">' + h.label + '</span>'
-      + '</div></div>'
+      + '</div>'
+      + '<div class="sub-history-detail">'
+      + '<span class="sub-history-service">' + h.service + '</span>'
+      + '<span class="sub-history-meta">' + h.method + ' · ' + h.date + '</span>'
+      + '</div>'
+      + '</div>'
+      + '<i class="ph-bold ph-caret-right sub-history-arrow"></i>'
+      + '</div>'
     ).join('');
 
     body.innerHTML = '<div class="sub-section-title">บริการที่สมัครอยู่</div>'
