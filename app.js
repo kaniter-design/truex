@@ -1343,6 +1343,115 @@
 
   const trapHelpCenterFocus = createFocusTrap('helpCenterScreen', closeHelpCenter, { selector: 'button, summary, [tabindex]:not([tabindex="-1"])' });
 
+
+
+
+
+  // --- MY SUBSCRIPTION PAGE ---
+  let subscriptionTrigger = null;
+
+  function getSubscriptions() {
+    const cams = state.cameras || [];
+    let hasSecurity = false, hasPet = false;
+    let secCams = 0, petCams = 0;
+    cams.forEach(c => {
+      if (c.supportedServices) {
+        if (c.supportedServices.includes('ai-security')) { hasSecurity = true; secCams++; }
+        if (c.supportedServices.includes('ai-pet')) { hasPet = true; petCams++; }
+      }
+    });
+    const subs = [];
+    if (hasSecurity) subs.push({ id: 'ai-security', icon: 'ph-shield-check', name: 'AI Security Care', desc: 'ตรวจจับบุคคลและเสียงผิดปกติ แจ้งเตือน 24 ชม.', cams: secCams, price: 149, status: 'active', colorClass: 'ai-sec' });
+    if (hasPet) subs.push({ id: 'ai-pet', icon: 'ph-paw-print', name: 'AI Pet Care', desc: 'ติดตามกิจกรรมและพฤติกรรมสัตว์เลี้ยง', cams: petCams, price: 79, status: 'active', colorClass: 'ai-pet' });
+    return subs;
+  }
+
+  function getPaymentHistory() {
+    return [
+      { month: 'ส.ค. 2026', amount: 228, status: 'paid', label: 'ชำระแล้ว' },
+      { month: 'ก.ค. 2026', amount: 228, status: 'paid', label: 'ชำระแล้ว' },
+      { month: 'มิ.ย. 2026', amount: 149, status: 'paid', label: 'ชำระแล้ว' },
+    ];
+  }
+
+  function renderSubscriptionPage() {
+    const body = document.getElementById('subscriptionBody');
+    if (!body) return;
+    const subs = getSubscriptions();
+    const history = getPaymentHistory();
+
+    if (subs.length === 0) {
+      body.innerHTML = '<div class="sub-empty-state">'
+        + '<div class="sub-empty-icon"><i class="ph-bold ph-receipt"></i></div>'
+        + '<div class="sub-empty-title">ยังไม่มีบริการที่สมัคร</div>'
+        + '<div class="sub-empty-desc">เลือกบริการดิจิทัลที่เหมาะกับบ้านของคุณ</div>'
+        + '<button class="sub-empty-cta" onclick="window.appAPI.closeSubscription(); document.querySelector(\'[data-tab=addons]\').click();">เลือกบริการ</button>'
+        + '</div>';
+      return;
+    }
+
+    const totalPerMonth = subs.reduce((sum, s) => sum + s.price, 0);
+
+    const servicesHTML = subs.map(s =>
+      '<div class="sub-service-card">'
+      + '<div class="sub-service-top">'
+      + '<div class="sub-service-icon ' + s.colorClass + '"><i class="ph-bold ' + s.icon + '"></i></div>'
+      + '<div class="sub-service-info">'
+      + '<div class="sub-service-name">' + s.name + '</div>'
+      + '<div class="sub-service-desc">' + s.desc + '</div>'
+      + '</div></div>'
+      + '<div class="sub-service-meta">'
+      + '<span class="sub-service-cams">กล้อง: ' + s.cams + ' ตัว</span>'
+      + '<span class="sub-service-price">฿' + s.price + '/เดือน</span>'
+      + '</div>'
+      + '<div class="sub-service-meta">'
+      + '<span class="sub-service-status ' + s.status + '">● ใช้งานอยู่</span>'
+      + '</div>'
+      + '<div class="sub-service-actions">'
+      + '<button class="sub-service-manage-btn" onclick="window.appAPI.openServiceDetail(\'' + s.id + '\')">จัดการ</button>'
+      + '</div></div>'
+    ).join('');
+
+    const historyHTML = history.map(h =>
+      '<div class="sub-history-item">'
+      + '<span class="sub-history-month">' + h.month + '</span>'
+      + '<div class="sub-history-right">'
+      + '<span class="sub-history-amount">฿' + h.amount + '</span>'
+      + '<span class="sub-history-badge ' + h.status + '">' + h.label + '</span>'
+      + '</div></div>'
+    ).join('');
+
+    body.innerHTML = '<div class="sub-section-title">บริการที่สมัครอยู่</div>'
+      + servicesHTML
+      + '<div class="sub-service-meta" style="justify-content: center; padding: 4px 0 12px;">'
+      + '<span class="sub-service-price" style="font-size: var(--text-sm);">รวม ฿' + totalPerMonth + '/เดือน</span>'
+      + '</div>'
+      + '<button class="sub-browse-link" onclick="window.appAPI.closeSubscription(); document.querySelector(\'[data-tab=addons]\').click();">'
+      + '<span>ดูบริการเพิ่ม</span><i class="ph-bold ph-caret-right"></i></button>'
+      + '<div class="sub-section-title" style="margin-top: var(--space-6);">ประวัติการชำระเงิน</div>'
+      + '<div class="sub-history-list">' + historyHTML + '</div>';
+  }
+
+  function openSubscriptionPage() {
+    const screen = document.getElementById('subscriptionScreen');
+    if (!screen) return;
+    closeGlobalMenu();
+    subscriptionTrigger = document.activeElement;
+    renderSubscriptionPage();
+    screen.hidden = false;
+    document.getElementById('closeSubscriptionBtn')?.focus();
+  }
+
+  function closeSubscriptionPage() {
+    const screen = document.getElementById('subscriptionScreen');
+    if (screen) screen.hidden = true;
+    subscriptionTrigger?.focus();
+    subscriptionTrigger = null;
+  }
+
+  const trapSubscriptionFocus = createFocusTrap('subscriptionScreen', closeSubscriptionPage, { selector: 'button, [tabindex]:not([tabindex="-1"])' });
+
+
   // --- DIGITAL SERVICES LANDING SYSTEM ---
   let serviceDetailTrigger = null;
 
@@ -1705,6 +1814,7 @@
             ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { actionName: 'manage-home', detail: 'ต้องเข้าสู่ระบบก่อนจัดการสมาชิก' })}
             ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่อบ้านของคุณกับ TrueX' })}
             ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
+          ${action('ph-receipt', 'การสมัครของฉัน', { actionName: 'subscription', detail: 'บริการดิจิทัลและประวัติการชำระเงิน' })}
           </div>
         </div>
         <div class="global-menu-group">
@@ -1756,6 +1866,7 @@
           ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { disabled: true, detail: 'ฟีเจอร์นี้อยู่ระหว่างพัฒนา' })}
           ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่ออุปกรณ์ใหม่เข้าบ้าน' })}
           ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
+          ${action("ph-receipt", "การสมัครของฉัน", { actionName: "subscription", detail: "บริการดิจิทัลและประวัติการชำระเงิน" })}
           </div>
       </div>
 
@@ -2941,6 +3052,8 @@
         applySimulationPreset('initial');
       } else if (actionButton?.dataset.menuAction === 'help-center') {
         openHelpCenter();
+      } else if (actionButton?.dataset.menuAction === 'subscription') {
+        openSubscriptionPage();
       } else if (tabButton?.dataset.menuTab) {
         closeGlobalMenu();
         switchTab(tabButton.dataset.menuTab);
@@ -3048,7 +3161,9 @@
 
     // Help Center screen
     document.getElementById('closeHelpCenterBtn')?.addEventListener('click', closeHelpCenter);
+    document.getElementById('closeSubscriptionBtn')?.addEventListener('click', closeSubscriptionPage);
     document.addEventListener('keydown', trapHelpCenterFocus);
+    document.addEventListener('keydown', trapSubscriptionFocus);
 
     // Digital Service dedicated screen
     document.getElementById('closeServiceDetailBtn')?.addEventListener('click', closeServiceDetail);
@@ -3438,6 +3553,8 @@
     closeEnergyDetail,
     openHelpCenter,
     closeHelpCenter,
+    openSubscription: openSubscriptionPage,
+    closeSubscription: closeSubscriptionPage,
     openGlobalMenu,
     closeGlobalMenu,
     openHomeSelector,

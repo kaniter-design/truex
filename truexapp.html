@@ -15,104 +15,31 @@
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <link rel="stylesheet" href="styles.css" />
   <style>
-    /* === Standalone Mobile Overrides === */
     html { color-scheme: light; }
     html.dark-theme { color-scheme: dark; }
-    html, body {
-      margin: 0; padding: 0;
-      width: 100%; height: 100%;
-      overflow: hidden;
-      background: var(--app-bg, #ffffff);
-      -webkit-tap-highlight-color: transparent;
-    }
-    .mobile-chassis {
-      position: fixed !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      border: none !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      top: 0 !important;
-      left: 0 !important;
-    }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--app-bg, #ffffff); -webkit-tap-highlight-color: transparent; }
+    .mobile-chassis { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; top: 0 !important; left: 0 !important; }
     .mobile-notch { display: none !important; }
-    .mobile-viewport {
-      padding-top: env(safe-area-inset-top, 0px);
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    .bottom-tab-bar {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    /* === Controller Drawer === */
-    .ctrl-drawer-overlay {
-      position: fixed; inset: 0; z-index: 9000;
-      background: rgba(0,0,0,0.4);
-      opacity: 0; pointer-events: none;
-      transition: opacity 200ms ease;
-    }
+    .mobile-viewport { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .bottom-tab-bar { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .ctrl-drawer-overlay { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
     .ctrl-drawer-overlay.open { opacity: 1; pointer-events: auto; }
-    .ctrl-drawer {
-      position: fixed; top: 0; right: 0;
-      width: min(380px, 90vw); height: 100%;
-      z-index: 9001;
-      background: var(--ctrl-bg);
-      transform: translateX(100%);
-      transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
-    }
+    .ctrl-drawer { position: fixed; top: 0; right: 0; width: min(380px, 90vw); height: 100%; z-index: 9001; background: var(--ctrl-bg); transform: translateX(100%); transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .ctrl-drawer.open { transform: translateX(0); }
-    .ctrl-drawer .controller-region {
-      position: relative; width: 100%; height: auto;
-      border: none; border-radius: 0;
-    }
-    .ctrl-drawer .controller-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 16px 20px; margin-bottom: 0;
-      border-bottom: 1px solid var(--ctrl-border);
-    }
-    .ctrl-drawer .controller-header h2 {
-      font-size: 16px; margin: 0;
-    }
+    .ctrl-drawer .controller-region { position: relative; width: 100%; height: auto; border: none; border-radius: 0; }
+    .ctrl-drawer .controller-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; margin-bottom: 0; border-bottom: 1px solid var(--ctrl-border); }
+    .ctrl-drawer .controller-header h2 { font-size: 16px; margin: 0; }
     .ctrl-drawer .controller-header p { display: none; }
     .ctrl-drawer .controller-region .controller-header { display: none; }
-    .ctrl-drawer-close {
-      background: none; border: none; color: var(--ctrl-text);
-      font-size: 20px; padding: 4px; cursor: pointer;
-    }
-
-    /* === FAB Button === */
-    .ctrl-fab {
-      position: fixed;
-      bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-      right: 16px;
-      z-index: 8999;
-      width: 48px; height: 48px;
-      border-radius: 14px;
-      border: none;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px) saturate(150%);
-      -webkit-backdrop-filter: blur(12px) saturate(150%);
-      color: #f8fafc;
-      font-size: 20px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
-      transition: transform 150ms ease, opacity 150ms ease;
-      -webkit-tap-highlight-color: transparent;
-    }
+    .ctrl-drawer-close { background: none; border: none; color: var(--ctrl-text); font-size: 20px; padding: 4px; cursor: pointer; }
+    .ctrl-fab { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: 16px; z-index: 8999; width: 48px; height: 48px; border-radius: 14px; border: none; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); color: #f8fafc; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.3); transition: transform 150ms ease, opacity 150ms ease; -webkit-tap-highlight-color: transparent; }
     .ctrl-fab:active { transform: scale(0.92); }
     .ctrl-fab.hidden { opacity: 0; pointer-events: none; }
   </style>
 </head>
 <body>
-
   <div class="mobile-chassis theme-light" id="mobileAppChassis">
     <div class="mobile-viewport">
-        <div class="mobile-viewport">
 
           <!-- ======================================================================
                FULL-SCREEN ONBOARDING WALKTHROUGH OVERLAY
@@ -985,6 +912,19 @@
             </main>
           </section>
 
+          <!-- My Subscription Screen -->
+          <section class="subscription-screen" id="subscriptionScreen" aria-labelledby="subscriptionTitle" hidden>
+            <header class="service-screen-header">
+              <button type="button" class="service-nav-back-btn" id="closeSubscriptionBtn" aria-label="กลับ">
+                <i class="ph-bold ph-arrow-left"></i>
+              </button>
+              <span class="service-nav-title" id="subscriptionTitle">การสมัครของฉัน</span>
+            </header>
+            <main class="subscription-scroll-body" id="subscriptionBody">
+              <!-- Dynamically populated from JS -->
+            </main>
+          </section>
+
           <!-- Multi-Channel Camera Wall Screen -->
           <section class="camera-wall-screen" id="cameraWallScreen" aria-labelledby="cameraWallTitle" hidden>
             <header class="camera-wall-header">
@@ -1298,16 +1238,12 @@
 
           <!-- Toast / Snackbar (inside mobile viewport) -->
           <div class="truex-toast" id="truexToast" role="status" aria-live="polite"></div>
+
     </div>
   </div>
-
-  <!-- Controller Drawer -->
   <div class="ctrl-drawer-overlay" id="ctrlDrawerOverlay"></div>
   <div class="ctrl-drawer" id="ctrlDrawer">
-    <div class="controller-header">
-      <h2>Controller</h2>
-      <button class="ctrl-drawer-close" id="ctrlDrawerClose" aria-label="ปิดแผงควบคุม"><i class="ph-bold ph-x"></i></button>
-    </div>
+    <div class="controller-header"><h2>Controller</h2><button class="ctrl-drawer-close" id="ctrlDrawerClose" aria-label="ปิดแผงควบคุม"><i class="ph-bold ph-x"></i></button></div>
          ====================================================================== -->
     <aside class="controller-region" aria-label="Prototype Simulation Controller">
       
@@ -1473,12 +1409,7 @@
         </div>
       </div>
   </div>
-
-  <!-- FAB -->
-  <button class="ctrl-fab" id="ctrlFabBtn" aria-label="เปิดแผงควบคุม">
-    <i class="ph-bold ph-sliders"></i>
-  </button>
-
+  <button class="ctrl-fab" id="ctrlFabBtn" aria-label="เปิดแผงควบคุม"><i class="ph-bold ph-sliders"></i></button>
   <script src="app.js"></script>
   <script>
     (function() {
@@ -1486,42 +1417,19 @@
       var drawer = document.getElementById('ctrlDrawer');
       var overlay = document.getElementById('ctrlDrawerOverlay');
       var closeBtn = document.getElementById('ctrlDrawerClose');
-
-      function openDrawer() {
-        drawer.classList.add('open');
-        overlay.classList.add('open');
-        document.body.style.overflow = 'hidden';
-      }
-      function closeDrawer() {
-        drawer.classList.remove('open');
-        overlay.classList.remove('open');
-        document.body.style.overflow = '';
-      }
-
-      fab.addEventListener('click', function() {
-        if (drawer.classList.contains('open')) closeDrawer();
-        else openDrawer();
-      });
+      function openDrawer() { drawer.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow = 'hidden'; }
+      function closeDrawer() { drawer.classList.remove('open'); overlay.classList.remove('open'); document.body.style.overflow = ''; }
+      fab.addEventListener('click', function() { if (drawer.classList.contains('open')) closeDrawer(); else openDrawer(); });
       overlay.addEventListener('click', closeDrawer);
       closeBtn.addEventListener('click', closeDrawer);
-
-      // Sync dark-theme class to <html> so color-scheme matches
       var chassis = document.getElementById('mobileAppChassis');
       if (chassis) {
         var obs = new MutationObserver(function() {
-          if (chassis.classList.contains('theme-dark')) {
-            document.documentElement.classList.add('dark-theme');
-            document.querySelector('meta[name="color-scheme"]').content = 'dark';
-          } else {
-            document.documentElement.classList.remove('dark-theme');
-            document.querySelector('meta[name="color-scheme"]').content = 'light';
-          }
+          if (chassis.classList.contains('theme-dark')) { document.documentElement.classList.add('dark-theme'); document.querySelector('meta[name="color-scheme"]').content = 'dark'; }
+          else { document.documentElement.classList.remove('dark-theme'); document.querySelector('meta[name="color-scheme"]').content = 'light'; }
         });
         obs.observe(chassis, { attributes: true, attributeFilter: ['class'] });
-        // Initial sync
-        if (chassis.classList.contains('theme-dark')) {
-          document.documentElement.classList.add('dark-theme');
-        }
+        if (chassis.classList.contains('theme-dark')) document.documentElement.classList.add('dark-theme');
       }
     })();
   </script>
