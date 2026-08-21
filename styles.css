@@ -1563,11 +1563,13 @@ header.shell-header::after {
   padding: 0;
 }
 .devices-grid.devices-list .dev-card-top {
-  position: static;
-  display: flex; align-items: center; gap: 8px;
-  flex: 1; min-width: 0;
+  display: contents;
+}
+.devices-grid.devices-list .dev-card-top > * {
+  display: none;
 }
 .devices-grid.devices-list .dev-card-menu-wrap {
+  display: flex !important;
   order: 1; flex-shrink: 0;
 }
 .devices-grid.devices-list .dev-card-info {
@@ -1577,9 +1579,11 @@ header.shell-header::after {
   order: 4;
 }
 .devices-grid.devices-list .switch-control {
+  display: flex !important;
   order: 5; flex-shrink: 0;
 }
 .devices-grid.devices-list .sensor-status-badge {
+  display: inline-flex !important;
   order: 3; flex-shrink: 0;
 }
 
