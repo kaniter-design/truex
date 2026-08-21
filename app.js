@@ -930,17 +930,34 @@
     const listEl = document.getElementById('activityFeedList');
     if (!listEl) return;
     const filtered = activityFilter === 'all' ? state.activities : state.activities.filter(a => a.category === activityFilter);
-    listEl.innerHTML = filtered.length === 0
-      ? '<li class="activity-empty-state" role="status"><strong>ยังไม่มีกิจกรรม</strong><span>กิจกรรมจะแสดงหลังเชื่อมต่ออุปกรณ์และเริ่มใช้งานบ้าน</span></li>'
-      : filtered.map(act => `
-        <li class="activity-item">
-          <div class="activity-dot ${act.category}"></div>
-          <div class="activity-text-wrap">
-            <div class="activity-msg">${act.text}</div>
-            <div class="activity-time">${act.time}</div>
+    if (filtered.length === 0) {
+      const filterNames = {
+        all: 'ยังไม่มีกิจกรรมในวันนี้',
+        security: 'ไม่มีความเคลื่อนไหวด้านความปลอดภัย',
+        devices: 'ไม่มีประวัติการสั่งการอุปกรณ์',
+        energy: 'ไม่มีบันทึกการใช้พลังงาน'
+      };
+      const title = filterNames[activityFilter] || 'ยังไม่มีกิจกรรมในหมวดนี้';
+      listEl.innerHTML = `
+        <li class="activity-empty-card" role="status">
+          <div class="activity-empty-icon">
+            <i class="ph-bold ph-calendar-blank"></i>
           </div>
+          <div class="activity-empty-title">${title}</div>
+          <div class="activity-empty-desc">เมื่ออุปกรณ์หรือระบบตรวจจับความเคลื่อนไหวได้ ไทม์ไลน์จะแสดงที่นี่โดยอัตโนมัติ</div>
         </li>
-      `).join('');
+      `;
+      return;
+    }
+    listEl.innerHTML = filtered.map(act => `
+      <li class="activity-item">
+        <div class="activity-dot ${act.category}"></div>
+        <div class="activity-text-wrap">
+          <div class="activity-msg">${act.text}</div>
+          <div class="activity-time">${act.time}</div>
+        </div>
+      </li>
+    `).join('');
   }
 
   // --- 4b. DEVICE CONTEXT MENU (Bottom Sheet) ---
@@ -3028,6 +3045,13 @@
     const scenario = scenarioDefinitions.find(item => item.id === sc);
     const actions = state.scenarioActions[sc];
     if (!scenario || !actions) return;
+
+    const chip = document.getElementById(`sc-${sc}`);
+    if (chip) {
+      chip.classList.add('is-activating');
+      setTimeout(() => chip.classList.remove('is-activating'), 1200);
+    }
+
     document.querySelectorAll('.scenario-chip').forEach(b => {
       const active = b.id === `sc-${sc}`;
       b.classList.toggle('active', active);
@@ -3041,6 +3065,7 @@
     state.securityHealthIssue = actions.security;
     state.activeScenario = sc;
     addActivity(`เปิดใช้งานโหมด '${scenario.name}'`, 'automation');
+    showToast(`✨ เปิดใช้งาน '${scenario.name}' เรียบร้อยแล้ว`, 'safe');
     renderSecurity();
     renderDeviceCards();
     renderControllerState();
