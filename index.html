@@ -218,7 +218,7 @@
           <!-- ======================================================================
                FULL-SCREEN ONBOARDING WALKTHROUGH OVERLAY
                ====================================================================== -->
-          <div class="fullscreen-onboarding" id="fullscreenOnboarding" role="dialog" aria-modal="true" aria-label="แนะนำการใช้งาน TrueX Smart Living" hidden>
+          <div class="fullscreen-onboarding" id="fullscreenOnboarding" role="dialog" aria-modal="true" aria-labelledby="fsoTitle1" aria-describedby="fsoDesc1" hidden>
             
             <!-- Top Bar: Skip Action -->
             <div class="fso-top-bar">
@@ -235,7 +235,7 @@
             <div class="fso-carousel-track" id="fsoTrack">
               
               <!-- Slide 1: Smart Home Ecosystem -->
-              <div class="fso-slide active" data-slide="1">
+              <div class="fso-slide active" id="fsoSlide1" role="tabpanel" aria-labelledby="fsoTab1" data-slide="1">
                 <div class="fso-artwork-container vertical-banner">
                   <div class="fso-glow-bg glow-red"></div>
                   <div class="fso-poster-frame">
@@ -244,13 +244,13 @@
                 </div>
                 <div class="fso-content-box">
                   <div class="fso-badge">01 / Smart Home</div>
-                  <h2 class="fso-title">ควบคุมทุกอุปกรณ์อัจฉริยะ<br><span class="gradient-text">ง่ายๆ แค่ปลายนิ้ว</span></h2>
-                  <p class="fso-desc">เชื่อมต่อและจัดการกล้อง แอร์ หลอดไฟ และเซนเซอร์ในบ้านได้ครบจากที่เดียว</p>
+                  <h2 class="fso-title" id="fsoTitle1">ควบคุมบ้านได้จากที่เดียว</h2>
+                  <p class="fso-desc" id="fsoDesc1">เชื่อมต่อและจัดการกล้อง แอร์ หลอดไฟ และเซนเซอร์ในบ้านได้ครบจากที่เดียว</p>
                 </div>
               </div>
 
               <!-- Slide 2: Smart Living & AI Security -->
-              <div class="fso-slide" data-slide="2">
+              <div class="fso-slide" id="fsoSlide2" role="tabpanel" aria-labelledby="fsoTab2" data-slide="2" aria-hidden="true">
                 <div class="fso-artwork-container vertical-banner">
                   <div class="fso-glow-bg glow-pink"></div>
                   <div class="fso-poster-frame">
@@ -259,13 +259,13 @@
                 </div>
                 <div class="fso-content-box">
                   <div class="fso-badge">02 / Smart Living</div>
-                  <h2 class="fso-title">ความปลอดภัยอัจฉริยะ<br><span class="gradient-text">แจ้งเตือนทันที 24 ชม.</span></h2>
-                  <p class="fso-desc">ตรวจจับการเคลื่อนไหวผิดปกติรอบบ้าน พร้อมดูภาพสดและพูดคุยโต้ตอบได้ทันที</p>
+                  <h2 class="fso-title" id="fsoTitle2">รู้ทันทุกเหตุการณ์สำคัญ</h2>
+                  <p class="fso-desc" id="fsoDesc2">ตรวจจับการเคลื่อนไหวผิดปกติรอบบ้าน พร้อมดูภาพสดและพูดคุยโต้ตอบได้ทันที</p>
                 </div>
               </div>
 
               <!-- Slide 3: Smart Energy & Solutions -->
-              <div class="fso-slide" data-slide="3">
+              <div class="fso-slide" id="fsoSlide3" role="tabpanel" aria-labelledby="fsoTab3" data-slide="3" aria-hidden="true">
                 <div class="fso-artwork-container vertical-banner">
                   <div class="fso-glow-bg glow-orange"></div>
                   <div class="fso-poster-frame">
@@ -274,8 +274,8 @@
                 </div>
                 <div class="fso-content-box">
                   <div class="fso-badge">03 / Smart Energy &amp; Solutions</div>
-                  <h2 class="fso-title">จัดการพลังงานในบ้าน<br><span class="gradient-text">พร้อมสิทธิ์ TrueID</span></h2>
-                  <p class="fso-desc">ตั้งค่าคำสั่งลัดประหยัดไฟอัตโนมัติ และรับสิทธิประโยชน์ True Black Card</p>
+                  <h2 class="fso-title" id="fsoTitle3">เริ่มด้วยอุปกรณ์เครื่องแรก</h2>
+                  <p class="fso-desc" id="fsoDesc3">เชื่อมต่ออุปกรณ์ แล้วเริ่มดูแลบ้านในแบบของคุณ</p>
                 </div>
               </div>
 
@@ -285,9 +285,9 @@
             <div class="fso-footer">
               <!-- Dots Indicator -->
               <div class="fso-dots-row" role="tablist" aria-label="ลำดับหน้าแนะนำ">
-                <button type="button" class="fso-dot active" data-go-slide="1" aria-label="หน้า 1" aria-selected="true"></button>
-                <button type="button" class="fso-dot" data-go-slide="2" aria-label="หน้า 2" aria-selected="false"></button>
-                <button type="button" class="fso-dot" data-go-slide="3" aria-label="หน้า 3" aria-selected="false"></button>
+                <button type="button" class="fso-dot active" role="tab" id="fsoTab1" aria-controls="fsoSlide1" data-go-slide="1" aria-label="หน้า 1 จาก 3" aria-selected="true" tabindex="0"></button>
+                <button type="button" class="fso-dot" role="tab" id="fsoTab2" aria-controls="fsoSlide2" data-go-slide="2" aria-label="หน้า 2 จาก 3" aria-selected="false" tabindex="-1"></button>
+                <button type="button" class="fso-dot" role="tab" id="fsoTab3" aria-controls="fsoSlide3" data-go-slide="3" aria-label="หน้า 3 จาก 3" aria-selected="false" tabindex="-1"></button>
               </div>
 
               <!-- Action Button (Next / Get Started) -->
@@ -349,22 +349,41 @@
 	              <!-- First-run setup home -->
 	              <section class="first-run-setup" id="firstRunSetup" aria-labelledby="firstRunTitle">
 	                <div class="first-run-icon" aria-hidden="true"><i class="ph-bold ph-house-line"></i></div>
-<h2 id="firstRunTitle">เริ่มต้นใช้งาน TrueX</h2>
-                <p>ดูแลบ้านและใช้ชีวิตให้ง่ายขึ้นในแอปเดียว</p>
-	                <button class="first-run-primary" id="firstRunAddBtn" type="button"><i class="ph-bold ph-plus-circle"></i> เพิ่มอุปกรณ์</button>
-	                <div class="first-run-methods" role="group" aria-label="วิธีเริ่มต้น">
-	                  <button type="button" class="first-run-method" data-pairing-start="scan"><i class="ph-bold ph-qr-code"></i><span>สแกน QR</span></button>
+	                <h2 id="firstRunTitle">เริ่มต้นใช้งาน TrueX</h2>
+	                <p>เลือกวิธีเชื่อมต่ออุปกรณ์เครื่องแรกของคุณ</p>
+	                <div class="first-run-methods" role="group" aria-label="วิธีเริ่มต้นเชื่อมต่ออุปกรณ์">
+	                  <button type="button" class="first-run-method first-run-method-featured" id="firstRunAddBtn" data-pairing-start="scan"><i class="ph-bold ph-qr-code"></i><span>สแกน QR</span></button>
 	                  <button type="button" class="first-run-method" data-pairing-start="nearby"><i class="ph-bold ph-wifi-high"></i><span>ค้นหาใกล้เคียง</span></button>
 	                  <button type="button" class="first-run-method" data-pairing-start="manual"><i class="ph-bold ph-keyboard"></i><span>เพิ่มเอง</span></button>
 	                </div>
 	              </section>
 
+              <!-- UNIFIED TOP GLANCE & SUMMARY (Consolidated & Clean) -->
+              <div class="glance-chips-rail" role="region" aria-label="สรุปหมวดหมู่ด่วน">
+                <button class="glance-chip chip-safe" id="chipGlanceSec" data-capability="security">
+                  <i class="ph-bold ph-shield-check"></i>
+                  <span id="txtGlanceSec">บ้านปลอดภัย</span>
+                </button>
+                <button class="glance-chip" id="chipGlanceLights" data-capability="light">
+                  <i class="ph-bold ph-lightbulb"></i>
+                  <span id="txtGlanceLights">ไฟเปิดอยู่ 1 ดวง</span>
+                </button>
+                <button class="glance-chip" id="chipGlanceAc" data-capability="climate">
+                  <i class="ph-bold ph-snowflake"></i>
+                  <span id="txtGlanceAc">แอร์ 24°C</span>
+                </button>
+                <button class="glance-chip" id="chipGlanceAir" data-capability="pm25">
+                  <i class="ph-bold ph-wind"></i>
+                  <span id="txtGlancePm">PM2.5: 18</span>
+                </button>
+              </div>
+
               <!-- Why TrueX Feature Highlights -->
               <section class="why-truex-section" aria-labelledby="whyTruexTitle">
                 <div class="section-head">
                   <div>
-                    <h3 class="section-title" id="whyTruexTitle">ทำไมต้อง TrueX</h3>
-                    <p class="section-helper">ดูแลบ้านและ Smart Home ในแอปเดียว</p>
+                    <h3 class="section-title" id="whyTruexTitle">เริ่มต้นกับ TrueX</h3>
+                    <p class="section-helper">รวมการดูแลบ้านและบริการอัจฉริยะไว้ในที่เดียว</p>
                   </div>
                   <button class="section-link" id="whyTruexHelpBtn" type="button">เรียนรู้เพิ่มเติม</button>
                 </div>
@@ -391,26 +410,6 @@
                   </div>
                 </div>
               </section>
-
-	              <!-- UNIFIED TOP GLANCE & SUMMARY (Consolidated & Clean) -->
-              <div class="glance-chips-rail" role="region" aria-label="สรุปหมวดหมู่ด่วน">
-                <button class="glance-chip chip-safe" id="chipGlanceSec" data-capability="security">
-                  <i class="ph-bold ph-shield-check"></i>
-                  <span id="txtGlanceSec">บ้านปลอดภัย</span>
-                </button>
-                <button class="glance-chip" id="chipGlanceLights" data-capability="light">
-                  <i class="ph-bold ph-lightbulb"></i>
-                  <span id="txtGlanceLights">ไฟเปิดอยู่ 1 ดวง</span>
-                </button>
-                <button class="glance-chip" id="chipGlanceAc" data-capability="climate">
-                  <i class="ph-bold ph-snowflake"></i>
-                  <span id="txtGlanceAc">แอร์ 24°C</span>
-                </button>
-                <button class="glance-chip" id="chipGlanceAir" data-capability="pm25">
-                  <i class="ph-bold ph-wind"></i>
-                  <span id="txtGlancePm">PM2.5: 18</span>
-                </button>
-              </div>
 
               <!-- 1. Quick Scenarios (Macro Presets) -->
               <section class="home-scenes-section" aria-labelledby="homeScenesTitle">
@@ -611,12 +610,12 @@
                 <!-- Dynamically rendered based on active filters -->
               </div>
 
-              <!-- Cross-sell: ลูกค้าที่ซื้อกล้องนี้ ยังซื้อ -->
-              <section class="devices-recommend-section" aria-label="สินค้าที่ลูกค้าซื้อคู่กัน">
+              <!-- Cross-sell / Recommended Starter Devices -->
+              <section class="devices-recommend-section" id="devicesCrossSellSection" aria-label="อุปกรณ์แนะนำสำหรับเริ่มต้น">
                 <div class="section-head">
                   <div>
-                    <h3 class="section-title">ลูกค้าที่ซื้อกล้อง ยังซื้อเพิ่ม</h3>
-                    <p class="section-helper">อุปกรณ์ที่เข้าคู่กัน ช่วยให้บ้านสมบูรณ์ขึ้น</p>
+                    <h3 class="section-title" id="devicesRecommendTitle">อุปกรณ์แนะนำสำหรับเริ่มต้น</h3>
+                    <p class="section-helper" id="devicesRecommendSub">อุปกรณ์ยอดนิยมสำหรับเชื่อมต่อและเริ่มต้นใช้งาน</p>
                   </div>
                   <button class="section-link" type="button" onclick="window.appAPI.openProductList()">ดูทั้งหมด</button>
                 </div>
@@ -1294,37 +1293,75 @@
                 สแกน QR บนกล่องหรือใต้ตัวอุปกรณ์ TrueX เพื่อเริ่มเชื่อมต่อ
               </p>
 
-              <label class="add-device-label">
-                ประเภทอุปกรณ์
-                <select class="add-device-select" id="addDeviceType" name="deviceType" required>
-                  <option value="light">หลอดไฟอัจฉริยะ</option>
-                  <option value="camera">กล้องวงจรปิด</option>
-                  <option value="sensor">เซนเซอร์ประตู / หน้าต่าง</option>
-                  <option value="speaker">ลำโพงอัจฉริยะ</option>
-                  <option value="remote">แอร์ / รีโมทอินฟราเรด</option>
-                </select>
-              </label>
-
-              <label class="add-device-label">
-                ชื่ออุปกรณ์
-                <input class="add-device-input" id="addDeviceName" name="deviceName" required maxlength="48" value="ไฟดวงใหม่" />
-              </label>
-
-              <label class="add-device-label">
-                ห้อง
-                <select class="add-device-select" id="addDeviceRoom" name="deviceRoom" required>
-                  <option value="ห้องรับแขก">ห้องรับแขก</option>
-                  <option value="ทางเข้าหน้าบ้าน">ทางเข้าหน้าบ้าน</option>
-                  <option value="ห้องนอน">ห้องนอน</option>
-                </select>
-              </label>
-
-              <div class="pairing-note" role="status">
-                <i class="ph-bold ph-wifi-high"></i>
-                <span>โหมดสาธิต: พบอุปกรณ์และเพิ่มลงในบ้านทันที</span>
+              <!-- Dynamic Pairing Content Panels -->
+              <div class="pairing-panel active" id="pairingPanelScan" data-panel="scan">
+                <div class="pairing-scan-viewfinder">
+                  <div class="scan-laser"></div>
+                  <div class="scan-corners"></div>
+                  <i class="ph-bold ph-qr-code scan-icon-placeholder"></i>
+                  <span class="scan-tip-text">จัดให้ QR Code อยู่ในกรอบ</span>
+                </div>
+                <div class="pairing-preview-card">
+                  <span class="pairing-preview-badge"><i class="ph-bold ph-check"></i> ตรวจพบอัตโนมัติ</span>
+                  <div class="pairing-preview-title">TrueX Smart Light Bulb V2</div>
+                  <div class="pairing-preview-sub">พร้อมเชื่อมต่อผ่าน Wi-Fi 2.4GHz</div>
+                </div>
               </div>
 
-              <button type="submit" class="add-device-submit"><i class="ph-bold ph-plus-circle"></i> เพิ่มอุปกรณ์</button>
+              <div class="pairing-panel" id="pairingPanelNearby" data-panel="nearby">
+                <div class="pairing-radar-container">
+                  <div class="radar-pulse pulse-1"></div>
+                  <div class="radar-pulse pulse-2"></div>
+                  <div class="radar-center-icon"><i class="ph-bold ph-broadcast"></i></div>
+                  <div class="radar-found-item" id="radarFoundItem">
+                    <i class="ph-bold ph-shield-check"></i>
+                    <span class="radar-found-name">TrueX Door Sensor #A48</span>
+                    <span class="radar-found-signal"><i class="ph-bold ph-wifi-high"></i> สัญญาณดีมาก</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pairing-panel" id="pairingPanelManual" data-panel="manual">
+                <div class="pairing-manual-guide">
+                  <i class="ph-bold ph-info"></i>
+                  <span>เลือกประเภทอุปกรณ์และห้องที่ต้องการติดตั้งด้วยตนเอง</span>
+                </div>
+              </div>
+
+              <!-- Device Detail Fields (contextual) -->
+              <div class="pairing-fields-container" id="pairingFieldsContainer">
+                <label class="add-device-label" id="fieldDeviceType">
+                  ประเภทอุปกรณ์
+                  <select class="add-device-select" id="addDeviceType" name="deviceType" required>
+                    <option value="light">หลอดไฟอัจฉริยะ</option>
+                    <option value="camera">กล้องวงจรปิด</option>
+                    <option value="sensor">เซนเซอร์ประตู / หน้าต่าง</option>
+                    <option value="speaker">ลำโพงอัจฉริยะ</option>
+                    <option value="remote">แอร์ / รีโมทอินฟราเรด</option>
+                  </select>
+                </label>
+
+                <label class="add-device-label" id="fieldDeviceName">
+                  ชื่ออุปกรณ์
+                  <input class="add-device-input" id="addDeviceName" name="deviceName" required maxlength="48" value="ไฟดวงใหม่" />
+                </label>
+
+                <label class="add-device-label" id="fieldDeviceRoom">
+                  ห้อง
+                  <select class="add-device-select" id="addDeviceRoom" name="deviceRoom" required>
+                    <option value="ห้องรับแขก">ห้องรับแขก</option>
+                    <option value="ทางเข้าหน้าบ้าน">ทางเข้าหน้าบ้าน</option>
+                    <option value="ห้องนอน">ห้องนอน</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="pairing-note" id="pairingNote" role="status">
+                <i class="ph-bold ph-wifi-high" id="pairingNoteIcon"></i>
+                <span id="pairingNoteText">โหมดสาธิต: พบอุปกรณ์และเพิ่มลงในบ้านทันที</span>
+              </div>
+
+              <button type="submit" class="add-device-submit" id="addDeviceSubmitBtn"><i class="ph-bold ph-plus-circle"></i> <span id="addDeviceSubmitText">เพิ่มอุปกรณ์</span></button>
             </form>
           </div>
 
