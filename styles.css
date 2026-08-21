@@ -2653,15 +2653,18 @@ header.shell-header::after {
   border-color: transparent;
 }
 .glance-chip.chip-collapsed-alert {
-  padding: 5px 6px 5px 12px;
-  gap: 8px;
+  min-height: 38px;
+  padding: 6px 8px 6px 14px;
+  gap: 10px;
   border-style: solid;
   border-width: 1.5px;
+  overflow: visible;
 }
 .glance-chip.chip-collapsed-alert.chip-warning {
   border-color: #f59e0b;
   background: #fffbeb;
   color: #92400e;
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.12);
 }
 .glance-chip.chip-collapsed-alert.chip-warning .glance-expand-pill {
   background: #d97706;
@@ -2676,6 +2679,7 @@ header.shell-header::after {
   border-color: #f43f5e;
   background: #fff1f2;
   color: #9f1239;
+  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.14);
 }
 .glance-chip.chip-collapsed-alert.chip-alert .glance-expand-pill {
   background: #e11d48;
@@ -2691,6 +2695,7 @@ header.shell-header::after {
   background: rgba(120, 53, 15, 0.35);
   border-color: #d97706;
   color: #fef3c7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 .theme-dark .glance-chip.chip-collapsed-alert.chip-warning .glance-expand-pill {
   background: #d97706;
@@ -2701,6 +2706,7 @@ header.shell-header::after {
   background: rgba(136, 19, 55, 0.35);
   border-color: #f43f5e;
   color: #ffe4e6;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 .theme-dark .glance-chip.chip-collapsed-alert.chip-alert .glance-expand-pill {
   background: #e11d48;
@@ -2712,6 +2718,7 @@ header.shell-header::after {
   font-size: 12.5px;
   font-weight: 800;
   letter-spacing: -0.01em;
+  line-height: 1;
 }
 .glance-expand-pill {
   display: inline-flex;
@@ -2719,9 +2726,11 @@ header.shell-header::after {
   gap: 3px;
   font-size: 11px;
   font-weight: 800;
-  padding: 3px 9px;
+  line-height: 1;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   border: none;
+  margin-left: 2px;
   transition: all var(--motion-fast) var(--ease-out);
 }
 .glance-expand-pill i {
