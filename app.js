@@ -26,6 +26,7 @@
     securityHealthIssue: false,
     alertStyle: 'pill', // 'pill' | 'chips' | 'stack' | 'marquee'
     alertSimulationMode: 'multi', // 'multi' | 'single' | 'none'
+    isAlertCollapsed: false,
     currentAlertIndex: 0,
     sensors: {
       frontDoor: { id: 'frontDoor', name: 'ประตูหน้า', room: 'ทางเข้าหน้าบ้าน', type: 'sensor', capabilities: ['security'], open: false, battery: 94 },
@@ -610,6 +611,7 @@
     state.activeScenario = presetId === 'initial' ? null : 'arrive';
     state.hasConnectedDevices = preset.connected;
     state.securityHealthIssue = false;
+    state.isAlertCollapsed = false;
     state.connectedDeviceIds = [...preset.connectedIds];
     state.homeWidgets.visible = [...preset.widgets];
     state.simulationPreset = presetId;
@@ -635,10 +637,12 @@
     if (!zone) return;
 
     const events = getSecurityEvents();
-    if (!events.length) {
+    if (!events.length || state.isAlertCollapsed) {
       zone.innerHTML = '';
+      zone.classList.add('collapsed');
       return;
     }
+    zone.classList.remove('collapsed');
 
     if (state.currentAlertIndex >= events.length) {
       state.currentAlertIndex = 0;
@@ -655,7 +659,7 @@
       const sevClass = activeEvent.severity || 'critical';
       html = `
         <div class="alert-pill-capsule sev-${sevClass}" role="alert">
-          <div class="alert-pill-edge left" onclick="window.appAPI.prevAlert(event)" aria-label="เหตุการณ์ก่อนหน้า">
+          <div class="alert-pill-edge left" onclick="window.appAPI.prevAlert(event)" aria-label="เหตุการณ์ก่อนหน้า" title="เหตุการณ์ก่อนหน้า">
             <i class="ph-bold ph-caret-left"></i>
           </div>
           <div class="alert-pill-center" onclick="window.appAPI.openAlertHubModal()">
@@ -668,8 +672,11 @@
               <span class="alert-pill-count-badge">${state.currentAlertIndex + 1}/${events.length}</span>
             </div>
           </div>
-          <div class="alert-pill-edge right" onclick="window.appAPI.nextAlert(event)" aria-label="เหตุการณ์ถัดไป">
+          <div class="alert-pill-edge right" onclick="window.appAPI.nextAlert(event)" aria-label="เหตุการณ์ถัดไป" title="เหตุการณ์ถัดไป">
             <i class="ph-bold ph-caret-right"></i>
+          </div>
+          <div class="alert-pill-edge collapse" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
+            <i class="ph-bold ph-caret-up"></i>
           </div>
         </div>
       `;
@@ -681,7 +688,12 @@
               <span class="alert-live-pulse-dot"></span>
               <span>บันทึกเหตุการณ์ความปลอดภัย</span>
             </div>
-            <span class="matrix-total-badge">${events.length} รายการเฝ้าระวัง</span>
+            <div class="matrix-head-actions" onclick="event.stopPropagation()">
+              <span class="matrix-total-badge">${events.length} รายการเฝ้าระวัง</span>
+              <button type="button" class="matrix-btn-collapse" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
+                <i class="ph-bold ph-caret-up"></i> <span>ซ่อน</span>
+              </button>
+            </div>
           </div>
           <div class="alert-matrix-grid">
             ${criticalEvents.length ? `
@@ -731,7 +743,12 @@
                   <div class="deck-sub">${activeEvent.location} • ${activeEvent.time} ${activeEvent.aiConfidence ? `• AI ${activeEvent.aiConfidence}` : ''}</div>
                 </div>
               </div>
-              <button type="button" class="deck-btn-expand" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal()">ดูทั้งหมด</button>
+              <div class="deck-head-actions" onclick="event.stopPropagation()">
+                <button type="button" class="deck-btn-expand" onclick="window.appAPI.openAlertHubModal()">ดูทั้งหมด</button>
+                <button type="button" class="deck-btn-collapse" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
+                  <i class="ph-bold ph-caret-up"></i>
+                </button>
+              </div>
             </div>
             <div class="deck-card-actions" onclick="event.stopPropagation()">
               <span class="deck-counter-badge sev-${sevClass}">+${events.length - 1} รายการ (${state.currentAlertIndex + 1}/${events.length})</span>
@@ -749,7 +766,12 @@
               <span class="live-dot-blink"></span>
               <span class="live-feed-cam-name">${activeEvent.deviceTitle || 'TrueX Security'}</span>
             </div>
-            <div class="live-feed-header-right">${activeEvent.time}</div>
+            <div class="live-feed-header-right" onclick="event.stopPropagation()">
+              <span class="live-feed-time">${activeEvent.time}</span>
+              <button type="button" class="live-feed-collapse-btn" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
+                <i class="ph-bold ph-caret-up"></i>
+              </button>
+            </div>
           </div>
           <div class="live-feed-body">
             <div class="live-feed-icon-box ${sevClass}">
@@ -800,13 +822,20 @@
 
     if (status.eventCount) {
       if (chipSec) {
-        chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert' : 'glance-chip chip-warning';
-        txtSec.textContent = status.extraCount ? `${status.headline} · +${status.extraCount}` : status.headline;
+        if (state.isAlertCollapsed) {
+          chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert chip-collapsed-badge' : 'glance-chip chip-warning chip-collapsed-badge';
+          chipSec.innerHTML = `<i class="ph-bold ${status.primaryEvent?.severity === 'critical' ? 'ph-bell-ringing' : 'ph-warning'}"></i> <span id="txtGlanceSec">ซ่อน ${status.eventCount} การแจ้งเตือน • แตะขยาย ∨</span>`;
+        } else {
+          chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert' : 'glance-chip chip-warning';
+          chipSec.innerHTML = `<i class="ph-bold ${status.primaryEvent?.severity === 'critical' ? 'ph-shield-warning' : 'ph-shield-warning'}"></i> <span id="txtGlanceSec">${status.extraCount ? `${status.headline} · +${status.extraCount}` : status.headline}</span>`;
+        }
       }
     } else {
       if (chipSec) {
         chipSec.className = status.unconnected ? 'glance-chip' : status.healthIssue ? 'glance-chip chip-warning' : status.secure ? 'glance-chip chip-safe' : 'glance-chip chip-warning';
-        txtSec.textContent = status.unconnected ? 'ยังไม่ได้เชื่อมต่อ' : status.healthIssue ? 'ระบบความปลอดภัยมีปัญหา' : status.secure ? 'บ้านปลอดภัย' : status.headline;
+        const iconClass = status.unconnected ? 'ph-shield-slash' : status.healthIssue ? 'ph-shield-warning' : status.secure ? 'ph-shield-check' : 'ph-shield-warning';
+        const text = status.unconnected ? 'ยังไม่ได้เชื่อมต่อ' : status.healthIssue ? 'ระบบความปลอดภัยมีปัญหา' : status.secure ? 'บ้านปลอดภัย' : status.headline;
+        chipSec.innerHTML = `<i class="ph-bold ${iconClass}"></i> <span id="txtGlanceSec">${text}</span>`;
       }
     }
 
@@ -819,6 +848,35 @@
     if (txtPm) txtPm.textContent = `PM2.5: ${state.conditions.pm25 || 18}`;
   }
 
+  function collapseAlert(e) {
+    if (e) e.stopPropagation();
+    state.isAlertCollapsed = true;
+    renderSecurity();
+  }
+
+  function expandAlert(e) {
+    if (e) e.stopPropagation();
+    state.isAlertCollapsed = false;
+    renderSecurity();
+  }
+
+  function toggleAlertCollapse(e) {
+    if (e) e.stopPropagation();
+    state.isAlertCollapsed = !state.isAlertCollapsed;
+    renderSecurity();
+  }
+
+  function handleGlanceSecClick(e) {
+    if (e) e.stopPropagation();
+    const events = getSecurityEvents();
+    if (state.isAlertCollapsed && events.length > 0) {
+      state.isAlertCollapsed = false;
+      renderSecurity();
+    } else {
+      openSecurityDetail();
+    }
+  }
+
   function setAlertStyle(style) {
     state.alertStyle = style;
     renderControllerState();
@@ -828,6 +886,7 @@
   function setAlertSimulationMode(mode) {
     state.alertSimulationMode = mode;
     state.currentAlertIndex = 0;
+    state.isAlertCollapsed = false;
     renderControllerState();
     renderSecurity();
   }
@@ -4039,7 +4098,7 @@
     });
 
     // Top Glance Category Chips
-    document.getElementById('chipGlanceSec')?.addEventListener('click', openSecurityDetail);
+    document.getElementById('chipGlanceSec')?.addEventListener('click', handleGlanceSecClick);
     document.getElementById('alertViewAllBtn')?.addEventListener('click', openSecurityDetail);
     document.getElementById('chipGlanceLights')?.addEventListener('click', () => {
       document.querySelector('[data-tab=devices]').click();
@@ -4423,6 +4482,10 @@
     renderAlertHubContent,
     nextAlert,
     prevAlert,
+    collapseAlert,
+    expandAlert,
+    toggleAlertCollapse,
+    handleGlanceSecClick,
     setAlertStyle,
     setAlertSimulationMode,
     handleAddDeviceRequest,
