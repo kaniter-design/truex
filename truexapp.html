@@ -2,13 +2,12 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="color-scheme" content="only light" />
   <meta name="darkreader-lock" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#ffffff" />
   <title>TrueX Smart Home</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,30 +15,14 @@
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <link rel="stylesheet" href="styles.css" />
   <style>
-    html { color-scheme: light; }
-    html.dark-theme { color-scheme: dark; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--app-bg, #ffffff); -webkit-tap-highlight-color: transparent; }
-    .mobile-chassis { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; border: none !important; border-radius: 0 !important; box-shadow: none !important; top: 0 !important; left: 0 !important; }
-    .mobile-notch { display: none !important; }
-    .mobile-viewport { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-    .bottom-tab-bar { padding-bottom: env(safe-area-inset-bottom, 0px); }
-    .ctrl-drawer-overlay { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
-    .ctrl-drawer-overlay.open { opacity: 1; pointer-events: auto; }
-    .ctrl-drawer { position: fixed; top: 0; right: 0; width: min(380px, 90vw); height: 100%; z-index: 9001; background: var(--ctrl-bg); transform: translateX(100%); transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-    .ctrl-drawer.open { transform: translateX(0); }
-    .ctrl-drawer .controller-region { position: relative; width: 100%; height: auto; border: none; border-radius: 0; }
-    .ctrl-drawer .controller-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; margin-bottom: 0; border-bottom: 1px solid var(--ctrl-border); }
-    .ctrl-drawer .controller-header h2 { font-size: 16px; margin: 0; }
-    .ctrl-drawer .controller-header p { display: none; }
-    .ctrl-drawer .controller-region .controller-header { display: none; }
-    .ctrl-drawer-close { background: none; border: none; color: var(--ctrl-text); font-size: 20px; padding: 4px; cursor: pointer; }
-    .ctrl-fab { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: 16px; z-index: 8999; width: 48px; height: 48px; border-radius: 14px; border: none; background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%); color: #f8fafc; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 16px rgba(0,0,0,0.3); transition: transform 150ms ease, opacity 150ms ease; -webkit-tap-highlight-color: transparent; }
-    .ctrl-fab:active { transform: scale(0.92); }
-    .ctrl-fab.hidden { opacity: 0; pointer-events: none; }
+    body { margin: 0; background: var(--app-bg, #fff); overflow: hidden; height: 100dvh; }
+    .mobile-chassis { position: relative; top: auto; left: auto; width: 100%; height: 100%; border-radius: 0; border: none; box-shadow: none; }
+    .shell-header, .workbench-container, .skip-link, .controller-drawer-overlay, .controller-drawer { display: none !important; }
+    .ctrl-fab { display: flex !important; }
   </style>
 </head>
 <body>
-  <div class="mobile-chassis theme-light" id="mobileAppChassis">
+        <div class="mobile-chassis theme-light" id="mobileAppChassis">
         
         <!-- Hardware Island -->
         <div class="mobile-notch"></div>
@@ -332,30 +315,29 @@
                 <div class="home-widgets-grid" id="homeWidgets" aria-live="polite"></div>
               </section>
 
-              <!-- Digital Service Gallery -->
-              <section class="service-gallery" aria-label="บริการดิจิทัล TrueX">
-                <div class="section-head">
+              <!-- Digital Service Gallery (collapsed by default) -->
+              <details class="home-collapsible-section service-gallery" aria-label="บริการดิจิทัล TrueX">
+                <summary class="section-head home-collapsible-summary">
                   <div>
                     <h3 class="section-title">บริการสำหรับบ้าน</h3>
-                    <p class="section-helper">เลือกบริการดิจิทัลที่ช่วยดูแลบ้านของคุณ</p>
                   </div>
-                  <button class="section-link" type="button" onclick="document.querySelector('[data-tab=addons]').click()">ดูทั้งหมด</button>
-                </div>
+                  <button class="section-link" type="button" onclick="event.preventDefault(); event.stopPropagation(); document.querySelector('[data-tab=addons]').click()">ดูทั้งหมด</button>
+                </summary>
                 <div class="service-gallery-rail">
                   <button class="service-card" type="button" aria-label="AI Security Care">
                     <img src="assets/truex-ai-security-care.jpg" alt="บริการ AI Security Care" />
                   </button>
                 </div>
-              </section>
+              </details>
 
-              <!-- Product Gallery -->
-              <section class="product-gallery" aria-label="สินค้าน่าใช้จาก TrueX">
-                <div class="section-head">
+              <!-- Product Gallery (collapsed by default) -->
+              <details class="home-collapsible-section product-gallery" aria-label="สินค้าน่าใช้จาก TrueX">
+                <summary class="section-head home-collapsible-summary">
                   <div>
                     <h3 class="section-title">สินค้าน่าใช้</h3>
                   </div>
-                  <button class="section-link" type="button" onclick="window.appAPI.openProductList()">ดูทั้งหมด</button>
-                </div>
+                  <button class="section-link" type="button" onclick="event.preventDefault(); event.stopPropagation(); window.appAPI.openProductList()">ดูทั้งหมด</button>
+                </summary>
                 <div class="product-gallery-rail">
                   <button class="product-card" type="button" aria-label="กล้อง TrueX Smart Camera 5 PRO AI">
                     <div class="product-card-badge">ขายดี</div>
@@ -378,7 +360,7 @@
                     </div>
                   </button>
                 </div>
-              </section>
+              </details>
 
             </div>
 
@@ -1329,238 +1311,44 @@
         </div>
       </div>
 
-  <div class="ctrl-drawer-overlay" id="ctrlDrawerOverlay"></div>
-  <div class="ctrl-drawer" id="ctrlDrawer">
-    <div class="controller-header">
-      <h2>Controller</h2>
-      <button class="ctrl-drawer-close" id="ctrlDrawerClose" aria-label="ปิดแผงควบคุม"><i class="ph-bold ph-x"></i></button>
+  <!-- Controller FAB -->
+  <button class="ctrl-fab" id="ctrlFabBtn" type="button" aria-label="เปิดแผงควบคุม">
+    <i class="ph-bold ph-gear"></i>
+  </button>
+
+  <!-- Controller Drawer -->
+  <div class="controller-drawer-overlay" id="ctrlDrawerOverlay"></div>
+  <div class="controller-drawer" id="ctrlDrawer" role="dialog" aria-label="แผงควบคุมจำลอง">
+    <div class="controller-header" style="display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <h2 style="margin:0;font-size:16px;font-weight:800;">Prototype Controller</h2>
+        <p style="margin:2px 0 0;font-size:11px;opacity:.6;">แผงควบคุมจำลอง — ใช้สำหรับทดสอบเท่านั้น</p>
+      </div>
+      <button class="ctrl-drawer-close" id="ctrlDrawerClose" type="button" aria-label="ปิดแผงควบคุม">
+        <i class="ph-bold ph-x"></i>
+      </button>
     </div>
-    <aside class="controller-region" aria-label="Prototype Simulation Controller">
-      
-      <div class="controller-header">
-        <h2>Prototype Controller</h2>
-        <p>แผงควบคุมจำลองสถานะฮาร์ดแวร์เพื่อทดสอบพฤติกรรมบนแอปพลิเคชัน</p>
-      </div>
-
-      <!-- Section 1: Global & Theme -->
-      <div class="ctrl-card">
-        <div class="ctrl-card-title">
-          <span>01 / สภาพแวดล้อมและธีม</span>
-          <i class="ph-bold ph-sliders"></i>
-        </div>
-        <div class="ctrl-row">
-          <span>โหมดหน้าจอ</span>
-          <div class="ctrl-btn-group">
-            <button class="btn-ctrl active" id="ctrlThemeLight"><i class="ph-bold ph-sun"></i> สว่าง</button>
-            <button class="btn-ctrl" id="ctrlThemeDark"><i class="ph-bold ph-moon"></i> มืด</button>
-          </div>
-        </div>
-        <div class="ctrl-row">
-          <label for="ctrlHomeNameInput">ชื่อบ้าน</label>
-          <input type="text" class="input-ctrl ctrl-home-name-input" id="ctrlHomeNameInput" name="homeName" value="บ้านของฉัน" />
-        </div>
-        <div class="ctrl-env-grid">
-          <div>
-            <label for="ctrlPmInput" class="ctrl-env-label">PM2.5</label>
-            <input type="number" class="input-ctrl" id="ctrlPmInput" name="pm25" value="18" min="0" max="300" />
-          </div>
-          <div>
-            <label for="ctrlTempInput" class="ctrl-env-label">อุณหภูมิ (°C)</label>
-            <input type="number" class="input-ctrl" id="ctrlTempInput" name="temperature" value="24" min="10" max="45" />
-          </div>
-          <div>
-            <label for="ctrlHumInput" class="ctrl-env-label">ความชื้น (%)</label>
-            <input type="number" class="input-ctrl" id="ctrlHumInput" name="humidity" value="55" min="10" max="100" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 2: Security & Sensors -->
-      <div class="ctrl-card simulation-preset-card">
-        <div class="ctrl-card-title">
-          <span>02 / สถานะจำลองของแอป</span>
-          <i class="ph-bold ph-play-circle"></i>
-        </div>
-        <p class="ctrl-help-text">สลับชุดข้อมูลเริ่มต้นหรือชุดข้อมูลเต็มสำหรับทดสอบหน้าจอฝั่งขวา</p>
-        <div class="ctrl-btn-group preset-btn-group" role="group" aria-label="เลือกสถานะจำลอง">
-          <button class="btn-ctrl" id="ctrlPresetInitial" type="button">Initial state</button>
-          <button class="btn-ctrl" id="ctrlPresetOnboarding" type="button">Onboarding</button>
-          <button class="btn-ctrl active" id="ctrlPresetFull" type="button">Full state</button>
-        </div>
-      </div>
-
-      <!-- Section 3: Multi-Alert UI Switcher & Simulation -->
-      <div class="ctrl-card alert-style-ctrl-card">
-        <div class="ctrl-card-title">
-          <span>03 / รูปแบบ Alert แจ้งเตือน AI (4 ดีไซน์)</span>
-          <i class="ph-bold ph-bell-ringing"></i>
-        </div>
-        <p class="ctrl-help-text">เลือกรูปแบบการแสดงผล Alert ด้านบนหน้าแรก เมื่อมีแจ้งเตือนหลายรายการพร้อมกัน</p>
-        
-        <div class="ctrl-alert-style-grid" role="group" aria-label="เลือกสไตล์ Alert">
-          <button class="btn-ctrl active" id="ctrlStylePill" data-alert-style="pill">
-            <i class="ph-bold ph-capsule"></i>
-            <span>แบบ 1: Dynamic Pill</span>
-          </button>
-          <button class="btn-ctrl" id="ctrlStyleChips" data-alert-style="chips">
-            <i class="ph-bold ph-rows"></i>
-            <span>แบบ 2: Grouped Chips</span>
-          </button>
-          <button class="btn-ctrl" id="ctrlStyleStack" data-alert-style="stack">
-            <i class="ph-bold ph-cards"></i>
-            <span>แบบ 3: Stacked Deck</span>
-          </button>
-          <button class="btn-ctrl" id="ctrlStyleMarquee" data-alert-style="marquee">
-            <i class="ph-bold ph-broadcast"></i>
-            <span>แบบ 4: AI Marquee</span>
-          </button>
-        </div>
-
-        <div style="margin-top: 10px;">
-          <span class="ctrl-sub-label">จำลองจำนวนแจ้งเตือน:</span>
-          <div class="ctrl-btn-group alert-count-group">
-            <button class="btn-ctrl active" id="ctrlAlertSimMulti" data-alert-sim="multi"><i class="ph-bold ph-warning-octagon"></i> 5 เหตุการณ์ (มีด/ล้ม/บุกรุก)</button>
-            <button class="btn-ctrl" id="ctrlAlertSimSingle" data-alert-sim="single">1 เหตุการณ์</button>
-            <button class="btn-ctrl" id="ctrlAlertSimNone" data-alert-sim="none">ปกติ (0 เตือน)</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="ctrl-card">
-        <div class="ctrl-card-title">
-          <span>04 / ระบบความปลอดภัยและเซนเซอร์</span>
-          <i class="ph-bold ph-shield-check"></i>
-        </div>
-        <div class="ctrl-row">
-          <span>ประตูหน้าบ้าน</span>
-          <button class="btn-ctrl" id="ctrlDoorBtn">ปิดสนิท (ปกติ)</button>
-        </div>
-        <div class="ctrl-row">
-          <span>หน้าต่างห้องนอน</span>
-          <button class="btn-ctrl" id="ctrlWindowBtn">ปิดสนิท (ปกติ)</button>
-        </div>
-        <div class="ctrl-row">
-          <span>อุปกรณ์ความปลอดภัย</span>
-          <button class="btn-ctrl" id="ctrlSecurityHealthBtn">ทำงานปกติ</button>
-        </div>
-        <div class="ctrl-row">
-          <span>ตรวจจับการเคลื่อนไหว</span>
-          <div class="ctrl-btn-group">
-            <button class="btn-ctrl" id="ctrlMotionBtn"><i class="ph-bold ph-person-simple-walk"></i> จำลองเดินผ่าน</button>
-            <button class="btn-ctrl" id="ctrlAckBtn"><i class="ph-bold ph-check"></i> รับทราบเตือน</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 4: CCTV Camera Feeds -->
-      <div class="ctrl-card">
-        <div class="ctrl-card-title">
-          <span>05 / สตรีมกล้องวงจรปิด TrueX</span>
-          <i class="ph-bold ph-video-camera"></i>
-        </div>
-        <label for="ctrlCamSelect" class="ctrl-label">เลือกรุ่นกล้อง TrueX</label>
-        <select class="select-ctrl" id="ctrlCamSelect" name="cameraModel">
-          <option value="cam1">TrueX Smart Camera Cube QHD (4MP)</option>
-          <option value="cam2">TrueX Smart Camera 5 PRO AI (3K)</option>
-          <option value="cam3">TrueX Outdoor 2 4G Solar Camera</option>
-        </select>
-        <label for="ctrlCamNameInput" class="ctrl-label">แก้ไขชื่อกล้องที่เลือก</label>
-        <input type="text" class="input-ctrl" id="ctrlCamNameInput" name="cameraName" value="กล้องหน้าบ้าน" />
-        <div class="ctrl-row">
-          <span>สถานะกล้องที่เลือก</span>
-          <button class="btn-ctrl" id="ctrlCamStatusBtn" type="button"><i class="ph-bold ph-wifi-high"></i> ออนไลน์</button>
-        </div>
-      </div>
-
-      <!-- Section 4: Lighting Grid -->
-      <div class="ctrl-card">
-        <div class="ctrl-card-title">
-          <span>05 / ระบบไฟส่องสว่าง</span>
-          <i class="ph-bold ph-lightbulb"></i>
-        </div>
-        <div class="ctrl-row">
-          <span>ไฟทางเดินโถง</span>
-          <button class="btn-ctrl active" id="ctrlHallwayBtn">เปิด</button>
-        </div>
-          <div class="ctrl-range-group">
-            <div class="ctrl-range-header">
-              <label for="ctrlHallwayRange">ความสว่าง:</label>
-              <span id="ctrlHallwayBrightTxt" class="ctrl-range-value">80%</span>
-            </div>
-            <input type="range" class="range-ctrl" id="ctrlHallwayRange" name="hallwayBrightness" min="0" max="100" value="80" style="--range-progress: 80%;" aria-describedby="ctrlHallwayBrightTxt" />
-          </div>
-        <hr class="ctrl-separator">
-        <div class="ctrl-row">
-          <span>ไฟเพดานห้องรับแขก</span>
-          <button class="btn-ctrl" id="ctrlLivingLightBtn">ปิด</button>
-        </div>
-          <div class="ctrl-range-group">
-            <div class="ctrl-range-header">
-              <label for="ctrlLivingRange">ความสว่าง:</label>
-              <span id="ctrlLivingBrightTxt" class="ctrl-range-value">60%</span>
-            </div>
-            <input type="range" class="range-ctrl" id="ctrlLivingRange" name="livingRoomBrightness" min="0" max="100" value="60" style="--range-progress: 60%;" aria-describedby="ctrlLivingBrightTxt" />
-          </div>
-      </div>
-
-      <!-- Section 5: IR Remote Appliance -->
-      <div class="ctrl-card">
-        <div class="ctrl-card-title">
-          <span>06 / รีโมทอินฟราเรด (IR)</span>
-          <i class="ph-bold ph-broadcast"></i>
-        </div>
-        <div class="ctrl-row">
-          <span>เป้าหมาย: แอร์ห้องรับแขก</span>
-          <button class="btn-ctrl active" id="ctrlAcPowerBtn">สวิตช์เปิด/ปิด</button>
-        </div>
-        <div class="ctrl-row">
-          <span class="ctrl-temp-display">อุณหภูมิ: <b id="ctrlAcTempTxt">24°C</b></span>
-          <div class="ctrl-btn-group">
-            <button class="btn-ctrl ctrl-small-btn" id="ctrlTempMinusBtn">-</button>
-            <button class="btn-ctrl ctrl-small-btn" id="ctrlTempPlusBtn">+</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Section 6: Scenarios (Macros) -->
-      <div class="ctrl-card">
-        <div class="ctrl-card-title">
-          <span>07 / โหมดคำสั่งลัด (Scenarios)</span>
-          <i class="ph-bold ph-sparkle"></i>
-        </div>
-        <div class="scenario-grid">
-          <button class="btn-ctrl" id="ctrlSc-leave"><i class="ph-bold ph-sign-out"></i> ออกจากบ้าน</button>
-          <button class="btn-ctrl" id="ctrlSc-arrive"><i class="ph-bold ph-house-line"></i> ถึงบ้านแล้ว</button>
-          <button class="btn-ctrl" id="ctrlSc-night"><i class="ph-bold ph-moon-stars"></i> เข้านอน</button>
-          <button class="btn-ctrl" id="ctrlSc-movie"><i class="ph-bold ph-film-strip"></i> ดูหนัง</button>
-        </div>
-      </div>
-
-    </aside>
+    <div class="controller-drawer-body" id="ctrlDrawerBody">
+      <!-- Controller content injected by JS -->
+    </div>
   </div>
 
-  <button class="ctrl-fab" id="ctrlFabBtn" aria-label="เปิดแผงควบคุม"><i class="ph-bold ph-sliders"></i></button>
   <script src="app.js"></script>
   <script>
     (function() {
-      var fab = document.getElementById("ctrlFabBtn");
-      var drawer = document.getElementById("ctrlDrawer");
-      var overlay = document.getElementById("ctrlDrawerOverlay");
-      var closeBtn = document.getElementById("ctrlDrawerClose");
-      function openDrawer() { drawer.classList.add("open"); overlay.classList.add("open"); document.body.style.overflow = "hidden"; }
-      function closeDrawer() { drawer.classList.remove("open"); overlay.classList.remove("open"); document.body.style.overflow = ""; }
-      fab.addEventListener("click", function() { if (drawer.classList.contains("open")) closeDrawer(); else openDrawer(); });
-      overlay.addEventListener("click", closeDrawer);
-      closeBtn.addEventListener("click", closeDrawer);
-      var chassis = document.getElementById("mobileAppChassis");
-      if (chassis) {
-        var obs = new MutationObserver(function() {
-          if (chassis.classList.contains("theme-dark")) { document.documentElement.classList.add("dark-theme"); document.querySelector('meta[name="color-scheme"]').content = "dark"; }
-          else { document.documentElement.classList.remove("dark-theme"); document.querySelector('meta[name="color-scheme"]').content = "light"; }
-        });
-        obs.observe(chassis, { attributes: true, attributeFilter: ["class"] });
-        if (chassis.classList.contains("theme-dark")) document.documentElement.classList.add("dark-theme");
-      }
+      var fab = document.getElementById('ctrlFabBtn');
+      var overlay = document.getElementById('ctrlDrawerOverlay');
+      var drawer = document.getElementById('ctrlDrawer');
+      var closeBtn = document.getElementById('ctrlDrawerClose');
+      var body = document.getElementById('ctrlDrawerBody');
+      var controllerRegion = document.querySelector('.controller-region');
+      if (controllerRegion) { body.innerHTML = controllerRegion.innerHTML; }
+      function openDrawer() { overlay.classList.add('open'); drawer.classList.add('open'); document.body.style.overflow = 'hidden'; }
+      function closeDrawer() { overlay.classList.remove('open'); drawer.classList.remove('open'); document.body.style.overflow = ''; }
+      fab.addEventListener('click', openDrawer);
+      overlay.addEventListener('click', closeDrawer);
+      closeBtn.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', function(e) { if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer(); });
     })();
   </script>
 </body>

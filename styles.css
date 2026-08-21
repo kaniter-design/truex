@@ -506,13 +506,11 @@ header.shell-header::after {
   border-radius: 50px;
   border: 10px solid #1e293b;
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.05);
-  position: fixed;
-  top: calc(56px + var(--space-5));
-  left: calc(50% + 18px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   transition: border-color 250ms var(--ease-out), box-shadow 250ms var(--ease-out);
+  flex-shrink: 0;
 }
 
 /* TrueX Mobile Theming Tokens: Bright Default */
@@ -3557,8 +3555,7 @@ header.shell-header::after {
 .camera-card-section + .home-scenes-section,
 .home-scenes-section + .home-favorites-section,
 .home-favorites-section + .home-widget-zone,
-.home-widget-zone + .service-gallery,
-.service-gallery + .product-gallery { padding-top: var(--space-4); border-top: 1px solid var(--app-border); }
+.home-widget-zone + .service-gallery { padding-top: var(--space-4); border-top: 1px solid var(--app-border); }
 
 .scenario-chip:hover {
   /* Mobile app: no hover */
@@ -4672,6 +4669,45 @@ header.shell-header::after {
   height: 100%;
   object-fit: cover;
 }
+
+/* HOME: COLLAPSIBLE SECTIONS (services / products off first viewport) */
+.home-collapsible-section {
+  border: none;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.home-collapsible-section[open] {
+  padding: var(--space-4);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+}
+.home-collapsible-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: var(--space-4);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  transition: background 160ms ease;
+}
+.home-collapsible-summary::-webkit-details-marker { display: none; }
+.home-collapsible-summary::marker { display: none; content: ''; }
+.home-collapsible-summary:active { background: var(--app-surface-hover); }
+.home-collapsible-section[open] .home-collapsible-summary {
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  margin-bottom: var(--space-3);
+}
+.home-widget-zone + .home-collapsible-section,
+.home-collapsible-section + .home-collapsible-section { padding-top: var(--space-4); border-top: 1px solid var(--app-border); }
 
 /* DEVICES TAB: FILTERS & CATEGORIES */
 .filter-group {
@@ -6796,7 +6832,9 @@ header.shell-header::after {
     height: auto;
     overflow: visible;
   }
+  .preview-region { order: 1; }
   .controller-region {
+    order: 2;
     border-right: none;
     border-bottom: 1px solid var(--ctrl-border);
   }
