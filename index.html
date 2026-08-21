@@ -92,9 +92,46 @@
         </div>
       </div>
 
+      <!-- Section 3: Multi-Alert UI Switcher & Simulation -->
+      <div class="ctrl-card alert-style-ctrl-card">
+        <div class="ctrl-card-title">
+          <span>03 / รูปแบบ Alert แจ้งเตือน AI (4 ดีไซน์)</span>
+          <i class="ph-bold ph-bell-ringing"></i>
+        </div>
+        <p class="ctrl-help-text">เลือกรูปแบบการแสดงผล Alert ด้านบนหน้าแรก เมื่อมีแจ้งเตือนหลายรายการพร้อมกัน</p>
+        
+        <div class="ctrl-alert-style-grid" role="group" aria-label="เลือกสไตล์ Alert">
+          <button class="btn-ctrl active" id="ctrlStylePill" data-alert-style="pill">
+            <i class="ph-bold ph-capsule"></i>
+            <span>แบบ 1: Dynamic Pill</span>
+          </button>
+          <button class="btn-ctrl" id="ctrlStyleChips" data-alert-style="chips">
+            <i class="ph-bold ph-rows"></i>
+            <span>แบบ 2: Grouped Chips</span>
+          </button>
+          <button class="btn-ctrl" id="ctrlStyleStack" data-alert-style="stack">
+            <i class="ph-bold ph-cards"></i>
+            <span>แบบ 3: Stacked Deck</span>
+          </button>
+          <button class="btn-ctrl" id="ctrlStyleMarquee" data-alert-style="marquee">
+            <i class="ph-bold ph-broadcast"></i>
+            <span>แบบ 4: AI Marquee</span>
+          </button>
+        </div>
+
+        <div style="margin-top: 10px;">
+          <span class="ctrl-sub-label">จำลองจำนวนแจ้งเตือน:</span>
+          <div class="ctrl-btn-group alert-count-group">
+            <button class="btn-ctrl active" id="ctrlAlertSimMulti" data-alert-sim="multi"><i class="ph-bold ph-warning-octagon"></i> 5 เหตุการณ์ (มีด/ล้ม/บุกรุก)</button>
+            <button class="btn-ctrl" id="ctrlAlertSimSingle" data-alert-sim="single">1 เหตุการณ์</button>
+            <button class="btn-ctrl" id="ctrlAlertSimNone" data-alert-sim="none">ปกติ (0 เตือน)</button>
+          </div>
+        </div>
+      </div>
+
       <div class="ctrl-card">
         <div class="ctrl-card-title">
-          <span>03 / ระบบความปลอดภัยและเซนเซอร์</span>
+          <span>04 / ระบบความปลอดภัยและเซนเซอร์</span>
           <i class="ph-bold ph-shield-check"></i>
         </div>
         <div class="ctrl-row">
@@ -118,10 +155,10 @@
         </div>
       </div>
 
-      <!-- Section 3: CCTV Camera Feeds -->
+      <!-- Section 4: CCTV Camera Feeds -->
       <div class="ctrl-card">
         <div class="ctrl-card-title">
-          <span>04 / สตรีมกล้องวงจรปิด TrueX</span>
+          <span>05 / สตรีมกล้องวงจรปิด TrueX</span>
           <i class="ph-bold ph-video-camera"></i>
         </div>
         <label for="ctrlCamSelect" class="ctrl-label">เลือกรุ่นกล้อง TrueX</label>
@@ -329,23 +366,8 @@
             <!-- ================= TAB 1: HOME DESTINATION ================= -->
             <div class="tab-pane active" id="pane-home">
               
-              <!-- P0 Critical Alert Banner (Conditional) -->
-              <section class="alert-banner" id="appAlertBanner" style="display: none;" role="alert" aria-live="assertive">
-                <div class="alert-banner-header">
-                  <div class="alert-icon-box">
-                    <i class="ph-bold ph-warning-octagon"></i>
-                  </div>
-                  <div class="alert-text-group">
-                    <div class="alert-title" id="appAlertTitle">ตรวจพบบุคคลและเสียง (AI Motion)!</div>
-                    <div class="alert-affected" id="appAlertSub">แจ้งเตือนทันทีจาก Cube QHD Camera หน้าบ้าน</div>
-                    <div class="alert-extra" id="appAlertExtra" hidden></div>
-                  </div>
-                </div>
-                <div class="alert-action-row">
-                  <button class="alert-btn-action" id="alertAckBtn">ฉันตรวจสอบแล้ว</button>
-                  <button class="alert-btn-secondary" id="alertViewAllBtn" type="button">ดูทั้งหมด</button>
-                </div>
-              </section>
+              <!-- Multi-Alert Zone (Supports all 4 Alert Designs: Pill, Chips, Stack, Marquee) -->
+              <div id="appAlertZone" class="app-alert-zone"></div>
 
               <!-- Marketing Promotion Banner -->
 	              <!-- First-run setup home -->
@@ -977,6 +999,92 @@
             </section>
           </div>
 
+          <!-- Alert Hub Modal (Full Active AI Detections & Safety Hub) -->
+          <div class="modal-backdrop" id="alertHubModal" role="dialog" aria-modal="true" aria-labelledby="alertHubTitle">
+            <div class="modal-sheet alert-hub-sheet noti-sheet-style" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div class="noti-head-meta">
+                  <div class="sheet-title" id="alertHubTitle">เหตุการณ์ความปลอดภัย</div>
+                  <span class="noti-unread-count" id="alertHubUnreadCount">5 รายการ</span>
+                </div>
+                <button type="button" class="icon-btn" id="closeAlertHubBtn" aria-label="ปิด"><i class="ph-bold ph-x"></i></button>
+              </div>
+
+              <!-- Category Filter Rail inside Alert Hub -->
+              <div class="noti-filter-row alert-hub-filter-row" id="alertHubFilterRail" role="tablist" aria-label="ตัวกรองเหตุการณ์">
+                <button type="button" class="noti-pill active" data-hub-filter="all">ทั้งหมด (<span id="hubCntAll">5</span>)</button>
+                <button type="button" class="noti-pill" data-hub-filter="critical">ฉุกเฉิน (<span id="hubCntCrit">2</span>)</button>
+                <button type="button" class="noti-pill" data-hub-filter="warning">เฝ้าระวัง (<span id="hubCntWarn">2</span>)</button>
+                <button type="button" class="noti-pill" data-hub-filter="info">ทั่วไป (<span id="hubCntInfo">1</span>)</button>
+              </div>
+
+              <div class="noti-body-scroll alert-hub-body" id="alertHubBody">
+                <!-- Dynamically populated -->
+              </div>
+
+              <div class="alert-hub-footer">
+                <button type="button" class="btn-ack-all" id="btnAckAllAlerts"><i class="ph-bold ph-check-circle"></i> รับทราบทั้งหมด</button>
+                <button type="button" class="btn-emergency-call" id="btnEmergencyCall"><i class="ph-bold ph-phone-call"></i> โทร 191</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Quick Clip Preview Modal -->
+          <div class="modal-backdrop" id="quickClipModal" role="dialog" aria-modal="true" aria-labelledby="quickClipTitle">
+            <div class="modal-sheet quick-clip-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div class="sheet-title-group">
+                  <div class="sheet-title" id="quickClipTitle"><i class="ph-bold ph-video-camera"></i> บันทึกคลิปเหตุการณ์ AI</div>
+                  <span class="sheet-sub" id="quickClipSub">กล้องหน้าบ้าน Cube QHD • ตรวจพบอาวุธ</span>
+                </div>
+                <button type="button" class="icon-btn" id="closeQuickClipBtn" aria-label="ปิดคลิป"><i class="ph-bold ph-x"></i></button>
+              </div>
+
+              <div class="quick-clip-player-box">
+                <div class="clip-video-screen">
+                  <div class="clip-osd-top">
+                    <span class="clip-osd-rec"><i class="ph-bold ph-record"></i> AI PLAYBACK 00:08 / 00:15</span>
+                    <span class="clip-osd-time" id="clipOsdTimestamp">2026-08-21 14:02:18</span>
+                  </div>
+                  <div class="clip-ai-bbox-anim">
+                    <div class="clip-bbox-border">
+                      <span class="clip-bbox-tag" id="clipBboxTag">🎯 AI DETECT: WEAPON [99%]</span>
+                    </div>
+                  </div>
+                  <div class="clip-playback-bar">
+                    <div class="clip-progress-fill"></div>
+                    <div class="clip-event-pin" title="จุดเกิดเหตุการณ์"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="quick-clip-details">
+                <div class="quick-clip-badge-row">
+                  <span class="sev-badge sev-critical" id="clipSevBadge">🔴 ฉุกเฉิน P0</span>
+                  <span class="ai-confidence-badge" id="clipConfBadge">ความแม่นยำ AI 99%</span>
+                  <span class="clip-duration-tag"><i class="ph-bold ph-timer"></i> 15 วินาที</span>
+                </div>
+                <p class="quick-clip-summary-text" id="quickClipDesc">
+                  กล้อง AI Vision ตรวจพบการเคลื่อนไหวต้องสงสัยพร้อมวัตถุคล้ายอาวุธมีดบริเวณประตูหน้าบ้าน
+                </p>
+              </div>
+
+              <div class="quick-clip-actions">
+                <button type="button" class="clip-act-btn btn-two-way" id="btnClipTwoWay">
+                  <i class="ph-bold ph-microphone"></i> พูดผ่านกล้อง
+                </button>
+                <button type="button" class="clip-act-btn btn-siren" id="btnClipSiren">
+                  <i class="ph-bold ph-megaphone-simple"></i> เปิดไซเรน
+                </button>
+                <button type="button" class="clip-act-btn primary" id="btnClipLive">
+                  <i class="ph-bold ph-video-camera"></i> สตรีมสดเต็มจอ
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- Auth Guard Modal (Prompt Login on restricted actions) -->
           <div class="modal-backdrop" id="authGuardModal" role="dialog" aria-modal="true" aria-labelledby="authGuardTitle" aria-describedby="authGuardDesc">
             <div class="modal-sheet auth-guard-sheet" onclick="event.stopPropagation()">
@@ -994,9 +1102,9 @@
                   <span>เข้าสู่ระบบ TrueID</span>
                 </a>
                 <button type="button" class="auth-btn-secondary" id="authGuardCancelBtn">ภายหลัง</button>
-	              </div>
-	            </div>
-	          </div>
+              </div>
+            </div>
+          </div>
 
 	          <!-- Device Detail Sheet Modal (Dual-Zone Expand) -->
 	          <div class="modal-backdrop" id="deviceDetailModal" onclick="window.appAPI.closeDetailModal(event)">

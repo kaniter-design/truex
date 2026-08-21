@@ -22,10 +22,11 @@
       movie: { hallway: false, livingRoom: true, ac: true, clearAlert: false, security: false, brightness: 20 }
     },
     hasConnectedDevices: true,
-    securityHealthIssue: false,
-    connectedDeviceIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker'],
-    
     // Security & Sensors
+    securityHealthIssue: false,
+    alertStyle: 'pill', // 'pill' | 'chips' | 'stack' | 'marquee'
+    alertSimulationMode: 'multi', // 'multi' | 'single' | 'none'
+    currentAlertIndex: 0,
     sensors: {
       frontDoor: { id: 'frontDoor', name: 'ประตูหน้า', room: 'ทางเข้าหน้าบ้าน', type: 'sensor', capabilities: ['security'], open: false, battery: 94 },
       bedroomWindow: { id: 'bedroomWindow', name: 'หน้าต่างห้องนอน', room: 'ห้องนอน', type: 'sensor', capabilities: ['security', 'pm25'], open: false, battery: 88 }
@@ -244,22 +245,148 @@
     return getConnectedDevices().some((device) => (device.capabilities || []).includes(capability));
   }
 
-  function getSecurityEvents() {
-    const events = [];
-    if (state.motion.alertActive && !state.motion.acknowledged) {
-      events.push({ key: 'motion', severity: 'critical', title: 'ตรวจพบการเคลื่อนไหว', detail: `แจ้งเตือนจาก ${state.motion.location}`, icon: 'ph-warning-octagon' });
+  const mockAiAlerts = [
+    {
+      id: 'al-weapon',
+      severity: 'critical',
+      category: 'security',
+      title: 'ตรวจพบบุคคลถือวัตถุต้องสงสัย',
+      deviceTitle: 'กล้องหน้าบ้าน • Cube QHD (4MP)',
+      location: 'ทางเข้าหน้าบ้าน',
+      time: '1 นาทีที่แล้ว',
+      aiConfidence: '99%',
+      snapshot: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=600&q=80',
+      deviceImg: 'assets/products/device-camera-cube.png',
+      aiTag: 'AI Human & Weapon',
+      icon: 'ph-shield-warning',
+      description: 'ระบบตรวจพบบุคคลแปลกหน้าเดินผ่านรั้วหน้าบ้านพร้อมวัตถุคล้ายมีด กล้องบันทึกคลิป 15 วินาทีอัตโนมัติ',
+      badgeText: 'ฉุกเฉิน',
+      actionText: 'ดูคลิปเหตุการณ์',
+      cameraId: 'cam1'
+    },
+    {
+      id: 'al-door',
+      severity: 'warning',
+      category: 'device',
+      title: 'ประตูข้างบ้านเปิดค้างไว้เกินกำหนด',
+      deviceTitle: 'เซนเซอร์ประตูข้างบ้าน',
+      location: 'ประตูด้านข้าง',
+      time: '3 นาทีที่แล้ว',
+      aiConfidence: null,
+      deviceImg: 'assets/products/door-sensor1.png',
+      aiTag: 'เซนเซอร์เปิดค้าง',
+      icon: 'ph-door-open',
+      description: 'ตรวจพบประตูด้านข้างเปิดค้างไว้เกิน 15 นาที โดยไม่มีความเคลื่อนไหวในบ้าน',
+      badgeText: 'เฝ้าระวัง',
+      actionText: 'ตรวจเช็คเซนเซอร์'
+    },
+    {
+      id: 'al-fall',
+      severity: 'critical',
+      category: 'health',
+      title: 'ตรวจพบผู้สูงอายุล้มกะทันหัน',
+      deviceTitle: 'กล้องห้องรับแขก • 5 PRO AI (3K)',
+      location: 'ห้องรับแขก',
+      time: '5 นาทีที่แล้ว',
+      aiConfidence: '96%',
+      snapshot: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=600&q=80',
+      deviceImg: 'assets/products/device-camera-5pro.png',
+      aiTag: 'AI Fall Detection',
+      icon: 'ph-person-simple-throw',
+      description: 'ระบบ AI ตรวจจับการล้มและไม่มีการเคลื่อนไหวบริเวณพื้นห้องรับแขกเกิน 30 วินาที',
+      badgeText: 'ฉุกเฉิน',
+      actionText: 'ดูคลิปเหตุการณ์',
+      cameraId: 'cam2'
+    },
+    {
+      id: 'al-smoke',
+      severity: 'critical',
+      category: 'device',
+      title: 'ตรวจพบควันหรือความร้อนผิดปกติ',
+      deviceTitle: 'เซนเซอร์ตรวจจับควันอัจฉริยะ',
+      location: 'ห้องครัว (Kitchen)',
+      time: '8 นาทีที่แล้ว',
+      aiConfidence: null,
+      deviceImg: 'assets/products/smoke-detect.png',
+      aiTag: 'เซนเซอร์ตรวจจับควัน',
+      icon: 'ph-fire',
+      description: 'เซนเซอร์ตรวจพบควันและความร้อนเพิ่มขึ้นอย่างรวดเร็วในบริเวณห้องครัว',
+      badgeText: 'ฉุกเฉิน',
+      actionText: 'ตรวจเช็คเซนเซอร์'
+    },
+    {
+      id: 'al-intruder',
+      severity: 'warning',
+      category: 'security',
+      title: 'ตรวจพบบุคคลแปลกหน้าเดินวนเวียน',
+      deviceTitle: 'กล้องโรงจอดรถ • Solar 4G',
+      location: 'โรงจอดรถ',
+      time: '12 นาทีที่แล้ว',
+      aiConfidence: '92%',
+      snapshot: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80',
+      deviceImg: 'assets/products/cctv-solar.png',
+      aiTag: 'AI Stranger Detection',
+      icon: 'ph-user-focus',
+      description: 'พบบุคคลที่ไม่มีในฐานข้อมูลสมาชิก ยืนอยู่บริเวณโรงจอดรถนานผิดปกติ',
+      badgeText: 'เฝ้าระวัง',
+      actionText: 'ดูคลิปเหตุการณ์',
+      cameraId: 'cam3'
+    },
+    {
+      id: 'al-window',
+      severity: 'warning',
+      category: 'device',
+      title: 'หน้าต่างห้องทำงานชั้น 1 ถูกเปิดออก',
+      deviceTitle: 'เซนเซอร์หน้าต่างห้องทำงาน',
+      location: 'ห้องทำงาน (Study Room)',
+      time: '20 นาทีที่แล้ว',
+      aiConfidence: null,
+      deviceImg: 'assets/products/door-sensor2.png',
+      aiTag: 'เซนเซอร์เปิดออก',
+      icon: 'ph-browsers',
+      description: 'ตรวจพบหน้าต่างห้องทำงานชั้น 1 ถูกเปิดขณะตั้งโหมดไม่อยู่บ้าน (Away)',
+      badgeText: 'เฝ้าระวัง',
+      actionText: 'ตรวจเช็คเซนเซอร์'
+    },
+    {
+      id: 'al-battery',
+      severity: 'info',
+      category: 'device',
+      title: 'แบตเตอรี่เซนเซอร์ประตูเหลือน้อย',
+      deviceTitle: 'เซนเซอร์ประตูหน้าบ้าน',
+      location: 'ประตูทางเข้าหลัก',
+      time: '35 นาทีที่แล้ว',
+      aiConfidence: null,
+      deviceImg: 'assets/products/door-sensor1.png',
+      aiTag: 'แบตเตอรี่ 18%',
+      icon: 'ph-battery-warning',
+      description: 'แบตเตอรี่เซนเซอร์ประตูเหลือ 18% แนะนำให้เปลี่ยนถ่าน CR2032 ภายใน 7 วัน',
+      badgeText: 'ทั่วไป',
+      actionText: 'ตรวจเช็คเซนเซอร์'
     }
-    if (state.sensors.frontDoor.open) {
-      events.push({ key: 'frontDoor', severity: 'warning', title: 'ประตูหน้าบ้านเปิดอยู่', detail: 'ประตูหน้า', icon: 'ph-door-open' });
+  ];
+
+  function getSecurityEvents() {
+    if (state.alertSimulationMode === 'none') {
+      return [];
+    }
+    if (state.alertSimulationMode === 'single') {
+      return [mockAiAlerts[0]];
+    }
+
+    const events = [...mockAiAlerts];
+    if (state.sensors.frontDoor.open && !events.some(e => e.id === 'al-door')) {
+      events.push({ id: 'live-door', severity: 'warning', category: 'device', title: '🚪 ประตูหน้าบ้านเปิดอยู่', location: 'เซนเซอร์ประตูหน้า', time: 'เมื่อสักครู่', icon: 'ph-door-open', description: 'ประตูหน้าบ้านเปิดอยู่' });
     }
     if (state.sensors.bedroomWindow.open) {
-      events.push({ key: 'bedroomWindow', severity: 'warning', title: 'หน้าต่างห้องนอนเปิดอยู่', detail: 'หน้าต่างห้องนอน', icon: 'ph-browsers' });
+      events.push({ id: 'live-win', severity: 'warning', category: 'device', title: '🪟 หน้าต่างห้องนอนเปิดอยู่', location: 'เซนเซอร์ห้องนอน', time: 'เมื่อสักครู่', icon: 'ph-browsers', description: 'หน้าต่างห้องนอนเปิดอยู่' });
     }
     if (state.securityHealthIssue) {
-      events.push({ key: 'health', severity: 'warning', title: 'ระบบความปลอดภัยมีปัญหา', detail: 'ตรวจสอบอุปกรณ์ความปลอดภัยที่ขัดข้อง', icon: 'ph-wrench' });
+      events.push({ id: 'live-health', severity: 'warning', category: 'device', title: '⚠️ อุปกรณ์ความปลอดภัยขัดข้อง', location: 'ระบบเซนเซอร์', time: 'เมื่อสักครู่', icon: 'ph-wrench', description: 'อุปกรณ์ความปลอดภัยขัดข้อง' });
     }
-    const severityRank = { critical: 0, warning: 1 };
-    return events.sort((a, b) => severityRank[a.severity] - severityRank[b.severity]);
+
+    const severityRank = { critical: 0, warning: 1, info: 2 };
+    return events.sort((a, b) => (severityRank[a.severity] ?? 3) - (severityRank[b.severity] ?? 3));
   }
 
   function getSecurityStatus() {
@@ -310,6 +437,15 @@
 
     setButton('ctrlThemeLight', '☀ สว่าง', state.theme === 'light');
     setButton('ctrlThemeDark', '◐ มืด', state.theme === 'dark');
+    setButton('ctrlStylePill', 'แบบ 1: Dynamic Pill', state.alertStyle === 'pill');
+    setButton('ctrlStyleChips', 'แบบ 2: Grouped Chips', state.alertStyle === 'chips');
+    setButton('ctrlStyleStack', 'แบบ 3: Stacked Deck', state.alertStyle === 'stack');
+    setButton('ctrlStyleMarquee', 'แบบ 4: AI Marquee', state.alertStyle === 'marquee');
+
+    setButton('ctrlAlertSimMulti', '5 เหตุการณ์ (มีด/ล้ม/บุกรุก)', state.alertSimulationMode === 'multi');
+    setButton('ctrlAlertSimSingle', '1 เหตุการณ์', state.alertSimulationMode === 'single');
+    setButton('ctrlAlertSimNone', 'ปกติ (0 เตือน)', state.alertSimulationMode === 'none');
+
     setButton('ctrlDoorBtn', state.sensors.frontDoor.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.frontDoor.open);
     setButton('ctrlWindowBtn', state.sensors.bedroomWindow.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.bedroomWindow.open);
     setButton('ctrlSecurityHealthBtn', state.securityHealthIssue ? 'ขัดข้อง' : 'ทำงานปกติ', !state.securityHealthIssue, state.securityHealthIssue);
@@ -493,14 +629,158 @@
     if (titleEl) titleEl.textContent = state.homeName;
   }
 
-  // Security Status & Alert Banner
+  // Security Status & Multi-Alert Renderer
+  function renderSecurityAlerts() {
+    const zone = document.getElementById('appAlertZone');
+    if (!zone) return;
+
+    const events = getSecurityEvents();
+    if (!events.length) {
+      zone.innerHTML = '';
+      return;
+    }
+
+    if (state.currentAlertIndex >= events.length) {
+      state.currentAlertIndex = 0;
+    }
+
+    const activeEvent = events[state.currentAlertIndex] || events[0];
+    const criticalEvents = events.filter(e => e.severity === 'critical');
+    const warningEvents = events.filter(e => e.severity === 'warning');
+    const infoEvents = events.filter(e => e.severity === 'info' || !e.severity);
+
+    let html = '';
+
+    if (state.alertStyle === 'pill') {
+      const sevClass = activeEvent.severity || 'critical';
+      html = `
+        <div class="alert-pill-capsule sev-${sevClass}" role="alert">
+          <div class="alert-pill-edge left" onclick="window.appAPI.prevAlert(event)" aria-label="เหตุการณ์ก่อนหน้า">
+            <i class="ph-bold ph-caret-left"></i>
+          </div>
+          <div class="alert-pill-center" onclick="window.appAPI.openAlertHubModal()">
+            <div class="alert-pill-header">
+              <span class="alert-live-pulse-dot"></span>
+              <span class="alert-pill-title">${activeEvent.title}</span>
+            </div>
+            <div class="alert-pill-meta">
+              <span>${activeEvent.location} • ${activeEvent.time}</span>
+              <span class="alert-pill-count-badge">${state.currentAlertIndex + 1}/${events.length}</span>
+            </div>
+          </div>
+          <div class="alert-pill-edge right" onclick="window.appAPI.nextAlert(event)" aria-label="เหตุการณ์ถัดไป">
+            <i class="ph-bold ph-caret-right"></i>
+          </div>
+        </div>
+      `;
+    } else if (state.alertStyle === 'chips') {
+      html = `
+        <div class="alert-matrix-container" role="region" aria-label="สรุปเหตุการณ์ความปลอดภัย" onclick="window.appAPI.openAlertHubModal()">
+          <div class="alert-matrix-head">
+            <div class="matrix-beacon-label">
+              <span class="alert-live-pulse-dot"></span>
+              <span>บันทึกเหตุการณ์ความปลอดภัย</span>
+            </div>
+            <span class="matrix-total-badge">${events.length} รายการเฝ้าระวัง</span>
+          </div>
+          <div class="alert-matrix-grid">
+            ${criticalEvents.length ? `
+              <div class="matrix-card critical" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal('critical')">
+                <div class="matrix-card-title">
+                  <span class="matrix-tag-text tag-crit">ฉุกเฉิน (${criticalEvents.length})</span>
+                  <i class="ph-bold ph-caret-right"></i>
+                </div>
+                <span class="matrix-card-sub">ตรวจพบบุคคลถือวัตถุ • ผู้สูงอายุล้ม</span>
+              </div>
+            ` : ''}
+            ${warningEvents.length ? `
+              <div class="matrix-card warning" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal('warning')">
+                <div class="matrix-card-title">
+                  <span class="matrix-tag-text tag-warn">เฝ้าระวัง (${warningEvents.length})</span>
+                  <i class="ph-bold ph-caret-right"></i>
+                </div>
+                <span class="matrix-card-sub">บุคคลแปลกหน้า • ประตูเปิดค้าง</span>
+              </div>
+            ` : ''}
+            ${infoEvents.length ? `
+              <div class="matrix-card info" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal('info')">
+                <div class="matrix-card-title">
+                  <span class="matrix-tag-text tag-info">ทั่วไป (${infoEvents.length})</span>
+                  <i class="ph-bold ph-caret-right"></i>
+                </div>
+                <span class="matrix-card-sub">สัตว์เลี้ยงส่งเสียงร้อง</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    } else if (state.alertStyle === 'stack') {
+      const sevClass = activeEvent.severity || 'critical';
+      html = `
+        <div class="alert-stacked-deck sev-${sevClass}" role="region" aria-label="การ์ดแจ้งเตือนซ้อน">
+          ${events.length > 2 ? `<div class="deck-underlay-2 sev-${sevClass}"></div>` : ''}
+          ${events.length > 1 ? `<div class="deck-underlay-1 sev-${sevClass}"></div>` : ''}
+          <div class="deck-top-card sev-${sevClass}" onclick="window.appAPI.openAlertHubModal()">
+            <div class="deck-card-head">
+              <div class="deck-card-main">
+                <div class="deck-icon-wrap ${sevClass}">
+                  <i class="ph-bold ${activeEvent.icon}"></i>
+                </div>
+                <div class="deck-meta">
+                  <div class="deck-title">${activeEvent.title}</div>
+                  <div class="deck-sub">${activeEvent.location} • ${activeEvent.time} ${activeEvent.aiConfidence ? `• AI ${activeEvent.aiConfidence}` : ''}</div>
+                </div>
+              </div>
+              <button type="button" class="deck-btn-expand" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal()">ดูทั้งหมด</button>
+            </div>
+            <div class="deck-card-actions" onclick="event.stopPropagation()">
+              <span class="deck-counter-badge sev-${sevClass}">+${events.length - 1} รายการ (${state.currentAlertIndex + 1}/${events.length})</span>
+              <button type="button" class="deck-btn-next" onclick="window.appAPI.nextAlert(event)">ใบถัดไป ❯</button>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (state.alertStyle === 'marquee') {
+      const sevClass = activeEvent.severity || 'critical';
+      html = `
+        <div class="alert-live-feed-card sev-${sevClass}" role="alert" onclick="window.appAPI.openAlertHubModal()">
+          <div class="live-feed-header">
+            <div class="live-feed-header-left">
+              <span class="live-dot-blink"></span>
+              <span class="live-feed-cam-name">${activeEvent.deviceTitle || 'TrueX Security'}</span>
+            </div>
+            <div class="live-feed-header-right">${activeEvent.time}</div>
+          </div>
+          <div class="live-feed-body">
+            <div class="live-feed-icon-box ${sevClass}">
+              <i class="ph-bold ${activeEvent.icon}"></i>
+            </div>
+            <div class="live-feed-text-content">
+              <h4 class="live-feed-title">${activeEvent.title}</h4>
+              <p class="live-feed-desc">${activeEvent.location} • ${activeEvent.aiConfidence ? `AI Confidence ${activeEvent.aiConfidence}` : 'Sensor Alert'}</p>
+            </div>
+          </div>
+          <div class="live-feed-actions" onclick="event.stopPropagation()">
+            <button class="live-feed-play-btn" onclick="window.appAPI.openQuickClipModal('${activeEvent.id}')">
+              <i class="ph-bold ph-play-circle"></i> ดูคลิปเหตุการณ์
+            </button>
+            <div class="live-feed-nav-arrows">
+              <button class="live-feed-nav-btn" onclick="window.appAPI.prevAlert(event)" aria-label="ก่อนหน้า"><i class="ph-bold ph-caret-left"></i></button>
+              <span class="live-feed-nav-text">${state.currentAlertIndex + 1}/${events.length}</span>
+              <button class="live-feed-nav-btn" onclick="window.appAPI.nextAlert(event)" aria-label="ถัดไป"><i class="ph-bold ph-caret-right"></i></button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    zone.innerHTML = html;
+  }
+
   function renderSecurity() {
     const status = getSecurityStatus();
-    const alertBanner = document.getElementById('appAlertBanner');
-    const alertTitle = document.getElementById('appAlertTitle');
-    const alertSub = document.getElementById('appAlertSub');
-    const alertExtra = document.getElementById('appAlertExtra');
-    const alertViewAll = document.getElementById('alertViewAllBtn');
+    renderSecurityAlerts();
+
     const chipSec = document.getElementById('chipGlanceSec');
     const txtSec = document.getElementById('txtGlanceSec');
     const txtLights = document.getElementById('txtGlanceLights');
@@ -519,28 +799,11 @@
     setChipVisible(chipAir, hasCapability('pm25') && Number.isFinite(state.conditions.pm25));
 
     if (status.eventCount) {
-      if (alertBanner) {
-        alertBanner.className = `alert-banner severity-${status.primaryEvent.severity}`;
-        alertBanner.style.display = 'flex';
-      }
-      if (alertTitle) alertTitle.textContent = status.alertTitle;
-      if (alertSub) alertSub.textContent = status.affected;
-      if (alertExtra) {
-        alertExtra.hidden = !status.extraCount;
-        alertExtra.textContent = status.extraCount ? `มีอีก ${status.extraCount} เหตุการณ์ที่ต้องตรวจสอบ` : '';
-      }
-      if (alertViewAll) alertViewAll.hidden = !status.eventCount;
       if (chipSec) {
         chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert' : 'glance-chip chip-warning';
         txtSec.textContent = status.extraCount ? `${status.headline} · +${status.extraCount}` : status.headline;
       }
     } else {
-      if (alertBanner) {
-        alertBanner.className = 'alert-banner';
-        alertBanner.style.display = 'none';
-      }
-      if (alertExtra) alertExtra.hidden = true;
-      if (alertViewAll) alertViewAll.hidden = true;
       if (chipSec) {
         chipSec.className = status.unconnected ? 'glance-chip' : status.healthIssue ? 'glance-chip chip-warning' : status.secure ? 'glance-chip chip-safe' : 'glance-chip chip-warning';
         txtSec.textContent = status.unconnected ? 'ยังไม่ได้เชื่อมต่อ' : status.healthIssue ? 'ระบบความปลอดภัยมีปัญหา' : status.secure ? 'บ้านปลอดภัย' : status.headline;
@@ -553,7 +816,209 @@
     if (txtLights) txtLights.textContent = `ไฟเปิดอยู่ ${onCount} ดวง`;
     if (txtAc) txtAc.textContent = `แอร์ ${state.remotes.livingAc.temp}°C`;
     const txtPm = document.getElementById('txtGlancePm');
-    if (txtPm) txtPm.textContent = state.conditions.pm25 === null ? 'ยังไม่มีข้อมูลอากาศ' : `PM2.5: ${state.conditions.pm25}`;
+    if (txtPm) txtPm.textContent = `PM2.5: ${state.conditions.pm25 || 18}`;
+  }
+
+  function setAlertStyle(style) {
+    state.alertStyle = style;
+    renderControllerState();
+    renderSecurity();
+  }
+
+  function setAlertSimulationMode(mode) {
+    state.alertSimulationMode = mode;
+    state.currentAlertIndex = 0;
+    renderControllerState();
+    renderSecurity();
+  }
+
+  function nextAlert(e) {
+    if (e) e.stopPropagation();
+    const events = getSecurityEvents();
+    if (!events.length) return;
+    state.currentAlertIndex = (state.currentAlertIndex + 1) % events.length;
+    renderSecurityAlerts();
+  }
+
+  function prevAlert(e) {
+    if (e) e.stopPropagation();
+    const events = getSecurityEvents();
+    if (!events.length) return;
+    state.currentAlertIndex = (state.currentAlertIndex - 1 + events.length) % events.length;
+    renderSecurityAlerts();
+  }
+
+  let activeHubFilter = 'all';
+
+  function renderAlertHubContent(filter = activeHubFilter) {
+    activeHubFilter = filter;
+    const body = document.getElementById('alertHubBody');
+    const sub = document.getElementById('alertHubCountSub');
+    if (!body) return;
+
+    const allEvents = getSecurityEvents();
+    const critEvents = allEvents.filter(e => e.severity === 'critical');
+    const warnEvents = allEvents.filter(e => e.severity === 'warning');
+    const infoEvents = allEvents.filter(e => e.severity === 'info' || !e.severity);
+
+    // Update counts in tabs
+    const cntAll = document.getElementById('hubCntAll');
+    const cntCrit = document.getElementById('hubCntCrit');
+    const cntWarn = document.getElementById('hubCntWarn');
+    const cntInfo = document.getElementById('hubCntInfo');
+    if (cntAll) cntAll.textContent = allEvents.length;
+    if (cntCrit) cntCrit.textContent = critEvents.length;
+    if (cntWarn) cntWarn.textContent = warnEvents.length;
+    if (cntInfo) cntInfo.textContent = infoEvents.length;
+
+    // Update unread count badge
+    const countBadge = document.getElementById('alertHubUnreadCount');
+    if (countBadge) {
+      countBadge.textContent = allEvents.length ? `${allEvents.length} รายการ` : 'ปลอดภัย';
+    }
+
+    // Update active tab styling
+    document.querySelectorAll('#alertHubFilterRail .noti-pill').forEach(pill => {
+      pill.classList.toggle('active', pill.dataset.hubFilter === activeHubFilter);
+    });
+
+    let displayEvents = allEvents;
+    if (activeHubFilter === 'critical') displayEvents = critEvents;
+    else if (activeHubFilter === 'warning') displayEvents = warnEvents;
+    else if (activeHubFilter === 'info') displayEvents = infoEvents;
+
+    if (!displayEvents.length) {
+      body.innerHTML = `
+        <div class="alert-hub-empty">
+          <div class="alert-hub-empty-icon">
+            <i class="ph-bold ph-shield-check"></i>
+          </div>
+          <div class="alert-hub-empty-title">ไม่มีเหตุการณ์ตกค้าง</div>
+          <div class="alert-hub-empty-sub">ระบบรักษาความปลอดภัยและกล้อง AI ทำงานปกติ บ้านของคุณปลอดภัยเรียบร้อย</div>
+        </div>
+      `;
+      return;
+    }
+
+    body.innerHTML = `
+      <div class="noti-card-group alert-hub-card-group">
+        ${displayEvents.map(ev => {
+          const isCamera = !!ev.cameraId;
+          const snapshotUrl = ev.snapshot || (isCamera ? (state.cameras.list.find(c => c.id === ev.cameraId)?.url || 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=400&q=80') : null);
+          const sevLabels = { critical: 'ฉุกเฉิน', warning: 'เฝ้าระวัง', info: 'ทั่วไป' };
+          const sevClass = ev.severity || 'info';
+
+          return `
+            <div class="noti-item alert-hub-item ${isCamera ? 'has-clip' : ''}" id="hub-item-${ev.id}" onclick="${isCamera ? `window.appAPI.openQuickClipModal('${ev.id}')` : `window.appAPI.closeAlertHubModal(); showToast('อุปกรณ์: ${ev.deviceTitle}', 'info');`}" role="button" tabindex="0">
+              
+              <div class="noti-item-main">
+                ${isCamera ? `
+                  <div class="noti-thumb-media">
+                    <img src="${snapshotUrl}" alt="${ev.title}" class="noti-thumb-img" loading="lazy" />
+                    <div class="noti-thumb-play"><i class="ph-fill ph-play"></i></div>
+                    <span class="noti-thumb-duration">0:15</span>
+                  </div>
+                ` : `
+                  <div class="noti-icon type-${sevClass === 'critical' ? 'security' : 'device'}">
+                    <i class="ph-bold ${ev.icon || 'ph-broadcast'}"></i>
+                  </div>
+                `}
+
+                <div class="noti-meta">
+                  <div class="noti-header-row">
+                    <span class="noti-title">${ev.title}</span>
+                    <span class="noti-time">${ev.time}</span>
+                  </div>
+                  <p class="noti-desc">${ev.deviceTitle || 'TrueX Device'} • ${ev.location}</p>
+                </div>
+              </div>
+
+              <div class="noti-item-actions-full" onclick="event.stopPropagation()">
+                <div class="noti-action-left">
+                  ${isCamera ? `
+                    <button type="button" class="noti-clip-btn" onclick="window.appAPI.openQuickClipModal('${ev.id}')">
+                      <i class="ph-bold ph-play-circle"></i> ดูคลิปวิดีโอ (AI)
+                    </button>
+                  ` : `
+                    <span class="noti-sensor-pill sev-${sevClass}">
+                      <i class="ph-bold ${ev.icon || 'ph-broadcast'}"></i> ${ev.aiTag || 'เซนเซอร์'}
+                    </span>
+                  `}
+                </div>
+                <button type="button" class="noti-ack-btn" onclick="window.appAPI.dismissAlertItem('${ev.id}')" aria-label="รับทราบ" title="รับทราบ">
+                  <i class="ph-bold ph-check"></i> รับทราบ
+                </button>
+              </div>
+
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function openAlertHubModal(categoryFilter = 'all') {
+    const modal = document.getElementById('alertHubModal');
+    if (!modal) return;
+    renderAlertHubContent(categoryFilter || 'all');
+    modal.classList.add('open');
+  }
+
+  function closeAlertHubModal() {
+    document.getElementById('alertHubModal')?.classList.remove('open');
+  }
+
+  function dismissAlertItem(eventId) {
+    const itemEl = document.getElementById(`hub-item-${eventId}`);
+    if (itemEl) {
+      itemEl.style.opacity = '0';
+      itemEl.style.transform = 'translateX(20px)';
+      itemEl.style.transition = 'all 200ms ease';
+    }
+    setTimeout(() => {
+      const idx = mockAiAlerts.findIndex(a => a.id === eventId);
+      if (idx !== -1) {
+        mockAiAlerts.splice(idx, 1);
+      }
+      renderAlertHubContent(activeHubFilter);
+      renderSecurity();
+      showToast('รับทราบเหตุการณ์เรียบร้อยแล้ว', 'safe');
+    }, 200);
+  }
+
+  function openQuickClipModal(eventId = null) {
+    const modal = document.getElementById('quickClipModal');
+    if (!modal) return;
+    const events = getSecurityEvents();
+    const ev = (eventId ? events.find(e => e.id === eventId) : null) || events[0] || mockAiAlerts[0];
+    
+    const titleEl = document.getElementById('quickClipTitle');
+    const subEl = document.getElementById('quickClipSub');
+    const bboxTag = document.getElementById('clipBboxTag');
+    const sevBadge = document.getElementById('clipSevBadge');
+    const confBadge = document.getElementById('clipConfBadge');
+    const descEl = document.getElementById('quickClipDesc');
+    const osdTime = document.getElementById('clipOsdTimestamp');
+
+    if (titleEl) titleEl.innerHTML = `<i class="ph-bold ph-video-camera"></i> บันทึกคลิปเหตุการณ์: ${ev.title}`;
+    if (subEl) subEl.textContent = `${ev.location} • ตรวจพบอัตโนมัติ`;
+    if (bboxTag) bboxTag.textContent = `🎯 AI DETECT: ${ev.title.replace(/^[^\w\u0E00-\u0E7F]+/, '')} [${ev.aiConfidence || '98%'}]`;
+    if (sevBadge) {
+      sevBadge.className = `sev-badge sev-${ev.severity}`;
+      sevBadge.textContent = ev.badgeText || (ev.severity === 'critical' ? '🔴 ฉุกเฉิน P0' : '🟡 เฝ้าระวัง P1');
+    }
+    if (confBadge) confBadge.textContent = `ความแม่นยำ AI ${ev.aiConfidence || '98%'}`;
+    if (descEl) descEl.textContent = ev.description || 'ระบบ AI Vision ตรวจพบลักษณะต้องสงสัยและบันทึกคลิปสั้น 15 วินาทีอัตโนมัติ';
+    if (osdTime) {
+      const now = new Date();
+      osdTime.textContent = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${now.toTimeString().split(' ')[0]}`;
+    }
+
+    modal.classList.add('open');
+  }
+
+  function closeQuickClipModal() {
+    document.getElementById('quickClipModal')?.classList.remove('open');
   }
 
   // Home Environment Widgets
@@ -1132,14 +1597,82 @@
     getHomeAlerts: () => {
       if (state.simulationPreset === 'initial') return [];
       const alerts = [];
-      if (state.motion.alertActive) {
-        alerts.push({ id: 'h0', type: 'security', icon: 'ph-warning-octagon', title: 'ตรวจพบบุคคล (AI Motion)', desc: 'กล้อง Cube QHD หน้าบ้าน ตรวจจับการเคลื่อนไหวผิดปกติ', time: 'เมื่อสักครู่', unread: true });
-      }
+
+      // 1. Camera AI Event (Has Clip)
+      alerts.push({
+        id: 'al-weapon',
+        type: 'security',
+        icon: 'ph-shield-warning',
+        title: 'ตรวจพบบุคคลถือวัตถุต้องสงสัย',
+        desc: 'กล้องหน้าบ้าน • Cube QHD ตรวจพบบุคคลพร้อมวัตถุคล้ายมีด',
+        time: '1 นาทีที่แล้ว',
+        unread: true,
+        cameraId: 'cam1'
+      });
+
+      // 2. Door Sensor Alert (NO Clip - Sensor only)
+      alerts.push({
+        id: 'al-door-open',
+        type: 'device',
+        icon: 'ph-door-open',
+        title: 'ประตูข้างบ้านเปิดค้างไว้เกินกำหนด',
+        desc: 'เซนเซอร์แม่เหล็กตรวจพบประตูเปิดค้างนานกว่า 15 นาที',
+        time: '3 นาทีที่แล้ว',
+        unread: true
+      });
+
+      // 3. Camera AI Fall Detect (Has Clip)
+      alerts.push({
+        id: 'al-fall',
+        type: 'security',
+        icon: 'ph-person-simple-throw',
+        title: 'ตรวจพบผู้สูงอายุล้มกะทันหัน',
+        desc: 'กล้องห้องรับแขก • 5 PRO AI ตรวจจับการล้มที่พื้น',
+        time: '5 นาทีที่แล้ว',
+        unread: true,
+        cameraId: 'cam2'
+      });
+
+      // 4. Smart Lock Auto-Locked (NO Clip - Smart Home action)
+      alerts.push({
+        id: 'h-lock',
+        type: 'device',
+        icon: 'ph-lock-key',
+        title: 'ล็อกประตูดิจิทัลอัตโนมัติสำเร็จ',
+        desc: 'ประตูดิจิทัลหน้าบ้านล็อกอัตโนมัติตามกำหนดเวลา',
+        time: '10 นาทีที่แล้ว',
+        unread: false
+      });
+
+      // 5. Camera AI Stranger (Has Clip)
+      alerts.push({
+        id: 'al-intruder',
+        type: 'security',
+        icon: 'ph-user-focus',
+        title: 'ตรวจพบบุคคลแปลกหน้าเดินวนเวียน',
+        desc: 'กล้องโรงจอดรถ • Solar 4G ตรวจพบบุคคลภายนอก',
+        time: '15 นาทีที่แล้ว',
+        unread: false,
+        cameraId: 'cam3'
+      });
+
+      // 6. Sensor Battery Low (NO Clip - Maintenance)
+      alerts.push({
+        id: 'h-batt',
+        type: 'system',
+        icon: 'ph-battery-warning',
+        title: 'แบตเตอรี่เซนเซอร์ประตูต่ำกว่า 20%',
+        desc: 'เซนเซอร์หน้าบ้านเหลือแบตเตอรี่ 18% แนะนำให้เปลี่ยนถ่าน CR2032',
+        time: '30 นาทีที่แล้ว',
+        unread: false
+      });
+
+      // 7. Sensor & AC Normal State (NO Clip)
       alerts.push(
-        { id: 'h1', type: 'device', icon: 'ph-door', title: 'ประตูหน้า', desc: state.sensors.frontDoor.open ? 'ประตูหน้าเปิดอยู่' : 'ประตูหน้าปิดสนิทเรียบร้อย', time: '09:30', unread: state.sensors.frontDoor.open },
-        { id: 'h2', type: 'device', icon: 'ph-thermometer-cold', title: 'แอร์ห้องรับแขก', desc: state.remotes.livingAc.power ? `เปิดทำงานที่ ${state.remotes.livingAc.temp}°C` : 'ปิดการทำงานแล้ว', time: '09:15', unread: false },
-        { id: 'h3', type: 'device', icon: 'ph-lightbulb', title: 'ไฟทางเดินโถง', desc: state.lights.hallway.on ? `เปิดสว่าง ${state.lights.hallway.brightness}%` : 'ปิดไฟแล้ว', time: '09:00', unread: false }
+        { id: 'h1', type: 'device', icon: 'ph-door', title: 'ประตูหน้าบ้าน', desc: state.sensors.frontDoor.open ? 'ประตูหน้าเปิดอยู่' : 'ประตูหน้าปิดสนิทเรียบร้อย', time: '09:30', unread: state.sensors.frontDoor.open },
+        { id: 'h2', type: 'device', icon: 'ph-thermometer-cold', title: 'แอร์ห้องรับแขก', desc: state.remotes.livingAc.power ? `เปิดทำงานที่ ${state.remotes.livingAc.temp}°C` : 'ปิดการทำงานแล้ว', time: '09:15', unread: false }
       );
+
       return alerts;
     }
   };
@@ -1188,6 +1721,13 @@
                 <span class="noti-time">${item.time}</span>
               </div>
               <p class="noti-desc">${item.desc}</p>
+              ${item.cameraId ? `
+                <div class="noti-action-row">
+                  <button type="button" class="noti-clip-btn" onclick="window.appAPI.openQuickClipModal('${item.id}')">
+                    <i class="ph-bold ph-play-circle"></i> ดูคลิปวิดีโอ (AI)
+                  </button>
+                </div>
+              ` : ''}
             </div>
             ${item.unread ? '<div class="noti-unread-dot"></div>' : ''}
           </div>
@@ -3189,6 +3729,50 @@
     document.addEventListener('keydown', trapAuthGuardFocus);
     document.addEventListener('keydown', trapFullscreenOnboardingFocus);
 
+    // Multi-Alert 4 Designs & Simulation Controller
+    document.getElementById('ctrlStylePill')?.addEventListener('click', () => setAlertStyle('pill'));
+    document.getElementById('ctrlStyleChips')?.addEventListener('click', () => setAlertStyle('chips'));
+    document.getElementById('ctrlStyleStack')?.addEventListener('click', () => setAlertStyle('stack'));
+    document.getElementById('ctrlStyleMarquee')?.addEventListener('click', () => setAlertStyle('marquee'));
+
+    document.getElementById('ctrlAlertSimMulti')?.addEventListener('click', () => setAlertSimulationMode('multi'));
+    document.getElementById('ctrlAlertSimSingle')?.addEventListener('click', () => setAlertSimulationMode('single'));
+    document.getElementById('ctrlAlertSimNone')?.addEventListener('click', () => setAlertSimulationMode('none'));
+
+    document.getElementById('closeAlertHubBtn')?.addEventListener('click', closeAlertHubModal);
+    document.getElementById('alertHubModal')?.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeAlertHubModal();
+    });
+    document.querySelectorAll('#alertHubFilterRail [data-hub-filter]').forEach(pill => {
+      pill.addEventListener('click', () => {
+        renderAlertHubContent(pill.dataset.hubFilter);
+      });
+    });
+    document.getElementById('btnAckAllAlerts')?.addEventListener('click', () => {
+      closeAlertHubModal();
+      setAlertSimulationMode('none');
+      showToast('รับทราบและเคลียร์การแจ้งเตือนทั้งหมดแล้ว', 'safe');
+    });
+    document.getElementById('btnEmergencyCall')?.addEventListener('click', () => {
+      showToast('🚨 กำลังเตรียมต่อสายแจ้งเหตุฉุกเฉิน 191...', 'alert');
+    });
+
+    // Quick Clip Modal bindings
+    document.getElementById('closeQuickClipBtn')?.addEventListener('click', closeQuickClipModal);
+    document.getElementById('quickClipModal')?.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeQuickClipModal();
+    });
+    document.getElementById('btnClipTwoWay')?.addEventListener('click', () => {
+      showToast('🎙️ กำลังเปิดระบบเสียง Two-Way Talk ผ่านกล้อง', 'info');
+    });
+    document.getElementById('btnClipSiren')?.addEventListener('click', () => {
+      showToast('🚨 เปิดสัญญาณไฟกระพริบและเสียงไซเรนเตือนแล้ว', 'alert');
+    });
+    document.getElementById('btnClipLive')?.addEventListener('click', () => {
+      closeQuickClipModal();
+      openCameraWall();
+    });
+
     // Add Device flow (Guarded in Initial State)
     document.getElementById('btnAddDeviceQuick')?.addEventListener('click', () => handleAddDeviceRequest('scan'));
     document.getElementById('btnAddDevice')?.addEventListener('click', () => handleAddDeviceRequest('scan'));
@@ -3831,6 +4415,16 @@
     closeScenarioSettings,
     openNotifications,
     closeNotifications,
+    openAlertHubModal,
+    closeAlertHubModal,
+    openQuickClipModal,
+    closeQuickClipModal,
+    dismissAlertItem,
+    renderAlertHubContent,
+    nextAlert,
+    prevAlert,
+    setAlertStyle,
+    setAlertSimulationMode,
     handleAddDeviceRequest,
     openAddDevice,
     closeAddDevice,
