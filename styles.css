@@ -112,7 +112,40 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Accessible names visible to assistive technology only */
+/* Global Overlay Scrollbar Styling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+.dark-theme *,
+.controller-region * {
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.35);
+}
+.dark-theme ::-webkit-scrollbar-thumb,
+.controller-region::-webkit-scrollbar-thumb,
+.controller-region ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+.dark-theme ::-webkit-scrollbar-thumb:hover,
+.controller-region::-webkit-scrollbar-thumb:hover,
+.controller-region ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
 .sr-only {
   position: absolute;
   width: 1px;
@@ -503,6 +536,19 @@ header.shell-header::after {
   background: var(--truex-orange-light);
 }
 
+/* Mobile App Viewport: Native App Scrollbar Hidden */
+.mobile-viewport,
+.mobile-viewport * {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+.mobile-viewport ::-webkit-scrollbar,
+.mobile-viewport::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
 .mobile-viewport {
   background-color: var(--app-bg);
   color: var(--app-text-primary);
@@ -611,12 +657,11 @@ header.shell-header::after {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: var(--space-2) var(--space-5) 90px;
+  padding: var(--space-2) calc(var(--space-5) - 5px) 90px var(--space-5);
+  margin-right: -5px;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
 }
 .app-scroll-body.scroll-locked {
   overscroll-behavior: contain;
@@ -802,21 +847,10 @@ header.shell-header::after {
   transition: all 0.15s ease;
 }
 .first-run-method:hover {
-  background: var(--app-surface-hover);
-  color: var(--app-text-primary);
-  border-color: var(--app-border-strong);
+  /* Mobile app: no hover */
 }
-.first-run-method.first-run-method-featured {
-  background: var(--truex-gradient);
-  border-color: transparent;
-  color: #fff;
-  box-shadow: var(--shadow-sm);
-}
-.first-run-method.first-run-method-featured i {
-  color: #fff;
-}
-.first-run-method.first-run-method-featured:hover {
-  filter: brightness(1.05);
+.first-run-method:active {
+  transform: scale(0.98);
 }
 .first-run-method:focus-visible {
   outline: var(--focus-ring);
@@ -1374,7 +1408,10 @@ header.shell-header::after {
   transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
 }
 .glance-chip:hover {
-  background: var(--app-surface-hover);
+  /* Mobile app: no hover */
+}
+.glance-chip:active {
+  transform: scale(0.97);
 }
 .glance-chip:active {
   transform: scale(0.96);
@@ -1529,20 +1566,20 @@ header.shell-header::after {
 .scenario-chip.active .scenario-chip-settings { display: inline-flex; }
 .scenario-chip-main:focus-visible,
 .scenario-chip-settings:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
-.scenario-chip-settings:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.scenario-chip-settings:hover { /* Mobile app: no hover */ }
 .home-scenes-section,
 .home-favorites-section,
 .home-widget-zone,
 .service-gallery,
 .product-gallery { position: relative; }
-.home-scenes-section + .camera-card-section,
+.camera-card-section + .home-scenes-section,
+.home-scenes-section + .home-favorites-section,
 .home-favorites-section + .home-widget-zone,
 .home-widget-zone + .service-gallery,
 .service-gallery + .product-gallery { padding-top: var(--space-4); border-top: 1px solid var(--app-border); }
 
 .scenario-chip:hover {
-  background: var(--app-surface-hover);
-  border-color: var(--app-text-muted);
+  /* Mobile app: no hover */
 }
 .scenario-chip:active {
   transform: scale(0.97);
@@ -2160,7 +2197,7 @@ header.shell-header::after {
   transition: background-color 0.18s ease, transform 0.12s ease;
 }
 .device-card:hover {
-  background: var(--app-surface-hover);
+  /* Mobile app: no mouse hover border/bg change */
 }
 .device-card:active {
   transform: scale(0.98);
@@ -2529,7 +2566,7 @@ header.shell-header::after {
   transition: transform 0.18s ease;
 }
 .service-card:hover {
-  transform: translateY(-2px);
+  /* Mobile app: no hover */
 }
 .service-card:active {
   transform: scale(0.98);
@@ -2584,7 +2621,7 @@ header.shell-header::after {
   transition: transform 0.18s ease;
 }
 .product-card:hover {
-  transform: translateY(-2px);
+  /* Mobile app: no hover */
 }
 .product-card:active {
   transform: scale(0.97);
@@ -3463,7 +3500,8 @@ header.shell-header::after {
   width: 100%;
   max-height: 85%;
   overflow-y: auto;
-  padding: var(--space-5);
+  padding: var(--space-5) calc(var(--space-5) - 5px) var(--space-5) var(--space-5);
+  margin-right: -5px;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -4393,7 +4431,9 @@ header.shell-header::after {
   .service-card:hover,
   .product-card:hover,
   .device-card:hover {
-    transition-property: transform;
+    transform: none;
+    border-color: initial;
+    box-shadow: none;
   }
 }
 
@@ -5050,7 +5090,7 @@ header.shell-header::after {
   cursor: pointer;
   transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
-.energy-view-all-btn:hover { background: var(--app-surface-hover); border-color: var(--truex-orange); }
+.energy-view-all-btn:hover { background: var(--app-surface-hover); border-color: var(--app-border-strong); }
 .energy-view-all-btn:active { transform: scale(0.96); }
 .energy-view-all-btn i { font-size: 13px; }
 
@@ -5071,7 +5111,9 @@ header.shell-header::after {
   color: var(--app-text-primary);
   transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
-.devices-recommend-card:hover { background: var(--app-surface-hover); border-color: var(--app-brand); }
+.devices-recommend-card:hover {
+  /* Mobile app: no hover */
+}
 .devices-recommend-card:active { transform: scale(0.98); }
 .devices-recommend-card:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .devices-recommend-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
@@ -5097,7 +5139,9 @@ header.shell-header::after {
   color: var(--app-text-primary);
   transition: border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
-.energy-product-card:hover { border-color: var(--app-brand); }
+.energy-product-card:hover {
+  /* Mobile app: no hover */
+}
 .energy-product-card:active { transform: scale(0.98); }
 .energy-product-card img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: var(--app-bg); }
 .energy-product-info { flex: 1; min-width: 0; }
@@ -5365,7 +5409,9 @@ header.shell-header::after {
   color: var(--app-text-primary);
   transition: border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
-.cam-recommend-card:hover { border-color: var(--app-brand); }
+.cam-recommend-card:hover {
+  /* Mobile app: no hover */
+}
 .cam-recommend-card:active { transform: scale(0.98); }
 .cam-recommend-card img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: var(--app-bg); }
 .cam-recommend-info { flex: 1; min-width: 0; }
@@ -5452,14 +5498,14 @@ header.shell-header::after {
 /* ===== MARKETING: CROSS-SELL ===== */
 .cross-sell-rail {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 2px 0;
+  padding: 4px 0 6px;
 }
 .cross-sell-rail::-webkit-scrollbar { display: none; }
 .cross-sell-card {
-  flex: 0 0 140px;
+  flex: 0 0 148px;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--app-border);
@@ -5470,15 +5516,77 @@ header.shell-header::after {
   text-align: left;
   font: inherit;
   color: var(--app-text-primary);
-  transition: border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 150ms var(--ease-out), transform 120ms var(--ease-out), box-shadow 150ms var(--ease-out);
 }
-.cross-sell-card:hover { border-color: var(--app-brand); }
+.cross-sell-card:hover {
+  /* Mobile app: no hover */
+}
 .cross-sell-card:active { transform: scale(0.98); }
-.cross-sell-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; }
-.cross-sell-info { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px; }
-.cross-sell-name { font-size: var(--text-xs); font-weight: 700; }
-.cross-sell-rating { font-size: 10px; color: var(--app-text-muted); }
-.cross-sell-price { font-size: var(--text-sm); font-weight: 800; color: var(--truex-orange); margin-top: 2px; }
+.cross-sell-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/10;
+  background: var(--app-bg);
+  overflow: hidden;
+}
+.cross-sell-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cross-sell-badge {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.7);
+  color: #ffffff;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  line-height: 1.2;
+}
+.cross-sell-info {
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cross-sell-name {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--app-text-primary);
+}
+.cross-sell-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.cross-sell-price {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--app-brand);
+  font-family: var(--font-mono);
+}
+.cross-sell-rating {
+  font-size: 10.5px;
+  color: var(--app-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 600;
+}
+.cross-sell-rating i {
+  color: #eab308;
+  font-size: 11px;
+}
 
 /* ===== MARKETING: ROI CALCULATOR ===== */
 .energy-roi-card {
@@ -5554,7 +5662,9 @@ header.shell-header::after {
   cursor: pointer;
   transition: border-color 0.15s;
 }
-.product-list-card:hover { border-color: var(--app-brand); }
+.product-list-card:hover {
+  /* Mobile app: no hover */
+}
 .product-list-card:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .product-list-img-wrap {
   position: relative;

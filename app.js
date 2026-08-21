@@ -416,10 +416,10 @@
     const devRecTitle = document.getElementById('devicesRecommendTitle');
     const devRecSub = document.getElementById('devicesRecommendSub');
     if (devRecTitle) {
-      devRecTitle.textContent = state.hasConnectedDevices ? 'ลูกค้าที่ซื้อกล้อง ยังซื้อเพิ่ม' : 'อุปกรณ์แนะนำสำหรับเริ่มต้น';
+      devRecTitle.textContent = state.hasConnectedDevices ? 'อุปกรณ์แนะนำสำหรับบ้านคุณ' : 'อุปกรณ์แนะนำสำหรับเริ่มต้น';
     }
     if (devRecSub) {
-      devRecSub.textContent = state.hasConnectedDevices ? 'อุปกรณ์ที่เข้าคู่กัน ช่วยให้บ้านสมบูรณ์ขึ้น' : 'อุปกรณ์ยอดนิยมสำหรับเชื่อมต่อและเริ่มต้นใช้งาน';
+      devRecSub.textContent = state.hasConnectedDevices ? 'อุปกรณ์ยอดนิยมที่เชื่อมต่อและใช้งานร่วมกันได้ทันที' : 'อุปกรณ์ยอดนิยมสำหรับเชื่อมต่อและเริ่มต้นใช้งาน';
     }
 
     document.querySelector('.camera-card-section')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasCamera);

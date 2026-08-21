@@ -411,35 +411,7 @@
                 </div>
               </section>
 
-              <!-- 1. Quick Scenarios (Macro Presets) -->
-              <section class="home-scenes-section" aria-labelledby="homeScenesTitle">
-                <div class="section-head">
-                  <div>
-                    <h3 class="section-title" id="homeScenesTitle">โหมดคำสั่งลัด (Scenes)</h3>
-                    <p class="section-helper">แตะเพื่อใช้งาน แตะเฟืองเพื่อปรับแต่งโหมดที่เลือก</p>
-                  </div>
-                </div>
-                <div class="scenarios-rail">
-                  <div class="scenario-chip active" id="sc-arrive" aria-pressed="true">
-                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-house-line"></i><span>ถึงบ้านแล้ว</span></button>
-                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดถึงบ้านแล้ว"><i class="ph-bold ph-gear"></i></button>
-                  </div>
-                  <div class="scenario-chip" id="sc-leave" aria-pressed="false">
-                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-sign-out"></i><span>ออกจากบ้าน</span></button>
-                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดออกจากบ้าน"><i class="ph-bold ph-gear"></i></button>
-                  </div>
-                  <div class="scenario-chip" id="sc-night" aria-pressed="false">
-                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-moon-stars"></i><span>เข้านอน</span></button>
-                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดเข้านอน"><i class="ph-bold ph-gear"></i></button>
-                  </div>
-                  <div class="scenario-chip" id="sc-movie" aria-pressed="false">
-                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-film-strip"></i><span>ดูหนัง</span></button>
-                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดดูหนัง"><i class="ph-bold ph-gear"></i></button>
-                  </div>
-                </div>
-              </section>
-
-	              <!-- 2. Primary Camera Hero (Streamlined with direct full-view tap) -->
+	              <!-- 1. Primary Camera Hero (Streamlined with direct full-view tap) -->
 	              <section class="camera-card-section" aria-label="ภาพตัวอย่างจากกล้องวงจรปิด">
 	                <div class="section-head">
 	                  <h3 class="section-title">กล้องวงจรปิด (Live)</h3>
@@ -490,6 +462,34 @@
 	                  </div>
 	                </div>
 	              </section>
+
+              <!-- 2. Quick Scenarios (Macro Presets) -->
+              <section class="home-scenes-section" aria-labelledby="homeScenesTitle">
+                <div class="section-head">
+                  <div>
+                    <h3 class="section-title" id="homeScenesTitle">โหมดคำสั่งลัด (Scenes)</h3>
+                    <p class="section-helper">แตะเพื่อใช้งาน แตะเฟืองเพื่อปรับแต่งโหมดที่เลือก</p>
+                  </div>
+                </div>
+                <div class="scenarios-rail">
+                  <div class="scenario-chip active" id="sc-arrive" aria-pressed="true">
+                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-house-line"></i><span>ถึงบ้านแล้ว</span></button>
+                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดถึงบ้านแล้ว"><i class="ph-bold ph-gear"></i></button>
+                  </div>
+                  <div class="scenario-chip" id="sc-leave" aria-pressed="false">
+                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-sign-out"></i><span>ออกจากบ้าน</span></button>
+                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดออกจากบ้าน"><i class="ph-bold ph-gear"></i></button>
+                  </div>
+                  <div class="scenario-chip" id="sc-night" aria-pressed="false">
+                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-moon-stars"></i><span>เข้านอน</span></button>
+                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดเข้านอน"><i class="ph-bold ph-gear"></i></button>
+                  </div>
+                  <div class="scenario-chip" id="sc-movie" aria-pressed="false">
+                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-film-strip"></i><span>ดูหนัง</span></button>
+                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดดูหนัง"><i class="ph-bold ph-gear"></i></button>
+                  </div>
+                </div>
+              </section>
 
               <!-- 3. Favorite Controls (Dual-Zone Tap: Tap Icon to Toggle, Tap Card to Detail) -->
               <section class="home-favorites-section" aria-labelledby="homeFavoritesTitle">
@@ -610,38 +610,53 @@
                 <!-- Dynamically rendered based on active filters -->
               </div>
 
-              <!-- Cross-sell / Recommended Starter Devices -->
-              <section class="devices-recommend-section" id="devicesCrossSellSection" aria-label="อุปกรณ์แนะนำสำหรับเริ่มต้น">
+              <!-- Recommended Starter / Complementary Devices -->
+              <section class="devices-recommend-section" id="devicesCrossSellSection" aria-label="อุปกรณ์แนะนำ">
                 <div class="section-head">
                   <div>
-                    <h3 class="section-title" id="devicesRecommendTitle">อุปกรณ์แนะนำสำหรับเริ่มต้น</h3>
-                    <p class="section-helper" id="devicesRecommendSub">อุปกรณ์ยอดนิยมสำหรับเชื่อมต่อและเริ่มต้นใช้งาน</p>
+                    <h3 class="section-title" id="devicesRecommendTitle">อุปกรณ์แนะนำ</h3>
+                    <p class="section-helper" id="devicesRecommendSub">อุปกรณ์ยอดนิยมที่ใช้งานร่วมกันได้ทันที</p>
                   </div>
                   <button class="section-link" type="button" onclick="window.appAPI.openProductList()">ดูทั้งหมด</button>
                 </div>
                 <div class="cross-sell-rail">
                   <button class="cross-sell-card" type="button" onclick="window.appAPI.openProductList()">
-                    <img src="assets/products/truex-smart-light-bulb.jpg" alt="TrueX Smart Light Bulb" />
+                    <div class="cross-sell-thumb">
+                      <img src="assets/products/truex-smart-light-bulb.jpg" alt="TrueX Smart Light Bulb" />
+                      <span class="cross-sell-badge">ยอดนิยม</span>
+                    </div>
                     <div class="cross-sell-info">
                       <div class="cross-sell-name">TrueX Smart Bulb</div>
-                      <div class="cross-sell-rating">⭐ 4.7 • 890 รีวิว</div>
-                      <div class="cross-sell-price">฿590</div>
+                      <div class="cross-sell-meta">
+                        <span class="cross-sell-price">฿590</span>
+                        <span class="cross-sell-rating"><i class="ph-fill ph-star"></i> 4.7</span>
+                      </div>
                     </div>
                   </button>
                   <button class="cross-sell-card" type="button" onclick="window.appAPI.openProductList()">
-                    <img src="assets/products/door-sensor1.png" alt="TrueX Door Sensor" />
+                    <div class="cross-sell-thumb">
+                      <img src="assets/products/door-sensor1.png" alt="TrueX Door Sensor" />
+                      <span class="cross-sell-badge">ความปลอดภัย</span>
+                    </div>
                     <div class="cross-sell-info">
                       <div class="cross-sell-name">TrueX Door Sensor</div>
-                      <div class="cross-sell-rating">⭐ 4.8 • 650 รีวิว</div>
-                      <div class="cross-sell-price">฿490</div>
+                      <div class="cross-sell-meta">
+                        <span class="cross-sell-price">฿490</span>
+                        <span class="cross-sell-rating"><i class="ph-fill ph-star"></i> 4.8</span>
+                      </div>
                     </div>
                   </button>
                   <button class="cross-sell-card" type="button" onclick="window.appAPI.openProductList()">
-                    <img src="assets/products/truex-ir-remote.jpg" alt="TrueX IR Remote" />
+                    <div class="cross-sell-thumb">
+                      <img src="assets/products/truex-ir-remote.jpg" alt="TrueX IR Remote" />
+                      <span class="cross-sell-badge">ควบคุมแอร์/ทีวี</span>
+                    </div>
                     <div class="cross-sell-info">
                       <div class="cross-sell-name">TrueX IR Remote</div>
-                      <div class="cross-sell-rating">⭐ 4.6 • 420 รีวิว</div>
-                      <div class="cross-sell-price">฿1,290</div>
+                      <div class="cross-sell-meta">
+                        <span class="cross-sell-price">฿1,290</span>
+                        <span class="cross-sell-rating"><i class="ph-fill ph-star"></i> 4.6</span>
+                      </div>
                     </div>
                   </button>
                 </div>
