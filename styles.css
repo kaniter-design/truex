@@ -1521,6 +1521,7 @@ header.shell-header::after {
 
 /* === Device View Toggle === */
 .devices-view-toggle {
+  margin: var(--space-2) 0;
   display: flex; gap: 2px;
   background: var(--app-surface); border: 1px solid var(--app-border);
   border-radius: var(--radius-control); padding: 2px;
@@ -1566,13 +1567,13 @@ header.shell-header::after {
   flex: 1; min-width: 0;
 }
 .devices-grid.devices-list .dev-card-menu-wrap {
-  position: static; order: 2;
+  position: static; order: 1;
 }
 .devices-grid.devices-list .dev-card-info {
   position: static; background: none; border: none; padding: 0;
   backdrop-filter: none; box-shadow: none;
   flex: 1; min-width: 0;
-  order: 1;
+  order: 2;
 }
 .devices-grid.devices-list .switch-control {
   position: static; order: 3;
@@ -1613,13 +1614,13 @@ header.shell-header::after {
   flex: 1; min-width: 0;
 }
 .devices-grid.devices-list-no-img .dev-card-menu-wrap {
-  position: static; order: 2;
+  position: static; order: 1;
 }
 .devices-grid.devices-list-no-img .dev-card-info {
   position: static; background: none; border: none; padding: 0;
   backdrop-filter: none; box-shadow: none;
   flex: 1; min-width: 0;
-  order: 1;
+  order: 2;
 }
 .devices-grid.devices-list-no-img .switch-control {
   position: static; order: 3;
@@ -2579,7 +2580,7 @@ header.shell-header::after {
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .switch-control[aria-checked="true"] {
-  background: var(--truex-app-accent);
+  background: var(--status-safe);
 }
 .switch-control[aria-checked="true"]::after {
   transform: translateX(20px);
