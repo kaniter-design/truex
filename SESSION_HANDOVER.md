@@ -1,35 +1,35 @@
 # 📋 Session Handover: Home Alert Collapse/Expand & Glance Chip Integration
 
-**บันทึกสถานะล่าสุด: ปรับปรุง UX ตำแหน่ง Alert ใต้ Glance Rail, ย้ายปุ่มซ่อนไว้ฝั่งซ้าย, ปรับระยะชิด และดีไซน์ Glance Expand Pill ใหม่เป็น Solid Color**
+**บันทึกสถานะล่าสุด: เพิ่ม Motion Choreography กาง/หุบสอดคล้องกับ Glance Chip, ปรับ UX ตำแหน่ง Alert ใต้ Glance Rail และดีไซน์ Glance Expand Pill ใหม่**
 
 ---
 
-## 🎯 1. สรุปสิ่งที่ปรับปรุงล่าสุด (Latest UX Improvements)
+## 🎯 1. สรุปสิ่งที่ปรับปรุงล่าสุด (Latest UX & Motion Improvements)
 
-1. ✅ **ลำดับเลย์เอาต์ & ระยะชิดกระชับ (Visual Proximity & Hierarchy):**
-   - ย้าย `#appAlertZone` มาอยู่ **"ใต้"** แถบ `.glance-chips-rail` (Glance Chips Rail อยู่ด้านบนสุด)
-   - ปรับระยะ Spacing ให้ **ชิดกระชับเข้าหาแถบ Glance Chips** (~6-8px) เพื่อสะท้อนความสัมพันธ์ว่าเป็นกลุ่มข้อมูลเดียวกันอย่างแนบเนียน
-   - เมื่อ User กดปุ่ม `∧` (ชี้ขึ้น) บนการ์ด Alert ➜ การ์ด Alert จะหุบ **"ขึ้นไปรวมกับ Glance Chip ด้านบนซ้าย"**
-   - เมื่อ User กดปุ่ม `∨` (ชี้ลง) บน Glance Chip ➜ การ์ด Alert จะกาง **"ลงมาด้านล่าง"** สอดคล้องกับทิศทางและตำแหน่งจริงอย่างเป็นธรรมชาติ 100%
+1. ✅ **Choreographed Meaningful Motion (แอนิเมชันเปิด-ปิดที่มีความหมาย):**
+   - **เมื่อกดยุบ/ซ่อน (`∧`):**
+     - Alert Banner จะสไลด์และหดตัว **"มุ่งหน้าขึ้นไปหายังจุด Anchor ของ Glance Chip มุมบนซ้าย"** (`transform-origin: 32px 0; animation: alertFoldUp 230ms`)
+     - พร้อมกันนั้น Glance Chip ด้านบนซ้ายจะแสดงเอฟเฟกต์ **"ดูดซับ (Absorb Pop Bounce)"** เบาๆ (`animation: glanceAbsorbPop 320ms`) เสมือนดึงการแจ้งเตือนเข้าไปเก็บไว้ในตัวมันเอง
+   - **เมื่อกดขยาย (`∨`):**
+     - Alert Banner จะคลี่สไลด์ **"สปริงตัวลงมาจากใต้ Glance Chip"** (`animation: alertUnfoldDown 300ms cubic-bezier(0.16, 1, 0.3, 1)`) ค่อยๆ ดันเลย์เอาต์ด้านล่างลงอย่างลื่นไหล
+   - รองรับ `prefers-reduced-motion` เพื่อการเข้าถึง (Accessibility)
 
-2. ✅ **ย้ายปุ่มยุบ/ซ่อน (`∧`) มาไว้ฝั่งซ้ายสุด (Left-Aligned):**
-   - **Style 1 (Dynamic Pill):** ปุ่ม `∧` อยู่ฝั่งซ้ายสุด (`.alert-pill-edge.collapse-left`) ส่วนปุ่มเปลี่ยนหน้า `❮` `❯` อยู่ฝั่งขวา
-   - **Style 2 (Threat Matrix):** ปุ่ม `∧ ซ่อน` อยู่ฝั่งซ้ายบนของกรอบ (`.matrix-head-left`)
-   - **Style 3 (Stacked Deck):** ปุ่ม `∧` อยู่ฝั่งซ้ายหัวการ์ด (`.deck-head-left`) ตรงกับตำแหน่ง Glance Chip
-   - **Style 4 (Live AI Feed):** ปุ่ม `∧` อยู่หน้าชื่อกล้องและ Live dot ฝั่งซ้ายบน (`.live-feed-header-left`)
+2. ✅ **ลำดับเลย์เอาต์ & ระยะชิดกระชับ (Visual Proximity & Hierarchy):**
+   - `#appAlertZone` อยู่ **"ใต้"** แถบ `.glance-chips-rail` ด้วยระยะชิดกระชับ (~6-8px)
 
-3. ✅ **ดีไซน์ปุ่มขยายบน Glance Chip ใหม่ (Solid High-Contrast Expand Pill):**
-   - **แก้ปัญหาสีเทาจม/ขุ่น:** ยกเลิกการใช้ `rgba(0,0,0,0.09)` สีเทาจืด
-   - **สไตล์สีสด คมชัด (Semantic Solid):**
-     - **เหตุการณ์ฉุกเฉิน (Critical / Red):** พื้นผิวชิปแดงละมุน `#fff1f2` + ขอบแดง `#f43f5e` + ปุ่มขยายสีแดงทึบสด `#e11d48` พร้อมตัวหนังสือสีขาวสว่าง `#ffffff` คมชัด มีมิติ
-     - **เหตุการณ์เฝ้าระวัง (Warning / Amber):** พื้นผิวชิปอำพันละมุน `#fffbeb` + ขอบส้ม `#f59e0b` + ปุ่มขยายสีอำพันทึบสด `#d97706` พร้อมตัวหนังสือสีขาวสว่าง `#ffffff`
-     - **Dark Mode:** ปรับโทนพื้นหลังโปร่งแสงเข้มและใช้ปุ่ม Solid คมชัดพร้อม Soft Drop Shadow
+3. ✅ **ย้ายปุ่มยุบ/ซ่อน (`∧`) มาไว้ฝั่งซ้ายสุด (Left-Aligned):**
+   - ทั้ง 4 รูปแบบ (Dynamic Pill, Threat Matrix, Stacked Deck, Live AI Feed) มีปุ่มซ่อนอยู่ฝั่งซ้ายบนตรงกับแนวของ Glance Chip
 
-4. ✅ **Git Commits:**
+4. ✅ **ดีไซน์ปุ่มขยายบน Glance Chip (Solid High-Contrast Expand Pill):**
+   - **เหตุการณ์ฉุกเฉิน (Critical / Red):** ผิวชิปแดงละมุน + ปุ่มขยายแดงทึบสด `#e11d48` พร้อมตัวหนังสือสีขาว `#ffffff`
+   - **เหตุการณ์เฝ้าระวัง (Warning / Amber):** ผิวชิปอำพันละมุน + ปุ่มขยายส้มอำพันทึบสด `#d97706` พร้อมตัวหนังสือสีขาว `#ffffff`
+
+5. ✅ **Git Commits:**
    - `8cb2cc3`: `feat(alerts): move collapse button to left, place alert zone below glance rail, and polish glance chip collapsed UI`
    - `fcebda2`: `fix(styles): ensure .alert-pill-edge resets button styling cleanly`
    - `90aef4b`: `style(alerts): tighten spacing between glance chips rail and alert banner`
    - `7e4d194`: `fix(glance): redesign expand pill with solid brand color and crisp white text`
+   - `8607c9c`: `feat(motion): add meaningful directional collapse and spring-expand choreography for alert and glance chip`
 
 ---
 
@@ -38,8 +38,7 @@
 | ไฟล์ | ฟังก์ชัน / ตำแหน่ง | รายละเอียด |
 | :--- | :--- | :--- |
 | [`index.html`](file:///d:/Works/TrueX/TrueX/index.html) | `#pane-home` (~L370–L410) | จัดลำดับ `.glance-chips-rail` อยู่บน `#appAlertZone` |
-| [`app.js`](file:///d:/Works/TrueX/TrueX/app.js) | `renderSecurityAlerts()` | ปรับปุ่ม Collapse ทั้ง 4 สไตล์มาอยู่ฝั่งซ้าย |
-| [`app.js`](file:///d:/Works/TrueX/TrueX/app.js) | `renderSecurity()` | เรนเดอร์ Glance Chip แบบใหม่พร้อม Tag `ขยาย ∨` |
-| [`styles.css`](file:///d:/Works/TrueX/TrueX/styles.css) | `.app-alert-zone` | ปรับ margin-top กระชับชิดกับ glance-chips-rail |
+| [`app.js`](file:///d:/Works/TrueX/TrueX/app.js) | `collapseAlert()`, `expandAlert()` | จัดการ Motion Choreography และ Absorb Reaction |
+| [`styles.css`](file:///d:/Works/TrueX/TrueX/styles.css) | `@keyframes alertUnfoldDown`, `@keyframes alertFoldUp` | แอนิเมชันกางสปริงลง และหุบขึ้นไปหามุมซ้ายบน |
+| [`styles.css`](file:///d:/Works/TrueX/TrueX/styles.css) | `@keyframes glanceAbsorbPop` | เอฟเฟกต์ Pop Bounce ของ Glance Chip ตอนดูดซับ/ปล่อย Alert |
 | [`styles.css`](file:///d:/Works/TrueX/TrueX/styles.css) | `.glance-chip.chip-collapsed-alert`, `.glance-expand-pill` | สไตล์ Glance Chip สถานะซ่อนเตือน แบบ Solid Accent |
-| [`styles.css`](file:///d:/Works/TrueX/TrueX/styles.css) | `.collapse-left`, `.matrix-head-left`, `.deck-head-left` | สไตล์ปุ่มซ่อนฝั่งซ้ายของการ์ด Alert |
