@@ -2192,7 +2192,7 @@ header.shell-header::after {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 154px;
+  aspect-ratio: 1 / 1;
   min-width: 0;
   cursor: pointer;
   position: relative;
