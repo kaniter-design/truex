@@ -740,7 +740,7 @@
               <button type="button" class="deck-btn-expand" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal()">ดูทั้งหมด</button>
             </div>
             <div class="deck-card-actions" onclick="event.stopPropagation()">
-              <span class="deck-counter-badge sev-${sevClass}">+${events.length - 1} รายการ (${state.currentAlertIndex + 1}/${events.length})</span>
+              <span class="deck-counter-badge sev-${sevClass}">${state.currentAlertIndex + 1}/${events.length}</span>
               <button type="button" class="deck-btn-next" onclick="window.appAPI.nextAlert(event)">ใบถัดไป ❯</button>
             </div>
           </div>
