@@ -4671,21 +4671,13 @@ header.shell-header::after {
 }
 
 /* HOME: COLLAPSIBLE SECTIONS (services / products off first viewport) */
-.home-collapsible-section {
-  border: none;
-  padding: 0;
-  background: transparent;
-  border-radius: 0;
-}
-.home-collapsible-section[open] {
-  padding: var(--space-4);
-  background: var(--app-surface);
-  border: 1px solid var(--app-border);
-  border-radius: 18px;
-}
+.home-collapsible-section { display: block; border: none; padding: 0; background: none; }
+.home-collapsible-section:not([open]) .service-gallery-rail,
+.home-collapsible-section:not([open]) .product-gallery-rail { display: none; }
 .home-collapsible-summary {
   list-style: none;
   cursor: pointer;
+  margin: 0;
   padding: var(--space-4);
   background: var(--app-surface);
   border: 1px solid var(--app-border);
@@ -4701,13 +4693,11 @@ header.shell-header::after {
 .home-collapsible-summary:active { background: var(--app-surface-hover); }
 .home-collapsible-section[open] .home-collapsible-summary {
   padding: 0;
-  background: transparent;
+  background: none;
   border: none;
   border-radius: 0;
   margin-bottom: var(--space-3);
 }
-.home-widget-zone + .home-collapsible-section,
-.home-collapsible-section + .home-collapsible-section { padding-top: var(--space-4); border-top: 1px solid var(--app-border); }
 
 /* DEVICES TAB: FILTERS & CATEGORIES */
 .filter-group {
