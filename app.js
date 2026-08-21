@@ -931,6 +931,8 @@
     const events = getSecurityEvents();
     if (state.isAlertCollapsed && events.length > 0) {
       expandAlert(e);
+    } else if (events.length > 0) {
+      openAlertHubModal();
     } else {
       openSecurityDetail();
     }
