@@ -1517,6 +1517,8 @@ header.shell-header::after {
   border-radius: 4px;
 }
 
+.devices-header-actions { display: flex; align-items: center; gap: var(--space-2); }
+
 /* === Device View Toggle === */
 .devices-view-toggle {
   display: flex; gap: 2px;
@@ -1535,61 +1537,97 @@ header.shell-header::after {
 /* === List View (with image) === */
 .devices-grid.devices-list {
   grid-template-columns: 1fr;
-  gap: var(--space-2);
+  gap: 0;
 }
 .devices-grid.devices-list .device-card {
   flex-direction: row;
   align-items: center;
   aspect-ratio: auto;
-  padding: var(--space-3);
-  gap: var(--space-3);
-  min-height: 72px;
+  padding: 12px 14px;
+  gap: 12px;
+  min-height: 64px;
+  border-radius: 14px;
+  border-bottom: 1px solid var(--app-border);
 }
+.devices-grid.devices-list .device-card:last-child { border-bottom: none; }
 .devices-grid.devices-list .dev-card-artwork {
   position: relative;
   left: auto; top: auto; transform: none;
-  height: 48px; width: 48px;
-  max-width: 48px; flex-shrink: 0;
+  height: 44px; width: 44px;
+  max-width: 44px; flex-shrink: 0;
   object-fit: contain;
   border-radius: 12px;
   background: var(--app-surface-hover);
   padding: 6px;
 }
 .devices-grid.devices-list .dev-card-top {
-  position: static; display: flex; flex-direction: column; gap: 4px;
+  position: static;
+  display: flex; align-items: center; gap: 8px;
+  flex: 1; min-width: 0;
+}
+.devices-grid.devices-list .dev-card-menu-wrap {
+  position: static; order: 2;
 }
 .devices-grid.devices-list .dev-card-info {
   position: static; background: none; border: none; padding: 0;
   backdrop-filter: none; box-shadow: none;
   flex: 1; min-width: 0;
+  order: 1;
 }
-.devices-grid.devices-list .dev-card-kebab { position: absolute; top: 8px; right: 8px; }
-.devices-grid.devices-list .switch-control { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
+.devices-grid.devices-list .switch-control {
+  position: static; order: 3;
+  flex-shrink: 0;
+}
+.devices-grid.devices-list .sensor-status-badge {
+  position: static; order: 2; flex-shrink: 0;
+}
 
 /* === List View (no image) === */
 .devices-grid.devices-list-no-img {
   grid-template-columns: 1fr;
-  gap: var(--space-2);
+  gap: 0;
 }
 .devices-grid.devices-list-no-img .device-card {
   flex-direction: row;
   align-items: center;
   aspect-ratio: auto;
-  padding: var(--space-3);
-  gap: var(--space-3);
-  min-height: 60px;
+  padding: 12px 14px;
+  gap: 12px;
+  min-height: 56px;
+  border-radius: 14px;
+  border-bottom: 1px solid var(--app-border);
 }
+.devices-grid.devices-list-no-img .device-card:last-child { border-bottom: none; }
 .devices-grid.devices-list-no-img .dev-card-artwork { display: none; }
+.dev-card-type-icon { display: none; }
+.devices-grid.devices-list-no-img .dev-card-type-icon {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--app-surface-hover);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--app-text-muted);
+}
 .devices-grid.devices-list-no-img .dev-card-top {
-  position: static; display: flex; flex-direction: column; gap: 4px;
+  position: static;
+  display: flex; align-items: center; gap: 8px;
+  flex: 1; min-width: 0;
+}
+.devices-grid.devices-list-no-img .dev-card-menu-wrap {
+  position: static; order: 2;
 }
 .devices-grid.devices-list-no-img .dev-card-info {
   position: static; background: none; border: none; padding: 0;
   backdrop-filter: none; box-shadow: none;
   flex: 1; min-width: 0;
+  order: 1;
 }
-.devices-grid.devices-list-no-img .dev-card-kebab { position: absolute; top: 8px; right: 8px; }
-.devices-grid.devices-list-no-img .switch-control { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); }
+.devices-grid.devices-list-no-img .switch-control {
+  position: static; order: 3;
+  flex-shrink: 0;
+}
+.devices-grid.devices-list-no-img .sensor-status-badge {
+  position: static; order: 2; flex-shrink: 0;
+}
 
 .devices-camera-wall-link {
   display: flex;
@@ -2258,6 +2296,7 @@ header.shell-header::after {
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
 }
+.devices-grid > .device-card { aspect-ratio: 1 / 1; }
 
 .device-card {
   background: var(--app-surface);
@@ -2267,7 +2306,6 @@ header.shell-header::after {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  aspect-ratio: 1 / 1;
   min-width: 0;
   cursor: pointer;
   position: relative;

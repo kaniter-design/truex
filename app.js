@@ -838,6 +838,7 @@
             return `
               <div class="device-card ${d.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openLightDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('${d.id}'); }">
                 <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${d.name}" />
+                <span class="dev-card-type-icon"><i class="ph-bold ph-lightbulb"></i></span>
                 <div class="dev-card-top">
                   <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>
                   <button class="switch-control" role="switch" aria-checked="${d.on}" onclick="event.stopPropagation(); window.appAPI.toggleLight('${d.id}');"></button>
@@ -854,6 +855,7 @@
             return `
               <div class="device-card ${d.open ? 'is-alert' : 'is-active'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openSensorDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openSensorDetail('${d.id}'); }">
                 <img src="${sensorArtwork}" class="dev-card-artwork" alt="${d.name}" style="${d.open ? 'opacity: 1; filter: drop-shadow(0 0 10px rgba(220,38,38,0.3));' : 'opacity: 0.95;'}" />
+                <span class="dev-card-type-icon"><i class="ph-bold ph-squares-four"></i></span>
                 <div class="dev-card-top">
                   <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>
                   <span class="sensor-status-badge ${isSafe ? 'safe' : 'alert'}">
@@ -878,6 +880,7 @@
             return `
               <div class="device-card ${camConn === 'online' ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดกล้อง${d.name}" onclick="window.appAPI.openCameraControl()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl(); }">
                 <img src="${camArtwork}" class="dev-card-artwork" alt="${d.name}" />
+                <span class="dev-card-type-icon"><i class="ph-bold ph-video-camera"></i></span>
                 <div class="dev-card-top">
                   <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>
                   <span class="sensor-status-badge ${camBadgeClass}">
@@ -897,6 +900,7 @@
             return `
               <div class="device-card ${d.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openAcDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('${d.id}'); }">
                 <img src="${artwork}" class="dev-card-artwork" alt="${d.name}" />
+                <span class="dev-card-type-icon"><i class="ph-bold ph-broadcast"></i></span>
                 <div class="dev-card-top">
                   <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>
                   <button class="switch-control" role="switch" aria-checked="${d.power}" onclick="event.stopPropagation(); window.appAPI.toggleRemote('${d.id}');"></button>
@@ -1351,6 +1355,12 @@
 
   // --- MY SUBSCRIPTION PAGE ---
   let subscriptionTrigger = null;
+
+  
+  function getDeviceTypeIcon(category) {
+    const icons = { lights: 'ph-lightbulb', sensors: 'ph-sensor', cameras: 'ph-video-camera', remotes: 'ph-broadcast' };
+    return icons[category] || 'ph-device-mobile';
+  }
 
   function getSubscriptions() {
     const cams = state.cameras || [];
