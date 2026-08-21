@@ -854,30 +854,83 @@
     if (txtPm) txtPm.textContent = `PM2.5: ${state.conditions.pm25 || 18}`;
   }
 
+  let isAnimatingAlert = false;
+
   function collapseAlert(e) {
     if (e) e.stopPropagation();
-    state.isAlertCollapsed = true;
-    renderSecurity();
+    if (isAnimatingAlert) return;
+
+    const zone = document.getElementById('appAlertZone');
+    const chipSec = document.getElementById('chipGlanceSec');
+
+    if (!zone) {
+      state.isAlertCollapsed = true;
+      renderSecurity();
+      return;
+    }
+
+    isAnimatingAlert = true;
+    zone.classList.remove('is-expanding');
+    zone.classList.add('is-collapsing');
+
+    setTimeout(() => {
+      state.isAlertCollapsed = true;
+      zone.classList.remove('is-collapsing');
+      renderSecurity();
+
+      if (chipSec) {
+        chipSec.classList.remove('chip-absorb');
+        void chipSec.offsetWidth;
+        chipSec.classList.add('chip-absorb');
+      }
+      isAnimatingAlert = false;
+    }, 220);
   }
 
   function expandAlert(e) {
     if (e) e.stopPropagation();
+    if (isAnimatingAlert) return;
+
+    const chipSec = document.getElementById('chipGlanceSec');
     state.isAlertCollapsed = false;
+    isAnimatingAlert = true;
+
     renderSecurity();
+
+    const zone = document.getElementById('appAlertZone');
+    if (zone) {
+      zone.classList.remove('is-collapsing');
+      zone.classList.add('is-expanding');
+
+      if (chipSec) {
+        chipSec.classList.remove('chip-absorb');
+        void chipSec.offsetWidth;
+        chipSec.classList.add('chip-absorb');
+      }
+
+      setTimeout(() => {
+        zone.classList.remove('is-expanding');
+        isAnimatingAlert = false;
+      }, 310);
+    } else {
+      isAnimatingAlert = false;
+    }
   }
 
   function toggleAlertCollapse(e) {
     if (e) e.stopPropagation();
-    state.isAlertCollapsed = !state.isAlertCollapsed;
-    renderSecurity();
+    if (state.isAlertCollapsed) {
+      expandAlert(e);
+    } else {
+      collapseAlert(e);
+    }
   }
 
   function handleGlanceSecClick(e) {
     if (e) e.stopPropagation();
     const events = getSecurityEvents();
     if (state.isAlertCollapsed && events.length > 0) {
-      state.isAlertCollapsed = false;
-      renderSecurity();
+      expandAlert(e);
     } else {
       openSecurityDetail();
     }

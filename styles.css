@@ -705,13 +705,94 @@ header.shell-header::after {
   width: 100%;
   margin-top: -10px;
   margin-bottom: var(--space-1);
-  transition: all 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  transform-origin: 32px 0;
 }
+
 .app-alert-zone.collapsed,
 .app-alert-zone:empty {
   display: none;
   margin-top: 0;
   margin-bottom: 0;
+}
+
+/* Expanding State (Spring Unfold from Glance Chip) */
+.app-alert-zone.is-expanding {
+  animation: alertUnfoldDown 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes alertUnfoldDown {
+  0% {
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-14px) scale(0.94);
+    filter: blur(3px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    max-height: 280px;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Collapsing State (Fold Up into Glance Chip) */
+.app-alert-zone.is-collapsing {
+  animation: alertFoldUp 230ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes alertFoldUp {
+  0% {
+    max-height: 280px;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-14px) scale(0.94);
+    filter: blur(3px);
+    margin-top: -10px;
+    margin-bottom: 0;
+  }
+}
+
+/* Glance Chip Absorb Reaction */
+.glance-chip.chip-absorb {
+  animation: glanceAbsorbPop 320ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes glanceAbsorbPop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.06);
+  }
+  75% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-alert-zone.is-expanding,
+  .app-alert-zone.is-collapsing,
+  .glance-chip.chip-absorb {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* --- Style 1: Dynamic Security Pill & Live Ticker (Solid High-Contrast Finish) --- */
