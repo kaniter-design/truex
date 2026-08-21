@@ -3514,6 +3514,11 @@
               const val = item.getAttribute('data-value');
               state.deviceFilters.room = val;
               closePopovers();
+              const grid = document.getElementById('fullDevicesList');
+              if (grid) {
+                grid.classList.add('is-filtering');
+                setTimeout(() => grid.classList.remove('is-filtering'), 200);
+              }
               renderDeviceCards();
             });
           });
@@ -3546,6 +3551,11 @@
               const val = item.getAttribute('data-value');
               state.deviceFilters.category = val;
               closePopovers();
+              const grid = document.getElementById('fullDevicesList');
+              if (grid) {
+                grid.classList.add('is-filtering');
+                setTimeout(() => grid.classList.remove('is-filtering'), 200);
+              }
               renderDeviceCards();
             });
           });

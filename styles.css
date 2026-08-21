@@ -1778,29 +1778,20 @@ header.shell-header::after {
   transform: scale(1);
 }
 
-/* Staggered smooth animation for filtered cards */
-@keyframes deviceCardIn {
+/* Smooth subtle animation only during explicit filter change */
+@keyframes deviceFilterTransition {
   from {
-    opacity: 0;
-    transform: translateY(8px);
+    opacity: 0.7;
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-.devices-grid .device-card {
-  animation: deviceCardIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+.devices-grid.is-filtering .device-card {
+  animation: deviceFilterTransition 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.devices-grid .device-card:nth-child(1) { animation-delay: 0.02s; }
-.devices-grid .device-card:nth-child(2) { animation-delay: 0.04s; }
-.devices-grid .device-card:nth-child(3) { animation-delay: 0.06s; }
-.devices-grid .device-card:nth-child(4) { animation-delay: 0.08s; }
-.devices-grid .device-card:nth-child(5) { animation-delay: 0.10s; }
-.devices-grid .device-card:nth-child(6) { animation-delay: 0.12s; }
-.devices-grid .device-card:nth-child(7) { animation-delay: 0.14s; }
-.devices-grid .device-card:nth-child(8) { animation-delay: 0.16s; }
-.devices-grid .device-card:nth-child(9) { animation-delay: 0.18s; }
 
 /* === Devices View Mode Bar (Row 2 - Full Width Segmented Control) === */
 .devices-view-mode-bar {
