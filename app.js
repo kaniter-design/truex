@@ -1825,25 +1825,48 @@
     if (!content) return;
 
     const action = (icon, label, options = {}) => {
-      const { detail = '', actionName = '', tab = '', disabled = false, external = false, isDestructive = false } = options;
+      const { detail = '', actionName = '', tab = '', isGated = false, external = false, isDestructive = false } = options;
       const contentMarkup = `<span class="global-menu-action-copy"><span>${label}</span>${detail ? `<small>${detail}</small>` : ''}</span>`;
       if (external) {
         return `<a class="global-menu-action" href="https://identity.trueid.net/" target="_blank" rel="noopener"><i class="ph-bold ${icon}"></i>${contentMarkup}<i class="ph-bold ph-arrow-square-out"></i></a>`;
       }
-      return `<button class="global-menu-action${isDestructive ? ' text-destructive' : ''}" type="button"${disabled ? ' disabled' : ''}${actionName ? ` data-menu-action="${actionName}"` : ''}${tab ? ` data-menu-tab="${tab}"` : ''}><i class="ph-bold ${icon}"></i>${contentMarkup}${disabled ? '<i class="ph-bold ph-lock-key"></i>' : '<i class="ph-bold ph-caret-right"></i>'}</button>`;
+      return `<button class="global-menu-action${isDestructive ? ' text-destructive' : ''}${isGated ? ' is-gated' : ''}" type="button"${actionName ? ` data-menu-action="${actionName}"` : ''}${tab ? ` data-menu-tab="${tab}"` : ''}><i class="ph-bold ${icon}"></i>${contentMarkup}${isGated ? '<i class="ph-bold ph-lock-key menu-action-lock"></i>' : '<i class="ph-bold ph-caret-right"></i>'}</button>`;
     };
 
     if (state.simulationPreset === 'initial') {
       content.innerHTML = `
+        <div class="drawer-guest-card">
+          <div class="drawer-guest-top">
+            <div class="drawer-guest-avatar">
+              <i class="ph-bold ph-user"></i>
+            </div>
+            <div class="drawer-guest-meta">
+              <div class="drawer-guest-name">ผู้เยี่ยมชม (Guest)</div>
+              <div class="drawer-guest-sub">เข้าสู่ระบบ TrueID เพื่อเริ่มใช้งานและควบคุมบ้าน</div>
+            </div>
+          </div>
+          <button type="button" class="drawer-guest-login-btn" data-menu-action="login-trueid">
+            <i class="ph-bold ph-sign-in"></i>
+            <span>เข้าสู่ระบบด้วย TrueID</span>
+          </button>
+        </div>
+
         <div class="global-menu-group">
-          <p class="global-menu-section-label">เริ่มต้นใช้งาน</p>
+          <p class="global-menu-section-label">สำรวจ TrueX</p>
           <div class="global-menu-card">
-            ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { actionName: 'manage-home', detail: 'ต้องเข้าสู่ระบบก่อนจัดการสมาชิก' })}
-            ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่อบ้านของคุณกับ TrueX' })}
+            ${action('ph-puzzle-piece', 'บริการเสริมและโซลูชัน', { tab: 'addons', detail: 'แพ็กเกจ TrueX Solutions และ AI Care' })}
             ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
-          ${action('ph-receipt', 'การสมัครของฉัน', { actionName: 'subscription', detail: 'บริการดิจิทัลและประวัติการชำระเงิน' })}
           </div>
         </div>
+
+        <div class="global-menu-group">
+          <p class="global-menu-section-label">ฟีเจอร์สำหรับสมาชิก</p>
+          <div class="global-menu-card">
+            ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { actionName: 'guest-manage-home', isGated: true, detail: 'เข้าสู่ระบบ TrueID เพื่อจัดการบ้าน' })}
+            ${action('ph-plus-circle', 'เพิ่มอุปกรณ์ใหม่', { actionName: 'guest-add-device', isGated: true, detail: 'เข้าสู่ระบบ TrueID เพื่อเชื่อมต่ออุปกรณ์' })}
+          </div>
+        </div>
+
         <div class="global-menu-group">
           <p class="global-menu-section-label">การตั้งค่าการแสดงผล</p>
           <div class="global-menu-card global-menu-preferences">
@@ -1859,17 +1882,6 @@
               <button type="button" class="global-menu-theme-toggle${state.theme === 'dark' ? ' active' : ''}" data-menu-theme-toggle role="switch" aria-checked="${state.theme === 'dark'}" aria-label="สลับ Dark mode"><span></span></button>
             </div>
           </div>
-        </div>
-        <div class="global-menu-group">
-          <p class="global-menu-section-label">บัญชีของคุณ</p>
-          <a class="global-menu-login-btn" href="https://identity.trueid.net/" target="_blank" rel="noopener">
-            <i class="ph-bold ph-user-circle"></i>
-            <span class="global-menu-action-copy">
-              <span>เข้าสู่ระบบด้วย TrueID</span>
-              <small>เข้าสู่ระบบเพื่อเริ่มใช้งานและผูกอุปกรณ์</small>
-            </span>
-            <i class="ph-bold ph-arrow-square-out"></i>
-          </a>
         </div>
       `;
       return;
@@ -1890,18 +1902,18 @@
       <div class="global-menu-group">
         <p class="global-menu-section-label">บ้านของคุณ</p>
         <div class="global-menu-card">
-          ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { disabled: true, detail: 'ฟีเจอร์นี้อยู่ระหว่างพัฒนา' })}
+          ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { actionName: 'open-home-selector', detail: `${state.homeName} • สมาชิก 3 คน` })}
           ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่ออุปกรณ์ใหม่เข้าบ้าน' })}
-          ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
           ${action('ph-receipt', 'การสมัครของฉัน', { actionName: 'subscription', detail: 'บริการดิจิทัลและประวัติการชำระเงิน' })}
-          </div>
+          ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
+        </div>
       </div>
 
       <div class="global-menu-group">
         <p class="global-menu-section-label">การตั้งค่า</p>
         <div class="global-menu-card">
           ${action('ph-plugs-connected', 'อุปกรณ์และการเชื่อมต่อ', { tab: 'addons', detail: 'Matter, Thread และ Zigbee Hub' })}
-          ${action('ph-bell', 'การแจ้งเตือน', { tab: 'activity', detail: 'ดูกิจกรรมและการแจ้งเตือนล่าสุด' })}
+          ${action('ph-bell', 'ความเคลื่อนไหว & การแจ้งเตือน', { tab: 'activity', detail: 'ดูกิจกรรมและความเคลื่อนไหวย้อนหลัง' })}
         </div>
       </div>
 
@@ -1926,7 +1938,7 @@
         <p class="global-menu-section-label">จัดการบัญชี</p>
         <div class="global-menu-card">
           ${action('ph-user-gear', 'โปรไฟล์ & สมาชิก TrueID', { external: true, detail: 'จัดการข้อมูลบัญชีและการชำระเงิน' })}
-          ${action('ph-sign-out', 'ออกจากระบบ', { actionName: 'logout', detail: 'สลับบัญชีหรือออกจากบ้านนี้' })}
+          ${action('ph-sign-out', 'ออกจากระบบ', { actionName: 'logout', isDestructive: true, detail: 'สลับบัญชีหรือออกจากบ้านนี้' })}
         </div>
       </div>
     `;
@@ -2885,14 +2897,19 @@
 
     if (theme === 'light') {
       chassis.className = 'mobile-chassis theme-light';
-      btnL.classList.add('active');
-      btnD.classList.remove('active');
+      btnL?.classList.add('active');
+      btnD?.classList.remove('active');
+      document.documentElement.classList.remove('dark-theme');
+      const metaCs = document.querySelector('meta[name="color-scheme"]');
+      if (metaCs) metaCs.content = 'light';
     } else {
       chassis.className = 'mobile-chassis theme-dark';
-      btnD.classList.add('active');
-      btnL.classList.remove('active');
+      btnD?.classList.add('active');
+      btnL?.classList.remove('active');
+      document.documentElement.classList.add('dark-theme');
+      const metaCs = document.querySelector('meta[name="color-scheme"]');
+      if (metaCs) metaCs.content = 'dark';
     }
-    document.documentElement.classList.toggle('dark-theme', theme === 'dark');
     renderControllerState();
   }
 
@@ -3072,18 +3089,31 @@
         setLanguage(languageButton.dataset.menuLanguage);
       } else if (themeToggle) {
         setTheme(state.theme === 'dark' ? 'light' : 'dark');
+      } else if (actionButton?.dataset.menuAction === 'login-trueid') {
+        closeGlobalMenu();
+        applySimulationPreset('full');
+        showToast('ยินดีต้อนรับ! เข้าสู่ระบบด้วย TrueID สำเร็จ', 'safe');
+      } else if (actionButton?.dataset.menuAction === 'guest-add-device') {
+        closeGlobalMenu();
+        openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อเริ่มเชื่อมต่อและบันทึกอุปกรณ์ของคุณ');
+      } else if (actionButton?.dataset.menuAction === 'guest-manage-home') {
+        closeGlobalMenu();
+        openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อจัดการบ้านและเชิญสมาชิกครอบครัว');
       } else if (actionButton?.dataset.menuAction === 'add-device') {
         closeGlobalMenu();
         handleAddDeviceRequest('scan');
-      } else if (actionButton?.dataset.menuAction === 'manage-home') {
+      } else if (actionButton?.dataset.menuAction === 'open-home-selector') {
         closeGlobalMenu();
-        openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อจัดการบ้านและเชิญสมาชิกครอบครัว');
+        openHomeSelector();
       } else if (actionButton?.dataset.menuAction === 'logout') {
         closeGlobalMenu();
         applySimulationPreset('initial');
+        showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
       } else if (actionButton?.dataset.menuAction === 'help-center') {
+        closeGlobalMenu();
         openHelpCenter();
       } else if (actionButton?.dataset.menuAction === 'subscription') {
+        closeGlobalMenu();
         openSubscriptionPage();
       } else if (tabButton?.dataset.menuTab) {
         closeGlobalMenu();
