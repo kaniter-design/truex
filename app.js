@@ -659,8 +659,8 @@
       const sevClass = activeEvent.severity || 'critical';
       html = `
         <div class="alert-pill-capsule sev-${sevClass}" role="alert">
-          <div class="alert-pill-edge left" onclick="window.appAPI.prevAlert(event)" aria-label="เหตุการณ์ก่อนหน้า" title="เหตุการณ์ก่อนหน้า">
-            <i class="ph-bold ph-caret-left"></i>
+          <div class="alert-pill-edge collapse-left" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อนการแจ้งเตือน">
+            <i class="ph-bold ph-caret-up"></i>
           </div>
           <div class="alert-pill-center" onclick="window.appAPI.openAlertHubModal()">
             <div class="alert-pill-header">
@@ -672,11 +672,13 @@
               <span class="alert-pill-count-badge">${state.currentAlertIndex + 1}/${events.length}</span>
             </div>
           </div>
-          <div class="alert-pill-edge right" onclick="window.appAPI.nextAlert(event)" aria-label="เหตุการณ์ถัดไป" title="เหตุการณ์ถัดไป">
-            <i class="ph-bold ph-caret-right"></i>
-          </div>
-          <div class="alert-pill-edge collapse" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
-            <i class="ph-bold ph-caret-up"></i>
+          <div class="alert-pill-nav-group" onclick="event.stopPropagation()">
+            <button type="button" class="alert-pill-edge nav-btn" onclick="window.appAPI.prevAlert(event)" aria-label="เหตุการณ์ก่อนหน้า" title="ก่อนหน้า">
+              <i class="ph-bold ph-caret-left"></i>
+            </button>
+            <button type="button" class="alert-pill-edge nav-btn" onclick="window.appAPI.nextAlert(event)" aria-label="เหตุการณ์ถัดไป" title="ถัดไป">
+              <i class="ph-bold ph-caret-right"></i>
+            </button>
           </div>
         </div>
       `;
@@ -684,16 +686,16 @@
       html = `
         <div class="alert-matrix-container" role="region" aria-label="สรุปเหตุการณ์ความปลอดภัย" onclick="window.appAPI.openAlertHubModal()">
           <div class="alert-matrix-head">
-            <div class="matrix-beacon-label">
-              <span class="alert-live-pulse-dot"></span>
-              <span>บันทึกเหตุการณ์ความปลอดภัย</span>
-            </div>
-            <div class="matrix-head-actions" onclick="event.stopPropagation()">
-              <span class="matrix-total-badge">${events.length} รายการเฝ้าระวัง</span>
+            <div class="matrix-head-left" onclick="event.stopPropagation()">
               <button type="button" class="matrix-btn-collapse" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
                 <i class="ph-bold ph-caret-up"></i> <span>ซ่อน</span>
               </button>
+              <div class="matrix-beacon-label">
+                <span class="alert-live-pulse-dot"></span>
+                <span>บันทึกเหตุการณ์ความปลอดภัย</span>
+              </div>
             </div>
+            <span class="matrix-total-badge">${events.length} รายการเฝ้าระวัง</span>
           </div>
           <div class="alert-matrix-grid">
             ${criticalEvents.length ? `
@@ -734,21 +736,21 @@
           ${events.length > 1 ? `<div class="deck-underlay-1 sev-${sevClass}"></div>` : ''}
           <div class="deck-top-card sev-${sevClass}" onclick="window.appAPI.openAlertHubModal()">
             <div class="deck-card-head">
-              <div class="deck-card-main">
-                <div class="deck-icon-wrap ${sevClass}">
-                  <i class="ph-bold ${activeEvent.icon}"></i>
-                </div>
-                <div class="deck-meta">
-                  <div class="deck-title">${activeEvent.title}</div>
-                  <div class="deck-sub">${activeEvent.location} • ${activeEvent.time} ${activeEvent.aiConfidence ? `• AI ${activeEvent.aiConfidence}` : ''}</div>
-                </div>
-              </div>
-              <div class="deck-head-actions" onclick="event.stopPropagation()">
-                <button type="button" class="deck-btn-expand" onclick="window.appAPI.openAlertHubModal()">ดูทั้งหมด</button>
-                <button type="button" class="deck-btn-collapse" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
+              <div class="deck-head-left">
+                <button type="button" class="deck-btn-collapse" onclick="event.stopPropagation(); window.appAPI.collapseAlert(event);" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
                   <i class="ph-bold ph-caret-up"></i>
                 </button>
+                <div class="deck-card-main">
+                  <div class="deck-icon-wrap ${sevClass}">
+                    <i class="ph-bold ${activeEvent.icon}"></i>
+                  </div>
+                  <div class="deck-meta">
+                    <div class="deck-title">${activeEvent.title}</div>
+                    <div class="deck-sub">${activeEvent.location} • ${activeEvent.time} ${activeEvent.aiConfidence ? `• AI ${activeEvent.aiConfidence}` : ''}</div>
+                  </div>
+                </div>
               </div>
+              <button type="button" class="deck-btn-expand" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal()">ดูทั้งหมด</button>
             </div>
             <div class="deck-card-actions" onclick="event.stopPropagation()">
               <span class="deck-counter-badge sev-${sevClass}">+${events.length - 1} รายการ (${state.currentAlertIndex + 1}/${events.length})</span>
@@ -762,15 +764,15 @@
       html = `
         <div class="alert-live-feed-card sev-${sevClass}" role="alert" onclick="window.appAPI.openAlertHubModal()">
           <div class="live-feed-header">
-            <div class="live-feed-header-left">
-              <span class="live-dot-blink"></span>
-              <span class="live-feed-cam-name">${activeEvent.deviceTitle || 'TrueX Security'}</span>
-            </div>
-            <div class="live-feed-header-right" onclick="event.stopPropagation()">
-              <span class="live-feed-time">${activeEvent.time}</span>
+            <div class="live-feed-header-left" onclick="event.stopPropagation()">
               <button type="button" class="live-feed-collapse-btn" onclick="window.appAPI.collapseAlert(event)" aria-label="ซ่อนการแจ้งเตือน" title="ซ่อน">
                 <i class="ph-bold ph-caret-up"></i>
               </button>
+              <span class="live-dot-blink"></span>
+              <span class="live-feed-cam-name">${activeEvent.deviceTitle || 'TrueX Security'}</span>
+            </div>
+            <div class="live-feed-header-right">
+              <span class="live-feed-time">${activeEvent.time}</span>
             </div>
           </div>
           <div class="live-feed-body">
@@ -823,8 +825,12 @@
     if (status.eventCount) {
       if (chipSec) {
         if (state.isAlertCollapsed) {
-          chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert chip-collapsed-badge' : 'glance-chip chip-warning chip-collapsed-badge';
-          chipSec.innerHTML = `<i class="ph-bold ${status.primaryEvent?.severity === 'critical' ? 'ph-bell-ringing' : 'ph-warning'}"></i> <span id="txtGlanceSec">ซ่อน ${status.eventCount} การแจ้งเตือน • แตะขยาย ∨</span>`;
+          chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert chip-collapsed-alert' : 'glance-chip chip-warning chip-collapsed-alert';
+          chipSec.innerHTML = `
+            <i class="ph-bold ${status.primaryEvent?.severity === 'critical' ? 'ph-bell-ringing' : 'ph-shield-warning'}"></i>
+            <span class="glance-collapsed-label">มี ${status.eventCount} การแจ้งเตือน</span>
+            <span class="glance-expand-pill">ขยาย <i class="ph-bold ph-caret-down"></i></span>
+          `;
         } else {
           chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert' : 'glance-chip chip-warning';
           chipSec.innerHTML = `<i class="ph-bold ${status.primaryEvent?.severity === 'critical' ? 'ph-shield-warning' : 'ph-shield-warning'}"></i> <span id="txtGlanceSec">${status.extraCount ? `${status.headline} · +${status.extraCount}` : status.headline}</span>`;

@@ -366,22 +366,6 @@
             <!-- ================= TAB 1: HOME DESTINATION ================= -->
             <div class="tab-pane active" id="pane-home">
               
-              <!-- Multi-Alert Zone (Supports all 4 Alert Designs: Pill, Chips, Stack, Marquee) -->
-              <div id="appAlertZone" class="app-alert-zone"></div>
-
-              <!-- Marketing Promotion Banner -->
-	              <!-- First-run setup home -->
-	              <section class="first-run-setup" id="firstRunSetup" aria-labelledby="firstRunTitle">
-	                <div class="first-run-icon" aria-hidden="true"><i class="ph-bold ph-house-line"></i></div>
-	                <h2 id="firstRunTitle">เริ่มต้นใช้งาน TrueX</h2>
-	                <p>เลือกวิธีเชื่อมต่ออุปกรณ์เครื่องแรกของคุณ</p>
-	                <div class="first-run-methods" role="group" aria-label="วิธีเริ่มต้นเชื่อมต่ออุปกรณ์">
-	                  <button type="button" class="first-run-method first-run-method-featured" id="firstRunAddBtn" data-pairing-start="scan"><i class="ph-bold ph-qr-code"></i><span>สแกน QR</span></button>
-	                  <button type="button" class="first-run-method" data-pairing-start="nearby"><i class="ph-bold ph-wifi-high"></i><span>ค้นหาใกล้เคียง</span></button>
-	                  <button type="button" class="first-run-method" data-pairing-start="manual"><i class="ph-bold ph-keyboard"></i><span>เพิ่มเอง</span></button>
-	                </div>
-	              </section>
-
               <!-- UNIFIED TOP GLANCE & SUMMARY (Consolidated & Clean) -->
               <div class="glance-chips-rail" role="region" aria-label="สรุปหมวดหมู่ด่วน">
                 <button class="glance-chip chip-safe" id="chipGlanceSec" data-capability="security">
@@ -401,6 +385,21 @@
                   <span id="txtGlancePm">PM2.5: 18</span>
                 </button>
               </div>
+
+              <!-- Multi-Alert Zone (Supports all 4 Alert Designs: Pill, Chips, Stack, Marquee) -->
+              <div id="appAlertZone" class="app-alert-zone"></div>
+
+              <!-- First-run setup home -->
+              <section class="first-run-setup" id="firstRunSetup" aria-labelledby="firstRunTitle">
+                <div class="first-run-icon" aria-hidden="true"><i class="ph-bold ph-house-line"></i></div>
+                <h2 id="firstRunTitle">เริ่มต้นใช้งาน TrueX</h2>
+                <p>เลือกวิธีเชื่อมต่ออุปกรณ์เครื่องแรกของคุณ</p>
+                <div class="first-run-methods" role="group" aria-label="วิธีเริ่มต้นเชื่อมต่ออุปกรณ์">
+                  <button type="button" class="first-run-method first-run-method-featured" id="firstRunAddBtn" data-pairing-start="scan"><i class="ph-bold ph-qr-code"></i><span>สแกน QR</span></button>
+                  <button type="button" class="first-run-method" data-pairing-start="nearby"><i class="ph-bold ph-wifi-high"></i><span>ค้นหาใกล้เคียง</span></button>
+                  <button type="button" class="first-run-method" data-pairing-start="manual"><i class="ph-bold ph-keyboard"></i><span>เพิ่มเอง</span></button>
+                </div>
+              </section>
 
               <!-- Why TrueX Feature Highlights -->
               <section class="why-truex-section" aria-labelledby="whyTruexTitle">
