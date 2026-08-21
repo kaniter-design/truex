@@ -69,8 +69,8 @@
           room: 'ทางเข้าหน้าบ้าน',
           capabilities: ['camera', 'motion'], 
           model: 'Outdoor 2 4G Solar IP65', 
-          status: 'ออนไลน์ • โซลาร์เซลล์ แบตเตอรี่ในตัว', 
-          connectionStatus: 'online',
+          status: 'ออฟไลน์ • ไม่สามารถเชื่อมต่อได้', 
+          connectionStatus: 'offline',
           supportedServices: [],
           url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80' 
         }
@@ -823,6 +823,19 @@
       });
 
       devListGrid.className = 'devices-grid' + (state.deviceViewMode === 'list' ? ' devices-list' : state.deviceViewMode === 'list-no-img' ? ' devices-list-no-img' : '');
+      document.querySelectorAll('.devices-view-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-device-view') === state.deviceViewMode);
+      });
+      const roomSelect = document.getElementById('roomFilterSelect');
+      const catSelect = document.getElementById('catFilterSelect');
+      if (roomSelect) {
+        roomSelect.value = state.deviceFilters.room;
+        roomSelect.classList.toggle('has-value', state.deviceFilters.room !== 'all');
+      }
+      if (catSelect) {
+        catSelect.value = state.deviceFilters.category;
+        catSelect.classList.toggle('has-value', state.deviceFilters.category !== 'all');
+      }
       if (filtered.length === 0) {
         devListGrid.innerHTML = `
           <div class="device-empty-state">
@@ -836,7 +849,7 @@
         devListGrid.innerHTML = filtered.map(d => {
           if (d.category === 'lights') {
             return `
-              <div class="device-card ${d.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openLightDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('${d.id}'); }">
+              <div class="device-card dev-cat-lights ${d.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openLightDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('${d.id}'); }">
                 <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${d.name}" />
                 <span class="dev-card-type-icon"><i class="ph-bold ph-lightbulb"></i></span>
                 <div class="dev-card-top">
@@ -853,9 +866,9 @@
             const sensorArtwork = d.id === 'bedroomWindow' ? 'assets/products/door-sensor2.png' : 'assets/products/door-sensor1.png';
             const isSafe = !d.open;
             return `
-              <div class="device-card ${d.open ? 'is-alert' : 'is-active'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openSensorDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openSensorDetail('${d.id}'); }">
+              <div class="device-card dev-cat-sensors ${d.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openSensorDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openSensorDetail('${d.id}'); }">
                 <img src="${sensorArtwork}" class="dev-card-artwork" alt="${d.name}" style="${d.open ? 'opacity: 1; filter: drop-shadow(0 0 10px rgba(220,38,38,0.3));' : 'opacity: 0.95;'}" />
-                <span class="dev-card-type-icon"><i class="ph-bold ph-squares-four"></i></span>
+                <span class="dev-card-type-icon"><i class="ph-bold ph-shield-check"></i></span>
                 <div class="dev-card-top">
                   <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>
                   <span class="sensor-status-badge ${isSafe ? 'safe' : 'alert'}">
@@ -878,7 +891,7 @@
             const camBadgeClass = camConn === 'online' ? 'safe' : camConn === 'offline' ? 'alert' : 'alert';
             const camBadgeIcon = camConn === 'online' ? 'ph-video-camera' : camConn === 'offline' ? 'ph-video-camera-slash' : 'ph-warning-circle';
             return `
-              <div class="device-card ${camConn === 'online' ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดกล้อง${d.name}" onclick="window.appAPI.openCameraControl()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl(); }">
+              <div class="device-card dev-cat-cameras ${camConn === 'online' ? 'is-active' : camConn === 'offline' ? 'is-offline' : 'is-alert'}" role="button" tabindex="0" aria-label="เปิดกล้อง${d.name}" onclick="window.appAPI.openCameraControl()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl(); }">
                 <img src="${camArtwork}" class="dev-card-artwork" alt="${d.name}" />
                 <span class="dev-card-type-icon"><i class="ph-bold ph-video-camera"></i></span>
                 <div class="dev-card-top">
@@ -897,10 +910,11 @@
           if (d.category === 'remotes') {
             const isAc = d.id === 'livingAc' || d.target === 'เครื่องปรับอากาศ';
             const artwork = isAc ? 'assets/products/ac.png' : 'assets/products/speaker.png';
+            const remoteIcon = isAc ? 'ph-snowflake' : 'ph-speaker-simple-high';
             return `
-              <div class="device-card ${d.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openAcDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('${d.id}'); }">
+              <div class="device-card dev-cat-remotes ${d.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openAcDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('${d.id}'); }">
                 <img src="${artwork}" class="dev-card-artwork" alt="${d.name}" />
-                <span class="dev-card-type-icon"><i class="ph-bold ph-broadcast"></i></span>
+                <span class="dev-card-type-icon"><i class="ph-bold ${remoteIcon}"></i></span>
                 <div class="dev-card-top">
                   <div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${d.id}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>
                   <button class="switch-control" role="switch" aria-checked="${d.power}" onclick="event.stopPropagation(); window.appAPI.toggleRemote('${d.id}');"></button>
@@ -2142,9 +2156,10 @@
 
     state.deviceFilters.room = 'all';
     state.deviceFilters.category = 'all';
-    document.querySelectorAll('.room-filter-pill, .cat-filter-pill').forEach(button => button.classList.remove('active'));
-    document.querySelector('.room-filter-pill[data-room="all"]')?.classList.add('active');
-    document.querySelector('.cat-filter-pill[data-cat="all"]')?.classList.add('active');
+    const roomSel = document.getElementById('roomFilterSelect');
+    const catSel = document.getElementById('catFilterSelect');
+    if (roomSel) { roomSel.value = 'all'; roomSel.classList.remove('has-value'); }
+    if (catSel) { catSel.value = 'all'; catSel.classList.remove('has-value'); }
 
     state.hasConnectedDevices = true;
     state.connectedDeviceIds.push(id);
@@ -2613,11 +2628,15 @@
           ${feedContent}
           <div class="cam-wall-top">
             ${statusBadge}
-            <span class="cam-wall-room">${camera.room}</span>
           </div>
         </div>
-        <div class="cam-wall-name"><span>${camera.name}</span></div>
-        ${camera.supportedServices && camera.supportedServices.length > 0 ? `<div class="cam-wall-services">${camera.supportedServices.map(s => s === 'ai-security' ? '<span class="cam-wall-svc-badge svc-security"><i class="ph-bold ph-shield-check"></i> Security</span>' : '<span class="cam-wall-svc-badge svc-pet"><i class="ph-bold ph-paw-print"></i> Pet Care</span>').join('')}</div>` : ''}
+        <div class="cam-wall-info-bar">
+          <div class="cam-wall-info-main">
+            <span class="cam-wall-cam-title">${camera.name}</span>
+            <span class="cam-wall-room-tag">${camera.room}</span>
+          </div>
+          ${camera.supportedServices && camera.supportedServices.length > 0 ? `<div class="cam-wall-services">${camera.supportedServices.map(s => s === 'ai-security' ? '<span class="cam-wall-svc-badge svc-security" title="AI Security"><i class="ph-bold ph-shield-check"></i></span>' : '<span class="cam-wall-svc-badge svc-pet" title="Pet Care"><i class="ph-bold ph-paw-print"></i></span>').join('')}</div>` : ''}
+        </div>
       </article>
     `;
     }).join('') : '<div class="camera-empty-state"><i class="ph-bold ph-video-camera-slash"></i><strong>ยังไม่มีกล้องที่เชื่อมต่อ</strong><span>เพิ่มกล้องเพื่อเริ่มดูหลายกล้อง</span></div>';
@@ -3399,23 +3418,23 @@
       });
     });
 
-    // Devices View Filter Pills (Room & Category)
-    document.querySelectorAll('.room-filter-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.room-filter-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.deviceFilters.room = btn.getAttribute('data-room');
+    // Devices View Filter Dropdowns (Room & Category)
+    const roomFilterEl = document.getElementById('roomFilterSelect');
+    if (roomFilterEl) {
+      roomFilterEl.addEventListener('change', (e) => {
+        state.deviceFilters.room = e.target.value;
+        roomFilterEl.classList.toggle('has-value', e.target.value !== 'all');
         renderDeviceCards();
       });
-    });
-    document.querySelectorAll('.cat-filter-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.cat-filter-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.deviceFilters.category = btn.getAttribute('data-cat');
+    }
+    const catFilterEl = document.getElementById('catFilterSelect');
+    if (catFilterEl) {
+      catFilterEl.addEventListener('change', (e) => {
+        state.deviceFilters.category = e.target.value;
+        catFilterEl.classList.toggle('has-value', e.target.value !== 'all');
         renderDeviceCards();
       });
-    });
+    }
     document.querySelectorAll('.devices-view-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.devices-view-btn').forEach(b => b.classList.remove('active'));

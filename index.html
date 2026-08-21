@@ -572,48 +572,50 @@
             <!-- ================= TAB 2: DEVICES DESTINATION ================= -->
             <div class="tab-pane" id="pane-devices">
               
-              <div class="section-head">
+              <div class="section-head devices-tab-header">
                 <div>
                   <h3 class="section-title">อุปกรณ์ทั้งหมด</h3>
-                  <p class="section-helper">ค้นหา ควบคุม และจัดการอุปกรณ์ในบ้าน</p>
                 </div>
                 <div class="devices-header-actions">
+                  <button class="devices-camwall-action-btn" id="openCamWallDevicesBtn" type="button" aria-label="ดูกล้องหลายตัวพร้อมกัน">
+                    <i class="ph-bold ph-squares-four"></i>
+                    <span>ดูกล้องหลายตัว</span>
+                  </button>
                   <button class="section-link" id="btnAddDevice">+ เพิ่มอุปกรณ์</button>
                 </div>
               </div>
-              <button class="devices-camera-wall-link" id="openCamWallDevicesBtn" type="button">
-                <i class="ph-bold ph-squares-four"></i>
-                <span>ดูสดหลายกล้อง</span>
-              </button>
 
-              <!-- Room Filters -->
-              <div class="filter-group filter-group-room">
-                <div class="filter-group-label"><i class="ph-bold ph-map-pin"></i><span>พื้นที่</span></div>
-                <div class="filter-pills-row" role="tablist" aria-label="กรองตามห้อง">
-                <button class="filter-pill room-filter-pill active" data-room="all">ทั้งบ้าน</button>
-                <button class="filter-pill room-filter-pill" data-room="ทางเข้าหน้าบ้าน">ทางเข้าหน้าบ้าน</button>
-                <button class="filter-pill room-filter-pill" data-room="ห้องรับแขก">ห้องรับแขก</button>
-                <button class="filter-pill room-filter-pill" data-room="ห้องนอน">ห้องนอน</button>
+              <!-- Row 1: Dropdown Filters -->
+              <div class="devices-filter-bar">
+                <!-- Room Dropdown -->
+                <div class="devices-select-wrap">
+                  <select class="devices-select" id="roomFilterSelect" aria-label="กรองตามพื้นที่">
+                    <option value="all">ทุกห้อง</option>
+                    <option value="ทางเข้าหน้าบ้าน">ทางเข้าหน้าบ้าน</option>
+                    <option value="ห้องรับแขก">ห้องรับแขก</option>
+                    <option value="ห้องนอน">ห้องนอน</option>
+                  </select>
+                </div>
+
+                <!-- Category Dropdown -->
+                <div class="devices-select-wrap">
+                  <select class="devices-select" id="catFilterSelect" aria-label="กรองตามประเภทอุปกรณ์">
+                    <option value="all">ทุกประเภท</option>
+                    <option value="cameras">กล้องวงจรปิด</option>
+                    <option value="sensors">เซนเซอร์</option>
+                    <option value="lights">หลอดไฟ</option>
+                    <option value="remotes">รีโมท</option>
+                  </select>
                 </div>
               </div>
 
-              <!-- Category Filters -->
-              <div class="filter-group filter-group-category">
-                <div class="filter-group-label"><i class="ph-bold ph-squares-four"></i><span>ประเภทอุปกรณ์</span></div>
-                <div class="filter-pills-row" role="tablist" aria-label="กรองตามหมวดหมู่">
-                <button class="filter-pill cat-filter-pill active" data-cat="all">ทุกประเภท</button>
-                <button class="filter-pill cat-filter-pill" data-cat="cameras">กล้องวงจรปิด</button>
-                <button class="filter-pill cat-filter-pill" data-cat="sensors">เซนเซอร์</button>
-                <button class="filter-pill cat-filter-pill" data-cat="lights">หลอดไฟ</button>
-                <button class="filter-pill cat-filter-pill" data-cat="remotes">รีโมท</button>
+              <!-- Row 2: View Mode Toggle -->
+              <div class="devices-view-mode-bar">
+                <div class="devices-view-toggle" role="group" aria-label="รูปแบบการแสดงอุปกรณ์">
+                  <button class="devices-view-btn active" data-device-view="grid" aria-label="ตาราง" title="ตาราง"><i class="ph-bold ph-squares-four"></i><span>ตาราง</span></button>
+                  <button class="devices-view-btn" data-device-view="list" aria-label="รายการ" title="รายการ"><i class="ph-bold ph-list"></i><span>รายการ</span></button>
+                  <button class="devices-view-btn" data-device-view="list-no-img" aria-label="กะทัดรัด" title="กะทัดรัด"><i class="ph-bold ph-list-bullets"></i><span>กะทัดรัด</span></button>
                 </div>
-              </div>
-
-              <!-- View Mode Toggle -->
-              <div class="devices-view-toggle" role="group" aria-label="รูปแบบการแสดงอุปกรณ์">
-                <button class="devices-view-btn active" data-device-view="grid" aria-label="ตาราง"><i class="ph-bold ph-squares-four"></i></button>
-                <button class="devices-view-btn" data-device-view="list" aria-label="รายการพร้อมรูป"><i class="ph-bold ph-list"></i></button>
-                <button class="devices-view-btn" data-device-view="list-no-img" aria-label="รายการ"><i class="ph-bold ph-list-bullets"></i></button>
               </div>
 
               <!-- Filtered Devices Grid -->
@@ -744,10 +746,10 @@
             <!-- ================= TAB 4: ACTIVITY DESTINATION ================= -->
             <div class="tab-pane" id="pane-activity">
               <div class="section-head">
-                <h3 class="section-title">ประวัติเหตุการณ์ย้อนหลัง</h3>
+                <h3 class="section-title">ความเคลื่อนไหวในบ้าน</h3>
                 <button class="section-link" id="activityFilterBtn">ตัวกรอง</button>
               </div>
-              <div class="activity-filter-row" id="activityFilterRow" role="tablist" aria-label="กรองประวัติกิจกรรม">
+              <div class="activity-filter-row" id="activityFilterRow" role="tablist" aria-label="กรองความเคลื่อนไหว">
                 <button type="button" class="activity-filter-pill active" data-activity-filter="all" role="tab" aria-selected="true">ทั้งหมด</button>
                 <button type="button" class="activity-filter-pill" data-activity-filter="security" role="tab" aria-selected="false">ความปลอดภัย</button>
                 <button type="button" class="activity-filter-pill" data-activity-filter="energy" role="tab" aria-selected="false">พลังงาน</button>
@@ -921,9 +923,9 @@
               <i class="ph ph-sparkle"></i>
               <span>AI</span>
             </button>
-            <button class="tab-nav-btn" data-tab="activity" aria-label="ประวัติกิจกรรม">
+            <button class="tab-nav-btn" data-tab="activity" aria-label="ความเคลื่อนไหว">
               <i class="ph ph-clock-counter-clockwise"></i>
-              <span>ประวัติ</span>
+              <span>ความเคลื่อนไหว</span>
             </button>
             <button class="tab-nav-btn" data-tab="addons" aria-label="บริการเสริม">
               <i class="ph ph-puzzle-piece"></i>
