@@ -3603,6 +3603,32 @@
     { id: 'night', name: 'เข้านอน', desc: 'ปิดไฟหลักและเปิดการตรวจจับรอบบ้าน', icon: 'ph-moon-stars' },
     { id: 'movie', name: 'ดูหนัง', desc: 'หรี่ไฟห้องรับแขกเหลือ 20% และเปิดแอร์', icon: 'ph-film-strip' }
   ];
+
+  // Editor action rows with live device info from state
+  function sceneActionRows() {
+    const l1 = state.lights.hallway;
+    const l2 = state.lights.livingRoom;
+    const ac = state.remotes.livingAc;
+    return [
+      { key: 'hallway', label: l1.name, sub: `${l1.room} • ตอนนี้${l1.on ? `เปิดอยู่ ${l1.brightness}%` : 'ปิดอยู่'}` },
+      { key: 'livingRoom', label: l2.name, sub: `${l2.room} • ตอนนี้${l2.on ? `เปิดอยู่ ${l2.brightness}%` : 'ปิดอยู่'}` },
+      { key: 'ac', label: ac.name, sub: `${ac.room} • ตอนนี้${ac.power ? `เปิดอยู่ ${ac.temp}°C ${ac.mode}` : 'ปิดอยู่'}` },
+      { key: 'clearAlert', label: 'ปิดสัญญาณเตือน', sub: 'ยืนยันเหตุการณ์ที่ค้างอยู่ทั้งหมด' },
+      { key: 'security', label: 'ระบบรักษาความปลอดภัย', sub: 'กล้องและเซนเซอร์ตรวจจับรอบบ้าน' }
+    ];
+  }
+
+  // Live summary of checked actions ("what will happen when this scene runs")
+  function updateSceneActionPreview(container) {
+    const el = container.querySelector('.scene-action-preview');
+    if (!el) return;
+    const labels = [...container.querySelectorAll('input[type="checkbox"]')]
+      .filter((cb) => cb.checked)
+      .map((cb) => cb.closest('.scenario-editor-row')?.querySelector('strong')?.textContent)
+      .filter(Boolean);
+    el.innerHTML = `<i class="ph-bold ph-play-circle" aria-hidden="true"></i><span>เมื่อเปิดโหมด: ${labels.length ? labels.join(' • ') : 'ไม่มีการดำเนินการ'}</span>`;
+  }
+
   function openScenarioSettings(scenarioId) {
     const modal = document.getElementById('scenarioSettingsModal');
     const list = document.getElementById('scenarioSettingsList');
@@ -3615,21 +3641,18 @@
         <i class="ph-bold ${scenario.icon}"></i>
         <div><strong>${scenario.name}</strong><small>${scenario.desc}</small></div>
       </div>
+      <div class="scene-action-preview"></div>
       <div class="scenario-editor-list">
-        ${[
-          ['hallway', 'ไฟทางเดิน'],
-          ['livingRoom', 'ไฟห้องรับแขก'],
-          ['ac', 'แอร์ห้องรับแขก'],
-          ['clearAlert', 'ปิดสัญญาณเตือน'],
-          ['security', 'ระบบรักษาความปลอดภัย']
-        ].map(([key, label]) => `<label class="scenario-editor-row"><span><strong>${label}</strong></span><input type="checkbox" data-scenario-key="${key}" ${actions[key] ? 'checked' : ''}><i class="scenario-toggle" aria-hidden="true"></i></label>`).join('')}
+        ${sceneActionRows().map((row) => `<label class="scenario-editor-row"><span><strong>${row.label}</strong><small>${row.sub}</small></span><input type="checkbox" data-scenario-key="${row.key}" ${actions[row.key] ? 'checked' : ''}><i class="scenario-toggle" aria-hidden="true"></i></label>`).join('')}
         <label class="scenario-editor-row scenario-range-row"><span><strong>ความสว่างไฟ</strong><small><output id="scenarioBrightnessValue">${actions.brightness}%</output></small></span><input type="range" min="0" max="100" step="10" value="${actions.brightness}" data-scenario-key="brightness"></label>
       </div>
       <button type="button" class="add-device-submit" id="doneScenarioSettingsBtn">เสร็จสิ้น</button>`;
+    updateSceneActionPreview(list);
     list.querySelectorAll('[data-scenario-key]').forEach(input => input.addEventListener('input', () => {
       const key = input.dataset.scenarioKey;
       actions[key] = input.type === 'checkbox' ? input.checked : Number(input.value);
       if (key === 'brightness') list.querySelector('#scenarioBrightnessValue').textContent = `${actions[key]}%`;
+      updateSceneActionPreview(list);
     }));
     list.querySelector('#doneScenarioSettingsBtn')?.addEventListener('click', closeScenarioSettings);
     modal.classList.add('open');
@@ -3750,14 +3773,9 @@
           ${sceneIconOptions.map((ic) => `<button type="button" class="scene-icon-option${selectedIcon === ic ? ' selected' : ''}" data-scene-icon="${ic}" aria-pressed="${selectedIcon === ic}" aria-label="ไอคอน ${ic}"><i class="ph-bold ${ic}"></i></button>`).join('')}
         </div>
       </div>
+      <div class="scene-action-preview"></div>
       <div class="scenario-editor-list">
-        ${[
-          ['hallway', 'ไฟทางเดิน'],
-          ['livingRoom', 'ไฟห้องรับแขก'],
-          ['ac', 'แอร์ห้องรับแขก'],
-          ['clearAlert', 'ปิดสัญญาณเตือน'],
-          ['security', 'ระบบรักษาความปลอดภัย']
-        ].map(([key, label]) => `<label class="scenario-editor-row"><span><strong>${label}</strong></span><input type="checkbox" data-scene-key="${key}" ${draft[key] ? 'checked' : ''}><i class="scenario-toggle" aria-hidden="true"></i></label>`).join('')}
+        ${sceneActionRows().map((row) => `<label class="scenario-editor-row"><span><strong>${row.label}</strong><small>${row.sub}</small></span><input type="checkbox" data-scene-key="${row.key}" ${draft[row.key] ? 'checked' : ''}><i class="scenario-toggle" aria-hidden="true"></i></label>`).join('')}
         <label class="scenario-editor-row scenario-range-row"><span><strong>ความสว่างไฟ</strong><small><output id="sceneBrightnessValue">${draft.brightness}%</output></small></span><input type="range" min="0" max="100" step="10" value="${draft.brightness}" data-scene-key="brightness"></label>
       </div>
       <button type="button" class="add-device-submit" id="saveSceneBtn">${editing ? 'บันทึกการแก้ไข' : 'สร้างโหมด'}</button>
@@ -3770,10 +3788,12 @@
         b.setAttribute('aria-pressed', String(b === btn));
       });
     }));
+    updateSceneActionPreview(list);
     list.querySelectorAll('input[data-scene-key]').forEach((input) => input.addEventListener('input', () => {
       const key = input.dataset.sceneKey;
       draft[key] = input.type === 'checkbox' ? input.checked : Number(input.value);
       if (key === 'brightness') list.querySelector('#sceneBrightnessValue').textContent = `${draft[key]}%`;
+      updateSceneActionPreview(list);
     }));
     list.querySelector('#saveSceneBtn')?.addEventListener('click', () => {
       const nameInput = list.querySelector('#sceneNameInput');

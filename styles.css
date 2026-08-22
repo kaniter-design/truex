@@ -8326,3 +8326,16 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 .scene-manage-edit i { font-size: 12px; }
 .scene-manage-add .scene-manage-icon,
 .scene-manage-add .scene-manage-name { color: var(--app-brand); }
+.scene-action-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+.scene-action-preview i { color: var(--app-brand); flex-shrink: 0; font-size: 14px; margin-top: 1px; }
