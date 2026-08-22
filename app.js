@@ -3686,7 +3686,7 @@
         <button type="button" class="home-selector-item" data-manage-scene="${sc.id}">
           <i class="ph-bold ${sc.icon}"></i>
           <span class="home-selector-name">${sc.name}</span>
-          <span class="home-selector-sub">${state.scenarioActions[sc.id] ? sc.desc : 'โหมดที่สร้างเอง'}</span>
+          <span class="home-selector-sub">${state.scenarioActions[sc.id] ? sc.desc : 'โหมดที่สร้างเอง'} <i class="ph-bold ph-pencil-simple" aria-hidden="true"></i> แก้ไข</span>
         </button>`).join('')}
       <button type="button" class="home-selector-item scene-manage-add" id="manageAddScene">
         <i class="ph-bold ph-plus-circle"></i>
@@ -3742,7 +3742,8 @@
     document.getElementById('sceneBuilderTitle').textContent = editing ? 'แก้ไขโหมด' : 'สร้างโหมดใหม่';
     list.innerHTML = `
       <label class="scenario-editor-row"><span><strong>ชื่อโหมด</strong></span><input type="text" class="scene-name-input" id="sceneNameInput" maxlength="20" value="${editing ? editing.name : ''}" placeholder="เช่น อ่านหนังสือก่อนนอน"></label>
-      <div class="scenario-editor-row scene-icon-row"><span><strong>ไอคอน</strong></span>
+      <div class="scenario-editor-row scene-icon-row">
+        <strong>ไอคอน</strong>
         <div class="scene-icon-picker" role="group" aria-label="เลือกไอคอนโหมด">
           ${sceneIconOptions.map((ic) => `<button type="button" class="scene-icon-option${selectedIcon === ic ? ' selected' : ''}" data-scene-icon="${ic}" aria-pressed="${selectedIcon === ic}" aria-label="ไอคอน ${ic}"><i class="ph-bold ${ic}"></i></button>`).join('')}
         </div>
