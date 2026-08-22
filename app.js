@@ -3683,14 +3683,17 @@
     sceneManageTrigger = document.activeElement;
     list.innerHTML = `
       ${getAllScenes().map((sc) => `
-        <button type="button" class="home-selector-item" data-manage-scene="${sc.id}">
-          <i class="ph-bold ${sc.icon}"></i>
-          <span class="home-selector-name">${sc.name}</span>
-          <span class="home-selector-sub">${state.scenarioActions[sc.id] ? sc.desc : 'โหมดที่สร้างเอง'} <i class="ph-bold ph-pencil-simple" aria-hidden="true"></i> แก้ไข</span>
+        <button type="button" class="scene-manage-item" data-manage-scene="${sc.id}">
+          <span class="scene-manage-icon"><i class="ph-bold ${sc.icon}"></i></span>
+          <span class="scene-manage-copy">
+            <span class="scene-manage-name">${sc.name}</span>
+            <span class="scene-manage-sub">${state.scenarioActions[sc.id] ? sc.desc : 'โหมดที่สร้างเอง'}</span>
+          </span>
+          <span class="scene-manage-edit"><i class="ph-bold ph-pencil-simple" aria-hidden="true"></i>แก้ไข</span>
         </button>`).join('')}
-      <button type="button" class="home-selector-item scene-manage-add" id="manageAddScene">
-        <i class="ph-bold ph-plus-circle"></i>
-        <span class="home-selector-name">สร้างโหมดใหม่</span>
+      <button type="button" class="scene-manage-item scene-manage-add" id="manageAddScene">
+        <span class="scene-manage-icon"><i class="ph-bold ph-plus-circle"></i></span>
+        <span class="scene-manage-copy"><span class="scene-manage-name">สร้างโหมดใหม่</span></span>
       </button>`;
     list.querySelectorAll('[data-manage-scene]').forEach((btn) => btn.addEventListener('click', () => {
       const id = btn.dataset.manageScene;
