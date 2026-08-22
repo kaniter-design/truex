@@ -509,9 +509,9 @@
                 <div class="section-head">
                   <div>
                     <h3 class="section-title" id="homeScenesTitle">โหมดคำสั่งลัด (Scenes)</h3>
-                    <p class="section-helper">แตะเพื่อใช้งาน แตะเฟืองเพื่อปรับแต่งโหมด</p>
+                    <p class="section-helper">แตะเพื่อใช้งานทันที</p>
                   </div>
-                  <button class="section-link" id="addSceneBtn" type="button">+ เพิ่มโหมด</button>
+                  <button class="section-link" id="manageScenesBtn" type="button">จัดการโหมด</button>
                 </div>
                 <div class="scenarios-rail">
                   <!-- Dynamically populated by renderScenariosRail() -->
@@ -1409,6 +1409,19 @@
               </div>
               <p class="scenario-settings-helper">ตั้งชื่อโหมด เลือกไอคอน และเลือกสิ่งที่จะให้ทำงานเมื่อเปิดโหมดนี้</p>
               <div class="scenario-settings-list" id="sceneBuilderList"></div>
+            </div>
+          </div>
+
+          <!-- Scene Manage Sheet -->
+          <div class="modal-backdrop" id="sceneManageModal" role="dialog" aria-modal="true" aria-labelledby="sceneManageTitle" onclick="window.appAPI.closeSceneManage()">
+            <div class="modal-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div class="sheet-title" id="sceneManageTitle">จัดการโหมด</div>
+                <button type="button" class="icon-btn" onclick="window.appAPI.closeSceneManage()" aria-label="ปิด"><i class="ph-bold ph-x"></i></button>
+              </div>
+              <p class="scenario-settings-helper">เลือกโหมดที่ต้องการแก้ไข หรือสร้างโหมดใหม่</p>
+              <div class="scenario-settings-list" id="sceneManageList"></div>
             </div>
           </div>
 

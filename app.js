@@ -2725,7 +2725,6 @@
         <div class="global-menu-card">
           ${action('ph-gear-six', 'การตั้งค่าแอป', { actionName: 'open-settings', detail: 'การแจ้งเตือน บ้าน หน้าจอ และภาษา' })}
           ${action('ph-plugs-connected', 'อุปกรณ์และการเชื่อมต่อ', { tab: 'addons', detail: 'Matter, Thread และ Zigbee Hub' })}
-          ${action('ph-bell', 'ความเคลื่อนไหว & การแจ้งเตือน', { tab: 'activity', detail: 'ดูกิจกรรมและความเคลื่อนไหวย้อนหลัง' })}
         </div>
       </div>
 
@@ -3634,7 +3633,9 @@
     }));
     list.querySelector('#doneScenarioSettingsBtn')?.addEventListener('click', closeScenarioSettings);
     modal.classList.add('open');
-    list.querySelector('input')?.focus();
+    modal.querySelector('.modal-sheet')?.addEventListener('animationend', () => {
+      list.querySelector('input')?.focus({ preventScroll: true });
+    }, { once: true });
   }
   function closeScenarioSettings() {
     document.getElementById('scenarioSettingsModal')?.classList.remove('open');
@@ -3665,19 +3666,67 @@
   function renderScenariosRail() {
     const rail = document.querySelector('#pane-home .scenarios-rail');
     if (!rail) return;
-    rail.innerHTML = `
-      ${getAllScenes().map((sc) => `
-        <div class="scenario-chip${state.activeScenario === sc.id ? ' active' : ''}" id="sc-${sc.id}">
-          <button type="button" class="scenario-chip-main" aria-pressed="${state.activeScenario === sc.id}"><i class="ph-bold ${sc.icon}" aria-hidden="true"></i><span>${sc.name}</span></button>
-          <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมด${sc.name}"><i class="ph-bold ph-gear"></i></button>
-        </div>`).join('')}`;
+    rail.innerHTML = getAllScenes().map((sc) => `
+      <button type="button" class="scenario-chip${state.activeScenario === sc.id ? ' active' : ''}" id="sc-${sc.id}" aria-pressed="${state.activeScenario === sc.id}">
+        <span class="scenario-chip-main"><i class="ph-bold ${sc.icon}" aria-hidden="true"></i><span>${sc.name}</span></span>
+      </button>`).join('');
     getAllScenes().forEach((sc) => {
-      document.querySelector(`#sc-${sc.id} .scenario-chip-main`)?.addEventListener('click', () => setScenario(sc.id));
-      document.querySelector(`#sc-${sc.id} .scenario-chip-settings`)?.addEventListener('click', () => {
-        if (state.scenarioActions[sc.id]) openScenarioSettings(sc.id);
-        else openSceneBuilder(sc.id);
-      });
+      document.getElementById(`sc-${sc.id}`)?.addEventListener('click', () => setScenario(sc.id));
     });
+  }
+
+  let sceneManageTrigger = null;
+  function openSceneManage() {
+    const modal = document.getElementById('sceneManageModal');
+    const list = document.getElementById('sceneManageList');
+    if (!modal || !list) return;
+    sceneManageTrigger = document.activeElement;
+    list.innerHTML = `
+      ${getAllScenes().map((sc) => `
+        <button type="button" class="home-selector-item" data-manage-scene="${sc.id}">
+          <i class="ph-bold ${sc.icon}"></i>
+          <span class="home-selector-name">${sc.name}</span>
+          <span class="home-selector-sub">${state.scenarioActions[sc.id] ? sc.desc : 'โหมดที่สร้างเอง'}</span>
+        </button>`).join('')}
+      <button type="button" class="home-selector-item scene-manage-add" id="manageAddScene">
+        <i class="ph-bold ph-plus-circle"></i>
+        <span class="home-selector-name">สร้างโหมดใหม่</span>
+      </button>`;
+    list.querySelectorAll('[data-manage-scene]').forEach((btn) => btn.addEventListener('click', () => {
+      const id = btn.dataset.manageScene;
+      closeSceneManage();
+      if (state.scenarioActions[id]) openScenarioSettings(id);
+      else openSceneBuilder(id);
+    }));
+    list.querySelector('#manageAddScene')?.addEventListener('click', () => {
+      closeSceneManage();
+      openSceneBuilder();
+    });
+    modal.classList.add('open');
+    lockScroll();
+    modal.querySelector('.modal-sheet')?.addEventListener('animationend', () => {
+      list.querySelector('button')?.focus({ preventScroll: true });
+    }, { once: true });
+  }
+
+  function closeSceneManage() {
+    document.getElementById('sceneManageModal')?.classList.remove('open');
+    unlockScroll();
+    sceneManageTrigger?.focus();
+    sceneManageTrigger = null;
+  }
+
+  function trapSceneManageFocus(event) {
+    const modal = document.getElementById('sceneManageModal');
+    if (!modal?.classList.contains('open')) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeSceneManage(); return; }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button')].filter(el => !el.disabled && el.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }
 
   function openSceneBuilder(sceneId) {
@@ -3753,7 +3802,9 @@
     });
     modal.classList.add('open');
     lockScroll();
-    list.querySelector('#sceneNameInput')?.focus();
+    modal.querySelector('.modal-sheet')?.addEventListener('animationend', () => {
+      list.querySelector('#sceneNameInput')?.focus({ preventScroll: true });
+    }, { once: true });
   }
 
   function closeSceneScreenAfterDelete() {
@@ -4440,8 +4491,12 @@
       document.getElementById(`ctrlSc-${sc}`)?.addEventListener('click', () => setScenario(sc));
     });
 
-    // Scene Builder modal
-    document.getElementById('addSceneBtn')?.addEventListener('click', () => openSceneBuilder());
+    // Scene manage/builder modals
+    document.getElementById('manageScenesBtn')?.addEventListener('click', openSceneManage);
+    document.getElementById('sceneManageModal')?.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeSceneManage();
+    });
+    document.addEventListener('keydown', trapSceneManageFocus);
     document.getElementById('sceneBuilderModal')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeSceneBuilder();
     });
@@ -4826,6 +4881,8 @@
     closeScenarioSettings,
     openSceneBuilder,
     closeSceneBuilder,
+    openSceneManage,
+    closeSceneManage,
     renderScenariosRail,
     openNotifications,
     closeNotifications,

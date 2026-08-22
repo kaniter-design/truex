@@ -8274,3 +8274,6 @@ header.shell-header::after {
   cursor: pointer;
 }
 .scene-delete-btn:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
+.scene-manage-add i,
+.scene-manage-add .home-selector-name { color: var(--app-brand); }
