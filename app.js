@@ -91,6 +91,14 @@
       speaker: { id: 'speaker', name: 'ลำโพงอัจฉริยะ', room: 'ห้องรับแขก', type: 'speaker', capabilities: ['power', 'audio'], power: true, target: 'ลำโพง' }
     },
 
+    // Energy simulation (base values, scaled live by multiplier)
+    energy: {
+      multiplier: 1,
+      daily: [10.2, 11.8, 12.4, 9.6, 14.1, 13.2, 12.4],
+      baseMonth: 286,
+      baseCost: 1144
+    },
+
     // Environmental Conditions / Home Widgets
     conditions: {
       pm25: 18,
@@ -482,6 +490,14 @@
     setInputValue('ctrlTempInput', state.conditions.temp ?? '');
     setInputValue('ctrlHumInput', state.conditions.humidity ?? '');
 
+    const energyRange = document.getElementById('ctrlEnergyRange');
+    if (energyRange && document.activeElement !== energyRange) {
+      energyRange.value = Math.round(state.energy.multiplier * 100);
+      energyRange.style.setProperty('--range-progress', `${((state.energy.multiplier * 100 - 50) / 150) * 100}%`);
+    }
+    const energyTxt = document.getElementById('ctrlEnergyTxt');
+    if (energyTxt) energyTxt.textContent = `${state.energy.multiplier.toFixed(1)}×`;
+
     ['ctrlHallwayRange', 'ctrlLivingRange'].forEach((id, index) => {
       const light = index === 0 ? state.lights.hallway : state.lights.livingRoom;
       const range = document.getElementById(id);
@@ -605,6 +621,16 @@
     renderNotifications();
   }
 
+  function setEnergyMultiplier(m) {
+    state.energy.multiplier = m;
+    const w = state.homeWidgets.available.energy;
+    w.today = +(state.energy.daily[state.energy.daily.length - 1] * m).toFixed(1);
+    w.month = Math.round(state.energy.baseMonth * m);
+    w.cost = Math.round(state.energy.baseCost * m);
+    renderHomeWidgets();
+    renderControllerState();
+  }
+
   function applySimulationPreset(presetId) {
     const preset = simulationPresets[presetId];
     if (!preset) return;
@@ -621,6 +647,12 @@
     state.isAlertCollapsed = false;
     state.connectedDeviceIds = [...preset.connectedIds];
     state.homeWidgets.visible = [...preset.widgets];
+    state.energy.multiplier = 1;
+    Object.assign(state.homeWidgets.available.energy, {
+      today: state.energy.daily[state.energy.daily.length - 1],
+      month: state.energy.baseMonth,
+      cost: state.energy.baseCost
+    });
     state.simulationPreset = presetId;
     closeServiceDetail();
     closeCameraWall();
@@ -2339,9 +2371,15 @@
     const body = document.getElementById('energyDetailBody');
     if (!screen || !body) return;
     energyDetailTrigger = document.activeElement;
-    const e = state.homeWidgets.available.energy;
+    const m = state.energy.multiplier;
+    const dailyData = state.energy.daily.map((val) => +(val * m).toFixed(1));
+    const e = {
+      today: dailyData[dailyData.length - 1],
+      month: Math.round(state.energy.baseMonth * m),
+      cost: Math.round(state.energy.baseCost * m)
+    };
+    const avgPerDay = (dailyData.reduce((sum, val) => sum + val, 0) / dailyData.length).toFixed(1);
     const days = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อาทิตย์'];
-    const dailyData = [10.2, 11.8, 12.4, 9.6, 14.1, 13.2, 12.4];
     const maxVal = Math.max(...dailyData);
     const barHeight = (val) => Math.round((val / maxVal) * 100);
     body.innerHTML = `
@@ -2359,7 +2397,7 @@
             </div>
             <div class="energy-stat-divider"></div>
             <div class="energy-stat">
-              <span class="energy-stat-val">11.8</span>
+              <span class="energy-stat-val">${avgPerDay}</span>
               <span class="energy-stat-label">เฉลี่ย/วัน</span>
             </div>
             <div class="energy-stat-divider"></div>
@@ -2392,25 +2430,25 @@
               <div class="energy-breakdown-dot" style="background: var(--app-brand)"></div>
               <span class="energy-breakdown-name">เครื่องปรับอากาศ</span>
               <span class="energy-breakdown-pct">62%</span>
-              <span class="energy-breakdown-val">177 kWh</span>
+              <span class="energy-breakdown-val">${Math.round(e.month * 0.62)} kWh</span>
             </div>
             <div class="energy-breakdown-item">
               <div class="energy-breakdown-dot" style="background: var(--truex-orange)"></div>
               <span class="energy-breakdown-name">ไฟส่องสว่าง</span>
               <span class="energy-breakdown-pct">18%</span>
-              <span class="energy-breakdown-val">51 kWh</span>
+              <span class="energy-breakdown-val">${Math.round(e.month * 0.18)} kWh</span>
             </div>
             <div class="energy-breakdown-item">
               <div class="energy-breakdown-dot energy-dot-camera"></div>
               <span class="energy-breakdown-name">กล้องวงจรปิด</span>
               <span class="energy-breakdown-pct">12%</span>
-              <span class="energy-breakdown-val">34 kWh</span>
+              <span class="energy-breakdown-val">${Math.round(e.month * 0.12)} kWh</span>
             </div>
             <div class="energy-breakdown-item">
               <div class="energy-breakdown-dot energy-dot-other"></div>
               <span class="energy-breakdown-name">อื่นๆ</span>
               <span class="energy-breakdown-pct">8%</span>
-              <span class="energy-breakdown-val">24 kWh</span>
+              <span class="energy-breakdown-val">${Math.round(e.month * 0.08)} kWh</span>
             </div>
           </div>
         </div>
@@ -4141,6 +4179,11 @@
       state.conditions.humidity = parseInt(e.target.value, 10) || 0;
       renderHomeWidgets();
       renderControllerState();
+    });
+
+    // Energy simulation
+    document.getElementById('ctrlEnergyRange')?.addEventListener('input', (e) => {
+      setEnergyMultiplier(e.target.value / 100);
     });
 
     // Scenarios (Controller & Mobile Rail)
