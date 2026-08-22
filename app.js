@@ -2592,6 +2592,13 @@
           <div class="energy-section-title">หน้าจอแอป</div>
           <div class="global-menu-card global-menu-preferences">
             <div class="global-menu-preference-row">
+              <span class="global-menu-preference-label"><i class="ph-bold ph-translate"></i> ภาษา</span>
+              <div class="global-menu-language-switch" role="group" aria-label="เลือกภาษา">
+                <button type="button" class="global-menu-language-btn${state.language === 'th' ? ' active' : ''}" data-settings-language="th" aria-pressed="${state.language === 'th'}">ไทย</button>
+                <button type="button" class="global-menu-language-btn${state.language === 'en' ? ' active' : ''}" data-settings-language="en" aria-pressed="${state.language === 'en'}">English</button>
+              </div>
+            </div>
+            <div class="global-menu-preference-row">
               <span class="global-menu-preference-label"><i class="ph-bold ${state.theme === 'dark' ? 'ph-moon' : 'ph-sun'}"></i> ธีม</span>
               <div class="global-menu-language-switch" role="group" aria-label="เลือกธีม">
                 <button type="button" class="global-menu-language-btn${state.theme === 'light' ? ' active' : ''}" data-settings-theme="light" aria-pressed="${state.theme === 'light'}">สว่าง</button>
@@ -2676,32 +2683,15 @@
           <div class="global-menu-card">
             ${action('ph-puzzle-piece', 'บริการเสริมและโซลูชัน', { tab: 'addons', detail: 'แพ็กเกจ TrueX Solutions และ AI Care' })}
           ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
-          ${action('ph-gear-six', 'การตั้งค่า', { actionName: 'open-settings', detail: 'การแจ้งเตือน บ้าน และหน้าจอ' })}
+          ${action('ph-gear-six', 'การตั้งค่า', { actionName: 'open-settings', detail: 'การแจ้งเตือน บ้าน หน้าจอ และภาษา' })}
         </div>
       </div>
 
-      <div class="global-menu-group">
-        <p class="global-menu-section-label">ฟีเจอร์สำหรับสมาชิก</p>
+        <div class="global-menu-group">
+          <p class="global-menu-section-label">ฟีเจอร์สำหรับสมาชิก</p>
           <div class="global-menu-card">
             ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { actionName: 'guest-manage-home', isGated: true, detail: 'เข้าสู่ระบบ TrueID เพื่อจัดการบ้าน' })}
             ${action('ph-plus-circle', 'เพิ่มอุปกรณ์ใหม่', { actionName: 'guest-add-device', isGated: true, detail: 'เข้าสู่ระบบ TrueID เพื่อเชื่อมต่ออุปกรณ์' })}
-          </div>
-        </div>
-
-        <div class="global-menu-group">
-          <p class="global-menu-section-label">การตั้งค่าการแสดงผล</p>
-          <div class="global-menu-card global-menu-preferences">
-            <div class="global-menu-preference-row">
-              <span class="global-menu-preference-label"><i class="ph-bold ph-translate"></i> ภาษา</span>
-              <div class="global-menu-language-switch" role="group" aria-label="เลือกภาษา">
-                <button type="button" class="global-menu-language-btn${state.language === 'th' ? ' active' : ''}" data-menu-language="th" aria-pressed="${state.language === 'th'}">ไทย</button>
-                <button type="button" class="global-menu-language-btn${state.language === 'en' ? ' active' : ''}" data-menu-language="en" aria-pressed="${state.language === 'en'}">English</button>
-              </div>
-            </div>
-            <div class="global-menu-preference-row">
-              <span class="global-menu-preference-label"><i class="ph-bold ${state.theme === 'dark' ? 'ph-moon' : 'ph-sun'}"></i> Dark mode</span>
-              <button type="button" class="global-menu-theme-toggle${state.theme === 'dark' ? ' active' : ''}" data-menu-theme-toggle role="switch" aria-checked="${state.theme === 'dark'}" aria-label="สลับ Dark mode"><span></span></button>
-            </div>
           </div>
         </div>
       `;
@@ -2733,26 +2723,9 @@
       <div class="global-menu-group">
         <p class="global-menu-section-label">การตั้งค่า</p>
         <div class="global-menu-card">
+          ${action('ph-gear-six', 'การตั้งค่าแอป', { actionName: 'open-settings', detail: 'การแจ้งเตือน บ้าน หน้าจอ และภาษา' })}
           ${action('ph-plugs-connected', 'อุปกรณ์และการเชื่อมต่อ', { tab: 'addons', detail: 'Matter, Thread และ Zigbee Hub' })}
           ${action('ph-bell', 'ความเคลื่อนไหว & การแจ้งเตือน', { tab: 'activity', detail: 'ดูกิจกรรมและความเคลื่อนไหวย้อนหลัง' })}
-          ${action('ph-gear-six', 'การตั้งค่า', { actionName: 'open-settings', detail: 'การแจ้งเตือน บ้าน และหน้าจอ' })}
-        </div>
-      </div>
-
-      <div class="global-menu-group">
-        <p class="global-menu-section-label">การตั้งค่าการแสดงผล</p>
-        <div class="global-menu-card global-menu-preferences">
-          <div class="global-menu-preference-row">
-            <span class="global-menu-preference-label"><i class="ph-bold ph-translate"></i> ภาษา</span>
-            <div class="global-menu-language-switch" role="group" aria-label="เลือกภาษา">
-              <button type="button" class="global-menu-language-btn${state.language === 'th' ? ' active' : ''}" data-menu-language="th" aria-pressed="${state.language === 'th'}">ไทย</button>
-              <button type="button" class="global-menu-language-btn${state.language === 'en' ? ' active' : ''}" data-menu-language="en" aria-pressed="${state.language === 'en'}">English</button>
-            </div>
-          </div>
-          <div class="global-menu-preference-row">
-            <span class="global-menu-preference-label"><i class="ph-bold ${state.theme === 'dark' ? 'ph-moon' : 'ph-sun'}"></i> Dark mode</span>
-            <button type="button" class="global-menu-theme-toggle${state.theme === 'dark' ? ' active' : ''}" data-menu-theme-toggle role="switch" aria-checked="${state.theme === 'dark'}" aria-label="สลับ Dark mode"><span></span></button>
-          </div>
         </div>
       </div>
 
@@ -3631,10 +3604,10 @@
     { id: 'night', name: 'เข้านอน', desc: 'ปิดไฟหลักและเปิดการตรวจจับรอบบ้าน', icon: 'ph-moon-stars' },
     { id: 'movie', name: 'ดูหนัง', desc: 'หรี่ไฟห้องรับแขกเหลือ 20% และเปิดแอร์', icon: 'ph-film-strip' }
   ];
-  function openScenarioSettings() {
+  function openScenarioSettings(scenarioId) {
     const modal = document.getElementById('scenarioSettingsModal');
     const list = document.getElementById('scenarioSettingsList');
-    const scenario = scenarioDefinitions.find(item => item.id === state.activeScenario) || scenarioDefinitions[0];
+    const scenario = scenarioDefinitions.find(item => item.id === (scenarioId || state.activeScenario)) || scenarioDefinitions[0];
     if (!modal || !list || !scenario) return;
     scenarioSettingsTrigger = document.activeElement;
     const actions = state.scenarioActions[scenario.id];
@@ -3697,19 +3670,14 @@
         <div class="scenario-chip${state.activeScenario === sc.id ? ' active' : ''}" id="sc-${sc.id}">
           <button type="button" class="scenario-chip-main" aria-pressed="${state.activeScenario === sc.id}"><i class="ph-bold ${sc.icon}" aria-hidden="true"></i><span>${sc.name}</span></button>
           <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมด${sc.name}"><i class="ph-bold ph-gear"></i></button>
-        </div>`).join('')}
-      <button type="button" class="scenario-chip scenario-add-chip" id="sc-add-new">
-        <span class="scenario-chip-main"><i class="ph-bold ph-plus" aria-hidden="true"></i><span>เพิ่มโหมด</span></span>
-      </button>`;
+        </div>`).join('')}`;
     getAllScenes().forEach((sc) => {
       document.querySelector(`#sc-${sc.id} .scenario-chip-main`)?.addEventListener('click', () => setScenario(sc.id));
       document.querySelector(`#sc-${sc.id} .scenario-chip-settings`)?.addEventListener('click', () => {
-        state.activeScenario = sc.id;
-        if (state.scenarioActions[sc.id]) openScenarioSettings();
+        if (state.scenarioActions[sc.id]) openScenarioSettings(sc.id);
         else openSceneBuilder(sc.id);
       });
     });
-    document.getElementById('sc-add-new')?.addEventListener('click', () => openSceneBuilder());
   }
 
   function openSceneBuilder(sceneId) {
@@ -3841,6 +3809,7 @@
     state.language = language;
     document.documentElement.lang = language;
     renderGlobalMenu();
+    renderSettings();
   }
 
   function setTheme(theme) {
@@ -3875,6 +3844,7 @@
       }
     });
 
+    renderSettings();
     renderControllerState();
   }
 
@@ -4267,7 +4237,11 @@
       const themeBtn = event.target.closest('[data-settings-theme]');
       if (themeBtn) {
         setTheme(themeBtn.dataset.settingsTheme);
-        renderSettings();
+        return;
+      }
+      const languageBtn = event.target.closest('[data-settings-language]');
+      if (languageBtn) {
+        setLanguage(languageBtn.dataset.settingsLanguage);
         return;
       }
       const action = event.target.closest('[data-settings-action]');
@@ -4467,6 +4441,7 @@
     });
 
     // Scene Builder modal
+    document.getElementById('addSceneBtn')?.addEventListener('click', () => openSceneBuilder());
     document.getElementById('sceneBuilderModal')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeSceneBuilder();
     });

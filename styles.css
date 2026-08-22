@@ -3546,7 +3546,7 @@ header.shell-header::after {
 .scenario-chip-settings { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .scenario-chip-main { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--touch-min); padding: 10px 14px; font-size: var(--text-sm); font-weight: 700; white-space: nowrap; }
 .scenario-chip.active .scenario-chip-main { padding-right: 12px; }
-.scenario-chip-settings { display: none; align-items: center; justify-content: center; width: 46px; min-height: var(--touch-min); border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent); font-size: 17px; }
+.scenario-chip-settings { display: inline-flex; align-items: center; justify-content: center; width: 46px; min-height: var(--touch-min); border-left: 1px solid color-mix(in srgb, currentColor 25%, transparent); font-size: 17px; }
 .scenario-chip.active .scenario-chip-settings { display: inline-flex; }
 .scenario-chip-main:focus-visible,
 .scenario-chip-settings:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
@@ -8223,13 +8223,6 @@ header.shell-header::after {
 .energy-tip-card span { font-size: var(--text-xs); color: var(--app-text-muted); line-height: 1.4; }
 
 /* --- Scene Builder (Custom Scenes) --- */
-.scenario-add-chip {
-  border: 1px dashed var(--app-border);
-  background: transparent;
-  color: var(--app-text-muted);
-}
-.scenario-add-chip:hover { background: var(--app-surface-hover); }
-.scenario-add-chip .scenario-chip-main { padding: 10px 14px; color: inherit; }
 .scene-name-input {
   flex: 1;
   min-width: 0;
