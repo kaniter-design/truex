@@ -48,14 +48,14 @@
       <!-- Section 1: Global & Theme -->
       <div class="ctrl-card">
         <div class="ctrl-card-title">
-          <span>01 / สภาพแวดล้อมและธีม</span>
+          <span>01 / ธีมหน้าจอแอป</span>
           <i class="ph-bold ph-sliders"></i>
         </div>
         <div class="ctrl-row">
           <span>โหมดหน้าจอ</span>
           <div class="ctrl-btn-group">
-            <button class="btn-ctrl active" id="ctrlThemeLight"><i class="ph-bold ph-sun"></i> สว่าง</button>
-            <button class="btn-ctrl" id="ctrlThemeDark"><i class="ph-bold ph-moon"></i> มืด</button>
+            <button class="btn-ctrl active" id="ctrlThemeLight"><i class="ph-bold ph-sun" aria-hidden="true"></i><span data-button-label>สว่าง</span></button>
+            <button class="btn-ctrl" id="ctrlThemeDark"><i class="ph-bold ph-moon" aria-hidden="true"></i><span data-button-label>มืด</span></button>
           </div>
         </div>
         <div class="ctrl-row">
@@ -86,9 +86,9 @@
         </div>
         <p class="ctrl-help-text">สลับชุดข้อมูลเริ่มต้นหรือชุดข้อมูลเต็มสำหรับทดสอบหน้าจอฝั่งขวา</p>
         <div class="ctrl-btn-group preset-btn-group" role="group" aria-label="เลือกสถานะจำลอง">
-          <button class="btn-ctrl" id="ctrlPresetInitial" type="button">Initial state</button>
+          <button class="btn-ctrl" id="ctrlPresetInitial" type="button">สถานะเริ่มต้น</button>
           <button class="btn-ctrl" id="ctrlPresetOnboarding" type="button">Onboarding</button>
-          <button class="btn-ctrl active" id="ctrlPresetFull" type="button">Full state</button>
+          <button class="btn-ctrl active" id="ctrlPresetFull" type="button">สถานะเต็ม</button>
         </div>
       </div>
 
@@ -102,19 +102,19 @@
         
         <div class="ctrl-alert-style-grid" role="group" aria-label="เลือกสไตล์ Alert">
           <button class="btn-ctrl active" id="ctrlStylePill" data-alert-style="pill">
-            <i class="ph-bold ph-capsule"></i>
+            <i class="ph-bold ph-capsule" aria-hidden="true"></i>
             <span>แบบ 1: Dynamic Pill</span>
           </button>
           <button class="btn-ctrl" id="ctrlStyleChips" data-alert-style="chips">
-            <i class="ph-bold ph-rows"></i>
+            <i class="ph-bold ph-rows" aria-hidden="true"></i>
             <span>แบบ 2: Grouped Chips</span>
           </button>
           <button class="btn-ctrl" id="ctrlStyleStack" data-alert-style="stack">
-            <i class="ph-bold ph-cards"></i>
+            <i class="ph-bold ph-cards" aria-hidden="true"></i>
             <span>แบบ 3: Stacked Deck</span>
           </button>
           <button class="btn-ctrl" id="ctrlStyleMarquee" data-alert-style="marquee">
-            <i class="ph-bold ph-broadcast"></i>
+            <i class="ph-bold ph-broadcast" aria-hidden="true"></i>
             <span>แบบ 4: AI Marquee</span>
           </button>
         </div>
@@ -124,7 +124,7 @@
           <div class="ctrl-btn-group alert-count-group">
             <button class="btn-ctrl active" id="ctrlAlertSimMulti" data-alert-sim="multi"><i class="ph-bold ph-warning-octagon"></i> 5 เหตุการณ์ (มีด/ล้ม/บุกรุก)</button>
             <button class="btn-ctrl" id="ctrlAlertSimSingle" data-alert-sim="single">1 เหตุการณ์</button>
-            <button class="btn-ctrl" id="ctrlAlertSimNone" data-alert-sim="none">ปกติ (0 เตือน)</button>
+            <button class="btn-ctrl" id="ctrlAlertSimNone" data-alert-sim="none">ไม่มีการแจ้งเตือน</button>
           </div>
         </div>
       </div>
@@ -178,7 +178,7 @@
       <!-- Section 4: Lighting Grid -->
       <div class="ctrl-card">
         <div class="ctrl-card-title">
-          <span>05 / ระบบไฟส่องสว่าง</span>
+          <span>06 / ระบบไฟส่องสว่าง</span>
           <i class="ph-bold ph-lightbulb"></i>
         </div>
         <div class="ctrl-row">
@@ -209,8 +209,8 @@
       <!-- Section 5: IR Remote Appliance -->
       <div class="ctrl-card">
         <div class="ctrl-card-title">
-          <span>06 / รีโมทอินฟราเรด (IR)</span>
-          <i class="ph-bold ph-broadcast"></i>
+          <span>07 / รีโมทอินฟราเรด (IR)</span>
+          <i class="ph-bold ph-broadcast" aria-hidden="true"></i>
         </div>
         <div class="ctrl-row">
           <span>เป้าหมาย: แอร์ห้องรับแขก</span>
@@ -228,7 +228,7 @@
       <!-- Section 6: Scenarios (Macros) -->
       <div class="ctrl-card">
         <div class="ctrl-card-title">
-          <span>07 / โหมดคำสั่งลัด (Scenarios)</span>
+          <span>08 / โหมดคำสั่งลัด (Scenes)</span>
           <i class="ph-bold ph-sparkle"></i>
         </div>
         <div class="scenario-grid">
@@ -498,20 +498,20 @@
                   </div>
                 </div>
                 <div class="scenarios-rail">
-                  <div class="scenario-chip active" id="sc-arrive" aria-pressed="true">
-                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-house-line"></i><span>ถึงบ้านแล้ว</span></button>
+                  <div class="scenario-chip active" id="sc-arrive">
+                    <button type="button" class="scenario-chip-main" aria-pressed="true"><i class="ph-bold ph-house-line" aria-hidden="true"></i><span>ถึงบ้านแล้ว</span></button>
                     <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดถึงบ้านแล้ว"><i class="ph-bold ph-gear"></i></button>
                   </div>
-                  <div class="scenario-chip" id="sc-leave" aria-pressed="false">
-                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-sign-out"></i><span>ออกจากบ้าน</span></button>
+                  <div class="scenario-chip" id="sc-leave">
+                    <button type="button" class="scenario-chip-main" aria-pressed="false"><i class="ph-bold ph-sign-out" aria-hidden="true"></i><span>ออกจากบ้าน</span></button>
                     <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดออกจากบ้าน"><i class="ph-bold ph-gear"></i></button>
                   </div>
-                  <div class="scenario-chip" id="sc-night" aria-pressed="false">
-                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-moon-stars"></i><span>เข้านอน</span></button>
+                  <div class="scenario-chip" id="sc-night">
+                    <button type="button" class="scenario-chip-main" aria-pressed="false"><i class="ph-bold ph-moon-stars" aria-hidden="true"></i><span>เข้านอน</span></button>
                     <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดเข้านอน"><i class="ph-bold ph-gear"></i></button>
                   </div>
-                  <div class="scenario-chip" id="sc-movie" aria-pressed="false">
-                    <button type="button" class="scenario-chip-main"><i class="ph-bold ph-film-strip"></i><span>ดูหนัง</span></button>
+                  <div class="scenario-chip" id="sc-movie">
+                    <button type="button" class="scenario-chip-main" aria-pressed="false"><i class="ph-bold ph-film-strip" aria-hidden="true"></i><span>ดูหนัง</span></button>
                     <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดดูหนัง"><i class="ph-bold ph-gear"></i></button>
                   </div>
                 </div>
@@ -742,7 +742,7 @@
               </div>
               <div class="activity-card" id="aiAssistantCard">
                 <div id="aiAssistantSummary">
-                  <div class="ai-summary-greeting"><i class="ph-bold ph-sparkle" aria-hidden="true"></i><span>สวัสดีครับ ขณะนี้ระบบตรวจพบว่า:</span></div>
+                  <div class="ai-summary-greeting"><i class="ph-bold ph-sparkle" aria-hidden="true"></i><span>ขณะนี้ระบบตรวจพบว่า:</span></div>
                   <ul>
                     <li>ไฟทางเดินโถง เปิดอยู่ (80%)</li>
                     <li>เซนเซอร์ประตูและหน้าต่างปิดสนิท</li>
@@ -824,7 +824,7 @@
                   <div class="addon-network-card">
                     <div class="addon-card-top">
                       <div class="addon-icon-box network-zigbee">
-                        <i class="ph-bold ph-broadcast"></i>
+                        <i class="ph-bold ph-broadcast" aria-hidden="true"></i>
                       </div>
                       <span class="addon-status-pill standby">สแตนด์บาย</span>
                     </div>
@@ -1464,7 +1464,7 @@
                 <div class="pairing-radar-container">
                   <div class="radar-pulse pulse-1"></div>
                   <div class="radar-pulse pulse-2"></div>
-                  <div class="radar-center-icon"><i class="ph-bold ph-broadcast"></i></div>
+                  <div class="radar-center-icon"><i class="ph-bold ph-broadcast" aria-hidden="true"></i></div>
                   <div class="radar-found-item" id="radarFoundItem">
                     <i class="ph-bold ph-shield-check"></i>
                     <span class="radar-found-name">TrueX Door Sensor #A48</span>

@@ -431,7 +431,14 @@
     const setButton = (id, text, active, danger = false) => {
       const button = document.getElementById(id);
       if (!button) return;
-      button.textContent = text;
+      const label = button.querySelector('[data-button-label], span');
+      if (label) label.textContent = text;
+      else {
+        [...button.childNodes].forEach((node) => {
+          if (node.nodeType === Node.TEXT_NODE) node.remove();
+        });
+        button.append(document.createTextNode(text));
+      }
       button.classList.toggle('active', active && !danger);
       button.classList.toggle('danger-active', danger);
     };
@@ -445,7 +452,7 @@
 
     setButton('ctrlAlertSimMulti', '5 เหตุการณ์ (มีด/ล้ม/บุกรุก)', state.alertSimulationMode === 'multi');
     setButton('ctrlAlertSimSingle', '1 เหตุการณ์', state.alertSimulationMode === 'single');
-    setButton('ctrlAlertSimNone', 'ปกติ (0 เตือน)', state.alertSimulationMode === 'none');
+    setButton('ctrlAlertSimNone', 'ไม่มีการแจ้งเตือน', state.alertSimulationMode === 'none');
 
     setButton('ctrlDoorBtn', state.sensors.frontDoor.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.frontDoor.open);
     setButton('ctrlWindowBtn', state.sensors.bedroomWindow.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.bedroomWindow.open);
@@ -569,7 +576,7 @@
     const aiSummary = document.getElementById('aiAssistantSummary');
     if (aiSummary) {
       aiSummary.innerHTML = state.hasConnectedDevices
-        ? `<div class="ai-summary-greeting"><i class="ph-bold ph-sparkle" aria-hidden="true"></i><span>สวัสดีครับ ขณะนี้ระบบตรวจพบว่า:</span></div><ul><li>ไฟทางเดินโถง เปิดอยู่ (80%)</li><li>เซนเซอร์ประตูและหน้าต่างปิดสนิท</li><li>คุณภาพอากาศ PM2.5 = 18 µg/m³ (ดีมาก)</li></ul>`
+        ? `<div class="ai-summary-greeting"><i class="ph-bold ph-sparkle" aria-hidden="true"></i><span>ขณะนี้ระบบตรวจพบว่า:</span></div><ul><li>ไฟทางเดินโถง เปิดอยู่ (80%)</li><li>เซนเซอร์ประตูและหน้าต่างปิดสนิท</li><li>คุณภาพอากาศ PM2.5 = 18 µg/m³ (ดีมาก)</li></ul>`
         : `<div class="ai-login-banner">
              <strong>เข้าสู่ระบบเพื่อเริ่มใช้งาน TrueX AI</strong>
              <p class="section-helper">AI จะวิเคราะห์และแนะนำการดูแลบ้านเฉพาะคุณ หลังจากเข้าสู่ระบบ TrueID และเชื่อมต่ออุปกรณ์</p>
@@ -741,7 +748,7 @@
             </div>
             <div class="deck-card-actions" onclick="event.stopPropagation()">
               <span class="deck-counter-badge sev-${sevClass}">${state.currentAlertIndex + 1}/${events.length}</span>
-              <button type="button" class="deck-btn-next" onclick="window.appAPI.nextAlert(event)">ใบถัดไป ❯</button>
+              <button type="button" class="deck-btn-next" onclick="window.appAPI.nextAlert(event)">ถัดไป ❯</button>
             </div>
           </div>
         </div>
@@ -812,14 +819,14 @@
           chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert chip-collapsed-alert' : 'glance-chip chip-warning chip-collapsed-alert';
           chipSec.innerHTML = `
             <i class="ph-bold ${status.primaryEvent?.severity === 'critical' ? 'ph-bell-ringing' : 'ph-shield-warning'}"></i>
-            <span class="glance-collapsed-label">มี ${status.eventCount} การแจ้งเตือน</span>
+            <span class="glance-collapsed-label">${status.eventCount} การแจ้งเตือน</span>
             <span class="glance-expand-pill">ขยาย <i class="ph-bold ph-caret-down"></i></span>
           `;
         } else {
           chipSec.className = status.primaryEvent?.severity === 'critical' ? 'glance-chip chip-alert chip-collapsed-alert is-expanded' : 'glance-chip chip-warning chip-collapsed-alert is-expanded';
           chipSec.innerHTML = `
             <i class="ph-bold ${status.primaryEvent?.severity === 'critical' ? 'ph-bell-ringing' : 'ph-shield-warning'}"></i>
-            <span class="glance-collapsed-label">มี ${status.eventCount} การแจ้งเตือน</span>
+            <span class="glance-collapsed-label">${status.eventCount} การแจ้งเตือน</span>
             <span class="glance-expand-pill glance-collapse-pill">ซ่อน <i class="ph-bold ph-caret-up"></i></span>
           `;
         }
@@ -1092,7 +1099,7 @@
       }
       renderAlertHubContent(activeHubFilter);
       renderSecurity();
-      showToast('รับทราบเหตุการณ์เรียบร้อยแล้ว', 'safe');
+      showToast('รับทราบเหตุการณ์แล้ว', 'safe');
     }, 200);
   }
 
@@ -1553,7 +1560,7 @@
     if (device.category === 'cameras' || device.capabilities?.includes('camera')) {
       specific.push({ icon: 'ph-shield-check', label: 'ตั้งค่า AI Services', action: () => openCameraControl() });
       specific.push({ icon: 'ph-camera', label: 'บันทึกภาพหน้าจอ', action: () => showToast('บันทึกภาพแล้ว', 'success') });
-      specific.push({ icon: 'ph-bell', label: 'ตั้งการแจ้งเตือน', action: () => showToast('การแจ้งเตือนอัปเดตแล้ว', 'success') });
+      specific.push({ icon: 'ph-bell', label: 'ตั้งค่าการแจ้งเตือน', action: () => showToast('การแจ้งเตือนอัปเดตแล้ว', 'success') });
     }
     if (device.category === 'sensors' || device.type === 'sensor') {
       specific.push({ icon: 'ph-clock-counter-clockwise', label: 'ประวัติสถานะ', action: () => showToast('เปิดดูประวัติ', 'info') });
@@ -3471,7 +3478,7 @@
   // --- SCENARIO SETTINGS ---
   let scenarioSettingsTrigger = null;
   const scenarioDefinitions = [
-    { id: 'arrive', name: 'ถึงบ้านแล้ว', desc: 'เปิดไฟทางเดินและเคลียร์สัญญาณเตือน', icon: 'ph-house-line' },
+    { id: 'arrive', name: 'ถึงบ้านแล้ว', desc: 'เปิดไฟทางเดินและปิดสัญญาณเตือน', icon: 'ph-house-line' },
     { id: 'leave', name: 'ออกจากบ้าน', desc: 'ปิดไฟทุกดวงและตั้งค่าความปลอดภัย', icon: 'ph-sign-out' },
     { id: 'night', name: 'เข้านอน', desc: 'ปิดไฟหลักและเปิดการตรวจจับรอบบ้าน', icon: 'ph-moon-stars' },
     { id: 'movie', name: 'ดูหนัง', desc: 'หรี่ไฟห้องรับแขกเหลือ 20% และเปิดแอร์', icon: 'ph-film-strip' }
@@ -3493,7 +3500,7 @@
           ['hallway', 'ไฟทางเดิน', 'เปิดไฟทางเดินเมื่อเริ่มโหมด'],
           ['livingRoom', 'ไฟห้องรับแขก', 'เปิดหรือปิดไฟห้องรับแขก'],
           ['ac', 'แอร์ห้องรับแขก', 'เปิดแอร์เมื่อเริ่มโหมด'],
-          ['clearAlert', 'เคลียร์สัญญาณเตือน', 'ยืนยันว่าเห็นเหตุการณ์แล้ว'],
+          ['clearAlert', 'ปิดสัญญาณเตือน', 'ยืนยันว่าเห็นเหตุการณ์แล้ว'],
           ['security', 'ระบบรักษาความปลอดภัย', 'เปิดการตรวจจับรอบบ้าน']
         ].map(([key, label, detail]) => `<label class="scenario-editor-row"><span><strong>${label}</strong><small>${detail}</small></span><input type="checkbox" data-scenario-key="${key}" ${actions[key] ? 'checked' : ''}><i class="scenario-toggle" aria-hidden="true"></i></label>`).join('')}
         <label class="scenario-editor-row scenario-range-row"><span><strong>ความสว่างไฟ</strong><small><output id="scenarioBrightnessValue">${actions.brightness}%</output></small></span><input type="range" min="0" max="100" step="10" value="${actions.brightness}" data-scenario-key="brightness"></label>
@@ -3567,14 +3574,12 @@
       if (chassis) chassis.className = 'mobile-chassis theme-light';
       btnL?.classList.add('active');
       btnD?.classList.remove('active');
-      document.documentElement.classList.remove('dark-theme');
       const metaCs = document.querySelector('meta[name="color-scheme"]');
       if (metaCs) metaCs.content = 'only light';
     } else {
       if (chassis) chassis.className = 'mobile-chassis theme-dark';
       btnD?.classList.add('active');
       btnL?.classList.remove('active');
-      document.documentElement.classList.add('dark-theme');
       const metaCs = document.querySelector('meta[name="color-scheme"]');
       if (metaCs) metaCs.content = 'only dark';
     }
@@ -3705,7 +3710,7 @@
     document.querySelectorAll('.scenario-chip').forEach(b => {
       const active = b.id === `sc-${sc}`;
       b.classList.toggle('active', active);
-      b.setAttribute('aria-pressed', String(active));
+      b.querySelector('.scenario-chip-main')?.setAttribute('aria-pressed', String(active));
     });
     state.lights.hallway.on = actions.hallway;
     state.lights.livingRoom.on = actions.livingRoom;
@@ -3715,7 +3720,7 @@
     state.securityHealthIssue = actions.security;
     state.activeScenario = sc;
     addActivity(`เปิดใช้งานโหมด '${scenario.name}'`, 'automation');
-    showToast(`✨ เปิดใช้งาน '${scenario.name}' เรียบร้อยแล้ว`, 'safe');
+    showToast(`เปิดใช้งาน '${scenario.name}' แล้ว`, 'safe');
     renderSecurity();
     renderDeviceCards();
     renderControllerState();
@@ -3861,10 +3866,10 @@
     document.getElementById('btnAckAllAlerts')?.addEventListener('click', () => {
       closeAlertHubModal();
       setAlertSimulationMode('none');
-      showToast('รับทราบและเคลียร์การแจ้งเตือนทั้งหมดแล้ว', 'safe');
+      showToast('รับทราบทั้งหมดแล้ว', 'safe');
     });
     document.getElementById('btnEmergencyCall')?.addEventListener('click', () => {
-      showToast('🚨 กำลังเตรียมต่อสายแจ้งเหตุฉุกเฉิน 191...', 'alert');
+      showToast('กำลังต่อสายฉุกเฉิน 191...', 'alert');
     });
 
     // Quick Clip Modal bindings
@@ -3873,10 +3878,10 @@
       if (event.target === event.currentTarget) closeQuickClipModal();
     });
     document.getElementById('btnClipTwoWay')?.addEventListener('click', () => {
-      showToast('🎙️ กำลังเปิดระบบเสียง Two-Way Talk ผ่านกล้อง', 'info');
+      showToast('กำลังเปิด Two-Way Talk...', 'info');
     });
     document.getElementById('btnClipSiren')?.addEventListener('click', () => {
-      showToast('🚨 เปิดสัญญาณไฟกระพริบและเสียงไซเรนเตือนแล้ว', 'alert');
+      showToast('เปิดไซเรนและไฟกระพริบแล้ว', 'alert');
     });
     document.getElementById('btnClipLive')?.addEventListener('click', () => {
       closeQuickClipModal();
@@ -4473,9 +4478,9 @@
 
     // Toast toasts for security acknowledge
     const origAck = acknowledgeSecurityEvent;
-    acknowledgeSecurityEvent = function(eventKey) { origAck(eventKey); showToast('ตรวจสอบเหตุการณ์แล้ว', 'success'); };
+    acknowledgeSecurityEvent = function(eventKey) { origAck(eventKey); showToast('รับทราบเหตุการณ์แล้ว', 'success'); };
     const origAckAll = acknowledgeAllSecurityEvents;
-    acknowledgeAllSecurityEvents = function() { origAckAll(); showToast('ตรวจสอบทั้งหมดแล้ว', 'success'); };
+    acknowledgeAllSecurityEvents = function() { origAckAll(); showToast('รับทราบทั้งหมดแล้ว', 'success'); };
 
     // Add toasts to toggle actions
     const origToggleLight = toggleLight;
