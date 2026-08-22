@@ -99,6 +99,14 @@
       baseCost: 1144
     },
 
+    // Notification preferences (Settings screen)
+    notificationPrefs: {
+      master: true,
+      security: true,
+      devices: true,
+      services: true
+    },
+
     // Environmental Conditions / Home Widgets
     conditions: {
       pm25: 18,
@@ -654,6 +662,7 @@
       cost: state.energy.baseCost
     });
     state.simulationPreset = presetId;
+    Object.assign(state.notificationPrefs, { master: true, security: true, devices: true, services: true });
     closeServiceDetail();
     closeCameraWall();
     renderAll();
@@ -1832,8 +1841,14 @@
     const badgeDot = document.getElementById('notiBadgeDot');
     if (!listContainer) return;
 
-    const homeAlerts = notificationsData.getHomeAlerts();
-    const promos = notificationsData.promos;
+    const prefs = state.notificationPrefs;
+    const homeAlerts = notificationsData.getHomeAlerts().filter((item) => {
+      if (item.type === 'security') return prefs.security;
+      if (item.type === 'device') return prefs.devices;
+      return true;
+    });
+    const promos = prefs.services && prefs.master ? notificationsData.promos : [];
+    const muted = !prefs.master || (!prefs.security && !prefs.devices && !prefs.services);
 
     const showHome = activeNotiFilter === 'all' || activeNotiFilter === 'home';
     const showPromo = activeNotiFilter === 'all' || activeNotiFilter === 'promo';
@@ -1853,7 +1868,9 @@
         <span class="noti-group-label">อุปกรณ์ในบ้าน</span>
         <div class="noti-card-group">`;
       if (homeAlerts.length === 0) {
-        html += `<div class="noti-empty">
+        html += muted
+          ? `<div class="noti-empty"><i class="ph-bold ph-bell-slash"></i><strong>ปิดการแจ้งเตือนแล้ว</strong><span>เปิดการแจ้งเตือนได้ใน การตั้งค่า > การแจ้งเตือน</span></div>`
+          : `<div class="noti-empty">
           <i class="ph-bold ph-shield-check"></i>
           <strong>ไม่มีการแจ้งเตือนจากอุปกรณ์</strong>
           <span>เชื่อมต่ออุปกรณ์ในบ้านเพื่อเริ่มรับการแจ้งเตือนแบบเรียลไทม์</span>
@@ -2532,6 +2549,93 @@
     energyDetailTrigger = null;
   }
 
+  // --- APP SETTINGS SCREEN ---
+  let settingsScreenTrigger = null;
+  function renderSettings() {
+    const body = document.getElementById('settingsBody');
+    if (!body) return;
+    const p = state.notificationPrefs;
+    const notifToggle = (key, label, detail) => `
+      <label class="global-menu-preference-row">
+        <span class="global-menu-preference-label"><i class="ph-bold ${key === 'master' ? 'ph-bell' : key === 'security' ? 'ph-shield-check' : key === 'devices' ? 'ph-devices' : 'ph-gift'}"></i> ${label}</span>
+        <button type="button" class="global-menu-theme-toggle${p[key] ? ' active' : ''}" data-settings-toggle="${key}" role="switch" aria-checked="${p[key]}" aria-label="${label}"><span></span></button>
+      </label>`;
+    const actionRow = (icon, label, detail, actionName) => `
+      <button class="global-menu-action" type="button" data-settings-action="${actionName}">
+        <i class="ph-bold ${icon}"></i>
+        <span class="global-menu-action-copy"><span>${label}</span>${detail ? `<small>${detail}</small>` : ''}</span>
+        <i class="ph-bold ph-caret-right"></i>
+      </button>`;
+    body.innerHTML = `
+      <div class="energy-detail">
+        <div class="energy-section">
+          <div class="energy-section-title">การแจ้งเตือน</div>
+          <div class="global-menu-card global-menu-preferences">
+            ${notifToggle('master', 'รับการแจ้งเตือนทั้งหมด', '')}
+            ${notifToggle('security', 'ความปลอดภัย', '')}
+            ${notifToggle('devices', 'อุปกรณ์ในบ้าน', '')}
+            ${notifToggle('services', 'บริการและสิทธิพิเศษ', '')}
+          </div>
+        </div>
+        <div class="energy-section">
+          <div class="energy-section-title">บ้านของฉัน</div>
+          <div class="global-menu-card">
+            ${actionRow('ph-house-line', state.homeName, 'สมาชิก 3 คน • อุปกรณ์ 9 ตัว', 'home')}
+            ${actionRow('ph-user-plus', 'เชิญสมาชิกใหม่', 'แชร์การควบคุมบ้านให้ครอบครัว', 'invite')}
+          </div>
+        </div>
+        <div class="energy-section">
+          <div class="energy-section-title">หน้าจอแอป</div>
+          <div class="global-menu-card global-menu-preferences">
+            <div class="global-menu-preference-row">
+              <span class="global-menu-preference-label"><i class="ph-bold ${state.theme === 'dark' ? 'ph-moon' : 'ph-sun'}"></i> ธีม</span>
+              <div class="global-menu-language-switch" role="group" aria-label="เลือกธีม">
+                <button type="button" class="global-menu-language-btn${state.theme === 'light' ? ' active' : ''}" data-settings-theme="light" aria-pressed="${state.theme === 'light'}">สว่าง</button>
+                <button type="button" class="global-menu-language-btn${state.theme === 'dark' ? ' active' : ''}" data-settings-theme="dark" aria-pressed="${state.theme === 'dark'}">มืด</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="energy-section">
+          <div class="energy-section-title">เกี่ยวกับ</div>
+          <div class="global-menu-card">
+            ${actionRow('ph-question', 'ศูนย์ช่วยเหลือ TrueX', 'คู่มือและคำถามที่พบบ่อย', 'help')}
+            ${actionRow('ph-info', 'เวอร์ชันแอป', 'TrueX Smart Living 1.0 (Prototype)', 'version')}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function openSettingsScreen() {
+    const screen = document.getElementById('settingsScreen');
+    if (!screen) return;
+    settingsScreenTrigger = document.activeElement;
+    renderSettings();
+    screen.hidden = false;
+    document.getElementById('closeSettingsBtn')?.focus();
+  }
+
+  function closeSettingsScreen() {
+    const screen = document.getElementById('settingsScreen');
+    if (!screen || screen.hidden) return;
+    screen.hidden = true;
+    settingsScreenTrigger?.focus();
+    settingsScreenTrigger = null;
+  }
+
+  function setNotificationPref(key, value) {
+    if (!(key in state.notificationPrefs)) return;
+    state.notificationPrefs[key] = value;
+    if (key === 'master' && !value) {
+      state.notificationPrefs.security = false;
+      state.notificationPrefs.devices = false;
+      state.notificationPrefs.services = false;
+    }
+    renderSettings();
+    renderNotifications();
+    showToast(`ปรับการตั้งค่าการแจ้งเตือนแล้ว`, 'info');
+  }
+
   function renderGlobalMenu() {
     const content = document.getElementById('globalMenuContent');
     if (!content) return;
@@ -2567,12 +2671,13 @@
           <p class="global-menu-section-label">สำรวจ TrueX</p>
           <div class="global-menu-card">
             ${action('ph-puzzle-piece', 'บริการเสริมและโซลูชัน', { tab: 'addons', detail: 'แพ็กเกจ TrueX Solutions และ AI Care' })}
-            ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
-          </div>
+          ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
+          ${action('ph-gear-six', 'การตั้งค่า', { actionName: 'open-settings', detail: 'การแจ้งเตือน บ้าน และหน้าจอ' })}
         </div>
+      </div>
 
-        <div class="global-menu-group">
-          <p class="global-menu-section-label">ฟีเจอร์สำหรับสมาชิก</p>
+      <div class="global-menu-group">
+        <p class="global-menu-section-label">ฟีเจอร์สำหรับสมาชิก</p>
           <div class="global-menu-card">
             ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { actionName: 'guest-manage-home', isGated: true, detail: 'เข้าสู่ระบบ TrueID เพื่อจัดการบ้าน' })}
             ${action('ph-plus-circle', 'เพิ่มอุปกรณ์ใหม่', { actionName: 'guest-add-device', isGated: true, detail: 'เข้าสู่ระบบ TrueID เพื่อเชื่อมต่ออุปกรณ์' })}
@@ -2626,6 +2731,7 @@
         <div class="global-menu-card">
           ${action('ph-plugs-connected', 'อุปกรณ์และการเชื่อมต่อ', { tab: 'addons', detail: 'Matter, Thread และ Zigbee Hub' })}
           ${action('ph-bell', 'ความเคลื่อนไหว & การแจ้งเตือน', { tab: 'activity', detail: 'ดูกิจกรรมและความเคลื่อนไหวย้อนหลัง' })}
+          ${action('ph-gear-six', 'การตั้งค่า', { actionName: 'open-settings', detail: 'การแจ้งเตือน บ้าน และหน้าจอ' })}
         </div>
       </div>
 
@@ -3840,6 +3946,9 @@
         closeGlobalMenu();
         applySimulationPreset('initial');
         showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+      } else if (actionButton?.dataset.menuAction === 'open-settings') {
+        closeGlobalMenu();
+        openSettingsScreen();
       } else if (actionButton?.dataset.menuAction === 'help-center') {
         closeGlobalMenu();
         openHelpCenter();
@@ -4009,6 +4118,36 @@
 
     // Energy Detail screen
     document.getElementById('closeEnergyDetailBtn')?.addEventListener('click', closeEnergyDetail);
+
+    // Settings screen
+    document.getElementById('closeSettingsBtn')?.addEventListener('click', closeSettingsScreen);
+    document.getElementById('settingsBody')?.addEventListener('click', (event) => {
+      const toggle = event.target.closest('[data-settings-toggle]');
+      if (toggle) {
+        const key = toggle.dataset.settingsToggle;
+        setNotificationPref(key, !state.notificationPrefs[key]);
+        return;
+      }
+      const themeBtn = event.target.closest('[data-settings-theme]');
+      if (themeBtn) {
+        setTheme(themeBtn.dataset.settingsTheme);
+        renderSettings();
+        return;
+      }
+      const action = event.target.closest('[data-settings-action]');
+      if (!action) return;
+      if (action.dataset.settingsAction === 'home') {
+        closeSettingsScreen();
+        openHomeSelector();
+      } else if (action.dataset.settingsAction === 'invite') {
+        showToast('ฟีเจอร์เชิญสมาชิกจะพร้อมใช้งานในเวอร์ชันถัดไป', 'info');
+      } else if (action.dataset.settingsAction === 'help') {
+        closeSettingsScreen();
+        openHelpCenter();
+      } else if (action.dataset.settingsAction === 'version') {
+        showToast('TrueX Smart Living 1.0 (Prototype)', 'info');
+      }
+    });
 
     // Camera Wall
     document.getElementById('openCamWallHomeBtn')?.addEventListener('click', openCameraWall);
@@ -4560,6 +4699,8 @@
     closeProductList,
     openEnergyDetail,
     closeEnergyDetail,
+    openSettingsScreen,
+    closeSettingsScreen,
     openHelpCenter,
     closeHelpCenter,
     openSubscription: openSubscriptionPage,
