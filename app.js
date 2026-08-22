@@ -3617,12 +3617,12 @@
       </div>
       <div class="scenario-editor-list">
         ${[
-          ['hallway', 'ไฟทางเดิน', 'เปิดไฟทางเดินเมื่อเริ่มโหมด'],
-          ['livingRoom', 'ไฟห้องรับแขก', 'เปิดหรือปิดไฟห้องรับแขก'],
-          ['ac', 'แอร์ห้องรับแขก', 'เปิดแอร์เมื่อเริ่มโหมด'],
-          ['clearAlert', 'ปิดสัญญาณเตือน', 'ยืนยันว่าเห็นเหตุการณ์แล้ว'],
-          ['security', 'ระบบรักษาความปลอดภัย', 'เปิดการตรวจจับรอบบ้าน']
-        ].map(([key, label, detail]) => `<label class="scenario-editor-row"><span><strong>${label}</strong><small>${detail}</small></span><input type="checkbox" data-scenario-key="${key}" ${actions[key] ? 'checked' : ''}><i class="scenario-toggle" aria-hidden="true"></i></label>`).join('')}
+          ['hallway', 'ไฟทางเดิน'],
+          ['livingRoom', 'ไฟห้องรับแขก'],
+          ['ac', 'แอร์ห้องรับแขก'],
+          ['clearAlert', 'ปิดสัญญาณเตือน'],
+          ['security', 'ระบบรักษาความปลอดภัย']
+        ].map(([key, label]) => `<label class="scenario-editor-row"><span><strong>${label}</strong></span><input type="checkbox" data-scenario-key="${key}" ${actions[key] ? 'checked' : ''}><i class="scenario-toggle" aria-hidden="true"></i></label>`).join('')}
         <label class="scenario-editor-row scenario-range-row"><span><strong>ความสว่างไฟ</strong><small><output id="scenarioBrightnessValue">${actions.brightness}%</output></small></span><input type="range" min="0" max="100" step="10" value="${actions.brightness}" data-scenario-key="brightness"></label>
       </div>
       <button type="button" class="add-device-submit" id="doneScenarioSettingsBtn">เสร็จสิ้น</button>`;
@@ -3687,7 +3687,6 @@
           <span class="scene-manage-icon"><i class="ph-bold ${sc.icon}"></i></span>
           <span class="scene-manage-copy">
             <span class="scene-manage-name">${sc.name}</span>
-            <span class="scene-manage-sub">${state.scenarioActions[sc.id] ? sc.desc : 'โหมดที่สร้างเอง'}</span>
           </span>
           <span class="scene-manage-edit"><i class="ph-bold ph-pencil-simple" aria-hidden="true"></i>แก้ไข</span>
         </button>`).join('')}
@@ -3753,12 +3752,12 @@
       </div>
       <div class="scenario-editor-list">
         ${[
-          ['hallway', 'ไฟทางเดิน', 'เปิดไฟทางเดินเมื่อเริ่มโหมด'],
-          ['livingRoom', 'ไฟห้องรับแขก', 'เปิดหรือปิดไฟห้องรับแขก'],
-          ['ac', 'แอร์ห้องรับแขก', 'เปิดแอร์เมื่อเริ่มโหมด'],
-          ['clearAlert', 'ปิดสัญญาณเตือน', 'ยืนยันว่าเห็นเหตุการณ์แล้ว'],
-          ['security', 'ระบบรักษาความปลอดภัย', 'เปิดการตรวจจับรอบบ้าน']
-        ].map(([key, label, detail]) => `<label class="scenario-editor-row"><span><strong>${label}</strong><small>${detail}</small></span><input type="checkbox" data-scene-key="${key}" ${draft[key] ? 'checked' : ''}><i class="scenario-toggle" aria-hidden="true"></i></label>`).join('')}
+          ['hallway', 'ไฟทางเดิน'],
+          ['livingRoom', 'ไฟห้องรับแขก'],
+          ['ac', 'แอร์ห้องรับแขก'],
+          ['clearAlert', 'ปิดสัญญาณเตือน'],
+          ['security', 'ระบบรักษาความปลอดภัย']
+        ].map(([key, label]) => `<label class="scenario-editor-row"><span><strong>${label}</strong></span><input type="checkbox" data-scene-key="${key}" ${draft[key] ? 'checked' : ''}><i class="scenario-toggle" aria-hidden="true"></i></label>`).join('')}
         <label class="scenario-editor-row scenario-range-row"><span><strong>ความสว่างไฟ</strong><small><output id="sceneBrightnessValue">${draft.brightness}%</output></small></span><input type="range" min="0" max="100" step="10" value="${draft.brightness}" data-scene-key="brightness"></label>
       </div>
       <button type="button" class="add-device-submit" id="saveSceneBtn">${editing ? 'บันทึกการแก้ไข' : 'สร้างโหมด'}</button>

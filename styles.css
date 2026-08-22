@@ -8286,7 +8286,7 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 64px;
+  min-height: 56px;
   padding: 10px 12px;
   border: 1px solid var(--app-border);
   border-radius: 12px;
@@ -8311,7 +8311,6 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 }
 .scene-manage-copy { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .scene-manage-name { font-size: var(--text-sm); font-weight: 700; color: var(--app-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.scene-manage-sub { font-size: var(--text-xs); color: var(--app-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .scene-manage-edit {
   display: inline-flex;
   align-items: center;
