@@ -513,22 +513,7 @@
                   </div>
                 </div>
                 <div class="scenarios-rail">
-                  <div class="scenario-chip active" id="sc-arrive">
-                    <button type="button" class="scenario-chip-main" aria-pressed="true"><i class="ph-bold ph-house-line" aria-hidden="true"></i><span>ถึงบ้านแล้ว</span></button>
-                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดถึงบ้านแล้ว"><i class="ph-bold ph-gear"></i></button>
-                  </div>
-                  <div class="scenario-chip" id="sc-leave">
-                    <button type="button" class="scenario-chip-main" aria-pressed="false"><i class="ph-bold ph-sign-out" aria-hidden="true"></i><span>ออกจากบ้าน</span></button>
-                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดออกจากบ้าน"><i class="ph-bold ph-gear"></i></button>
-                  </div>
-                  <div class="scenario-chip" id="sc-night">
-                    <button type="button" class="scenario-chip-main" aria-pressed="false"><i class="ph-bold ph-moon-stars" aria-hidden="true"></i><span>เข้านอน</span></button>
-                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดเข้านอน"><i class="ph-bold ph-gear"></i></button>
-                  </div>
-                  <div class="scenario-chip" id="sc-movie">
-                    <button type="button" class="scenario-chip-main" aria-pressed="false"><i class="ph-bold ph-film-strip" aria-hidden="true"></i><span>ดูหนัง</span></button>
-                    <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมดดูหนัง"><i class="ph-bold ph-gear"></i></button>
-                  </div>
+                  <!-- Dynamically populated by renderScenariosRail() -->
                 </div>
               </section>
 
@@ -1410,6 +1395,19 @@
               </div>
               <p class="scenario-settings-helper">เลือกสิ่งที่จะให้ทำงานเมื่อเปิดโหมดนี้</p>
               <div class="scenario-settings-list" id="scenarioSettingsList"></div>
+            </div>
+          </div>
+
+          <!-- Scene Builder Sheet -->
+          <div class="modal-backdrop" id="sceneBuilderModal" role="dialog" aria-modal="true" aria-labelledby="sceneBuilderTitle" onclick="window.appAPI.closeSceneBuilder()">
+            <div class="modal-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div class="sheet-title" id="sceneBuilderTitle">สร้างโหมดใหม่</div>
+                <button type="button" class="icon-btn" onclick="window.appAPI.closeSceneBuilder()" aria-label="ปิด"><i class="ph-bold ph-x"></i></button>
+              </div>
+              <p class="scenario-settings-helper">ตั้งชื่อโหมด เลือกไอคอน และเลือกสิ่งที่จะให้ทำงานเมื่อเปิดโหมดนี้</p>
+              <div class="scenario-settings-list" id="sceneBuilderList"></div>
             </div>
           </div>
 

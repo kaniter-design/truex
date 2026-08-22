@@ -8221,3 +8221,63 @@ header.shell-header::after {
 .energy-tip-card i { font-size: 20px; color: var(--app-brand); margin-top: 2px; flex-shrink: 0; }
 .energy-tip-card strong { display: block; font-size: var(--text-sm); color: var(--app-text-primary); margin-bottom: 2px; }
 .energy-tip-card span { font-size: var(--text-xs); color: var(--app-text-muted); line-height: 1.4; }
+
+/* --- Scene Builder (Custom Scenes) --- */
+.scenario-add-chip {
+  border: 1px dashed var(--app-border);
+  background: transparent;
+  color: var(--app-text-muted);
+}
+.scenario-add-chip:hover { background: var(--app-surface-hover); }
+.scenario-add-chip .scenario-chip-main { padding: 10px 14px; color: inherit; }
+.scene-name-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+.scene-name-input:focus-visible { outline: var(--focus-ring); outline-offset: -1px; }
+.scene-icon-row { flex-wrap: wrap; gap: var(--space-2); }
+.scene-icon-picker { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; }
+.scene-icon-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-text-secondary);
+  font-size: 18px;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
+}
+.scene-icon-option:hover { background: var(--app-surface-hover); }
+.scene-icon-option.selected { border-color: var(--app-brand); color: var(--app-brand); background: color-mix(in srgb, var(--app-brand) 10%, transparent); }
+.scene-icon-option:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.scene-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--touch-min);
+  margin-top: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--sev-critical-border);
+  border-radius: 10px;
+  background: var(--sev-critical-bg);
+  color: var(--sev-critical-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+.scene-delete-btn:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }

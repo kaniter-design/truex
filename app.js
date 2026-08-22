@@ -21,6 +21,8 @@
       night: { hallway: false, livingRoom: false, ac: false, clearAlert: false, security: true, brightness: 0 },
       movie: { hallway: false, livingRoom: true, ac: true, clearAlert: false, security: false, brightness: 20 }
     },
+    // User-created scenes (Scene Builder)
+    customScenes: [],
     hasConnectedDevices: true,
     // Security & Sensors
     securityHealthIssue: false,
@@ -617,6 +619,7 @@
 
   function renderAll() {
     renderControllerState();
+    renderScenariosRail();
     renderScenarioState();
     renderFirstRunState();
     renderHeader();
@@ -662,6 +665,7 @@
       cost: state.energy.baseCost
     });
     state.simulationPreset = presetId;
+    state.customScenes = [];
     Object.assign(state.notificationPrefs, { master: true, security: true, devices: true, services: true });
     closeServiceDetail();
     closeCameraWall();
@@ -3677,6 +3681,138 @@
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }
 
+  // --- SCENE BUILDER (Custom Scenes) ---
+  let sceneBuilderTrigger = null;
+  const sceneIconOptions = ['ph-house-line', 'ph-moon-stars', 'ph-film-strip', 'ph-coffee', 'ph-drop', 'ph-music-notes', 'ph-sun', 'ph-flower-lotus', 'ph-tv', 'ph-bed'];
+
+  function getAllScenes() {
+    return [...scenarioDefinitions, ...state.customScenes];
+  }
+
+  function renderScenariosRail() {
+    const rail = document.querySelector('#pane-home .scenarios-rail');
+    if (!rail) return;
+    rail.innerHTML = `
+      ${getAllScenes().map((sc) => `
+        <div class="scenario-chip${state.activeScenario === sc.id ? ' active' : ''}" id="sc-${sc.id}">
+          <button type="button" class="scenario-chip-main" aria-pressed="${state.activeScenario === sc.id}"><i class="ph-bold ${sc.icon}" aria-hidden="true"></i><span>${sc.name}</span></button>
+          <button type="button" class="scenario-chip-settings" aria-label="ปรับแต่งโหมด${sc.name}"><i class="ph-bold ph-gear"></i></button>
+        </div>`).join('')}
+      <button type="button" class="scenario-chip scenario-add-chip" id="sc-add-new">
+        <span class="scenario-chip-main"><i class="ph-bold ph-plus" aria-hidden="true"></i><span>เพิ่มโหมด</span></span>
+      </button>`;
+    getAllScenes().forEach((sc) => {
+      document.querySelector(`#sc-${sc.id} .scenario-chip-main`)?.addEventListener('click', () => setScenario(sc.id));
+      document.querySelector(`#sc-${sc.id} .scenario-chip-settings`)?.addEventListener('click', () => {
+        state.activeScenario = sc.id;
+        if (state.scenarioActions[sc.id]) openScenarioSettings();
+        else openSceneBuilder(sc.id);
+      });
+    });
+    document.getElementById('sc-add-new')?.addEventListener('click', () => openSceneBuilder());
+  }
+
+  function openSceneBuilder(sceneId) {
+    const modal = document.getElementById('sceneBuilderModal');
+    const list = document.getElementById('sceneBuilderList');
+    if (!modal || !list) return;
+    sceneBuilderTrigger = document.activeElement;
+    const editing = sceneId ? state.customScenes.find((s) => s.id === sceneId) : null;
+    const draft = editing
+      ? { ...editing.actions }
+      : { hallway: false, livingRoom: false, ac: false, clearAlert: false, security: false, brightness: 60 };
+    let selectedIcon = editing ? editing.icon : sceneIconOptions[0];
+    document.getElementById('sceneBuilderTitle').textContent = editing ? 'แก้ไขโหมด' : 'สร้างโหมดใหม่';
+    list.innerHTML = `
+      <label class="scenario-editor-row"><span><strong>ชื่อโหมด</strong></span><input type="text" class="scene-name-input" id="sceneNameInput" maxlength="20" value="${editing ? editing.name : ''}" placeholder="เช่น อ่านหนังสือก่อนนอน"></label>
+      <div class="scenario-editor-row scene-icon-row"><span><strong>ไอคอน</strong></span>
+        <div class="scene-icon-picker" role="group" aria-label="เลือกไอคอนโหมด">
+          ${sceneIconOptions.map((ic) => `<button type="button" class="scene-icon-option${selectedIcon === ic ? ' selected' : ''}" data-scene-icon="${ic}" aria-pressed="${selectedIcon === ic}" aria-label="ไอคอน ${ic}"><i class="ph-bold ${ic}"></i></button>`).join('')}
+        </div>
+      </div>
+      <div class="scenario-editor-list">
+        ${[
+          ['hallway', 'ไฟทางเดิน', 'เปิดไฟทางเดินเมื่อเริ่มโหมด'],
+          ['livingRoom', 'ไฟห้องรับแขก', 'เปิดหรือปิดไฟห้องรับแขก'],
+          ['ac', 'แอร์ห้องรับแขก', 'เปิดแอร์เมื่อเริ่มโหมด'],
+          ['clearAlert', 'ปิดสัญญาณเตือน', 'ยืนยันว่าเห็นเหตุการณ์แล้ว'],
+          ['security', 'ระบบรักษาความปลอดภัย', 'เปิดการตรวจจับรอบบ้าน']
+        ].map(([key, label, detail]) => `<label class="scenario-editor-row"><span><strong>${label}</strong><small>${detail}</small></span><input type="checkbox" data-scene-key="${key}" ${draft[key] ? 'checked' : ''}><i class="scenario-toggle" aria-hidden="true"></i></label>`).join('')}
+        <label class="scenario-editor-row scenario-range-row"><span><strong>ความสว่างไฟ</strong><small><output id="sceneBrightnessValue">${draft.brightness}%</output></small></span><input type="range" min="0" max="100" step="10" value="${draft.brightness}" data-scene-key="brightness"></label>
+      </div>
+      <button type="button" class="add-device-submit" id="saveSceneBtn">${editing ? 'บันทึกการแก้ไข' : 'สร้างโหมด'}</button>
+      ${editing ? '<button type="button" class="scene-delete-btn" id="deleteSceneBtn"><i class="ph-bold ph-trash"></i> ลบโหมดนี้</button>' : ''}`;
+
+    list.querySelectorAll('[data-scene-icon]').forEach((btn) => btn.addEventListener('click', () => {
+      selectedIcon = btn.dataset.sceneIcon;
+      list.querySelectorAll('[data-scene-icon]').forEach((b) => {
+        b.classList.toggle('selected', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+    }));
+    list.querySelectorAll('input[data-scene-key]').forEach((input) => input.addEventListener('input', () => {
+      const key = input.dataset.sceneKey;
+      draft[key] = input.type === 'checkbox' ? input.checked : Number(input.value);
+      if (key === 'brightness') list.querySelector('#sceneBrightnessValue').textContent = `${draft[key]}%`;
+    }));
+    list.querySelector('#saveSceneBtn')?.addEventListener('click', () => {
+      const nameInput = list.querySelector('#sceneNameInput');
+      const name = (nameInput?.value || '').trim();
+      if (!name) {
+        showToast('กรุณาตั้งชื่อโหมดก่อนบันทึก', 'warning');
+        nameInput?.focus();
+        return;
+      }
+      if (editing) {
+        editing.name = name;
+        editing.icon = selectedIcon;
+        editing.actions = { ...draft };
+        showToast(`แก้ไขโหมด '${name}' แล้ว`, 'success');
+      } else {
+        state.customScenes.push({ id: `custom-${Date.now()}`, name, icon: selectedIcon, actions: { ...draft } });
+        addActivity(`สร้างโหมดใหม่ '${name}'`, 'automation');
+        showToast(`สร้างโหมด '${name}' แล้ว`, 'success');
+      }
+      closeSceneBuilder();
+      renderScenariosRail();
+    });
+    list.querySelector('#deleteSceneBtn')?.addEventListener('click', () => {
+      if (!editing) return;
+      state.customScenes = state.customScenes.filter((s) => s.id !== editing.id);
+      if (state.activeScenario === editing.id) state.activeScenario = 'arrive';
+      showToast(`ลบโหมด '${editing.name}' แล้ว`, 'info');
+      closeSceneScreenAfterDelete();
+    });
+    modal.classList.add('open');
+    lockScroll();
+    list.querySelector('#sceneNameInput')?.focus();
+  }
+
+  function closeSceneScreenAfterDelete() {
+    closeSceneBuilder();
+    renderScenariosRail();
+  }
+
+  function closeSceneBuilder() {
+    document.getElementById('sceneBuilderModal')?.classList.remove('open');
+    unlockScroll();
+    sceneBuilderTrigger?.focus();
+    sceneBuilderTrigger = null;
+  }
+
+  function trapSceneBuilderFocus(event) {
+    const modal = document.getElementById('sceneBuilderModal');
+    if (!modal?.classList.contains('open')) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeSceneBuilder(); return; }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button, input, [tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled && el.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
+
   function cycleCameraConnectionStatus(cameraId) {
     const cam = state.cameras.list.find(c => c.id === cameraId);
     if (!cam) return;
@@ -3841,8 +3977,8 @@
   }
 
   function setScenario(sc) {
-    const scenario = scenarioDefinitions.find(item => item.id === sc);
-    const actions = state.scenarioActions[sc];
+    const scenario = scenarioDefinitions.find(item => item.id === sc) || state.customScenes.find(item => item.id === sc);
+    const actions = state.scenarioActions[sc] || (scenario ? scenario.actions : null);
     if (!scenario || !actions) return;
 
     const chip = document.getElementById(`sc-${sc}`);
@@ -4325,15 +4461,16 @@
       setEnergyMultiplier(e.target.value / 100);
     });
 
-    // Scenarios (Controller & Mobile Rail)
+    // Scenarios (Controller) — mobile rail is rendered dynamically by renderScenariosRail()
     ['leave', 'arrive', 'night', 'movie'].forEach(sc => {
       document.getElementById(`ctrlSc-${sc}`)?.addEventListener('click', () => setScenario(sc));
-      document.querySelector(`#sc-${sc} .scenario-chip-main`)?.addEventListener('click', () => setScenario(sc));
-      document.querySelector(`#sc-${sc} .scenario-chip-settings`)?.addEventListener('click', () => {
-        state.activeScenario = sc;
-        openScenarioSettings();
-      });
     });
+
+    // Scene Builder modal
+    document.getElementById('sceneBuilderModal')?.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeSceneBuilder();
+    });
+    document.addEventListener('keydown', trapSceneBuilderFocus);
 
     // Top Glance Category Chips
     document.getElementById('chipGlanceSec')?.addEventListener('click', handleGlanceSecClick);
@@ -4712,6 +4849,9 @@
     selectHome,
     openScenarioSettings,
     closeScenarioSettings,
+    openSceneBuilder,
+    closeSceneBuilder,
+    renderScenariosRail,
     openNotifications,
     closeNotifications,
     openAlertHubModal,
