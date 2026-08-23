@@ -3403,8 +3403,6 @@ header.shell-header::after {
   box-sizing: border-box;
   object-fit: contain;
   object-position: center center;
-  opacity: 1 !important;
-  filter: none !important;
   pointer-events: none;
 }
 
