@@ -1,6 +1,6 @@
 # TrueX Smart Home — Session Start Prompt
 
-อ่าน `SESSION_HANDOVER.md` ก่อนเริ่มงาน และใช้เป็น source of truth หลักของ session นี้ (ล่าสุด: 2026-08-23 — first-login state + isLoggedIn gating, init-page content honesty, visual hierarchy; `main` อยู่ที่ `a71f819`)
+อ่าน `SESSION_HANDOVER.md` ก่อนเริ่มงาน และใช้เป็น source of truth หลักของ session นี้ (ล่าสุด: 2026-08-23 session 2 — service attribution บน alert ทุก surface, service home pages + Cloud Storage/moments, controller 03/04 ประสาน, alert/clip UI polish, bug fixes shift-50%/list-view; `main` อยู่ที่ `e5ee8a4`)
 
 ## โปรเจกต์
 - Workspace: `D:\Works\TrueX\TrueX`
