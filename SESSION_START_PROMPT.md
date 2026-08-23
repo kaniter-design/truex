@@ -1,6 +1,6 @@
 # TrueX Smart Home — Session Start Prompt
 
-อ่าน `SESSION_HANDOVER.md` ก่อนเริ่มงาน และใช้เป็น source of truth หลักของ session นี้ (ล่าสุด: 2026-08-22 — energy simulation, settings screen, scene builder)
+อ่าน `SESSION_HANDOVER.md` ก่อนเริ่มงาน และใช้เป็น source of truth หลักของ session นี้ (ล่าสุด: 2026-08-23 — first-login state + isLoggedIn gating, init-page content honesty, visual hierarchy; `main` อยู่ที่ `a71f819`)
 
 ## โปรเจกต์
 - Workspace: `D:\Works\TrueX\TrueX`
@@ -22,6 +22,9 @@
 - ตรวจ responsive และ accessibility ทุกครั้งที่แก้ layout
 - Handoff docs แก้เฉพาะเมื่อผู้ใช้สั่งเท่านั้น
 - Audit scope: root prototype เท่านั้น; ไม่ใช้ browser MCP เว้นแต่ผู้ใช้สั่ง
+- Empty state ต้องมีแต่ primary CTA: ห้าม placeholder chip/ข้อมูลจำลองใน state ไม่มีอุปกรณ์ (ซ่อน surface ทิ้ง)
+- ห้ามเสนอ/สร้าง step-based onboarding (checklist/wizard/coach marks) — funnel มีหน้าที่เดียว: พาเชื่อมต่ออุปกรณ์ชิ้นแรก
+- หนึ่งจอ = กรอบเดียว: ให้เฉพาะ primary action ที่เป็น box; ข้อมูลรองต้อง flat/muted
 
 ## Current UI state
 - Header: ซ้าย hamburger + `บ้านของฉัน`; ขวา notification + add device
