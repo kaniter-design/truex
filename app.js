@@ -29,6 +29,7 @@
     securityHealthIssue: false,
     alertStyle: 'pill', // 'pill' | 'chips' | 'stack' | 'marquee'
     alertSimulationMode: 'multi', // 'multi' | 'single' | 'none'
+    dismissedAlertIds: [], // mock alerts acked from hub/sheet; cleared by sim mode or preset
     isAlertCollapsed: false,
     currentAlertIndex: 0,
     sensors: {
@@ -69,14 +70,14 @@
           url: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=80' 
         },
         { 
-          id: 'cam3', 
-          name: 'กล้องโรงจอดรถ', 
+          id: 'cam3',
+          name: 'กล้องโรงจอดรถ',
           room: 'ทางเข้าหน้าบ้าน',
-          capabilities: ['camera', 'motion'], 
-          model: 'Outdoor 2 4G Solar IP65', 
-          status: 'ออฟไลน์ • ไม่สามารถเชื่อมต่อได้', 
+          capabilities: ['camera', 'motion'],
+          model: 'Outdoor 2 4G Solar IP65',
+          status: 'ออฟไลน์ • ไม่สามารถเชื่อมต่อได้',
           connectionStatus: 'offline',
-          supportedServices: [],
+          supportedServices: ['ai-security'],
           url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80' 
         }
       ]
@@ -379,6 +380,25 @@
       cameraId: 'cam3'
     },
     {
+      id: 'al-pet',
+      serviceId: 'ai-pet',
+      severity: 'info',
+      category: 'pet',
+      title: 'ตรวจพบพฤติกรรมสัตว์เลี้ยงผิดปกติ',
+      deviceTitle: 'กล้องห้องรับแขก • 5 PRO AI (3K)',
+      location: 'ห้องรับแขก',
+      time: '2 นาทีที่แล้ว',
+      aiConfidence: '91%',
+      snapshot: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80',
+      deviceImg: 'assets/products/device-camera-5pro.png',
+      aiTag: 'AI Pet Care',
+      icon: 'ph-paw-print',
+      description: 'สัตว์เลี้ยงเห่าต่อเนื่องและเดินวนผิดจังหวะบริเวณโซนโซฟา ระบบ AI แจ้งเตือนเพื่อให้ตรวจสอบอาการผิดปกติ',
+      badgeText: 'ทั่วไป',
+      actionText: 'ดูคลิปเหตุการณ์',
+      cameraId: 'cam2'
+    },
+    {
       id: 'al-window',
       severity: 'warning',
       category: 'device',
@@ -413,26 +433,49 @@
   ];
 
   function getSecurityEvents() {
-    if (!state.hasConnectedDevices || state.alertSimulationMode === 'none') {
+    if (!state.hasConnectedDevices) {
       return [];
     }
-    if (state.alertSimulationMode === 'single') {
-      return [mockAiAlerts[0]];
-    }
+    const mockPool = mockAiAlerts.filter((e) => !state.dismissedAlertIds.includes(e.id));
+    const events = state.alertSimulationMode === 'single' ? mockPool.slice(0, 1)
+      : state.alertSimulationMode === 'multi' ? [...mockPool]
+      : [];
 
-    const events = [...mockAiAlerts];
     if (state.sensors.frontDoor.open && !events.some(e => e.id === 'al-door')) {
-      events.push({ id: 'live-door', severity: 'warning', category: 'device', title: '🚪 ประตูหน้าบ้านเปิดอยู่', location: 'เซนเซอร์ประตูหน้า', time: 'เมื่อสักครู่', icon: 'ph-door-open', description: 'ประตูหน้าบ้านเปิดอยู่' });
+      events.push({ id: 'live-door', key: 'frontDoor', severity: 'warning', category: 'device', title: '🚪 ประตูหน้าบ้านเปิดอยู่', deviceTitle: 'เซนเซอร์ประตูหน้าบ้าน', location: 'เซนเซอร์ประตูหน้า', time: 'เมื่อสักครู่', icon: 'ph-door-open', description: 'ประตูหน้าบ้านเปิดอยู่' });
     }
     if (state.sensors.bedroomWindow.open) {
-      events.push({ id: 'live-win', severity: 'warning', category: 'device', title: '🪟 หน้าต่างห้องนอนเปิดอยู่', location: 'เซนเซอร์ห้องนอน', time: 'เมื่อสักครู่', icon: 'ph-browsers', description: 'หน้าต่างห้องนอนเปิดอยู่' });
+      events.push({ id: 'live-win', key: 'bedroomWindow', severity: 'warning', category: 'device', title: '🪟 หน้าต่างห้องนอนเปิดอยู่', deviceTitle: 'เซนเซอร์หน้าต่างห้องนอน', location: 'เซนเซอร์ห้องนอน', time: 'เมื่อสักครู่', icon: 'ph-browsers', description: 'หน้าต่างห้องนอนเปิดอยู่' });
     }
     if (state.securityHealthIssue) {
-      events.push({ id: 'live-health', severity: 'warning', category: 'device', title: '⚠️ อุปกรณ์ความปลอดภัยขัดข้อง', location: 'ระบบเซนเซอร์', time: 'เมื่อสักครู่', icon: 'ph-wrench', description: 'อุปกรณ์ความปลอดภัยขัดข้อง' });
+      events.push({ id: 'live-health', key: 'health', severity: 'warning', category: 'device', title: '⚠️ อุปกรณ์ความปลอดภัยขัดข้อง', deviceTitle: 'ระบบเซนเซอร์ความปลอดภัย', location: 'ระบบเซนเซอร์', time: 'เมื่อสักครู่', icon: 'ph-wrench', description: 'อุปกรณ์ความปลอดภัยขัดข้อง' });
+    }
+    if (state.motion.alertActive && !state.motion.acknowledged) {
+      events.push({ id: 'live-motion', key: 'motion', severity: 'warning', category: 'security', title: 'ตรวจพบการเคลื่อนไหว', deviceTitle: state.motion.location, location: state.motion.location, time: 'เมื่อสักครู่', icon: 'ph-person-simple-walk', description: `กล้องตรวจจับการเคลื่อนไหวบริเวณ ${state.motion.location}` });
     }
 
     const severityRank = { critical: 0, warning: 1, info: 2 };
     return events.sort((a, b) => (severityRank[a.severity] ?? 3) - (severityRank[b.severity] ?? 3));
+  }
+
+  function getEventService(event) {
+    if (!event) return null;
+    if (event.serviceId) return digitalServicesData[event.serviceId] || null;
+    if (!event.cameraId) return null;
+    const cam = state.cameras.list.find((c) => c.id === event.cameraId);
+    if (!cam?.supportedServices?.length) return null;
+    const serviceId = cam.supportedServices.includes('ai-security') ? 'ai-security'
+      : cam.supportedServices.includes('ai-pet') ? 'ai-pet'
+      : null;
+    const service = serviceId ? digitalServicesData[serviceId] : null;
+    return service && !service.isComingSoon ? service : null;
+  }
+
+  function serviceTagHtml(event) {
+    const service = getEventService(event);
+    if (!service) return '';
+    const icon = service.id === 'ai-pet' ? 'ph-paw-print' : 'ph-shield-check';
+    return `<span class="service-source-tag svc-${service.id}"><i class="ph-bold ${icon}"></i>${service.title}</span>`;
   }
 
   function getSecurityStatus() {
@@ -444,10 +487,10 @@
       return {
         secure: false,
         headline: primaryEvent.title,
-        subtext: primaryEvent.detail,
-        alertActive: primaryEvent.severity === 'critical',
-        alertTitle: primaryEvent.title,
-        affected: primaryEvent.detail,
+      subtext: primaryEvent.description,
+      alertActive: primaryEvent.severity === 'critical',
+      alertTitle: primaryEvent.title,
+      affected: primaryEvent.description,
         events,
         primaryEvent,
         eventCount: events.length,
@@ -502,6 +545,7 @@
     setButton('ctrlDoorBtn', state.sensors.frontDoor.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.frontDoor.open);
     setButton('ctrlWindowBtn', state.sensors.bedroomWindow.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.bedroomWindow.open);
     setButton('ctrlSecurityHealthBtn', state.securityHealthIssue ? 'ขัดข้อง' : 'ทำงานปกติ', !state.securityHealthIssue, state.securityHealthIssue);
+    document.getElementById('ctrlMotionBtn')?.classList.toggle('danger-active', state.motion.alertActive && !state.motion.acknowledged);
     setButton('ctrlHallwayBtn', state.lights.hallway.on ? 'เปิด' : 'ปิด', state.lights.hallway.on);
     setButton('ctrlLivingLightBtn', state.lights.livingRoom.on ? 'เปิด' : 'ปิด', state.lights.livingRoom.on);
     setButton('ctrlAcPowerBtn', state.remotes.livingAc.power ? 'เปิดแอร์' : 'ปิดแอร์', state.remotes.livingAc.power);
@@ -514,6 +558,8 @@
     const hasClimate = hasCapability('climate');
     const hasCamera = hasCapability('camera');
     [
+      ['ctrlAlertSimMulti', !hasSecurity], ['ctrlAlertSimSingle', !hasSecurity],
+      ['ctrlAlertSimNone', !hasSecurity],
       ['ctrlDoorBtn', !hasSecurity], ['ctrlWindowBtn', !hasSecurity],
       ['ctrlMotionBtn', !hasSecurity], ['ctrlAckBtn', !hasSecurity],
       ['ctrlHallwayBtn', !hasLight], ['ctrlHallwayRange', !hasLight],
@@ -690,6 +736,7 @@
     state.activeScenario = presetId === 'initial' ? null : 'arrive';
     state.hasConnectedDevices = preset.connected;
     state.securityHealthIssue = false;
+    state.dismissedAlertIds = [];
     state.isAlertCollapsed = false;
     state.connectedDeviceIds = [...preset.connectedIds];
     state.homeWidgets.visible = [...preset.widgets];
@@ -756,17 +803,20 @@
               <span class="alert-pill-title">${activeEvent.title}</span>
             </div>
             <div class="alert-pill-meta">
-              <span>${activeEvent.location} • ${activeEvent.time}</span>
-              <span class="alert-pill-count-badge">${state.currentAlertIndex + 1}/${events.length}</span>
+              <span class="alert-pill-meta-info">
+                <span>${activeEvent.location} • ${activeEvent.time}</span>
+                ${serviceTagHtml(activeEvent)}
+              </span>
+              <span class="alert-pill-nav-group" onclick="event.stopPropagation()">
+                <button type="button" class="alert-pill-nav-btn" onclick="window.appAPI.prevAlert(event)" aria-label="เหตุการณ์ก่อนหน้า" title="ก่อนหน้า">
+                  <i class="ph-bold ph-caret-left"></i>
+                </button>
+                <span class="alert-pill-nav-text">${state.currentAlertIndex + 1}/${events.length}</span>
+                <button type="button" class="alert-pill-nav-btn" onclick="window.appAPI.nextAlert(event)" aria-label="เหตุการณ์ถัดไป" title="ถัดไป">
+                  <i class="ph-bold ph-caret-right"></i>
+                </button>
+              </span>
             </div>
-          </div>
-          <div class="alert-pill-nav-group" onclick="event.stopPropagation()">
-            <button type="button" class="alert-pill-edge nav-btn" onclick="window.appAPI.prevAlert(event)" aria-label="เหตุการณ์ก่อนหน้า" title="ก่อนหน้า">
-              <i class="ph-bold ph-caret-left"></i>
-            </button>
-            <button type="button" class="alert-pill-edge nav-btn" onclick="window.appAPI.nextAlert(event)" aria-label="เหตุการณ์ถัดไป" title="ถัดไป">
-              <i class="ph-bold ph-caret-right"></i>
-            </button>
           </div>
         </div>
       `;
@@ -825,7 +875,7 @@
                 </div>
                 <div class="deck-meta">
                   <div class="deck-title">${activeEvent.title}</div>
-                  <div class="deck-sub">${activeEvent.location} • ${activeEvent.time} ${activeEvent.aiConfidence ? `• AI ${activeEvent.aiConfidence}` : ''}</div>
+                  <div class="deck-sub">${activeEvent.location} • ${activeEvent.time} ${activeEvent.aiConfidence ? `• AI ${activeEvent.aiConfidence}` : ''} ${serviceTagHtml(activeEvent)}</div>
                 </div>
               </div>
               <button type="button" class="deck-btn-expand" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal()">ดูทั้งหมด</button>
@@ -856,13 +906,15 @@
             </div>
             <div class="live-feed-text-content">
               <h4 class="live-feed-title">${activeEvent.title}</h4>
-              <p class="live-feed-desc">${activeEvent.location} • ${activeEvent.aiConfidence ? `AI Confidence ${activeEvent.aiConfidence}` : 'Sensor Alert'}</p>
+              <p class="live-feed-desc">${activeEvent.location} • ${activeEvent.aiConfidence ? `AI Confidence ${activeEvent.aiConfidence}` : 'Sensor Alert'} ${serviceTagHtml(activeEvent)}</p>
             </div>
           </div>
           <div class="live-feed-actions" onclick="event.stopPropagation()">
+            ${activeEvent.cameraId ? `
             <button class="live-feed-play-btn" onclick="window.appAPI.openQuickClipModal('${activeEvent.id}')">
               <i class="ph-bold ph-play-circle"></i> ดูคลิปเหตุการณ์
             </button>
+            ` : ''}
             <div class="live-feed-nav-arrows">
               <button class="live-feed-nav-btn" onclick="window.appAPI.prevAlert(event)" aria-label="ก่อนหน้า"><i class="ph-bold ph-caret-left"></i></button>
               <span class="live-feed-nav-text">${state.currentAlertIndex + 1}/${events.length}</span>
@@ -927,7 +979,7 @@
     const connectedLights = Object.values(state.lights).filter((light) => state.connectedDeviceIds.includes(light.id));
     const connectedAc = state.connectedDeviceIds.includes('livingAc');
     const onCount = connectedLights.filter((light) => light.on).length;
-    if (txtLights) txtLights.textContent = `ไฟเปิดอยู่ ${onCount} ดวง`;
+    if (txtLights) txtLights.textContent = onCount ? `ไฟเปิดอยู่ ${onCount} ดวง` : 'ไม่มีไฟเปิดอยู่';
     if (txtAc) txtAc.textContent = `แอร์ ${state.remotes.livingAc.temp}°C`;
     const txtPm = document.getElementById('txtGlancePm');
     if (txtPm) txtPm.textContent = `PM2.5: ${state.conditions.pm25 || 18}`;
@@ -1027,6 +1079,7 @@
 
   function setAlertSimulationMode(mode) {
     state.alertSimulationMode = mode;
+    state.dismissedAlertIds = [];
     state.currentAlertIndex = 0;
     state.isAlertCollapsed = false;
     renderControllerState();
@@ -1130,7 +1183,7 @@
                     <span class="noti-title">${ev.title}</span>
                     <span class="noti-time">${ev.time}</span>
                   </div>
-                  <p class="noti-desc">${ev.deviceTitle || 'TrueX Device'} • ${ev.location}</p>
+                  <p class="noti-desc">${serviceTagHtml(ev)}${ev.deviceTitle || 'TrueX Device'} • ${ev.location}</p>
                 </div>
               </div>
 
@@ -1177,37 +1230,60 @@
       itemEl.style.transition = 'all 200ms ease';
     }
     setTimeout(() => {
-      const idx = mockAiAlerts.findIndex(a => a.id === eventId);
-      if (idx !== -1) {
-        mockAiAlerts.splice(idx, 1);
+      const ev = getSecurityEvents().find(e => e.id === eventId);
+      if (ev?.key === 'motion') {
+        state.motion.acknowledged = true;
+      } else if (ev?.key === 'frontDoor' || ev?.key === 'bedroomWindow') {
+        state.sensors[ev.key].open = false;
+      } else if (ev?.key === 'health') {
+        state.securityHealthIssue = false;
+      } else if (ev && !state.dismissedAlertIds.includes(eventId)) {
+        state.dismissedAlertIds.push(eventId);
       }
       renderAlertHubContent(activeHubFilter);
       renderSecurity();
+      renderControllerState();
+      renderDeviceCards();
       showToast('รับทราบเหตุการณ์แล้ว', 'safe');
     }, 200);
   }
+
+  let activeQuickClipEvent = null;
 
   function openQuickClipModal(eventId = null) {
     const modal = document.getElementById('quickClipModal');
     if (!modal) return;
     const events = getSecurityEvents();
-    const ev = (eventId ? events.find(e => e.id === eventId) : null) || events[0] || mockAiAlerts[0];
+    const ev = (typeof eventId === 'object' && eventId !== null) ? eventId
+      : (eventId ? events.find(e => e.id === eventId) || cloudMomentsData.find(m => m.id === eventId) : null)
+      || events[0] || mockAiAlerts[0];
+    activeQuickClipEvent = ev;
     
-    const titleEl = document.getElementById('quickClipTitle');
+    const headlineEl = document.getElementById('quickClipHeadline');
     const subEl = document.getElementById('quickClipSub');
     const bboxTag = document.getElementById('clipBboxTag');
     const sevBadge = document.getElementById('clipSevBadge');
     const confBadge = document.getElementById('clipConfBadge');
     const descEl = document.getElementById('quickClipDesc');
     const osdTime = document.getElementById('clipOsdTimestamp');
+    const posterEl = document.getElementById('clipPosterImg');
+    const durationEl = document.getElementById('clipDurationTag');
 
-    if (titleEl) titleEl.innerHTML = `<i class="ph-bold ph-video-camera"></i> บันทึกคลิปเหตุการณ์: ${ev.title}`;
-    if (subEl) subEl.textContent = `${ev.location} • ตรวจพบอัตโนมัติ`;
+    const evService = getEventService(ev);
+    if (headlineEl) headlineEl.textContent = ev.title;
+    if (subEl) subEl.textContent = evService
+      ? `${ev.location} • ตรวจพบและแจ้งเตือนอัตโนมัติโดยบริการ ${evService.title} ที่คุณสมัครไว้`
+      : `${ev.location} • ตรวจพบอัตโนมัติ`;
+    if (posterEl) {
+      const cam = ev.cameraId ? state.cameras.list.find((c) => c.id === ev.cameraId) : null;
+      posterEl.src = ev.snapshot || cam?.url || 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=80';
+    }
     if (bboxTag) bboxTag.textContent = `🎯 AI DETECT: ${ev.title.replace(/^[^\w\u0E00-\u0E7F]+/, '')} [${ev.aiConfidence || '98%'}]`;
     if (sevBadge) {
-      sevBadge.className = `sev-badge sev-${ev.severity}`;
-      sevBadge.textContent = ev.badgeText || (ev.severity === 'critical' ? '🔴 ฉุกเฉิน P0' : '🟡 เฝ้าระวัง P1');
+      sevBadge.className = `sev-badge sev-${ev.severity || 'info'}`;
+      sevBadge.textContent = ev.badgeText || (ev.severity === 'critical' ? 'ฉุกเฉิน' : ev.severity === 'warning' ? 'เฝ้าระวัง' : 'ทั่วไป');
     }
+    if (durationEl) durationEl.innerHTML = `<i class="ph-bold ph-timer"></i> ${ev.duration || '15 วินาที'}`;
     if (confBadge) confBadge.textContent = `ความแม่นยำ AI ${ev.aiConfidence || '98%'}`;
     if (descEl) descEl.textContent = ev.description || 'ระบบ AI Vision ตรวจพบลักษณะต้องสงสัยและบันทึกคลิปสั้น 15 วินาทีอัตโนมัติ';
     if (osdTime) {
@@ -1805,10 +1881,22 @@
         type: 'security',
         icon: 'ph-shield-warning',
         title: 'ตรวจพบบุคคลถือวัตถุต้องสงสัย',
-        desc: 'กล้องหน้าบ้าน • Cube QHD ตรวจพบบุคคลพร้อมวัตถุคล้ายมีด',
+        desc: 'ผ่านบริการ AI Security Care • กล้องหน้าบ้าน • Cube QHD ตรวจพบบุคคลพร้อมวัตถุคล้ายมีด',
         time: '1 นาทีที่แล้ว',
         unread: true,
         cameraId: 'cam1'
+      });
+
+      // 1b. AI Pet Care Event (Has Clip)
+      alerts.push({
+        id: 'al-pet',
+        type: 'security',
+        icon: 'ph-paw-print',
+        title: 'ตรวจพบพฤติกรรมสัตว์เลี้ยงผิดปกติ',
+        desc: 'ผ่านบริการ AI Pet Care • กล้องห้องรับแขก • 5 PRO AI ตรวจจับพฤติกรรมผิดปกติ',
+        time: '2 นาทีที่แล้ว',
+        unread: true,
+        cameraId: 'cam2'
       });
 
       // 2. Door Sensor Alert (NO Clip - Sensor only)
@@ -1828,7 +1916,7 @@
         type: 'security',
         icon: 'ph-person-simple-throw',
         title: 'ตรวจพบผู้สูงอายุล้มกะทันหัน',
-        desc: 'กล้องห้องรับแขก • 5 PRO AI ตรวจจับการล้มที่พื้น',
+        desc: 'ผ่านบริการ AI Security Care • กล้องห้องรับแขก • 5 PRO AI ตรวจจับการล้มที่พื้น',
         time: '5 นาทีที่แล้ว',
         unread: true,
         cameraId: 'cam2'
@@ -2148,15 +2236,16 @@
     });
     const subs = [];
     if (hasSecurity) subs.push({ id: 'ai-security', icon: 'ph-shield-check', name: 'AI Security Care', desc: 'ตรวจจับบุคคลและเสียงผิดปกติ แจ้งเตือน 24 ชม.', cams: secCams, price: 149, status: 'active', colorClass: 'ai-sec' });
-    if (hasPet) subs.push({ id: 'ai-pet', icon: 'ph-paw-print', name: 'AI Pet Care', desc: 'ติดตามกิจกรรมและพฤติกรรมสัตว์เลี้ยง', cams: petCams, price: 79, status: 'active', colorClass: 'ai-pet' });
+    if (hasPet) subs.push({ id: 'ai-pet', icon: 'ph-paw-print', name: 'AI Pet Care', desc: 'ตรวจจับและแจ้งเตือนพฤติกรรมสัตว์เลี้ยงแบบอัตโนมัติ', cams: petCams, price: 79, status: 'active', colorClass: 'ai-pet' });
+    if (hasSecurity || hasPet) subs.push({ id: 'cloud', icon: 'ph-cloud-arrow-up', name: 'TrueX Cloud Storage', desc: 'บันทึกวิดีโอย้อนหลัง 30 วัน ดูได้ทุกที่', cams: 0, price: 49, status: 'active', colorClass: 'ai-cloud', usage: { used: 18.2, total: 50 } });
     return subs;
   }
 
   function getPaymentHistory() {
     return [
-      { month: 'ส.ค. 2026', amount: 228, status: 'paid', label: 'ชำระแล้ว', service: 'AI Security Care + AI Pet Care', method: 'TrueMoney Wallet', date: '1 ส.ค. 2026 08:30' },
-      { month: 'ก.ค. 2026', amount: 228, status: 'paid', label: 'ชำระแล้ว', service: 'AI Security Care + AI Pet Care', method: 'TrueMoney Wallet', date: '1 ก.ค. 2026 09:15' },
-      { month: 'มิ.ย. 2026', amount: 149, status: 'paid', label: 'ชำระแล้ว', service: 'AI Security Care', method: 'Visa •••• 4242', date: '1 มิ.ย. 2026 08:45' },
+      { month: 'ส.ค. 2026', amount: 277, status: 'paid', label: 'ชำระแล้ว', service: 'AI Security Care + AI Pet Care + Cloud Storage', method: 'TrueMoney Wallet', date: '1 ส.ค. 2026 08:30' },
+      { month: 'ก.ค. 2026', amount: 277, status: 'paid', label: 'ชำระแล้ว', service: 'AI Security Care + AI Pet Care + Cloud Storage', method: 'TrueMoney Wallet', date: '1 ก.ค. 2026 09:15' },
+      { month: 'มิ.ย. 2026', amount: 198, status: 'paid', label: 'ชำระแล้ว', service: 'AI Security Care + Cloud Storage', method: 'Visa •••• 4242', date: '1 มิ.ย. 2026 08:45' },
     ];
   }
 
@@ -2186,15 +2275,19 @@
       + '<div class="sub-service-name">' + s.name + '</div>'
       + '<div class="sub-service-desc">' + s.desc + '</div>'
       + '</div></div>'
-      + '<div class="sub-service-meta">'
-      + '<span class="sub-service-cams">กล้อง: ' + s.cams + ' ตัว</span>'
-      + '<span class="sub-service-price">฿' + s.price + '/เดือน</span>'
-      + '</div>'
+      + (s.id === 'cloud'
+        ? '<div class="sub-service-meta"><span class="sub-service-cams">พื้นที่ใช้ไป ' + s.usage.used + ' GB / ' + s.usage.total + ' GB</span>'
+          + '<span class="sub-service-price">฿' + s.price + '/เดือน</span></div>'
+          + '<div class="svc-home-usage-bar slim"><span style="width: ' + Math.round(s.usage.used / s.usage.total * 100) + '%;"></span></div>'
+        : '<div class="sub-service-meta">'
+          + '<span class="sub-service-cams">กล้อง: ' + s.cams + ' ตัว</span>'
+          + '<span class="sub-service-price">฿' + s.price + '/เดือน</span>'
+          + '</div>')
       + '<div class="sub-service-meta">'
       + '<span class="sub-service-status ' + s.status + '">● ใช้งานอยู่</span>'
       + '</div>'
       + '<div class="sub-service-actions">'
-      + '<button class="sub-service-manage-btn" onclick="window.appAPI.openServiceDetail(\'' + s.id + '\')">จัดการ</button>'
+      + '<button class="sub-service-manage-btn" onclick="window.appAPI.openServiceHome(\'' + s.id + '\')">จัดการ</button>'
       + '</div></div>'
     ).join('');
 
@@ -2245,6 +2338,153 @@
 
   const trapSubscriptionFocus = createFocusTrap('subscriptionScreen', closeSubscriptionPage, { selector: 'button, [tabindex]:not([tabindex="-1"])' });
 
+  // --- SERVICE HOME (post-purchase hub per digital service) ---
+  let serviceHomeTrigger = null;
+
+  const cloudMomentsData = [
+    { id: 'm-sec-1', serviceId: 'ai-security', type: 'video', title: 'ตรวจพบบุคคลถือวัตถุต้องสงสัย', cameraId: 'cam1', location: 'ทางเข้าหน้าบ้าน', date: 'วันนี้ • 14:22', duration: '0:15', severity: 'critical', aiConfidence: '99%', badgeText: 'ฉุกเฉิน', description: 'ระบบตรวจพบบุคคลแปลกหน้าเดินผ่านรั้วหน้าบ้านพร้อมวัตถุคล้ายมีด กล้องบันทึกคลิป 15 วินาทีอัตโนมัติ', snapshot: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=600&q=80' },
+    { id: 'm-sec-2', serviceId: 'ai-security', type: 'video', title: 'ตรวจพบผู้สูงอายุล้มกะทันหัน', cameraId: 'cam2', location: 'ห้องรับแขก', date: 'เมื่อวาน • 09:41', duration: '0:15', severity: 'critical', aiConfidence: '96%', badgeText: 'ฉุกเฉิน', description: 'ระบบ AI ตรวจจับการล้มและไม่มีการเคลื่อนไหวบริเวณพื้นห้องรับแขกเกิน 30 วินาที', snapshot: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=600&q=80' },
+    { id: 'm-sec-3', serviceId: 'ai-security', type: 'video', title: 'ตรวจพบบุคคลแปลกหน้าเดินวนเวียน', cameraId: 'cam3', location: 'โรงจอดรถ', date: '2 วันที่แล้ว • 21:13', duration: '0:15', severity: 'warning', aiConfidence: '92%', badgeText: 'เฝ้าระวัง', description: 'พบบุคคลที่ไม่มีในฐานข้อมูลสมาชิก ยืนอยู่บริเวณโรงจอดรถนานผิดปกติ', snapshot: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80' },
+    { id: 'm-sec-4', serviceId: 'ai-security', type: 'photo', title: 'ภาพนิ่ง: เสียงดังผิดปกติหน้าบ้าน', cameraId: 'cam1', location: 'ทางเข้าหน้าบ้าน', date: '3 วันที่แล้ว • 02:34', snapshot: 'https://images.unsplash.com/photo-1600607687939-ce05bf639797?auto=format&fit=crop&w=600&q=80' },
+    { id: 'm-pet-1', serviceId: 'ai-pet', type: 'video', title: 'พฤติกรรมสัตว์เลี้ยงผิดปกติ', cameraId: 'cam2', location: 'ห้องรับแขก', date: 'วันนี้ • 10:05', duration: '0:12', severity: 'info', aiConfidence: '91%', badgeText: 'ทั่วไป', description: 'สัตว์เลี้ยงเห่าต่อเนื่องและเดินวนผิดจังหวะบริเวณโซนโซฟา ควรตรวจสอบอาการผิดปกติ', snapshot: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80' },
+    { id: 'm-pet-2', serviceId: 'ai-pet', type: 'video', title: 'โมเมนต์น่ารักประจำวัน', cameraId: 'cam2', location: 'ห้องรับแขก', date: 'เมื่อวาน • 16:48', duration: '0:30', severity: 'info', badgeText: 'ทั่วไป', description: 'ไฮไลต์คลิปสัตว์เลี้ยงที่ AI คัดเลือกให้อัตโนมัติในแต่ละวัน', snapshot: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80' },
+    { id: 'm-pet-3', serviceId: 'ai-pet', type: 'photo', title: 'ภาพนิ่ง: ช่วงพักกลางวัน', cameraId: 'cam2', location: 'ห้องรับแขก', date: '2 วันที่แล้ว • 13:20', snapshot: 'https://images.unsplash.com/photo-1518717758536-85ae29035b6d?auto=format&fit=crop&w=600&q=80' }
+  ];
+
+  function openServiceHome(serviceId) {
+    const screen = document.getElementById('serviceHomeScreen');
+    if (!screen) return;
+    if (serviceId !== 'cloud' && !digitalServicesData[serviceId]) return;
+    if (screen.hidden) serviceHomeTrigger = document.activeElement;
+    closeSubscriptionPage();
+    renderServiceHome(serviceId);
+    screen.hidden = false;
+    document.getElementById('closeServiceHomeBtn')?.focus();
+  }
+
+  function closeServiceHome() {
+    const screen = document.getElementById('serviceHomeScreen');
+    if (screen) screen.hidden = true;
+    serviceHomeTrigger?.focus();
+    serviceHomeTrigger = null;
+  }
+
+  const trapServiceHomeFocus = createFocusTrap('serviceHomeScreen', closeServiceHome, { selector: 'button, [tabindex]:not([tabindex="-1"])' });
+
+  function openServiceCamera(cameraId) {
+    if (!state.cameras.list.some((c) => c.id === cameraId)) return;
+    state.cameras.activeId = cameraId;
+    closeServiceHome();
+    openCameraControl();
+  }
+
+  function renderServiceHome(serviceId) {
+    const body = document.getElementById('serviceHomeBody');
+    const titleEl = document.getElementById('serviceHomeTitle');
+    if (!body) return;
+    const subs = getSubscriptions();
+    const hasCloud = subs.some((s) => s.id === 'cloud');
+
+    if (serviceId === 'cloud') {
+      if (titleEl) titleEl.textContent = 'TrueX Cloud Storage';
+      body.innerHTML = `
+        <div class="svc-home-status">
+          <div class="sub-service-icon ai-cloud"><i class="ph-bold ph-cloud-arrow-up"></i></div>
+          <div>
+            <div class="svc-home-name">TrueX Cloud Storage</div>
+            <div class="svc-home-status-line active">● ใช้งานอยู่</div>
+          </div>
+        </div>
+        <div class="svc-home-usage">
+          <div class="svc-home-usage-head"><span>พื้นที่จัดเก็บคลิปและภาพ</span><strong>18.2 GB / 50 GB</strong></div>
+          <div class="svc-home-usage-bar"><span style="width: 36%;"></span></div>
+          <p class="svc-home-usage-note">บันทึกวิดีโอย้อนหลัง 30 วัน • ลบรายการเก่าสุดอัตโนมัติเมื่อพื้นที่เต็ม</p>
+        </div>
+        <div class="sub-section-title">บริการที่ใช้พื้นที่นี้</div>
+        ${subs.filter((s) => s.id !== 'cloud').map((s) => `
+          <button type="button" class="svc-home-link-row" onclick="window.appAPI.openServiceHome('${s.id}')">
+            <i class="ph-bold ${s.icon}"></i>
+            <span>${s.name}</span>
+            <i class="ph-bold ph-caret-right"></i>
+          </button>`).join('')}
+        <div class="svc-home-billing">
+          <div class="svc-home-billing-row"><span>ค่าบริการ</span><strong>฿49/เดือน</strong></div>
+          <div class="svc-home-billing-row"><span>คิดค่าบริการรอบถัดไป</span><strong>1 ก.ย. 2026</strong></div>
+          <button type="button" class="svc-home-billing-link" onclick="window.appAPI.closeServiceHome(); window.appAPI.openSubscription();">
+            ดูประวัติการชำระเงิน <i class="ph-bold ph-caret-right"></i>
+          </button>
+        </div>`;
+      return;
+    }
+
+    const service = digitalServicesData[serviceId];
+    const sub = subs.find((s) => s.id === serviceId);
+    const cams = state.cameras.list.filter((c) => c.supportedServices?.includes(serviceId));
+    const events = getSecurityEvents().filter((e) => getEventService(e)?.id === serviceId);
+    const moments = cloudMomentsData.filter((m) => m.serviceId === serviceId);
+    const isPet = serviceId === 'ai-pet';
+
+    if (titleEl) titleEl.textContent = service.title;
+    body.innerHTML = `
+      <div class="svc-home-status">
+        <div class="sub-service-icon ${isPet ? 'ai-pet' : 'ai-sec'}"><i class="ph-bold ${isPet ? 'ph-paw-print' : 'ph-shield-check'}"></i></div>
+        <div>
+          <div class="svc-home-name">${service.title}</div>
+          <div class="svc-home-status-line active">● ใช้งานอยู่</div>
+        </div>
+      </div>
+
+      <div class="sub-section-title">กล้องที่ใช้บริการ</div>
+      ${cams.length ? cams.map((c) => `
+        <button type="button" class="svc-home-cam-row" onclick="window.appAPI.openServiceCamera('${c.id}')">
+          <span class="svc-home-cam-dot ${c.connectionStatus === 'online' ? 'on' : 'off'}"></span>
+          <span class="svc-home-cam-copy"><strong>${c.name}</strong><span>${c.room} • ${c.model}</span></span>
+          <i class="ph-bold ph-caret-right"></i>
+        </button>`).join('') : '<p class="svc-home-muted">ยังไม่มีกล้องที่รองรับบริการนี้</p>'}
+
+      <div class="sub-section-title">เหตุการณ์ล่าสุดจากบริการ</div>
+      ${events.length ? events.map((e) => `
+        <button type="button" class="svc-home-event-row" ${e.cameraId ? `onclick="window.appAPI.openQuickClipModal('${e.id}')"` : 'disabled'}>
+          <span class="sev-dot sev-${e.severity || 'info'}"></span>
+          <span class="svc-home-event-copy"><strong>${e.title}</strong><span>${e.location} • ${e.time}</span></span>
+          ${e.cameraId ? '<i class="ph-bold ph-play-circle"></i>' : ''}
+        </button>`).join('') : '<p class="svc-home-muted">ยังไม่มีเหตุการณ์จากบริการนี้</p>'}
+
+      <div class="sub-section-title">Moments จากคลาวด์</div>
+      ${hasCloud ? `
+      <div class="svc-home-moments-grid">
+        ${moments.map((m) => m.type === 'video' ? `
+        <button type="button" class="svc-home-moment-tile" onclick="window.appAPI.openQuickClipModal('${m.id}')">
+          <span class="svc-home-moment-thumb">
+            <img src="${m.snapshot}" alt="${m.title}" loading="lazy" />
+            <span class="svc-home-moment-play"><i class="ph-fill ph-play"></i></span>
+            <span class="svc-home-moment-dur">${m.duration}</span>
+          </span>
+          <span class="svc-home-moment-caption"><strong>${m.title}</strong><span>${m.date}</span></span>
+        </button>` : `
+        <div class="svc-home-moment-tile is-photo">
+          <span class="svc-home-moment-thumb">
+            <img src="${m.snapshot}" alt="${m.title}" loading="lazy" />
+            <span class="svc-home-moment-dur">ภาพนิ่ง</span>
+          </span>
+          <span class="svc-home-moment-caption"><strong>${m.title}</strong><span>${m.date}</span></span>
+        </div>`).join('')}
+      </div>` : `
+      <button type="button" class="svc-home-cloud-upsell" onclick="window.appAPI.closeServiceHome(); document.querySelector('[data-tab=addons]').click();">
+        <i class="ph-bold ph-cloud-arrow-up"></i>
+        <span>เพิ่มแพ็กเกจ Cloud Storage เพื่อบันทึก moment สำคัญของบริการ</span>
+        <i class="ph-bold ph-caret-right"></i>
+      </button>`}
+
+      <div class="svc-home-billing">
+        <div class="svc-home-billing-row"><span>ค่าบริการ</span><strong>฿${sub ? sub.price : 0}/เดือน</strong></div>
+        <div class="svc-home-billing-row"><span>คิดค่าบริการรอบถัดไป</span><strong>1 ก.ย. 2026</strong></div>
+        <button type="button" class="svc-home-billing-link" onclick="window.appAPI.closeServiceHome(); window.appAPI.openSubscription();">
+          ดูประวัติการชำระเงิน <i class="ph-bold ph-caret-right"></i>
+        </button>
+      </div>`;
+  }
+
 
   // --- DIGITAL SERVICES LANDING SYSTEM ---
   let serviceDetailTrigger = null;
@@ -2270,18 +2510,18 @@
     'ai-pet': {
       id: 'ai-pet',
       title: 'AI Pet Care',
-      tag: 'ดูแลสัตว์เลี้ยงตัวโปรด',
+      tag: 'ผู้ช่วย AI ดูแลสัตว์เลี้ยงเรียลไทม์',
       badge: 'ยอดนิยม',
-      price: 'เริ่มต้น 89.- / เดือน',
+      price: 'เลือกแพ็กเกจที่เหมาะกับคุณ',
       bannerImg: 'assets/header_ai_pet_care.jpg',
-      desc: 'ติดตามพฤติกรรมและดูแลสุขภาพสัตว์เลี้ยงที่คุณรักแบบเรียลไทม์ AI วิเคราะห์ช่วงเวลาทานอาหาร เล่น และนอนหลับ พร้อมเตือนทันทีเมื่อสัตว์เลี้ยงออกจากโซนปลอดภัย',
+      desc: 'ผู้ช่วย AI อัจฉริยะ ตรวจจับ วิเคราะห์ และแจ้งเตือนพฤติกรรมของสัตว์เลี้ยงแบบอัตโนมัติ ผ่านกล้อง AI และแอป TrueX',
       features: [
-        'Pet Activity Tracking วิเคราะห์กิจกรรมการเคลื่อนไหวและการนอนหลับ',
-        'Pet Safe Zone Alert แจ้งเตือนเมื่อสัตว์เลี้ยงเดินเข้าใกล้จุดอันตราย',
-        'Smart Feeding Reminder บันทึกและเตือนเวลาให้อาหารสัตว์เลี้ยง',
-        'Automatic Pet Highlight Clip ตัดต่อโมเมนต์น่ารักของสัตว์เลี้ยงอัตโนมัติในแต่ละวัน',
-        'สิทธิพิเศษส่วนลดคลินิกสัตว์เลี้ยงและ True Paws Club'
+        'แจ้งเตือนพฤติกรรมสำคัญแบบ Real-time เช่น พฤติกรรมผิดปกติ และเหตุการณ์เสี่ยง',
+        'ตรวจจับและวิเคราะห์พฤติกรรมสัตว์เลี้ยง ทานอาหาร เล่น และนอนหลับ ตลอด 24 ชม.',
+        'ดูภาพและวิดีโอเหตุการณ์ย้อนหลังได้ตามแพ็กเกจ Cloud Storage ที่สมัคร',
+        'ใช้งานผ่านแอป TrueX เท่านั้น ดูฟีเจอร์ได้ครบในแอปเดียว'
       ],
+      requirements: 'ใช้งานร่วมกับกล้องรุ่น PRO AI และแพ็กเกจ Cloud Storage (จำหน่ายแยกต่างหาก)',
       isComingSoon: false
     },
     'ai-elderly': {
@@ -2352,6 +2592,12 @@
             `).join('')}
           </div>
         </div>
+        ${service.requirements ? `
+        <div class="service-requirements-note">
+          <i class="ph-bold ph-info"></i>
+          <span>${service.requirements}</span>
+        </div>
+        ` : ''}
       </div>
     `;
 
@@ -3310,14 +3556,28 @@
   }
 
   function acknowledgeSecurityEvent(eventKey) {
-    if (eventKey === 'motion') state.motion.acknowledged = true;
-    else if (eventKey === 'frontDoor' || eventKey === 'bedroomWindow' || eventKey === 'health') addActivity(`ตรวจสอบเหตุการณ์ ${eventKey} แล้ว`, 'security');
+    if (eventKey === 'motion') {
+      state.motion.acknowledged = true;
+    } else if (eventKey === 'frontDoor' || eventKey === 'bedroomWindow') {
+      state.sensors[eventKey].open = false;
+      addActivity(`${state.sensors[eventKey].name}ถูกตรวจสอบและปิดแล้ว`, 'security');
+    } else if (eventKey === 'health') {
+      state.securityHealthIssue = false;
+      addActivity('อุปกรณ์ความปลอดภัยถูกตรวจสอบแล้ว', 'security');
+    }
     refreshSecurityViews();
     closeDetailModal();
   }
 
   function acknowledgeAllSecurityEvents() {
-    if (state.motion.alertActive) state.motion.acknowledged = true;
+    const currentEvents = getSecurityEvents();
+    state.sensors.frontDoor.open = false;
+    state.sensors.bedroomWindow.open = false;
+    state.securityHealthIssue = false;
+    state.motion.acknowledged = true;
+    currentEvents.forEach((e) => {
+      if (!e.key && !state.dismissedAlertIds.includes(e.id)) state.dismissedAlertIds.push(e.id);
+    });
     addActivity('ตรวจสอบเหตุการณ์ความปลอดภัยทั้งหมดแล้ว', 'security');
     refreshSecurityViews();
     closeDetailModal();
@@ -3332,15 +3592,31 @@
     const events = getSecurityEvents();
     if (!modal || !title || !body) return;
     title.textContent = 'ความปลอดภัย';
+    const sevLabels = { critical: 'ฉุกเฉิน', warning: 'เฝ้าระวัง', info: 'ทั่วไป' };
+    const sevCount = (sev) => events.filter((e) => (e.severity || 'info') === sev).length;
     body.innerHTML = events.length ? `
       <div class="security-event-sheet">
-        <p class="security-event-count">${events.length} เหตุการณ์ที่ต้องจัดการ</p>
+        <div class="security-event-summary">
+          <strong>${events.length} เหตุการณ์ที่ต้องจัดการ</strong>
+          <div class="security-event-summary-chips">
+            ${sevCount('critical') ? `<span class="security-summary-sev"><span class="sev-dot sev-critical"></span>${sevCount('critical')} ฉุกเฉิน</span>` : ''}
+            ${sevCount('warning') ? `<span class="security-summary-sev"><span class="sev-dot sev-warning"></span>${sevCount('warning')} เฝ้าระวัง</span>` : ''}
+            ${sevCount('info') ? `<span class="security-summary-sev"><span class="sev-dot sev-info"></span>${sevCount('info')} ทั่วไป</span>` : ''}
+          </div>
+        </div>
         <div class="security-event-list">
           ${events.map(event => `
-            <div class="security-event-row ${event.severity}">
+            <div class="security-event-row ${event.severity || 'info'}">
               <div class="security-event-icon"><i class="ph-bold ${event.icon}"></i></div>
-              <div class="security-event-copy"><strong>${event.title}</strong><span>${event.detail}</span></div>
-              <button type="button" class="security-event-action" onclick="window.appAPI.acknowledgeSecurityEvent('${event.key}')">ฉันตรวจสอบแล้ว</button>
+              <div class="security-event-copy">
+                <div class="security-event-title-row">
+                  <strong>${event.title}</strong>
+                  <span class="security-event-sev sev-${event.severity || 'info'}">${sevLabels[event.severity] || 'ทั่วไป'}</span>
+                </div>
+                <span>${event.description}</span>
+                <div class="security-event-meta">${serviceTagHtml(event)}<span>${event.location} • ${event.time}</span></div>
+              </div>
+              ${event.key ? `<button type="button" class="security-event-action" onclick="window.appAPI.acknowledgeSecurityEvent('${event.key}')">ฉันตรวจสอบแล้ว</button>` : ''}
             </div>`).join('')}
         </div>
         ${events.length > 1 ? '<button type="button" class="security-ack-all" onclick="window.appAPI.acknowledgeAllSecurityEvents()">ฉันตรวจสอบทั้งหมดแล้ว</button>' : ''}
@@ -3988,7 +4264,6 @@
     state.motion.alertActive = true;
     state.motion.acknowledged = false;
     state.motion.timestamp = new Date();
-    document.getElementById('ctrlMotionBtn')?.classList.add('danger-active');
     addActivity(`ตรวจพบการเคลื่อนไหวที่ ${state.motion.location}`, 'security');
     renderSecurity();
     renderControllerState();
@@ -3997,7 +4272,6 @@
   function acknowledgeMotion() {
     if (!state.motion.alertActive) return;
     state.motion.acknowledged = true;
-    document.getElementById('ctrlMotionBtn')?.classList.remove('danger-active');
     addActivity('ผู้ใช้รับทราบสัญญาณเตือนการเคลื่อนไหวแล้ว', 'security');
     renderSecurity();
     renderControllerState();
@@ -4263,8 +4537,10 @@
       showToast('เปิดไซเรนและไฟกระพริบแล้ว', 'alert');
     });
     document.getElementById('btnClipLive')?.addEventListener('click', () => {
+      if (activeQuickClipEvent?.cameraId) state.cameras.activeId = activeQuickClipEvent.cameraId;
       closeQuickClipModal();
-      openCameraWall();
+      closeAlertHubModal();
+      openCameraControl();
     });
 
     // Add Device flow (Guarded in Initial State)
@@ -4338,6 +4614,7 @@
     // Help Center screen
     document.getElementById('closeHelpCenterBtn')?.addEventListener('click', closeHelpCenter);
     document.getElementById('closeSubscriptionBtn')?.addEventListener('click', closeSubscriptionPage);
+    document.getElementById('closeServiceHomeBtn')?.addEventListener('click', closeServiceHome);
     document.addEventListener('keydown', trapHelpCenterFocus);
     document.addEventListener('keydown', trapSubscriptionFocus);
 
@@ -4947,6 +5224,9 @@
     closeHelpCenter,
     openSubscription: openSubscriptionPage,
     closeSubscription: closeSubscriptionPage,
+    openServiceHome,
+    closeServiceHome,
+    openServiceCamera,
     openGlobalMenu,
     closeGlobalMenu,
     openHomeSelector,

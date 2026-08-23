@@ -86,9 +86,9 @@
         </div>
         <p class="ctrl-help-text">สลับชุดข้อมูลเริ่มต้นหรือชุดข้อมูลเต็มสำหรับทดสอบหน้าจอฝั่งขวา</p>
         <div class="ctrl-btn-group preset-btn-group" role="group" aria-label="เลือกสถานะจำลอง">
+          <button class="btn-ctrl" id="ctrlPresetOnboarding" type="button">Onboarding</button>
           <button class="btn-ctrl" id="ctrlPresetInitial" type="button">สถานะเริ่มต้น</button>
           <button class="btn-ctrl" id="ctrlPresetFirstLogin" type="button">เข้าสู่ระบบครั้งแรก</button>
-          <button class="btn-ctrl" id="ctrlPresetOnboarding" type="button">Onboarding</button>
           <button class="btn-ctrl active" id="ctrlPresetFull" type="button">สถานะเต็ม</button>
         </div>
       </div>
@@ -1037,7 +1037,7 @@
               <div class="sheet-handle"></div>
               <div class="sheet-head">
                 <div class="sheet-title-group">
-                  <div class="sheet-title" id="quickClipTitle"><i class="ph-bold ph-video-camera"></i> บันทึกคลิปเหตุการณ์ AI</div>
+                  <div class="sheet-title" id="quickClipTitle">บันทึกคลิปเหตุการณ์</div>
                   <span class="sheet-sub" id="quickClipSub">กล้องหน้าบ้าน Cube QHD • ตรวจพบอาวุธ</span>
                 </div>
                 <button type="button" class="icon-btn" id="closeQuickClipBtn" aria-label="ปิดคลิป"><i class="ph-bold ph-x"></i></button>
@@ -1045,6 +1045,9 @@
 
               <div class="quick-clip-player-box">
                 <div class="clip-video-screen">
+                  <img class="clip-poster" id="clipPosterImg" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=80" alt="ภาพตัวอย่างคลิปเหตุการณ์" />
+                  <div class="clip-poster-veil"></div>
+                  <div class="clip-play-fab"><i class="ph-fill ph-play"></i></div>
                   <div class="clip-osd-top">
                     <span class="clip-osd-rec"><i class="ph-bold ph-record"></i> AI PLAYBACK 00:08 / 00:15</span>
                     <span class="clip-osd-time" id="clipOsdTimestamp">2026-08-21 14:02:18</span>
@@ -1062,10 +1065,11 @@
               </div>
 
               <div class="quick-clip-details">
+                <div class="quick-clip-headline" id="quickClipHeadline">ตรวจพบบุคคลถือวัตถุต้องสงสัย</div>
                 <div class="quick-clip-badge-row">
-                  <span class="sev-badge sev-critical" id="clipSevBadge">🔴 ฉุกเฉิน P0</span>
+                  <span class="sev-badge sev-critical" id="clipSevBadge">ฉุกเฉิน</span>
                   <span class="ai-confidence-badge" id="clipConfBadge">ความแม่นยำ AI 99%</span>
-                  <span class="clip-duration-tag"><i class="ph-bold ph-timer"></i> 15 วินาที</span>
+                  <span class="clip-duration-tag" id="clipDurationTag"><i class="ph-bold ph-timer"></i> 15 วินาที</span>
                 </div>
                 <p class="quick-clip-summary-text" id="quickClipDesc">
                   กล้อง AI Vision ตรวจพบการเคลื่อนไหวต้องสงสัยพร้อมวัตถุคล้ายอาวุธมีดบริเวณประตูหน้าบ้าน
@@ -1229,6 +1233,19 @@
               <span class="service-nav-title" id="subscriptionTitle">การสมัครของฉัน</span>
             </header>
             <main class="subscription-scroll-body" id="subscriptionBody">
+              <!-- Dynamically populated from JS -->
+            </main>
+          </section>
+
+          <!-- Service Home Screen (post-purchase hub per digital service) -->
+          <section class="subscription-screen" id="serviceHomeScreen" aria-labelledby="serviceHomeTitle" hidden>
+            <header class="service-screen-header">
+              <button type="button" class="service-nav-back-btn" id="closeServiceHomeBtn" aria-label="กลับ">
+                <i class="ph-bold ph-arrow-left"></i>
+              </button>
+              <span class="service-nav-title" id="serviceHomeTitle">บริการดิจิทัล</span>
+            </header>
+            <main class="subscription-scroll-body" id="serviceHomeBody">
               <!-- Dynamically populated from JS -->
             </main>
           </section>
