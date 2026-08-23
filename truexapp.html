@@ -873,10 +873,10 @@
                 <p id="authGuardDesc">คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วยบัญชี TrueID เพื่อเริ่มเชื่อมต่อและจัดการอุปกรณ์บ้านของคุณ</p>
               </div>
               <div class="auth-guard-actions">
-                <a href="https://identity.trueid.net/" target="_blank" rel="noopener" class="auth-btn-primary" id="authGuardLoginBtn">
+                <button type="button" class="auth-btn-primary" id="authGuardLoginBtn">
                   <i class="ph-bold ph-user-circle"></i>
                   <span>เข้าสู่ระบบ TrueID</span>
-                </a>
+                </button>
                 <button type="button" class="auth-btn-secondary" id="authGuardCancelBtn">ภายหลัง</button>
               </div>
             </div>
@@ -1406,6 +1406,7 @@
         <p class="ctrl-help-text">สลับชุดข้อมูลเริ่มต้นหรือชุดข้อมูลเต็มสำหรับทดสอบหน้าจอฝั่งขวา</p>
         <div class="ctrl-btn-group preset-btn-group" role="group" aria-label="เลือกสถานะจำลอง">
           <button class="btn-ctrl" id="ctrlPresetInitial" type="button">สถานะเริ่มต้น</button>
+          <button class="btn-ctrl" id="ctrlPresetFirstLogin" type="button">เข้าสู่ระบบครั้งแรก</button>
           <button class="btn-ctrl" id="ctrlPresetOnboarding" type="button">Onboarding</button>
           <button class="btn-ctrl active" id="ctrlPresetFull" type="button">สถานะเต็ม</button>
         </div>

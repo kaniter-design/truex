@@ -14,6 +14,7 @@
     homeName: 'บ้านของฉัน',
     activeTab: 'home', // 'home' | 'devices' | 'ai' | 'activity' | 'addons'
     simulationPreset: 'full',
+    isLoggedIn: true,
     activeScenario: 'arrive',
     scenarioActions: {
       arrive: { hallway: true, livingRoom: false, ac: false, clearAlert: true, security: false, brightness: 80 },
@@ -160,7 +161,30 @@
       activities: [],
       connected: false,
       widgets: [],
-      connectedIds: []
+      connectedIds: [],
+      loggedIn: false
+    },
+    firstLogin: {
+      sensors: {
+        frontDoor: { open: false },
+        bedroomWindow: { open: false }
+      },
+      motion: { alertActive: false, acknowledged: true, timestamp: null },
+      lights: {
+        hallway: { on: false, brightness: 60 },
+        livingRoom: { on: false, brightness: 60 }
+      },
+      remotes: {
+        livingAc: { power: false, temp: 24, mode: 'โหมดเย็น' },
+        speaker: { power: false }
+      },
+      conditions: { pm25: null, temp: null, humidity: null },
+      activeCamera: null,
+      activities: [],
+      connected: false,
+      widgets: [],
+      connectedIds: [],
+      loggedIn: true
     },
     onboarding: {
       sensors: {
@@ -181,7 +205,8 @@
       activities: [],
       connected: false,
       widgets: [],
-      connectedIds: []
+      connectedIds: [],
+      loggedIn: false
     },
     full: {
       sensors: {
@@ -206,13 +231,15 @@
       ],
       connected: true,
       widgets: ['pm25', 'temperature', 'humidity', 'energy'],
-      connectedIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker']
+      connectedIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker'],
+      loggedIn: true
     }
   };
 
   // --- 2. ACTIVITY LOGGER ---
   function handleAddDeviceRequest(pairingMethod = 'scan') {
-    if (state.simulationPreset === 'initial') {
+    if (!state.isLoggedIn) {
+      state.pendingPairingMethod = pairingMethod;
       openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อเริ่มเชื่อมต่อและบันทึกอุปกรณ์ของคุณ');
     } else {
       openAddDevice();
@@ -386,7 +413,7 @@
   ];
 
   function getSecurityEvents() {
-    if (state.alertSimulationMode === 'none') {
+    if (!state.hasConnectedDevices || state.alertSimulationMode === 'none') {
       return [];
     }
     if (state.alertSimulationMode === 'single') {
@@ -542,6 +569,7 @@
     document.querySelectorAll('[id^="ctrlSc-"]').forEach((button) => button.classList.remove('active'));
     if (state.activeScenario) document.getElementById(`ctrlSc-${state.activeScenario}`)?.classList.add('active');
     document.getElementById('ctrlPresetInitial')?.classList.toggle('active', state.simulationPreset === 'initial');
+    document.getElementById('ctrlPresetFirstLogin')?.classList.toggle('active', state.simulationPreset === 'firstLogin');
     document.getElementById('ctrlPresetOnboarding')?.classList.toggle('active', state.simulationPreset === 'onboarding');
     document.getElementById('ctrlPresetFull')?.classList.toggle('active', state.simulationPreset === 'full');
   }
@@ -554,12 +582,10 @@
 
   function renderFirstRunState() {
     const setup = document.getElementById('firstRunSetup');
-    const onboardingGuide = document.getElementById('onboardingGuideCard');
     const isOnboarding = state.simulationPreset === 'onboarding';
     document.querySelector('.app-scroll-body')?.classList.toggle('is-init-state', !state.hasConnectedDevices && !isOnboarding);
 
     if (setup) setup.hidden = state.hasConnectedDevices || isOnboarding;
-    if (onboardingGuide) onboardingGuide.hidden = !isOnboarding || state.hasConnectedDevices;
     const whyTruex = document.querySelector('.why-truex-section');
     whyTruex?.toggleAttribute('hidden', state.hasConnectedDevices);
     if (whyTruex) whyTruex.classList.toggle('init-compact', !state.hasConnectedDevices);
@@ -569,16 +595,16 @@
     const hasMetric = hasCapability('pm25') || hasCapability('temperature') || hasCapability('humidity');
     const hasScenes = hasFavorite || hasCapability('security');
 
-    // In initial state, keep glance rail visible with status indicators
+    // With no devices there is nothing to summarize — hide the whole glance rail
     const glanceRail = document.querySelector('.glance-chips-rail');
     if (glanceRail) {
-      glanceRail.hidden = false;
+      glanceRail.hidden = !state.hasConnectedDevices;
     }
     const chipSec = document.getElementById('chipGlanceSec');
     const chipLights = document.getElementById('chipGlanceLights');
     const chipAc = document.getElementById('chipGlanceAc');
     const chipAir = document.getElementById('chipGlanceAir');
-    if (chipSec) chipSec.hidden = false;
+    if (chipSec) chipSec.hidden = !state.hasConnectedDevices;
     if (chipLights) chipLights.hidden = !state.hasConnectedDevices && !hasFavorite;
     if (chipAc) chipAc.hidden = !state.hasConnectedDevices && !hasFavorite;
     if (chipAir) chipAir.hidden = !state.hasConnectedDevices && !hasMetric;
@@ -603,14 +629,23 @@
     if (aiSummary) {
       aiSummary.innerHTML = state.hasConnectedDevices
         ? `<div class="ai-summary-greeting"><i class="ph-bold ph-sparkle" aria-hidden="true"></i><span>ขณะนี้ระบบตรวจพบว่า:</span></div><ul><li>ไฟทางเดินโถง เปิดอยู่ (80%)</li><li>เซนเซอร์ประตูและหน้าต่างปิดสนิท</li><li>คุณภาพอากาศ PM2.5 = 18 µg/m³ (ดีมาก)</li></ul>`
-        : `<div class="ai-login-banner">
-             <strong>เข้าสู่ระบบเพื่อเริ่มใช้งาน TrueX AI</strong>
-             <p class="section-helper">AI จะวิเคราะห์และแนะนำการดูแลบ้านเฉพาะคุณ หลังจากเข้าสู่ระบบ TrueID และเชื่อมต่ออุปกรณ์</p>
-             <a href="https://identity.trueid.net/" target="_blank" rel="noopener" class="auth-btn-primary">
-               <i class="ph-bold ph-user-circle"></i>
-               <span>เข้าสู่ระบบด้วย TrueID</span>
-             </a>
-           </div>`;
+        : state.isLoggedIn
+          ? `<div class="ai-login-banner">
+               <strong>เชื่อมต่ออุปกรณ์เครื่องแรกเพื่อเปิดใช้งาน TrueX AI</strong>
+               <p class="section-helper">AI จะวิเคราะห์และแนะนำการดูแลบ้านเฉพาะคุณ หลังจากเชื่อมต่ออุปกรณ์เครื่องแรก</p>
+               <button type="button" class="auth-btn-primary" onclick="window.appAPI.handleAddDeviceRequest('scan')">
+                 <i class="ph-bold ph-plus-circle"></i>
+                 <span>เพิ่มอุปกรณ์เครื่องแรก</span>
+               </button>
+             </div>`
+          : `<div class="ai-login-banner">
+               <strong>เข้าสู่ระบบเพื่อเริ่มใช้งาน TrueX AI</strong>
+               <p class="section-helper">AI จะวิเคราะห์และแนะนำการดูแลบ้านเฉพาะคุณ หลังจากเข้าสู่ระบบ TrueID และเชื่อมต่ออุปกรณ์</p>
+               <a href="https://identity.trueid.net/" target="_blank" rel="noopener" class="auth-btn-primary">
+                 <i class="ph-bold ph-user-circle"></i>
+                 <span>เข้าสู่ระบบด้วย TrueID</span>
+               </a>
+             </div>`;
     }
     // Hide AI chat section entirely when no devices connected
     const aiChatSection = document.getElementById('aiChatSection');
@@ -665,11 +700,15 @@
       cost: state.energy.baseCost
     });
     state.simulationPreset = presetId;
+    state.isLoggedIn = preset.loggedIn ?? true;
     state.customScenes = [];
     Object.assign(state.notificationPrefs, { master: true, security: true, devices: true, services: true });
     closeServiceDetail();
     closeCameraWall();
     renderAll();
+    if (presetId === 'firstLogin') {
+      showToast('ยินดีต้อนรับ คุณสมชาย มีสุข', 'success');
+    }
     if (presetId === 'onboarding') {
       openFullscreenOnboarding();
     } else {
@@ -1757,7 +1796,7 @@
       { id: 'p3', type: 'promo', icon: 'ph-sparkle', title: 'TrueX AI Care มิติใหม่', desc: 'เปิดตัวแพ็กเกจดูแลสัตว์เลี้ยงและผู้สูงอายุ แจ้งเตือนผ่าน LINE 24 ชม.', time: '2 วันที่แล้ว', unread: false }
     ],
     getHomeAlerts: () => {
-      if (state.simulationPreset === 'initial') return [];
+      if (!state.hasConnectedDevices) return [];
       const alerts = [];
 
       // 1. Camera AI Event (Has Clip)
@@ -1970,6 +2009,7 @@
   }
 
   function closeAuthGuard() {
+    state.pendingPairingMethod = null;
     document.getElementById('authGuardModal')?.classList.remove('open');
     authGuardTrigger?.focus();
     authGuardTrigger = null;
@@ -2319,7 +2359,7 @@
     if (subBtn) {
       subBtn.onclick = () => {
         closeServiceDetail();
-        if (state.simulationPreset === 'initial') {
+        if (!state.isLoggedIn) {
           openAuthGuard(`คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อสมัครบริการ ${service.title}`);
         } else {
           window.open('https://identity.trueid.net/', '_blank', 'noopener');
@@ -2660,7 +2700,7 @@
       return `<button class="global-menu-action${isDestructive ? ' text-destructive' : ''}${isGated ? ' is-gated' : ''}" type="button"${actionName ? ` data-menu-action="${actionName}"` : ''}${tab ? ` data-menu-tab="${tab}"` : ''}><i class="ph-bold ${icon}"></i>${contentMarkup}${isGated ? '<i class="ph-bold ph-lock-key menu-action-lock"></i>' : '<i class="ph-bold ph-caret-right"></i>'}</button>`;
     };
 
-    if (state.simulationPreset === 'initial') {
+    if (!state.isLoggedIn) {
       content.innerHTML = `
         <div class="drawer-guest-card">
           <div class="drawer-guest-top">
@@ -3304,7 +3344,9 @@
             </div>`).join('')}
         </div>
         ${events.length > 1 ? '<button type="button" class="security-ack-all" onclick="window.appAPI.acknowledgeAllSecurityEvents()">ฉันตรวจสอบทั้งหมดแล้ว</button>' : ''}
-      </div>` : '<div class="device-empty-state"><i class="ph-bold ph-shield-check"></i><strong>บ้านปลอดภัย</strong><span>ไม่มีเหตุการณ์ที่ต้องจัดการ</span></div>';
+      </div>` : state.hasConnectedDevices
+        ? '<div class="device-empty-state"><i class="ph-bold ph-shield-check"></i><strong>บ้านปลอดภัย</strong><span>ไม่มีเหตุการณ์ที่ต้องจัดการ</span></div>'
+        : '<div class="device-empty-state"><i class="ph-bold ph-shield-check"></i><strong>ยังไม่มีอุปกรณ์ความปลอดภัย</strong><span>เพิ่มเซนเซอร์หรือกล้องที่รองรับเพื่อเริ่มปกป้องบ้าน</span></div>';
     if (!modal.classList.contains('open')) deviceDetailTrigger = document.activeElement;
     modal.classList.add('open');
     modal.querySelector('.modal-sheet')?.addEventListener('animationend', () => {
@@ -4108,10 +4150,10 @@
         setTheme(state.theme === 'dark' ? 'light' : 'dark');
       } else if (actionButton?.dataset.menuAction === 'login-trueid') {
         closeGlobalMenu();
-        applySimulationPreset('full');
-        showToast('ยินดีต้อนรับ! เข้าสู่ระบบด้วย TrueID สำเร็จ', 'safe');
+        applySimulationPreset('firstLogin');
       } else if (actionButton?.dataset.menuAction === 'guest-add-device') {
         closeGlobalMenu();
+        state.pendingPairingMethod = 'scan';
         openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อเริ่มเชื่อมต่อและบันทึกอุปกรณ์ของคุณ');
       } else if (actionButton?.dataset.menuAction === 'guest-manage-home') {
         closeGlobalMenu();
@@ -4164,6 +4206,16 @@
     });
 
     // Auth Guard Modal bindings
+    document.getElementById('authGuardLoginBtn')?.addEventListener('click', () => {
+      const pendingMethod = state.pendingPairingMethod;
+      state.pendingPairingMethod = null;
+      closeAuthGuard();
+      applySimulationPreset('firstLogin');
+      if (pendingMethod) {
+        openAddDevice();
+        selectPairingMethod(pendingMethod);
+      }
+    });
     document.getElementById('authGuardCancelBtn')?.addEventListener('click', closeAuthGuard);
     document.getElementById('authGuardModal')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeAuthGuard();
@@ -4234,7 +4286,6 @@
     document.addEventListener('keydown', trapModalFocus);
     document.addEventListener('keydown', trapDeviceDetailFocus);
     document.getElementById('editHomeWidgetsBtn')?.addEventListener('click', openWidgetSettings);
-    document.getElementById('firstRunAddBtn')?.addEventListener('click', () => handleAddDeviceRequest('scan'));
     document.querySelectorAll('[data-pairing-start]').forEach((button) => {
       button.addEventListener('click', () => {
         handleAddDeviceRequest(button.dataset.pairingStart);
@@ -4450,6 +4501,7 @@
       if (primary) acknowledgeSecurityEvent(primary.key);
     });
     document.getElementById('ctrlPresetInitial')?.addEventListener('click', () => applySimulationPreset('initial'));
+    document.getElementById('ctrlPresetFirstLogin')?.addEventListener('click', () => applySimulationPreset('firstLogin'));
     document.getElementById('ctrlPresetOnboarding')?.addEventListener('click', () => applySimulationPreset('onboarding'));
     document.getElementById('ctrlPresetFull')?.addEventListener('click', () => applySimulationPreset('full'));
 
@@ -4752,7 +4804,7 @@
 
     document.querySelectorAll('.addon-solution-card').forEach((card) => {
       const open = () => {
-        if (state.simulationPreset === 'initial') {
+        if (!state.isLoggedIn) {
           openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อสมัครแพ็กเกจและจัดการบริการเสริม');
         } else {
           window.open('https://identity.trueid.net/', '_blank', 'noopener');
