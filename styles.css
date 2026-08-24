@@ -6526,7 +6526,9 @@ header.shell-header::after {
 .auth-btn-primary {
   width: 100%;
   min-height: 48px;
+  border: 0;
   border-radius: 12px;
+  appearance: none;
   background: var(--truex-app-accent);
   color: #ffffff !important;
   font: inherit;
@@ -6537,9 +6539,13 @@ header.shell-header::after {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  box-shadow: 0 4px 14px rgba(255, 23, 68, 0.35);
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--ease-out), transform var(--motion-fast) var(--ease-out);
+}
+
+.auth-btn-primary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 .auth-btn-primary:hover {
