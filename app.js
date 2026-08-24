@@ -25,6 +25,7 @@
     // User-created scenes (Scene Builder)
     customScenes: [],
     hasConnectedDevices: true,
+    connectedDeviceIds: ['cam1', 'cam2', 'cam3', 'cam4', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker'],
     // Security & Sensors
     securityHealthIssue: false,
     alertStyle: 'pill', // 'pill' | 'chips' | 'stack' | 'marquee'
@@ -49,36 +50,51 @@
       list: [
         { 
           id: 'cam1', 
-          name: 'กล้องหน้าบ้าน', 
+          name: 'กล้องหน้าบ้าน Cube QHD', 
           room: 'ทางเข้าหน้าบ้าน',
           capabilities: ['camera', 'motion'], 
           model: 'Cube QHD 4MP (2560×1440P)', 
           status: 'ออนไลน์ • มุมกว้าง เลนส์ 4mm', 
           connectionStatus: 'online',
-          supportedServices: ['ai-security'],
+          supportedServices: ['ai-security', 'cloud'],
+          activeServices: [],
           url: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80' 
         },
         { 
           id: 'cam2', 
-          name: 'กล้องห้องรับแขก', 
+          name: 'กล้องห้องรับแขก 5 PRO AI', 
           room: 'ห้องรับแขก',
           capabilities: ['camera', 'motion'], 
           model: '5 PRO AI 3K Dual Band', 
           status: 'ออนไลน์ • หมุน 360° AI Tracking', 
           connectionStatus: 'online',
-          supportedServices: ['ai-security', 'ai-pet'],
+          supportedServices: ['ai-security', 'ai-pet', 'cloud'],
+          activeServices: ['ai-security', 'cloud'],
           url: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=80' 
         },
         { 
           id: 'cam3',
-          name: 'กล้องโรงจอดรถ',
+          name: 'กล้องโรงจอดรถ Solar',
           room: 'ทางเข้าหน้าบ้าน',
           capabilities: ['camera', 'motion'],
           model: 'Outdoor 2 4G Solar IP65',
           status: 'ออฟไลน์ • ไม่สามารถเชื่อมต่อได้',
           connectionStatus: 'offline',
-          supportedServices: ['ai-security'],
+          supportedServices: ['cloud'],
+          activeServices: [],
           url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80' 
+        },
+        { 
+          id: 'cam4',
+          name: 'กล้องสัตว์เลี้ยง 4 PRO AI',
+          room: 'ห้องนอน',
+          capabilities: ['camera', 'motion'],
+          model: '4 PRO AI Pan & Tilt (2K)',
+          status: 'ออนไลน์ • ตรวจจับสัตว์เลี้ยง AI',
+          connectionStatus: 'online',
+          supportedServices: ['ai-pet', 'ai-security', 'cloud'],
+          activeServices: ['ai-pet'],
+          url: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=1200&q=80' 
         }
       ]
     },
@@ -235,7 +251,7 @@
       ],
       connected: true,
       widgets: ['pm25', 'temperature', 'humidity', 'energy'],
-      connectedIds: ['cam1', 'cam2', 'cam3', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker'],
+      connectedIds: ['cam1', 'cam2', 'cam3', 'cam4', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker'],
       loggedIn: true
     }
   };
@@ -800,7 +816,7 @@
       const sevClass = activeEvent.severity || 'critical';
       html = `
         <div class="alert-pill-capsule sev-${sevClass}" role="alert">
-          <div class="alert-pill-center" onclick="window.appAPI.openAlertHubModal()">
+          <div class="alert-pill-center" onclick="window.appAPI.handleAlertClick('${activeEvent.id}')" role="button" tabindex="0" aria-label="ดูรายละเอียดเหตุการณ์ ${activeEvent.title}">
             <div class="alert-pill-header">
               <span class="alert-live-pulse-dot"></span>
               <span class="alert-pill-title">${activeEvent.title}</span>
@@ -825,40 +841,40 @@
       `;
     } else if (state.alertStyle === 'chips') {
       html = `
-        <div class="alert-matrix-container" role="region" aria-label="สรุปเหตุการณ์ความปลอดภัย" onclick="window.appAPI.openAlertHubModal()">
-          <div class="alert-matrix-head">
+        <div class="alert-matrix-container" role="region" aria-label="สรุปเหตุการณ์ความปลอดภัย">
+          <div class="alert-matrix-head" onclick="window.appAPI.openAlertHubModal()" role="button" tabindex="0" aria-label="ดูรายการเหตุการณ์ทั้งหมด">
             <div class="matrix-beacon-label">
               <span class="alert-live-pulse-dot"></span>
               <span>บันทึกเหตุการณ์ความปลอดภัย</span>
             </div>
-            <span class="matrix-total-badge">${events.length} รายการเฝ้าระวัง</span>
+            <span class="matrix-total-badge">${events.length} รายการ (ดูทั้งหมด <i class="ph-bold ph-caret-right"></i>)</span>
           </div>
           <div class="alert-matrix-grid">
             ${criticalEvents.length ? `
-              <div class="matrix-card critical" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal('critical')">
+              <div class="matrix-card critical" onclick="event.stopPropagation(); window.appAPI.handleAlertClick('${criticalEvents[0].id}')" role="button" tabindex="0" aria-label="ดูรายละเอียดเหตุการณ์ฉุกเฉิน">
                 <div class="matrix-card-title">
                   <span class="matrix-tag-text tag-crit">ฉุกเฉิน (${criticalEvents.length})</span>
-                  <i class="ph-bold ph-caret-right"></i>
+                  <i class="ph-bold ${criticalEvents[0].cameraId ? 'ph-play-circle' : 'ph-sliders'}"></i>
                 </div>
-                <span class="matrix-card-sub">ตรวจพบบุคคลถือวัตถุ • ผู้สูงอายุล้ม</span>
+                <span class="matrix-card-sub">${criticalEvents[0].title}</span>
               </div>
             ` : ''}
             ${warningEvents.length ? `
-              <div class="matrix-card warning" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal('warning')">
+              <div class="matrix-card warning" onclick="event.stopPropagation(); window.appAPI.handleAlertClick('${warningEvents[0].id}')" role="button" tabindex="0" aria-label="ดูรายละเอียดเหตุการณ์เฝ้าระวัง">
                 <div class="matrix-card-title">
                   <span class="matrix-tag-text tag-warn">เฝ้าระวัง (${warningEvents.length})</span>
-                  <i class="ph-bold ph-caret-right"></i>
+                  <i class="ph-bold ${warningEvents[0].cameraId ? 'ph-play-circle' : 'ph-sliders'}"></i>
                 </div>
-                <span class="matrix-card-sub">บุคคลแปลกหน้า • ประตูเปิดค้าง</span>
+                <span class="matrix-card-sub">${warningEvents[0].title}</span>
               </div>
             ` : ''}
             ${infoEvents.length ? `
-              <div class="matrix-card info" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal('info')">
+              <div class="matrix-card info" onclick="event.stopPropagation(); window.appAPI.handleAlertClick('${infoEvents[0].id}')" role="button" tabindex="0" aria-label="ดูรายละเอียดเหตุการณ์ทั่วไป">
                 <div class="matrix-card-title">
                   <span class="matrix-tag-text tag-info">ทั่วไป (${infoEvents.length})</span>
-                  <i class="ph-bold ph-caret-right"></i>
+                  <i class="ph-bold ${infoEvents[0].cameraId ? 'ph-play-circle' : 'ph-sliders'}"></i>
                 </div>
-                <span class="matrix-card-sub">สัตว์เลี้ยงส่งเสียงร้อง</span>
+                <span class="matrix-card-sub">${infoEvents[0].title}</span>
               </div>
             ` : ''}
           </div>
@@ -870,7 +886,7 @@
         <div class="alert-stacked-deck sev-${sevClass}" role="region" aria-label="การ์ดแจ้งเตือนซ้อน">
           ${events.length > 2 ? `<div class="deck-underlay-2 sev-${sevClass}"></div>` : ''}
           ${events.length > 1 ? `<div class="deck-underlay-1 sev-${sevClass}"></div>` : ''}
-          <div class="deck-top-card sev-${sevClass}" onclick="window.appAPI.openAlertHubModal()">
+          <div class="deck-top-card sev-${sevClass}" onclick="window.appAPI.handleAlertClick('${activeEvent.id}')" role="button" tabindex="0" aria-label="ดูรายละเอียดเหตุการณ์ ${activeEvent.title}">
             <div class="deck-card-head">
               <div class="deck-card-main">
                 <div class="deck-icon-wrap ${sevClass}">
@@ -881,7 +897,7 @@
                   <div class="deck-sub">${activeEvent.location} • ${activeEvent.time} ${activeEvent.aiConfidence ? `• AI ${activeEvent.aiConfidence}` : ''} ${serviceTagHtml(activeEvent)}</div>
                 </div>
               </div>
-              <button type="button" class="deck-btn-expand" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal()">ดูทั้งหมด</button>
+              <button type="button" class="deck-btn-expand" onclick="event.stopPropagation(); window.appAPI.openAlertHubModal()" aria-label="ดูประวัติแจ้งเตือนทั้งหมด">ดูทั้งหมด</button>
             </div>
             <div class="deck-card-actions" onclick="event.stopPropagation()">
               <span class="deck-counter-badge sev-${sevClass}">${state.currentAlertIndex + 1}/${events.length}</span>
@@ -893,7 +909,7 @@
     } else if (state.alertStyle === 'marquee') {
       const sevClass = activeEvent.severity || 'critical';
       html = `
-        <div class="alert-live-feed-card sev-${sevClass}" role="alert" onclick="window.appAPI.openAlertHubModal()">
+        <div class="alert-live-feed-card sev-${sevClass}" role="alert" onclick="window.appAPI.handleAlertClick('${activeEvent.id}')" role="button" tabindex="0" aria-label="ดูรายละเอียดเหตุการณ์ ${activeEvent.title}">
           <div class="live-feed-header">
             <div class="live-feed-header-left">
               <span class="live-dot-blink"></span>
@@ -913,11 +929,9 @@
             </div>
           </div>
           <div class="live-feed-actions" onclick="event.stopPropagation()">
-            ${activeEvent.cameraId ? `
-            <button class="live-feed-play-btn" onclick="window.appAPI.openQuickClipModal('${activeEvent.id}')">
-              <i class="ph-bold ph-play-circle"></i> ดูคลิปเหตุการณ์
+            <button class="live-feed-play-btn" onclick="window.appAPI.handleAlertClick('${activeEvent.id}')">
+              <i class="ph-bold ${activeEvent.cameraId ? 'ph-play-circle' : 'ph-sliders'}"></i> ${activeEvent.cameraId ? 'ดูคลิปเหตุการณ์' : 'ตรวจเช็คอุปกรณ์'}
             </button>
-            ` : ''}
             <div class="live-feed-nav-arrows">
               <button class="live-feed-nav-btn" onclick="window.appAPI.prevAlert(event)" aria-label="ก่อนหน้า"><i class="ph-bold ph-caret-left"></i></button>
               <span class="live-feed-nav-text">${state.currentAlertIndex + 1}/${events.length}</span>
@@ -1251,6 +1265,46 @@
     }, 200);
   }
 
+  function handleAlertClick(eventId) {
+    const events = getSecurityEvents();
+    const ev = (typeof eventId === 'object' && eventId !== null) ? eventId
+      : (eventId ? events.find(e => e.id === eventId) || mockAiAlerts.find(e => e.id === eventId) : null)
+      || events[0] || mockAiAlerts[0];
+    if (!ev) return;
+
+    // 1. ถ้าเป็นแจ้งเตือนจากกล้อง AI หรือมีคลิปหลักฐาน -> เปิดดูคลิปเหตุการณ์
+    if (ev.cameraId || ev.snapshot || (ev.aiTag && ev.aiTag.includes('AI'))) {
+      openQuickClipModal(ev.id);
+      return;
+    }
+
+    // 2. ถ้าเป็นแจ้งเตือนจากเซนเซอร์ประตู/หน้าต่าง/ควัน/แบตเตอรี่ -> เปิดหน้ารายละเอียดสถานะเซนเซอร์
+    if (ev.deviceId && state.sensors[ev.deviceId]) {
+      openSensorDetail(ev.deviceId);
+      return;
+    }
+    if (ev.id === 'al-door' || ev.icon === 'ph-door-open') {
+      openSensorDetail('frontDoor');
+      return;
+    }
+    if (ev.id === 'al-window' || ev.icon === 'ph-browsers') {
+      openSensorDetail('bedroomWindow');
+      return;
+    }
+    if (ev.category === 'device' || ev.id === 'al-smoke') {
+      openSensorDetail('frontDoor');
+      showToast(`${ev.deviceTitle || 'เซนเซอร์'}: ${ev.description}`, 'alert');
+      return;
+    }
+
+    // 3. Fallback
+    if (ev.cameraId) {
+      openQuickClipModal(ev.id);
+    } else {
+      openAlertHubModal();
+    }
+  }
+
   let activeQuickClipEvent = null;
 
   function openQuickClipModal(eventId = null) {
@@ -1299,6 +1353,164 @@
 
   function closeQuickClipModal() {
     closeModalAnimated('quickClipModal');
+  }
+
+  // --- AI Clip Fullscreen / Theater Mode Controller ---
+  let theaterPlayInterval = null;
+  let theaterCurrentSeconds = 8;
+  const theaterTotalDuration = 15;
+  let theaterIsPlaying = false;
+  let theaterZoomLevel = 1; // 1, 2, 3
+  const theaterSpeeds = [0.5, 1.0, 1.5, 2.0];
+  let theaterSpeedIndex = 1;
+
+  function openClipTheaterModal(eventId = null) {
+    const modal = document.getElementById('clipTheaterModal');
+    if (!modal) return;
+
+    const events = getSecurityEvents();
+    const ev = (typeof eventId === 'object' && eventId !== null) ? eventId
+      : (eventId ? events.find(e => e.id === eventId) || cloudMomentsData.find(m => m.id === eventId) : null)
+      || activeQuickClipEvent || events[0] || mockAiAlerts[0];
+    activeQuickClipEvent = ev;
+
+    const headlineEl = document.getElementById('theaterClipHeadline');
+    const subEl = document.getElementById('theaterClipSub');
+    const posterEl = document.getElementById('theaterPosterImg');
+    const bboxTag = document.getElementById('theaterBboxTag');
+    const osdTime = document.getElementById('theaterOsdTimestamp');
+
+    const evService = getEventService(ev);
+    if (headlineEl) headlineEl.textContent = ev.title;
+    if (subEl) subEl.textContent = `${ev.location} • ${evService ? evService.title : 'AI Vision Detection'}`;
+    if (posterEl) {
+      const cam = ev.cameraId ? state.cameras.list.find((c) => c.id === ev.cameraId) : null;
+      posterEl.src = ev.snapshot || cam?.url || 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85';
+    }
+    if (bboxTag) {
+      bboxTag.textContent = `🎯 AI DETECT: ${ev.title.replace(/^[^\w\u0E00-\u0E7F]+/, '')} [${ev.aiConfidence || '99%'}]`;
+    }
+    if (osdTime) {
+      const now = new Date();
+      osdTime.textContent = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${now.toTimeString().split(' ')[0]}`;
+    }
+
+    // Reset theater UI state
+    theaterCurrentSeconds = 8;
+    theaterIsPlaying = false;
+    theaterZoomLevel = 1;
+    updateTheaterZoomUI();
+    updateTheaterPlayUI();
+    updateTheaterTimelineUI();
+
+    modal.classList.add('open');
+  }
+
+  function closeClipTheaterModal() {
+    pauseTheaterPlayback();
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    closeModalAnimated('clipTheaterModal');
+  }
+
+  function updateTheaterZoomUI() {
+    const viewport = document.getElementById('theaterViewport');
+    const zoomText = document.getElementById('theaterZoomText');
+    const zoomBtn = document.getElementById('theaterZoomToggleBtn');
+    if (!viewport) return;
+
+    viewport.classList.remove('is-zoomed-2x', 'is-zoomed-3x');
+    if (theaterZoomLevel === 2) viewport.classList.add('is-zoomed-2x');
+    else if (theaterZoomLevel === 3) viewport.classList.add('is-zoomed-3x');
+
+    if (zoomText) zoomText.textContent = `${theaterZoomLevel}x`;
+    if (zoomBtn) {
+      if (theaterZoomLevel > 1) zoomBtn.classList.add('active');
+      else zoomBtn.classList.remove('active');
+    }
+  }
+
+  function toggleTheaterZoom() {
+    theaterZoomLevel = theaterZoomLevel === 1 ? 2 : theaterZoomLevel === 2 ? 3 : 1;
+    updateTheaterZoomUI();
+    showToast(`ซูมมุมมองเหตุการณ์ AI: ${theaterZoomLevel}x`, 'info');
+  }
+
+  function updateTheaterPlayUI() {
+    const playFab = document.getElementById('theaterPlayFab');
+    const centerIcon = document.getElementById('theaterCenterPlayIcon');
+    const bottomIcon = document.getElementById('theaterPlayBtnIcon');
+
+    if (theaterIsPlaying) {
+      if (playFab) playFab.classList.add('is-playing');
+      if (centerIcon) centerIcon.className = 'ph-fill ph-pause';
+      if (bottomIcon) bottomIcon.className = 'ph-fill ph-pause';
+    } else {
+      if (playFab) playFab.classList.remove('is-playing');
+      if (centerIcon) centerIcon.className = 'ph-fill ph-play';
+      if (bottomIcon) bottomIcon.className = 'ph-fill ph-play';
+    }
+  }
+
+  function updateTheaterTimelineUI() {
+    const currentEl = document.getElementById('theaterCurrentTime');
+    const fillEl = document.getElementById('theaterTimelineFill');
+    const totalEl = document.getElementById('theaterTotalTime');
+    if (currentEl) currentEl.textContent = `00:${String(Math.floor(theaterCurrentSeconds)).padStart(2, '0')}`;
+    if (totalEl) totalEl.textContent = `00:${String(theaterTotalDuration).padStart(2, '0')}`;
+    if (fillEl) {
+      const pct = Math.min(100, Math.max(0, (theaterCurrentSeconds / theaterTotalDuration) * 100));
+      fillEl.style.width = `${pct}%`;
+    }
+  }
+
+  function playTheaterPlayback() {
+    theaterIsPlaying = true;
+    updateTheaterPlayUI();
+    clearInterval(theaterPlayInterval);
+    const speed = theaterSpeeds[theaterSpeedIndex];
+    theaterPlayInterval = setInterval(() => {
+      theaterCurrentSeconds += 0.5 * speed;
+      if (theaterCurrentSeconds >= theaterTotalDuration) {
+        theaterCurrentSeconds = theaterTotalDuration;
+        pauseTheaterPlayback();
+      }
+      updateTheaterTimelineUI();
+    }, 500);
+  }
+
+  function pauseTheaterPlayback() {
+    theaterIsPlaying = false;
+    clearInterval(theaterPlayInterval);
+    updateTheaterPlayUI();
+  }
+
+  function toggleTheaterPlayback() {
+    if (theaterIsPlaying) {
+      pauseTheaterPlayback();
+    } else {
+      if (theaterCurrentSeconds >= theaterTotalDuration) {
+        theaterCurrentSeconds = 0;
+      }
+      playTheaterPlayback();
+    }
+  }
+
+  function seekTheater(deltaSec) {
+    theaterCurrentSeconds = Math.max(0, Math.min(theaterTotalDuration, theaterCurrentSeconds + deltaSec));
+    updateTheaterTimelineUI();
+  }
+
+  function cycleTheaterSpeed() {
+    theaterSpeedIndex = (theaterSpeedIndex + 1) % theaterSpeeds.length;
+    const speed = theaterSpeeds[theaterSpeedIndex];
+    const speedLabel = document.getElementById('theaterSpeedLabel');
+    if (speedLabel) speedLabel.textContent = `${speed.toFixed(1)}x`;
+    showToast(`ปรับความเร็วคลิป: ${speed.toFixed(1)}x`, 'info');
+    if (theaterIsPlaying) {
+      playTheaterPlayback();
+    }
   }
 
   // Home Environment Widgets
@@ -1510,6 +1722,55 @@
     }
   }
 
+  // Helper: Render Digital Service Badges for Camera Cards (Marketing Capability Indicator)
+  function renderCameraServicePills(cam, viewMode = 'grid') {
+    if (viewMode === 'grid') return ''; // Grid view renders chips outside the card to preserve frosted glass height & artwork visibility
+    const services = cam.supportedServices || [];
+    if (services.length === 0) {
+      if (viewMode === 'list') {
+        return `<div class="dev-card-svc-row"><span class="dev-svc-pill svc-basic"><i class="ph-bold ph-video-camera"></i> บันทึกทั่วไป (ไม่มี AI)</span></div>`;
+      }
+      return '';
+    }
+
+    const pills = services.map(svcId => {
+      if (svcId === 'ai-security') {
+        const text = viewMode === 'list-no-img' ? 'Security' : 'AI Security Care';
+        return `<span class="dev-svc-pill svc-sec" title="รองรับบริการ AI Security Care"><i class="ph-bold ph-shield-check"></i> <span>${text}</span></span>`;
+      }
+      if (svcId === 'ai-pet') {
+        const text = viewMode === 'list-no-img' ? 'Pet Care' : 'AI Pet Care';
+        return `<span class="dev-svc-pill svc-pet" title="รองรับบริการ AI Pet Care"><i class="ph-bold ph-paw-print"></i> <span>${text}</span></span>`;
+      }
+      return '';
+    }).filter(Boolean).join('');
+
+    if (viewMode === 'list') {
+      return `<div class="dev-card-svc-row">${pills}</div>`;
+    }
+    return `<div class="dev-card-svc-group ${viewMode === 'list-no-img' ? 'inline' : ''}">${pills}</div>`;
+  }
+
+  // Helper: Render Service Chips OUTSIDE the card for Grid Mode (Single row, preserves 1:1 image & prevents frosted glass bloating)
+  function renderCameraOutsidePills(cam) {
+    const services = cam.supportedServices || [];
+    if (services.length === 0) return '';
+    const pills = services.map(svcId => {
+      if (svcId === 'ai-security') {
+        return `<span class="dev-svc-pill svc-sec" title="รองรับบริการ AI Security Care"><i class="ph-bold ph-shield-check"></i> <span>Security</span></span>`;
+      }
+      if (svcId === 'ai-pet') {
+        return `<span class="dev-svc-pill svc-pet" title="รองรับบริการ AI Pet Care"><i class="ph-bold ph-paw-print"></i> <span>Pet Care</span></span>`;
+      }
+      if (svcId === 'ai-elderly') {
+        return `<span class="dev-svc-pill svc-elderly" title="รองรับบริการ AI Elderly Care"><i class="ph-bold ph-heartbeat"></i> <span>Elderly</span></span>`;
+      }
+      return '';
+    }).filter(Boolean).join('');
+
+    return `<div class="dev-card-svc-outside">${pills}</div>`;
+  }
+
   // Home Favorites & Devices View Grid (DUAL-ZONE INTERACTION WITH HERO ARTWORK)
   function renderDeviceCards() {
     // 1. Home Favorites
@@ -1615,8 +1876,11 @@
         }
 
         devListGrid.innerHTML = roomBulkHtml + filtered.map(d => {
+          let cardHtml = '';
+          let outsideHtml = '';
+
           if (d.category === 'lights') {
-            return `
+            cardHtml = `
               <div class="device-card dev-cat-lights ${d.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openLightDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('${d.id}'); }">
                 <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${d.name}" />
                 <span class="dev-card-type-icon"><i class="ph-bold ph-lightbulb"></i></span>
@@ -1629,11 +1893,10 @@
                   <div class="dev-info-sub">${d.room} • ${d.on ? `สว่าง ${d.brightness}%` : 'ปิดอยู่'}</div>
                 </div>
               </div>`;
-          }
-          if (d.category === 'sensors') {
+          } else if (d.category === 'sensors') {
             const sensorArtwork = d.id === 'bedroomWindow' ? 'assets/products/door-sensor2.png' : 'assets/products/door-sensor1.png';
             const isSafe = !d.open;
-            return `
+            cardHtml = `
               <div class="device-card dev-cat-sensors ${d.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openSensorDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openSensorDetail('${d.id}'); }">
                 <img src="${sensorArtwork}" class="dev-card-artwork" alt="${d.name}" style="${d.open ? 'opacity: 1; filter: drop-shadow(0 0 10px rgba(220,38,38,0.3));' : 'opacity: 0.95;'}" />
                 <span class="dev-card-type-icon"><i class="ph-bold ph-shield-check"></i></span>
@@ -1649,17 +1912,18 @@
                   <div class="dev-info-sub ${d.open ? 'device-alert-copy' : 'device-safe'}">${d.open ? '<i class="ph-bold ph-warning-circle" aria-hidden="true"></i> มีการเปิดทิ้งไว้' : `${d.room} • แบต ${d.battery}%`}</div>
                 </div>
               </div>`;
-          }
-          if (d.category === 'cameras') {
+          } else if (d.category === 'cameras') {
             let camArtwork = 'assets/products/device-camera-cube.png';
             if (d.id === 'cam2') camArtwork = 'assets/products/device-camera-5pro.png';
             if (d.id === 'cam3') camArtwork = 'assets/products/cctv-solar.png';
+            if (d.id === 'cam4') camArtwork = 'assets/products/device-camera-5pro.png';
             const camConn = d.connectionStatus || 'online';
             const camStatusLabel = camConn === 'offline' ? 'ออฟไลน์' : camConn === 'error' ? 'ขัดข้อง' : 'ออนไลน์';
             const camBadgeClass = camConn === 'online' ? 'safe' : camConn === 'offline' ? 'alert' : 'alert';
             const camBadgeIcon = camConn === 'online' ? 'ph-video-camera' : camConn === 'offline' ? 'ph-video-camera-slash' : 'ph-warning-circle';
-            return `
-              <div class="device-card dev-cat-cameras ${camConn === 'online' ? 'is-active' : camConn === 'offline' ? 'is-offline' : 'is-alert'}" role="button" tabindex="0" aria-label="เปิดกล้อง${d.name}" onclick="window.appAPI.openCameraControl()" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl(); }">
+            const svcPillsHtml = renderCameraServicePills(d, state.deviceViewMode);
+            cardHtml = `
+              <div class="device-card dev-cat-cameras ${camConn === 'online' ? 'is-active' : camConn === 'offline' ? 'is-offline' : 'is-alert'}" role="button" tabindex="0" aria-label="เปิดกล้อง${d.name}" onclick="window.appAPI.openCameraControl('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl('${d.id}'); }">
                 <img src="${camArtwork}" class="dev-card-artwork" alt="${d.name}" />
                 <span class="dev-card-type-icon"><i class="ph-bold ph-video-camera"></i></span>
                 <div class="dev-card-top">
@@ -1672,14 +1936,17 @@
                 <div class="dev-card-info">
                   <div class="dev-info-name">${d.name}</div>
                   <div class="dev-info-sub">${d.room} • ${camStatusLabel}</div>
+                  ${svcPillsHtml}
                 </div>
               </div>`;
-          }
-          if (d.category === 'remotes') {
+            if (state.deviceViewMode === 'grid') {
+              outsideHtml = renderCameraOutsidePills(d);
+            }
+          } else if (d.category === 'remotes') {
             const isAc = d.id === 'livingAc' || d.target === 'เครื่องปรับอากาศ';
             const artwork = isAc ? 'assets/products/ac.png' : 'assets/products/speaker.png';
             const remoteIcon = isAc ? 'ph-snowflake' : 'ph-speaker-simple-high';
-            return `
+            cardHtml = `
               <div class="device-card dev-cat-remotes ${d.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openAcDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('${d.id}'); }">
                 <img src="${artwork}" class="dev-card-artwork" alt="${d.name}" />
                 <span class="dev-card-type-icon"><i class="ph-bold ${remoteIcon}"></i></span>
@@ -1693,7 +1960,15 @@
                 </div>
               </div>`;
           }
-          return '';
+
+          if (state.deviceViewMode === 'grid') {
+            return `
+              <div class="device-grid-item">
+                ${cardHtml}
+                ${outsideHtml}
+              </div>`;
+          }
+          return cardHtml;
         }).join('');
       }
     }
@@ -3304,7 +3579,6 @@
           <div class="energy-section-title">เกี่ยวกับ</div>
           <div class="global-menu-card">
             ${actionRow('ph-question', 'ศูนย์ช่วยเหลือ TrueX', 'คู่มือและคำถามที่พบบ่อย', 'help')}
-            ${actionRow('ph-info', 'เวอร์ชันแอป', 'TrueX Smart Living 1.0 (Prototype)', 'version')}
           </div>
         </div>
       </div>`;
@@ -3387,10 +3661,10 @@
           <p class="global-menu-section-label">สำรวจ TrueX</p>
           <div class="global-menu-card">
             ${action('ph-puzzle-piece', 'บริการเสริมและโซลูชัน', { tab: 'addons', detail: 'แพ็กเกจ TrueX Solutions และ AI Care' })}
-          ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
-          ${action('ph-gear-six', 'การตั้งค่า', { actionName: 'open-settings', detail: 'การแจ้งเตือน บ้าน หน้าจอ และภาษา' })}
+            ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
+            ${action('ph-gear-six', 'การตั้งค่า', { actionName: 'open-settings', detail: 'การแจ้งเตือน บ้าน หน้าจอ และภาษา' })}
+          </div>
         </div>
-      </div>
 
         <div class="global-menu-group">
           <p class="global-menu-section-label">ฟีเจอร์สำหรับสมาชิก</p>
@@ -3398,6 +3672,11 @@
             ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { actionName: 'guest-manage-home', isGated: true, detail: 'เข้าสู่ระบบ TrueID เพื่อจัดการบ้าน' })}
             ${action('ph-plus-circle', 'เพิ่มอุปกรณ์ใหม่', { actionName: 'guest-add-device', isGated: true, detail: 'เข้าสู่ระบบ TrueID เพื่อเชื่อมต่ออุปกรณ์' })}
           </div>
+        </div>
+
+        <div class="drawer-version-info">
+          <div class="drawer-version-text">TrueX Smart Living v1.0.0</div>
+          <div class="drawer-version-sub">Build 2026.08 • Prototype</div>
         </div>
       `;
       return;
@@ -3439,6 +3718,11 @@
           ${action('ph-user-gear', 'โปรไฟล์ & สมาชิก TrueID', { external: true, detail: 'จัดการข้อมูลบัญชีและการชำระเงิน' })}
           ${action('ph-sign-out', 'ออกจากระบบ', { actionName: 'logout', isDestructive: true, detail: 'สลับบัญชีหรือออกจากบ้านนี้' })}
         </div>
+      </div>
+
+      <div class="drawer-version-info">
+        <div class="drawer-version-text">TrueX Smart Living v1.0.0</div>
+        <div class="drawer-version-sub">Build 2026.08 • Prototype</div>
       </div>
     `;
   }
@@ -4233,12 +4517,21 @@
   let camCtrlZoom = 1.0;
   let camCtrlRecTimer = null;
 
-  function openCameraControl(isBack = false) {
+  function openCameraControl(camIdOrBack = null, isBack = false) {
     const screen = document.getElementById('cameraControlScreen');
     if (!screen) return;
-    if (!isBack) {
+    let actualIsBack = false;
+    if (typeof camIdOrBack === 'boolean') {
+      actualIsBack = camIdOrBack;
+    } else if (typeof camIdOrBack === 'string' && state.cameras.list.some(c => c.id === camIdOrBack)) {
+      state.cameras.activeId = camIdOrBack;
+      actualIsBack = Boolean(isBack);
+    } else if (isBack) {
+      actualIsBack = true;
+    }
+    if (!actualIsBack) {
       camCtrlTrigger = document.activeElement;
-      navPushScreen('cameraControlScreen', (a, b) => openCameraControl(b), closeCameraControlDirect);
+      navPushScreen('cameraControlScreen', (a, b) => openCameraControl(state.cameras.activeId, b), closeCameraControlDirect);
     }
     const cam = state.cameras.list.find(c => c.id === state.cameras.activeId) || state.cameras.list[0];
     if (!cam) return;
@@ -4260,30 +4553,50 @@
     document.getElementById('ptzZoomLabel').textContent = '1.0x';
     camCtrlRecording = false;
     updateRecUI();
-    // Render digital services for this camera
+    // Render digital services for this camera (Approach 3: Real Supported Services + Active/Upsell Badges + Educational Soft Tip)
     const svcContainer = document.getElementById('camCtrlServices');
     if (svcContainer) {
       const supported = cam.supportedServices || [];
-      if (supported.length > 0) {
-        const svcData = [
-          { id: 'ai-security', icon: 'ph-shield-check', name: 'AI Security Care', desc: 'ตรวจจับความผิดปกติ แจ้งเตือน 24 ชม.', color: 'ai-sec' },
-          { id: 'ai-pet', icon: 'ph-paw-print', name: 'AI Pet Care', desc: 'ติดตามกิจกรรมสัตว์เลี้ยง', color: 'ai-pet' }
-        ].filter(s => supported.includes(s.id));
-        svcContainer.innerHTML = `
-          <div class="cam-ctrl-svc-title">บริการดิจิทัล</div>
-          ${svcData.map(s => `
-            <button class="cam-ctrl-svc-card" onclick="window.appAPI.openServiceDetail('${s.id}')">
+      const active = cam.activeServices || [];
+      const isAI = supported.some(s => s.startsWith('ai-'));
+
+      const allServiceMeta = {
+        'ai-security': { id: 'ai-security', icon: 'ph-shield-check', name: 'AI Security Care', desc: 'ตรวจจับบุคคลและเสียงผิดปกติ แจ้งเตือน 24 ชม.', price: 'เริ่มต้น 99.-/ด.', color: 'ai-sec' },
+        'ai-pet': { id: 'ai-pet', icon: 'ph-paw-print', name: 'AI Pet Care', desc: 'ติดตามและแจ้งเตือนพฤติกรรมสัตว์เลี้ยง AI', price: 'เริ่มต้น 79.-/ด.', color: 'ai-pet' },
+        'cloud': { id: 'cloud', icon: 'ph-cloud-arrow-up', name: 'TrueX Cloud Storage', desc: 'บันทึกวิดีโอย้อนหลัง 30 วัน ดูได้ทุกที่แม้กล้องเสียหาย', price: 'เริ่มต้น 49.-/ด.', color: 'ai-cloud' }
+      };
+
+      const applicableServices = supported.map(id => allServiceMeta[id]).filter(Boolean);
+
+      let softTipHtml = '';
+      if (!isAI) {
+        softTipHtml = `
+          <div class="cam-ctrl-soft-tip">
+            <div class="cam-ctrl-tip-icon"><i class="ph-bold ph-lightbulb"></i></div>
+            <div class="cam-ctrl-tip-text">
+              <strong>เกร็ดความรู้:</strong> หากต้องการฟังก์ชันตรวจจับและแจ้งเตือนพฤติกรรมสัตว์เลี้ยงหรือบุคคลแบบ AI Real-time สามารถใช้งานร่วมกับกล้อง <strong>TrueX PRO AI Series</strong> ได้
+            </div>
+          </div>`;
+      }
+
+      svcContainer.innerHTML = `
+        <div class="cam-ctrl-svc-title">บริการดิจิทัลสำหรับกล้องนี้</div>
+        ${applicableServices.map(s => {
+          const isActive = active.includes(s.id);
+          return `
+            <button type="button" class="cam-ctrl-svc-card ${isActive ? 'is-active-sub' : 'is-upsell-sub'}" onclick="window.appAPI.openServiceDetail('${s.id}')">
               <div class="cam-ctrl-svc-icon ${s.color}"><i class="ph-bold ${s.icon}"></i></div>
               <div class="cam-ctrl-svc-info">
                 <div class="cam-ctrl-svc-name">${s.name}</div>
                 <div class="cam-ctrl-svc-desc">${s.desc}</div>
               </div>
-              <span class="cam-ctrl-svc-badge active"><i class="ph-bold ph-check-circle"></i> เปิดใช้งาน</span>
-            </button>
-          `).join('')}`;
-      } else {
-        svcContainer.innerHTML = '';
-      }
+              ${isActive 
+                ? '<span class="cam-ctrl-svc-badge active"><i class="ph-bold ph-check-circle"></i> ใช้งานอยู่</span>' 
+                : `<span class="cam-ctrl-svc-badge promo"><i class="ph-bold ph-sparkle"></i> สมัคร ${s.price}</span>`}
+            </button>`;
+        }).join('')}
+        ${softTipHtml}
+      `;
     }
     screen.hidden = false;
     updateCamCtrlClock();
@@ -4984,22 +5297,110 @@
       showToast('กำลังต่อสายฉุกเฉิน 191...', 'alert');
     });
 
-    // Quick Clip Modal bindings
+    // Quick Clip Modal bindings (Playback Evidence Actions)
     document.getElementById('closeQuickClipBtn')?.addEventListener('click', closeQuickClipModal);
     document.getElementById('quickClipModal')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeQuickClipModal();
     });
-    document.getElementById('btnClipTwoWay')?.addEventListener('click', () => {
-      showToast('กำลังเปิด Two-Way Talk...', 'info');
+    document.getElementById('btnClipFullscreen')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openClipTheaterModal();
     });
-    document.getElementById('btnClipSiren')?.addEventListener('click', () => {
-      showToast('เปิดไซเรนและไฟกระพริบแล้ว', 'alert');
+    document.getElementById('quickClipVideoScreen')?.addEventListener('click', () => {
+      openClipTheaterModal();
+    });
+    document.getElementById('btnClipDownload')?.addEventListener('click', () => {
+      showToast('กำลังดาวน์โหลดคลิปเหตุการณ์ 15s ลงเครื่อง...', 'info');
+      setTimeout(() => {
+        showToast('บันทึกคลิปหลักฐานเรียบร้อยแล้ว (TrueX_Clip.mp4)', 'success');
+      }, 900);
+    });
+    document.getElementById('btnClipShare')?.addEventListener('click', () => {
+      showToast('สร้างลิงก์แชร์หลักฐานเหตุการณ์แล้ว', 'info');
     });
     document.getElementById('btnClipLive')?.addEventListener('click', () => {
       if (activeQuickClipEvent?.cameraId) state.cameras.activeId = activeQuickClipEvent.cameraId;
       closeQuickClipModal();
       closeAlertHubModal();
       openCameraControl();
+      showToast('สลับเข้าสู่โหมดดูกล้องสด Real-time', 'info');
+    });
+
+    // Theater Mode Modal bindings
+    document.getElementById('closeTheaterBtn')?.addEventListener('click', closeClipTheaterModal);
+    document.getElementById('clipTheaterModal')?.addEventListener('click', (event) => {
+      if (event.target === event.currentTarget) closeClipTheaterModal();
+    });
+    document.getElementById('theaterZoomToggleBtn')?.addEventListener('click', toggleTheaterZoom);
+    document.getElementById('theaterViewport')?.addEventListener('dblclick', toggleTheaterZoom);
+    document.getElementById('theaterRotateBtn')?.addEventListener('click', () => {
+      const vp = document.getElementById('theaterViewport');
+      if (vp) {
+        vp.classList.toggle('is-fullscreen-fit');
+        showToast(vp.classList.contains('is-fullscreen-fit') ? 'สลับเป็นโหมดขยายเต็มสัดส่วน (Fill View)' : 'สลับเป็นโหมดพอดีจอ (Fit 16:9)', 'info');
+      }
+    });
+    document.getElementById('theaterNativeFullscreenBtn')?.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+        showToast('เปิดโหมดเต็มจอระดับหน้าจอ (Fullscreen)', 'info');
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+        showToast('ออกจากโหมดเต็มจอ', 'info');
+      }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      const fsIcon = document.getElementById('theaterNativeFsIcon');
+      const fsBtn = document.getElementById('theaterNativeFullscreenBtn');
+      if (document.fullscreenElement) {
+        if (fsIcon) fsIcon.className = 'ph-bold ph-arrows-in';
+        if (fsBtn) fsBtn.classList.add('active');
+      } else {
+        if (fsIcon) fsIcon.className = 'ph-bold ph-arrows-out';
+        if (fsBtn) fsBtn.classList.remove('active');
+      }
+    });
+    document.getElementById('theaterPlayFab')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleTheaterPlayback();
+    });
+    document.getElementById('theaterTogglePlayBtn')?.addEventListener('click', toggleTheaterPlayback);
+    document.getElementById('theaterRewindBtn')?.addEventListener('click', () => seekTheater(-5));
+    document.getElementById('theaterForwardBtn')?.addEventListener('click', () => seekTheater(5));
+    document.getElementById('theaterSpeedBtn')?.addEventListener('click', cycleTheaterSpeed);
+    
+    document.getElementById('theaterTimelineBar')?.addEventListener('click', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+      theaterCurrentSeconds = ratio * theaterTotalDuration;
+      updateTheaterTimelineUI();
+    });
+
+    document.getElementById('theaterSnapshotBtn')?.addEventListener('click', () => {
+      const viewport = document.getElementById('theaterViewport');
+      if (viewport) {
+        viewport.style.filter = 'brightness(2)';
+        setTimeout(() => { viewport.style.filter = ''; }, 120);
+      }
+      showToast('จับภาพนิ่งหลักฐาน AI ชัดเจน 2K เรียบร้อยแล้ว (TrueX_Snapshot.jpg)', 'success');
+    });
+    document.getElementById('theaterDownloadBtn')?.addEventListener('click', () => {
+      showToast('กำลังดาวน์โหลดคลิปเหตุการณ์ความละเอียดสูง...', 'info');
+      setTimeout(() => {
+        showToast('บันทึกคลิปหลักฐานเรียบร้อยแล้ว (TrueX_Clip_2K.mp4)', 'success');
+      }, 800);
+    });
+    document.getElementById('theaterShareBtn')?.addEventListener('click', () => {
+      showToast('สร้างลิงก์แชร์หลักฐานเหตุการณ์พร้อม AI Tag แล้ว', 'info');
+    });
+    document.getElementById('theaterLiveBtn')?.addEventListener('click', () => {
+      if (activeQuickClipEvent?.cameraId) state.cameras.activeId = activeQuickClipEvent.cameraId;
+      closeClipTheaterModal();
+      closeQuickClipModal();
+      closeAlertHubModal();
+      openCameraControl();
+      showToast('สลับเข้าสู่โหมดดูกล้องสด Real-time', 'info');
     });
 
     // Add Device flow (Guarded in Initial State)
@@ -5708,6 +6109,9 @@
     closeAlertHubModal,
     openQuickClipModal,
     closeQuickClipModal,
+    openClipTheaterModal,
+    closeClipTheaterModal,
+    handleAlertClick,
     dismissAlertItem,
     renderAlertHubContent,
     nextAlert,

@@ -167,6 +167,7 @@
           <option value="cam1">TrueX Smart Camera Cube QHD (4MP)</option>
           <option value="cam2">TrueX Smart Camera 5 PRO AI (3K)</option>
           <option value="cam3">TrueX Outdoor 2 4G Solar Camera</option>
+          <option value="cam4">TrueX Smart Camera 4 PRO AI (2K Pet)</option>
         </select>
         <label for="ctrlCamNameInput" class="ctrl-label">แก้ไขชื่อกล้องที่เลือก</label>
         <input type="text" class="input-ctrl" id="ctrlCamNameInput" name="cameraName" value="กล้องหน้าบ้าน" />
@@ -1044,10 +1045,16 @@
               </div>
 
               <div class="quick-clip-player-box">
-                <div class="clip-video-screen">
+                <div class="clip-video-screen" id="quickClipVideoScreen">
                   <img class="clip-poster" id="clipPosterImg" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=900&q=80" alt="ภาพตัวอย่างคลิปเหตุการณ์" />
                   <div class="clip-poster-veil"></div>
                   <div class="clip-play-fab"><i class="ph-fill ph-play"></i></div>
+                  
+                  <button type="button" class="clip-fullscreen-overlay-btn" id="btnClipFullscreen" aria-label="ขยายเต็มจอ Theater Mode" title="ขยายเต็มจอ Theater Mode">
+                    <i class="ph-bold ph-corners-out"></i>
+                    <span>เต็มจอ</span>
+                  </button>
+
                   <div class="clip-osd-top">
                     <span class="clip-osd-rec"><i class="ph-bold ph-record"></i> AI PLAYBACK 00:08 / 00:15</span>
                     <span class="clip-osd-time" id="clipOsdTimestamp">2026-08-21 14:02:18</span>
@@ -1077,18 +1084,20 @@
               </div>
 
               <div class="quick-clip-actions">
-                <button type="button" class="clip-act-btn btn-two-way" id="btnClipTwoWay">
-                  <i class="ph-bold ph-microphone"></i> พูดผ่านกล้อง
+                <button type="button" class="clip-act-btn" id="btnClipDownload" aria-label="บันทึกคลิปหลักฐานลงเครื่อง">
+                  <i class="ph-bold ph-download-simple"></i> บันทึกคลิป
                 </button>
-                <button type="button" class="clip-act-btn btn-siren" id="btnClipSiren">
-                  <i class="ph-bold ph-megaphone-simple"></i> เปิดไซเรน
+                <button type="button" class="clip-act-btn" id="btnClipShare" aria-label="แชร์คลิปเหตุการณ์">
+                  <i class="ph-bold ph-share-network"></i> แชร์คลิป
                 </button>
-                <button type="button" class="clip-act-btn primary" id="btnClipLive">
-                  <i class="ph-bold ph-video-camera"></i> สตรีมสดเต็มจอ
+                <button type="button" class="clip-act-btn primary" id="btnClipLive" aria-label="สลับไปดูกล้องสดตอนนี้">
+                  <i class="ph-bold ph-broadcast"></i> ดูกล้องสดตอนนี้
                 </button>
               </div>
             </div>
           </div>
+
+
 
           <!-- Auth Guard Modal (Prompt Login on restricted actions) -->
           <div class="modal-backdrop" id="authGuardModal" role="dialog" aria-modal="true" aria-labelledby="authGuardTitle" aria-describedby="authGuardDesc">
@@ -1608,6 +1617,112 @@
       </div>
     </main>
 
+  </div>
+
+  <!-- AI Clip Fullscreen / Theater Mode (Global Root Level for Real 100vw/100vh Fullscreen) -->
+  <div class="modal-backdrop theater-modal-backdrop" id="clipTheaterModal" role="dialog" aria-modal="true" aria-labelledby="theaterClipHeadline">
+    <div class="theater-modal-container" onclick="event.stopPropagation()">
+      <!-- Theater Top Header -->
+      <div class="theater-header">
+        <button type="button" class="theater-btn-back" id="closeTheaterBtn" aria-label="ปิดโหมดเต็มจอ">
+          <i class="ph-bold ph-caret-left"></i>
+          <span>ย่อหน้าจอ</span>
+        </button>
+        <div class="theater-title-block">
+          <div class="theater-headline" id="theaterClipHeadline">ตรวจพบบุคคลถือวัตถุต้องสงสัย</div>
+          <div class="theater-sub" id="theaterClipSub">กล้องหน้าบ้าน Cube QHD • AI Vision Detection</div>
+        </div>
+        <div class="theater-header-tools">
+          <button type="button" class="theater-tool-icon-btn" id="theaterZoomToggleBtn" aria-label="ซูม AI Target" title="ซูมเจาะจงเป้าหมาย AI">
+            <i class="ph-bold ph-magnifying-glass-plus"></i>
+            <span class="theater-zoom-indicator" id="theaterZoomText">1x</span>
+          </button>
+          <button type="button" class="theater-tool-icon-btn" id="theaterRotateBtn" aria-label="สลับมุมมอง" title="สลับโหมดฟูลวิว">
+            <i class="ph-bold ph-device-rotate"></i>
+          </button>
+          <button type="button" class="theater-tool-icon-btn" id="theaterNativeFullscreenBtn" aria-label="เต็มจอทั้งหน้าจอ (F11/Fullscreen)" title="เปิดเต็มจอคอมพิวเตอร์/Browser">
+            <i class="ph-bold ph-arrows-out" id="theaterNativeFsIcon"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Theater Main Video Viewport -->
+      <div class="theater-viewport" id="theaterViewport">
+        <div class="theater-video-wrapper" id="theaterVideoWrapper">
+          <img class="theater-poster" id="theaterPosterImg" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1600&q=85" alt="ภาพคลิปหลักฐานเต็มจอ" />
+          <div class="theater-veil"></div>
+
+          <!-- AI Bounding Box Target in Theater -->
+          <div class="theater-ai-bbox" id="theaterAiBbox">
+            <div class="theater-bbox-tag" id="theaterBboxTag">🎯 AI DETECT: WEAPON [99%]</div>
+            <div class="theater-bbox-radar-ring"></div>
+          </div>
+
+          <!-- Center Play State FAB Trigger -->
+          <button type="button" class="theater-center-play-fab" id="theaterPlayFab" aria-label="เล่น/หยุดคลิป">
+            <i class="ph-fill ph-play" id="theaterCenterPlayIcon"></i>
+          </button>
+
+          <!-- Live OSD Badges inside Viewport -->
+          <div class="theater-osd-top">
+            <span class="theater-osd-rec"><i class="ph-fill ph-circle"></i> AI PLAYBACK 2K HDR</span>
+            <span class="theater-osd-time" id="theaterOsdTimestamp">2026-08-21 14:02:18</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Theater Bottom Controls Dock -->
+      <div class="theater-dock">
+        <!-- Timeline & Scrubber -->
+        <div class="theater-scrubber-row">
+          <span class="theater-time-stamp" id="theaterCurrentTime">00:08</span>
+          <div class="theater-timeline-bar" id="theaterTimelineBar" role="slider" aria-label="แถบเลื่อนเวลาคลิป" tabindex="0">
+            <div class="theater-timeline-fill" id="theaterTimelineFill" style="width: 55%;"></div>
+            <div class="theater-pin-marker" id="theaterPinMarker" style="left: 55%;" title="จุดเกิดเหตุการณ์ AI">
+              <span class="theater-pin-label">AI Event</span>
+            </div>
+          </div>
+          <span class="theater-time-stamp" id="theaterTotalTime">00:15</span>
+        </div>
+
+        <!-- Media Control Buttons -->
+        <div class="theater-controls-row">
+          <div class="theater-ctrl-group-left">
+            <button type="button" class="theater-circle-btn" id="theaterRewindBtn" aria-label="ย้อน 5 วินาที">
+              <i class="ph-bold ph-rewind-5"></i>
+            </button>
+            <button type="button" class="theater-circle-btn main-play" id="theaterTogglePlayBtn" aria-label="เล่นหรือหยุดคลิป">
+              <i class="ph-fill ph-play" id="theaterPlayBtnIcon"></i>
+            </button>
+            <button type="button" class="theater-circle-btn" id="theaterForwardBtn" aria-label="ไปข้างหน้า 5 วินาที">
+              <i class="ph-bold ph-fast-forward-5"></i>
+            </button>
+            <button type="button" class="theater-speed-pill" id="theaterSpeedBtn" aria-label="ความเร็วในการเล่น">
+              <span id="theaterSpeedLabel">1.0x</span>
+            </button>
+          </div>
+
+          <div class="theater-ctrl-group-right">
+            <button type="button" class="theater-action-btn" id="theaterSnapshotBtn" aria-label="บันทึกภาพนิ่ง">
+              <i class="ph-bold ph-camera"></i>
+              <span>ภาพนิ่ง</span>
+            </button>
+            <button type="button" class="theater-action-btn" id="theaterDownloadBtn" aria-label="ดาวน์โหลดคลิป">
+              <i class="ph-bold ph-download-simple"></i>
+              <span>บันทึก</span>
+            </button>
+            <button type="button" class="theater-action-btn" id="theaterShareBtn" aria-label="แชร์หลักฐาน">
+              <i class="ph-bold ph-share-network"></i>
+              <span>แชร์</span>
+            </button>
+            <button type="button" class="theater-action-btn live-btn" id="theaterLiveBtn" aria-label="ดูกล้องสด">
+              <i class="ph-bold ph-broadcast"></i>
+              <span>กล้องสด</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Application Engine Script -->
