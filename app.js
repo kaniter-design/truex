@@ -98,7 +98,10 @@
     // Energy simulation (base values, scaled live by multiplier)
     energy: {
       multiplier: 1,
+      activeHorizon: 'daily',
       daily: [10.2, 11.8, 12.4, 9.6, 14.1, 13.2, 12.4],
+      weekly: [74.2, 81.5, 68.9, 78.4],
+      monthly: [295, 310, 280, 325, 340, 305, 290, 286],
       baseMonth: 286,
       baseCost: 1144
     },
@@ -1581,7 +1584,37 @@
           </div>`;
         document.getElementById('emptyFullDevicesAddBtn')?.addEventListener('click', () => handleAddDeviceRequest('scan'));
       } else {
-        devListGrid.innerHTML = filtered.map(d => {
+        let roomBulkHtml = '';
+        if (state.deviceFilters.room !== 'all') {
+          const roomControllable = filtered.filter(d => d.category === 'lights' || d.category === 'remotes');
+          if (roomControllable.length > 0) {
+            const activeControllable = roomControllable.filter(d => (d.category === 'lights' && d.on) || (d.category === 'remotes' && d.power));
+            const hasActive = activeControllable.length > 0;
+            const roomLights = filtered.filter(d => d.category === 'lights');
+
+            roomBulkHtml = `
+              <div class="room-quick-actions-bar">
+                <span class="room-active-status ${hasActive ? '' : 'is-idle'}">
+                  <i class="ph-bold ${hasActive ? 'ph-power' : 'ph-check-circle'}"></i>
+                  ${hasActive ? `เปิดใช้งานอยู่ ${activeControllable.length} รายการ` : 'อุปกรณ์ทั้งหมดปิดอยู่'}
+                </span>
+                <div class="room-quick-btns">
+                  ${hasActive ? `
+                    <button type="button" class="room-action-pill off" onclick="window.appAPI.bulkTurnOffRoom('${state.deviceFilters.room}')">
+                      <i class="ph-bold ph-power"></i> ปิดทั้งหมด
+                    </button>
+                  ` : (roomLights.length > 0 ? `
+                    <button type="button" class="room-action-pill on" onclick="window.appAPI.bulkToggleRoomLights('${state.deviceFilters.room}', true)">
+                      <i class="ph-bold ph-lightbulb"></i> เปิดไฟ
+                    </button>
+                  ` : '')}
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        devListGrid.innerHTML = roomBulkHtml + filtered.map(d => {
           if (d.category === 'lights') {
             return `
               <div class="device-card dev-cat-lights ${d.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${d.name}" onclick="window.appAPI.openLightDetail('${d.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('${d.id}'); }">
@@ -1709,7 +1742,7 @@
     const universal = [
       { icon: 'ph-arrow-right', label: 'ดูรายละเอียด', action: () => { if (device.type === 'light') openLightDetail(device.id); else if (device.type === 'remote' || device.type === 'speaker') openAcDetail(device.id); else if (device.category === 'cameras') openCameraControl(); } },
       { icon: 'ph-pencil-simple', label: 'ตั้งชื่อใหม่', action: () => showToast('แก้ไขชื่ออุปกรณ์', 'info') },
-      { icon: 'ph-arrows-left-right', label: 'ย้ายห้อง', action: () => showToast('ย้ายห้องสำเร็จ', 'info') },
+      { icon: 'ph-arrows-left-right', label: 'ย้ายห้อง', action: () => openRoomReassignSheet(device.id) },
       { icon: 'ph-share-network', label: 'แชร์กับครอบครัว', action: () => showToast('ส่งคำเชิญแล้ว', 'success') },
     ];
     const specific = [];
@@ -1823,6 +1856,139 @@
   function toggleDeviceMenu(btn) {
     const deviceId = btn.getAttribute('data-device-id');
     if (deviceId) openDeviceContext(deviceId);
+  }
+
+  // --- ROOM REASSIGNMENT & BULK ROOM ACTIONS ---
+  let roomReassignDeviceId = null;
+  let roomReassignTrigger = null;
+
+  function openRoomReassignSheet(deviceId) {
+    const sheet = document.getElementById('roomReassignSheet');
+    const body = document.getElementById('roomReassignBody');
+    if (!sheet || !body) return;
+
+    const device = findDeviceById(deviceId);
+    if (!device) return;
+
+    roomReassignDeviceId = deviceId;
+    roomReassignTrigger = document.activeElement;
+
+    const rooms = [
+      { id: 'ทางเข้าหน้าบ้าน', name: 'ทางเข้าหน้าบ้าน', icon: 'ph-door' },
+      { id: 'ห้องรับแขก', name: 'ห้องรับแขก', icon: 'ph-armchair' },
+      { id: 'ห้องนอน', name: 'ห้องนอน', icon: 'ph-bed' },
+      { id: 'ห้องครัว', name: 'ห้องครัว', icon: 'ph-cooking-pot' },
+      { id: 'ห้องทำงาน', name: 'ห้องทำงาน', icon: 'ph-desktop' },
+      { id: 'ห้องน้ำ', name: 'ห้องน้ำ', icon: 'ph-drop' }
+    ];
+
+    const iconMap = { light: 'ph-lightbulb', camera: 'ph-video-camera', sensor: 'ph-shield-check', remote: 'ph-snowflake', speaker: 'ph-speaker-simple' };
+    const devIcon = iconMap[device.type] || iconMap[device.category] || 'ph-device-mobile';
+
+    body.innerHTML = `
+      <div class="room-reassign-current">
+        <div class="room-reassign-icon"><i class="ph-bold ${devIcon}"></i></div>
+        <div class="room-reassign-info">
+          <div class="room-reassign-name">${device.name}</div>
+          <div class="room-reassign-curr-room">ห้องปัจจุบัน: <strong>${device.room || 'ยังไม่ได้ระบุ'}</strong></div>
+        </div>
+      </div>
+
+      <div class="room-reassign-list">
+        <span class="ctrl-sub-label" style="margin-bottom: 4px;">เลือกห้องที่ต้องการย้ายไป:</span>
+        ${rooms.map(r => {
+          const isSelected = device.room === r.id;
+          return `
+            <button type="button" class="room-reassign-option ${isSelected ? 'is-selected' : ''}" onclick="window.appAPI.reassignDeviceRoom('${deviceId}', '${r.id}')">
+              <div class="room-reassign-opt-left">
+                <i class="ph-bold ${r.icon}"></i>
+                <span>${r.name}</span>
+              </div>
+              <i class="ph-bold ph-check room-reassign-check"></i>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    closeDeviceContext();
+    sheet.classList.add('open');
+  }
+
+  function closeRoomReassign() {
+    const sheet = document.getElementById('roomReassignSheet');
+    if (sheet) sheet.classList.remove('open');
+    roomReassignTrigger?.focus();
+    roomReassignTrigger = null;
+    roomReassignDeviceId = null;
+  }
+
+  function reassignDeviceRoom(deviceId, newRoom) {
+    let deviceName = '';
+    // 1. Check in lights
+    if (state.lights[deviceId]) {
+      state.lights[deviceId].room = newRoom;
+      deviceName = state.lights[deviceId].name;
+    }
+    // 2. Check in sensors
+    else if (state.sensors[deviceId]) {
+      state.sensors[deviceId].room = newRoom;
+      deviceName = state.sensors[deviceId].name;
+    }
+    // 3. Check in cameras
+    else if (state.cameras.list.find(c => c.id === deviceId)) {
+      const cam = state.cameras.list.find(c => c.id === deviceId);
+      cam.room = newRoom;
+      deviceName = cam.name;
+    }
+    // 4. Check in remotes
+    else if (state.remotes[deviceId]) {
+      state.remotes[deviceId].room = newRoom;
+      deviceName = state.remotes[deviceId].name;
+    }
+
+    addActivity(`ย้าย ${deviceName || 'อุปกรณ์'} ไปยัง${newRoom} สำเร็จ`, 'devices');
+    closeRoomReassign();
+    showToast(`ย้าย ${deviceName} ไปยัง${newRoom} เรียบร้อย`, 'success');
+    renderApp();
+
+    // If a device detail modal is currently open, refresh it
+    const modal = document.getElementById('deviceDetailModal');
+    if (modal && modal.classList.contains('open')) {
+      if (state.lights[deviceId]) openLightDetail(deviceId);
+      else if (state.remotes[deviceId]) openAcDetail(deviceId);
+      else if (state.sensors[deviceId]) openSensorDetail(deviceId);
+    }
+  }
+
+  function bulkToggleRoomLights(roomName, turnOn) {
+    let count = 0;
+    Object.values(state.lights).forEach(l => {
+      if (l.room === roomName) {
+        l.on = turnOn;
+        count++;
+      }
+    });
+    addActivity(`${turnOn ? 'เปิด' : 'ปิด'}ไฟทั้งหมดใน${roomName} (${count} ดวง)`, 'devices');
+    showToast(`${turnOn ? 'เปิด' : 'ปิด'}ไฟทั้งหมดใน${roomName} แล้ว`, 'info');
+    renderApp();
+  }
+
+  function bulkTurnOffRoom(roomName) {
+    let count = 0;
+    Object.values(state.lights).forEach(l => {
+      if (l.room === roomName) {
+        if (l.on) { l.on = false; count++; }
+      }
+    });
+    Object.values(state.remotes).forEach(r => {
+      if (r.room === roomName) {
+        if (r.power) { r.power = false; count++; }
+      }
+    });
+    addActivity(`ปิดอุปกรณ์ทั้งหมดใน${roomName}`, 'devices');
+    showToast(`ปิดอุปกรณ์ทั้งหมดใน${roomName} เรียบร้อยแล้ว`, 'info');
+    renderApp();
   }
 
   // --- 5. MODAL SYSTEM ---
@@ -2673,39 +2839,82 @@
 
   // --- ENERGY DETAIL SCREEN ---
   let energyDetailTrigger = null;
+
+  function setEnergyHorizon(horizon) {
+    state.energy.activeHorizon = horizon;
+    openEnergyDetail();
+  }
+
   function openEnergyDetail() {
     const screen = document.getElementById('energyDetailScreen');
     const body = document.getElementById('energyDetailBody');
     if (!screen || !body) return;
     energyDetailTrigger = document.activeElement;
     const m = state.energy.multiplier;
-    const dailyData = state.energy.daily.map((val) => +(val * m).toFixed(1));
+    const horizon = state.energy.activeHorizon || 'daily';
+
+    let chartData = [];
+    let chartLabels = [];
+    let heroMainLabel = 'วันนี้';
+    let heroMainVal = +(state.energy.daily[state.energy.daily.length - 1] * m).toFixed(1);
+    let avgLabel = 'เฉลี่ย/วัน';
+    let avgVal = (state.energy.daily.map(v => v * m).reduce((a, b) => a + b, 0) / state.energy.daily.length).toFixed(1);
+
+    if (horizon === 'daily') {
+      chartData = state.energy.daily.map(val => +(val * m).toFixed(1));
+      chartLabels = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อาทิตย์'];
+      heroMainLabel = 'วันนี้';
+      heroMainVal = chartData[chartData.length - 1];
+      avgLabel = 'เฉลี่ย/วัน';
+      avgVal = (chartData.reduce((a, b) => a + b, 0) / chartData.length).toFixed(1);
+    } else if (horizon === 'weekly') {
+      chartData = state.energy.weekly.map(val => +(val * m).toFixed(1));
+      chartLabels = ['สัปดาห์ 1', 'สัปดาห์ 2', 'สัปดาห์ 3', 'สัปดาห์ 4'];
+      heroMainLabel = 'สัปดาห์นี้';
+      heroMainVal = chartData[chartData.length - 1];
+      avgLabel = 'เฉลี่ย/สัปดาห์';
+      avgVal = (chartData.reduce((a, b) => a + b, 0) / chartData.length).toFixed(1);
+    } else if (horizon === 'monthly') {
+      chartData = state.energy.monthly.map(val => Math.round(val * m));
+      chartLabels = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.'];
+      heroMainLabel = 'เดือนนี้ (ส.ค.)';
+      heroMainVal = chartData[chartData.length - 1];
+      avgLabel = 'เฉลี่ย/เดือน';
+      avgVal = Math.round(chartData.reduce((a, b) => a + b, 0) / chartData.length);
+    }
+
     const e = {
-      today: dailyData[dailyData.length - 1],
+      today: heroMainVal,
       month: Math.round(state.energy.baseMonth * m),
       cost: Math.round(state.energy.baseCost * m)
     };
-    const avgPerDay = (dailyData.reduce((sum, val) => sum + val, 0) / dailyData.length).toFixed(1);
-    const days = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อาทิตย์'];
-    const maxVal = Math.max(...dailyData);
-    const barHeight = (val) => Math.round((val / maxVal) * 100);
+
+    const maxVal = Math.max(...chartData);
+    const barHeight = (val) => Math.max(12, Math.round((val / maxVal) * 100));
+
+    // Room energy breakdown calculation
+    const roomLiving = Math.round(e.month * 0.62);
+    const roomBed = Math.round(e.month * 0.23);
+    const roomHallway = Math.round(e.month * 0.15);
+
     body.innerHTML = `
       <div class="energy-detail">
+        <!-- Hero Energy Summary -->
         <div class="energy-hero-card">
           <div class="energy-hero-top">
-            <div class="energy-hero-label">วันนี้</div>
+            <div class="energy-hero-label">${heroMainLabel}</div>
             <div class="energy-hero-value">${e.today}<span> kWh</span></div>
             <div class="energy-hero-sub">≈ ฿${e.cost.toLocaleString()} / เดือน</div>
           </div>
           <div class="energy-hero-stats">
             <div class="energy-stat">
               <span class="energy-stat-val">${e.month}</span>
-              <span class="energy-stat-label">เดือนนี้ (kWh)</span>
+              <span class="energy-stat-label">รวมเดือนนี้ (kWh)</span>
             </div>
             <div class="energy-stat-divider"></div>
             <div class="energy-stat">
-              <span class="energy-stat-val">${avgPerDay}</span>
-              <span class="energy-stat-label">เฉลี่ย/วัน</span>
+              <span class="energy-stat-val">${avgVal}</span>
+              <span class="energy-stat-label">${avgLabel}</span>
             </div>
             <div class="energy-stat-divider"></div>
             <div class="energy-stat">
@@ -2715,23 +2924,97 @@
           </div>
         </div>
 
+        <!-- Time Horizon Tabs & Chart -->
         <div class="energy-section">
-          <div class="energy-section-title">การใช้งาน 7 วันล่าสุด</div>
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div class="energy-section-title">สถิติการใช้ไฟฟ้า</div>
+            <div class="energy-horizon-tabs">
+              <button type="button" class="energy-tab-btn ${horizon === 'daily' ? 'active' : ''}" onclick="window.appAPI.setEnergyHorizon('daily')">7 วัน</button>
+              <button type="button" class="energy-tab-btn ${horizon === 'weekly' ? 'active' : ''}" onclick="window.appAPI.setEnergyHorizon('weekly')">4 สัปดาห์</button>
+              <button type="button" class="energy-tab-btn ${horizon === 'monthly' ? 'active' : ''}" onclick="window.appAPI.setEnergyHorizon('monthly')">รายเดือน</button>
+            </div>
+          </div>
           <div class="energy-chart">
-            ${dailyData.map((val, i) => `
+            ${chartData.map((val, i) => `
               <div class="energy-bar-col">
                 <div class="energy-bar-wrap">
                   <div class="energy-bar" style="height: ${barHeight(val)}%" aria-label="${val} kWh"></div>
                 </div>
-                <div class="energy-bar-label">${days[i]}</div>
+                <div class="energy-bar-label">${chartLabels[i]}</div>
                 <div class="energy-bar-val">${val}</div>
               </div>
             `).join('')}
           </div>
         </div>
 
+        <!-- Time of Use (TOU) & Peak Hour Analytics -->
         <div class="energy-section">
-          <div class="energy-section-title">สัดส่วนการใช้งานเดือนนี้</div>
+          <div class="energy-section-title">วิเคราะห์ช่วงเวลาใช้ไฟฟ้า (TOU Rate)</div>
+          <div class="energy-tou-card">
+            <div class="energy-tou-header">
+              <span class="energy-tou-title"><i class="ph-bold ph-lightning"></i> สัดส่วน Peak / Off-Peak</span>
+              <span class="energy-tou-badge"><i class="ph-bold ph-trend-up"></i> สูงสุดช่วงค่ำ</span>
+            </div>
+            <div class="energy-tou-bar">
+              <div class="energy-tou-bar-peak" style="width: 68%;" title="On-Peak 68%"></div>
+              <div class="energy-tou-bar-offpeak" style="width: 32%;" title="Off-Peak 32%"></div>
+            </div>
+            <div class="energy-tou-legend">
+              <div class="energy-tou-legend-item">
+                <div class="energy-tou-dot" style="background: var(--app-brand);"></div>
+                <span>On-Peak 09:00-22:00 (68%)</span>
+              </div>
+              <div class="energy-tou-legend-item">
+                <div class="energy-tou-dot" style="background: #10b981;"></div>
+                <span>Off-Peak (32%)</span>
+              </div>
+            </div>
+            <div class="energy-peak-callout">
+              <i class="ph-bold ph-clock-countdown" style="font-size: 16px; flex-shrink: 0;"></i>
+              <div><strong>ช่วงใช้ไฟสูงสุด:</strong> 19:30 - 21:45 น. (เครื่องปรับอากาศ + โซนรับแขก)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Room-Level Energy Breakdown -->
+        <div class="energy-section">
+          <div class="energy-section-title">สัดส่วนการใช้พลังงานแยกตามห้อง</div>
+          <div class="energy-room-bars">
+            <div class="energy-room-bar-row">
+              <div class="energy-room-bar-head">
+                <strong><i class="ph-bold ph-armchair" style="color: var(--truex-orange);"></i> ห้องรับแขก</strong>
+                <span>62% • ${roomLiving} kWh</span>
+              </div>
+              <div class="energy-room-bar-track">
+                <div class="energy-room-bar-fill" style="width: 62%; background: linear-gradient(90deg, var(--app-brand), var(--truex-orange));"></div>
+              </div>
+            </div>
+
+            <div class="energy-room-bar-row">
+              <div class="energy-room-bar-head">
+                <strong><i class="ph-bold ph-bed" style="color: #60a5fa;"></i> ห้องนอน</strong>
+                <span>23% • ${roomBed} kWh</span>
+              </div>
+              <div class="energy-room-bar-track">
+                <div class="energy-room-bar-fill" style="width: 23%; background: #3b82f6;"></div>
+              </div>
+            </div>
+
+            <div class="energy-room-bar-row">
+              <div class="energy-room-bar-head">
+                <strong><i class="ph-bold ph-door" style="color: #a855f7;"></i> ทางเข้าหน้าบ้าน</strong>
+                <span>15% • ${roomHallway} kWh</span>
+              </div>
+              <div class="energy-room-bar-track">
+                <div class="energy-room-bar-fill" style="width: 15%; background: #a855f7;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="energy-section">
+          <div class="energy-section-title">สัดส่วนตามประเภทอุปกรณ์</div>
           <div class="energy-breakdown-list">
             <div class="energy-breakdown-item">
               <div class="energy-breakdown-dot" style="background: var(--app-brand)"></div>
@@ -2760,19 +3043,20 @@
           </div>
         </div>
 
+        <!-- Energy Saving Tips -->
         <div class="energy-section">
           <div class="energy-section-title">ประหยัดพลังงานได้อย่างไร</div>
           <div class="energy-tips">
             <div class="energy-tip-card">
               <i class="ph-bold ph-moon-stars"></i>
-              <div>
+              <div style="flex: 1;">
                 <strong>โหมดเข้านอน</strong>
-                <span>ปิดไฟและแอร์อัตโนมัติเมื่อเข้านอน ประหยัดได้ ~15%</span>
+                <span>ปิดไฟและปรับอุณหภูมิแอร์ 25°C อัตโนมัติ ประหยัดได้ ~15%</span>
               </div>
             </div>
             <div class="energy-tip-card">
               <i class="ph-bold ph-sign-out"></i>
-              <div>
+              <div style="flex: 1;">
                 <strong>โหมดออกจากบ้าน</strong>
                 <span>ปิดอุปกรณ์ทั้งหมดเมื่อไม่อยู่บ้าน ประหยัดได้ ~20%</span>
               </div>
@@ -2780,6 +3064,7 @@
           </div>
         </div>
 
+        <!-- ROI Card -->
         <div class="energy-section">
           <div class="energy-section-title">ประหยัดได้มากขึ้นด้วย TrueX</div>
           <div class="energy-roi-card">
@@ -2806,6 +3091,13 @@
           </div>
         </div>
 
+        <!-- Download Monthly Report -->
+        <button type="button" class="energy-download-btn" onclick="showToast('ดาวน์โหลดรายงานสรุปการใช้พลังงานประจำเดือนสิงหาคม (PDF) สำเร็จ', 'success')">
+          <i class="ph-bold ph-file-pdf" style="font-size: 18px; color: var(--app-brand);"></i>
+          <span>ดาวน์โหลดรายงานสรุปประจำเดือน (PDF)</span>
+        </button>
+
+        <!-- Recommended Products -->
         <div class="energy-section">
           <div class="energy-section-title">สินค้าที่ช่วยประหยัดพลังงาน</div>
           <div class="energy-product-recommend">
@@ -3272,7 +3564,7 @@
           <div class="detail-hero-icon"><i class="ph-bold ${light.on ? 'ph-lightbulb-filament' : 'ph-lightbulb'}"></i></div>
           <div class="detail-hero-meta">
             <span class="detail-hero-state">${light.on ? 'กำลังเปิดใช้งาน' : 'ปิดอยู่'}</span>
-            <span class="detail-hero-room">${light.room} • TrueX Smart Light Bulb</span>
+            <span class="detail-hero-room">${light.room} • TrueX Smart Light Bulb <button type="button" class="room-change-btn-inline" onclick="window.appAPI.openRoomReassignSheet('${lightId}')"><i class="ph-bold ph-arrows-left-right"></i> ย้ายห้อง</button></span>
           </div>
           <button class="switch-control ${light.on ? 'active' : ''}" role="switch" aria-checked="${light.on}" aria-label="สลับไฟ" onclick="window.appAPI.toggleLight('${lightId}'); window.appAPI.openLightDetail('${lightId}');"></button>
         </div>
@@ -3364,7 +3656,7 @@
           <div class="detail-hero-icon"><i class="ph-bold ph-snowflake"></i></div>
           <div class="detail-hero-meta">
             <span class="detail-hero-state">${ac.power ? 'เครื่องปรับอากาศกำลังทำงาน' : 'ปิดการทำงาน'}</span>
-            <span class="detail-hero-room">${ac.room} • TrueX IR Remote Controller</span>
+            <span class="detail-hero-room">${ac.room} • TrueX IR Remote Controller <button type="button" class="room-change-btn-inline" onclick="window.appAPI.openRoomReassignSheet('${remoteId}')"><i class="ph-bold ph-arrows-left-right"></i> ย้ายห้อง</button></span>
           </div>
           <button class="switch-control ${ac.power ? 'active' : ''}" role="switch" aria-checked="${ac.power}" aria-label="สลับแอร์" onclick="window.appAPI.toggleRemote('${remoteId}'); window.appAPI.openAcDetail('${remoteId}');"></button>
         </div>
@@ -3454,7 +3746,7 @@
           <div class="detail-hero-icon"><i class="ph-bold ${isDoor ? (isOpen ? 'ph-door-open' : 'ph-door') : (isOpen ? 'ph-frame-corners' : 'ph-check-circle')}"></i></div>
           <div class="detail-hero-meta">
             <span class="detail-hero-state">${isOpen ? (isDoor ? 'ประตูเปิดอยู่' : 'หน้าต่างเปิดแง้มอยู่') : 'ปิดสนิท (ปกติ)'}</span>
-            <span class="detail-hero-room">${sensor.room} • TrueX Smart ${isDoor ? 'Door' : 'Window'} Sensor</span>
+            <span class="detail-hero-room">${sensor.room} • TrueX Smart ${isDoor ? 'Door' : 'Window'} Sensor <button type="button" class="room-change-btn-inline" onclick="window.appAPI.openRoomReassignSheet('${sensorId}')"><i class="ph-bold ph-arrows-left-right"></i> ย้ายห้อง</button></span>
           </div>
           <span class="sensor-status-badge ${isOpen ? 'alert' : 'safe'}">
             <i class="ph-bold ${isOpen ? 'ph-warning-circle' : 'ph-check-circle'}"></i>
@@ -5219,6 +5511,12 @@
     closeProductList,
     openEnergyDetail,
     closeEnergyDetail,
+    setEnergyHorizon,
+    openRoomReassignSheet,
+    closeRoomReassign,
+    reassignDeviceRoom,
+    bulkToggleRoomLights,
+    bulkTurnOffRoom,
     openSettingsScreen,
     closeSettingsScreen,
     openHelpCenter,

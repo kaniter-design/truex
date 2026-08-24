@@ -8718,6 +8718,352 @@ header.shell-header::after {
 .energy-tip-card strong { display: block; font-size: var(--text-sm); color: var(--app-text-primary); margin-bottom: 2px; }
 .energy-tip-card span { font-size: var(--text-xs); color: var(--app-text-muted); line-height: 1.4; }
 
+/* Energy Time Horizon Selector */
+.energy-horizon-tabs {
+  display: flex;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+.energy-tab-btn {
+  flex: 1;
+  padding: 8px 10px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--app-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+.energy-tab-btn:hover {
+  color: var(--app-text-primary);
+}
+.energy-tab-btn.active {
+  background: var(--app-brand);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(255, 0, 54, 0.3);
+}
+
+/* Peak Hours / TOU Card */
+.energy-tou-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.energy-tou-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.energy-tou-title {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--app-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.energy-tou-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+.energy-tou-bar {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+}
+.energy-tou-bar-peak {
+  background: linear-gradient(90deg, #ff0036, #ff7700);
+}
+.energy-tou-bar-offpeak {
+  background: #10b981;
+}
+.energy-tou-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--app-text-muted);
+}
+.energy-tou-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.energy-tou-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.energy-peak-callout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 119, 0, 0.1);
+  border-radius: 8px;
+  font-size: var(--text-xs);
+  color: var(--truex-orange);
+  line-height: 1.4;
+}
+
+/* Room Energy Breakdown Bar */
+.energy-room-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--app-surface);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.energy-room-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.energy-room-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+}
+.energy-room-bar-head strong {
+  color: var(--app-text-primary);
+}
+.energy-room-bar-head span {
+  color: var(--app-text-muted);
+  font-family: var(--font-mono);
+}
+.energy-room-bar-track {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.energy-room-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+/* Energy Action / Download Report Button */
+.energy-download-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  color: var(--app-text-primary);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.energy-download-btn:hover {
+  background: var(--app-surface-hover);
+  border-color: var(--app-border-strong);
+}
+.energy-download-btn:active {
+  transform: scale(0.98);
+}
+
+/* Contextual Room Quick Actions Bar */
+.room-quick-actions-bar {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-pill);
+  margin-bottom: var(--space-2);
+  box-sizing: border-box;
+}
+.room-active-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--app-text-primary);
+}
+.room-active-status i {
+  font-size: 12px;
+  color: var(--truex-orange);
+}
+.room-active-status.is-idle {
+  color: var(--app-text-muted);
+}
+.room-active-status.is-idle i {
+  color: var(--status-safe);
+}
+.room-quick-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.room-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--app-border-strong);
+  background: var(--app-surface);
+  color: var(--app-text-primary);
+  cursor: pointer;
+  transition: all var(--motion-fast) var(--ease-out);
+}
+.room-action-pill:hover {
+  background: var(--app-surface-hover);
+  border-color: var(--app-text-muted);
+}
+.room-action-pill:active {
+  transform: scale(0.96);
+}
+.room-action-pill.off i {
+  color: var(--status-alert);
+}
+.room-action-pill.on i {
+  color: var(--truex-orange);
+}
+
+/* Room Reassignment Sheet */
+.room-reassign-sheet {
+  max-width: 390px;
+  width: 100%;
+}
+.room-reassign-body {
+  padding: 16px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.room-reassign-current {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+}
+.room-reassign-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(255, 0, 54, 0.1);
+  color: var(--app-brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.room-reassign-info {
+  flex: 1;
+  min-width: 0;
+}
+.room-reassign-name {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--app-text-primary);
+}
+.room-reassign-curr-room {
+  font-size: var(--text-xs);
+  color: var(--app-text-muted);
+}
+.room-reassign-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.room-reassign-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  text-align: left;
+}
+.room-reassign-option:hover {
+  background: var(--app-surface-hover);
+  border-color: var(--app-border-strong);
+}
+.room-reassign-option.is-selected {
+  border-color: var(--app-brand);
+  background: rgba(255, 0, 54, 0.08);
+}
+.room-reassign-opt-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--app-text-primary);
+}
+.room-reassign-opt-left i {
+  font-size: 16px;
+  color: var(--app-text-muted);
+}
+.room-reassign-option.is-selected .room-reassign-opt-left i {
+  color: var(--app-brand);
+}
+.room-reassign-check {
+  font-size: 16px;
+  color: var(--app-brand);
+  opacity: 0;
+}
+.room-reassign-option.is-selected .room-reassign-check {
+  opacity: 1;
+}
+.room-change-btn-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--app-text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  cursor: pointer;
+  margin-left: 6px;
+  transition: all 0.2s ease;
+}
+.room-change-btn-inline:hover {
+  color: var(--app-text-primary);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--app-border-strong);
+}
+
 /* --- Scene Builder (Custom Scenes) --- */
 .scene-name-input {
   flex: 1;

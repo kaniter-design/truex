@@ -1587,6 +1587,20 @@
             </div>
           </div>
 
+          <!-- Room Reassignment Bottom Sheet -->
+          <div class="modal-backdrop" id="roomReassignSheet" role="dialog" aria-modal="true" aria-labelledby="roomReassignTitle" onclick="window.appAPI.closeRoomReassign()">
+            <div class="modal-sheet room-reassign-sheet" onclick="event.stopPropagation()">
+              <div class="sheet-handle"></div>
+              <div class="sheet-head">
+                <div class="sheet-title" id="roomReassignTitle">ย้ายห้องอุปกรณ์</div>
+                <button type="button" class="icon-btn" onclick="window.appAPI.closeRoomReassign()" aria-label="ปิด"><i class="ph-bold ph-x"></i></button>
+              </div>
+              <div class="room-reassign-body" id="roomReassignBody">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+
           <!-- Toast / Snackbar (inside mobile viewport) -->
           <div class="truex-toast" id="truexToast" role="status" aria-live="polite"></div>
 
