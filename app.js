@@ -538,7 +538,7 @@
     setButton('ctrlStyleStack', 'แบบ 3: Stacked Deck', state.alertStyle === 'stack');
     setButton('ctrlStyleMarquee', 'แบบ 4: AI Marquee', state.alertStyle === 'marquee');
 
-    setButton('ctrlAlertSimMulti', '5 เหตุการณ์ (มีด/ล้ม/บุกรุก)', state.alertSimulationMode === 'multi');
+    setButton('ctrlAlertSimMulti', 'หลายเหตุการณ์ (มีด/ล้ม/บุกรุก)', state.alertSimulationMode === 'multi');
     setButton('ctrlAlertSimSingle', '1 เหตุการณ์', state.alertSimulationMode === 'single');
     setButton('ctrlAlertSimNone', 'ไม่มีการแจ้งเตือน', state.alertSimulationMode === 'none');
 
@@ -1890,7 +1890,7 @@
       // 1b. AI Pet Care Event (Has Clip)
       alerts.push({
         id: 'al-pet',
-        type: 'security',
+        type: 'pet',
         icon: 'ph-paw-print',
         title: 'ตรวจพบพฤติกรรมสัตว์เลี้ยงผิดปกติ',
         desc: 'ผ่านบริการ AI Pet Care • กล้องห้องรับแขก • 5 PRO AI ตรวจจับพฤติกรรมผิดปกติ',
@@ -1974,7 +1974,7 @@
 
     const prefs = state.notificationPrefs;
     const homeAlerts = notificationsData.getHomeAlerts().filter((item) => {
-      if (item.type === 'security') return prefs.security;
+      if (item.type === 'security' || item.type === 'pet') return prefs.security;
       if (item.type === 'device') return prefs.devices;
       return true;
     });
@@ -4405,6 +4405,7 @@
     document.getElementById('menuButton')?.addEventListener('click', openGlobalMenu);
     document.getElementById('closeGlobalMenuBtn')?.addEventListener('click', closeGlobalMenu);
     document.getElementById('whyTruexHelpBtn')?.addEventListener('click', openHelpCenter);
+    document.getElementById('whyTruexLearnMoreBtn')?.addEventListener('click', openHelpCenter);
     document.getElementById('globalMenu')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeGlobalMenu();
     });

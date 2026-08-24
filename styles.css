@@ -297,6 +297,35 @@ header.shell-header::after {
   overflow: hidden;
 }
 
+@media (max-width: 900px) {
+  .workbench-container {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: calc(100vh - 56px);
+    overflow-y: auto;
+  }
+  .preview-region {
+    order: 1;
+    min-height: auto;
+    padding: var(--space-4) var(--space-2);
+    overflow: visible;
+  }
+  .controller-region {
+    order: 2;
+    border-right: none;
+    border-top: 1px solid #1e293b;
+    overflow-y: visible;
+    max-height: none;
+  }
+  .mobile-chassis {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin: 0 auto;
+  }
+}
+
 /* ==========================================================================
    REGION 1: PROTOTYPE CONTROLLER (TESTING SURFACE)
    ========================================================================== */
@@ -747,8 +776,8 @@ header.shell-header::after {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: var(--space-2) calc(var(--space-5) - 5px) 90px var(--space-5);
-  margin-right: -5px;
+  padding: var(--space-2) var(--space-5) 90px var(--space-5);
+  margin-right: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -6108,8 +6137,8 @@ header.shell-header::after {
   width: 100%;
   max-height: 85%;
   overflow-y: auto;
-  padding: var(--space-5) calc(var(--space-5) - 5px) var(--space-5) var(--space-5);
-  margin-right: -5px;
+  padding: var(--space-5);
+  margin-right: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -6714,6 +6743,21 @@ header.shell-header::after {
 .noti-icon.type-system {
   background: rgba(121, 0, 217, 0.12);
   color: var(--truex-violet);
+}
+
+.noti-icon.type-pet {
+  background: rgba(121, 0, 217, 0.12);
+  color: var(--truex-violet);
+}
+
+.noti-icon.type-warning {
+  background: rgba(217, 119, 6, 0.12);
+  color: var(--sev-warning-solid);
+}
+
+.noti-icon.type-info {
+  background: rgba(51, 65, 85, 0.12);
+  color: var(--sev-info-solid);
 }
 
 .noti-meta {
