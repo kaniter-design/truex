@@ -1222,7 +1222,7 @@
   }
 
   function closeAlertHubModal() {
-    document.getElementById('alertHubModal')?.classList.remove('open');
+    closeModalAnimated('alertHubModal');
   }
 
   function dismissAlertItem(eventId) {
@@ -1298,7 +1298,7 @@
   }
 
   function closeQuickClipModal() {
-    document.getElementById('quickClipModal')?.classList.remove('open');
+    closeModalAnimated('quickClipModal');
   }
 
   // Home Environment Widgets
@@ -1848,10 +1848,10 @@
     sheet.classList.add('open');
   }
   function closeDeviceContext() {
-    const sheet = document.getElementById('deviceContextSheet');
-    if (sheet) sheet.classList.remove('open');
-    deviceContextTrigger?.focus();
-    deviceContextTrigger = null;
+    closeModalAnimated('deviceContextSheet', () => {
+      deviceContextTrigger?.focus();
+      deviceContextTrigger = null;
+    });
   }
   function toggleDeviceMenu(btn) {
     const deviceId = btn.getAttribute('data-device-id');
@@ -1916,11 +1916,11 @@
   }
 
   function closeRoomReassign() {
-    const sheet = document.getElementById('roomReassignSheet');
-    if (sheet) sheet.classList.remove('open');
-    roomReassignTrigger?.focus();
-    roomReassignTrigger = null;
-    roomReassignDeviceId = null;
+    closeModalAnimated('roomReassignSheet', () => {
+      roomReassignTrigger?.focus();
+      roomReassignTrigger = null;
+      roomReassignDeviceId = null;
+    });
   }
 
   function reassignDeviceRoom(deviceId, newRoom) {
@@ -1991,7 +1991,55 @@
     renderApp();
   }
 
-  // --- 5. MODAL SYSTEM ---
+  // --- 5. MODAL SYSTEM & NAVIGATION STACK ---
+
+  // --- ANIMATION HELPERS (100ms Exit) ---
+  function closeModalAnimated(modalId, callback) {
+    const modal = document.getElementById(modalId);
+    if (!modal || !modal.classList.contains('open')) {
+      if (callback) callback();
+      return;
+    }
+    modal.classList.add('is-closing');
+    setTimeout(() => {
+      modal.classList.remove('open', 'is-closing');
+      if (callback) callback();
+    }, 100);
+  }
+
+  function closeScreenAnimated(screenId, callback) {
+    const el = document.getElementById(screenId);
+    if (!el || el.hidden) {
+      if (callback) callback();
+      return;
+    }
+    el.classList.add('is-closing');
+    setTimeout(() => {
+      el.hidden = true;
+      el.classList.remove('is-closing');
+      if (callback) callback();
+    }, 100);
+  }
+
+  // --- UNIFIED SCREEN NAVIGATION STACK ---
+  const screenNavStack = [];
+
+  function navPushScreen(screenId, openFn, closeFn, arg = null) {
+    const top = screenNavStack[screenNavStack.length - 1];
+    if (!top || top.screenId !== screenId) {
+      screenNavStack.push({ screenId, openFn, closeFn, arg });
+    }
+  }
+
+  function navPopScreen(screenId) {
+    if (screenNavStack.length > 0) {
+      const idx = screenNavStack.findLastIndex(item => item.screenId === screenId);
+      if (idx !== -1) {
+        screenNavStack.splice(idx, 1);
+      }
+    }
+    return screenNavStack.length > 0 ? screenNavStack[screenNavStack.length - 1] : null;
+  }
 
   // Reusable focus trap factory
   function createFocusTrap(modalId, closeFn, options = {}) {
@@ -2239,11 +2287,12 @@
   }
 
   function closeNotifications() {
-    document.getElementById('notificationsModal')?.classList.remove('open');
-    unlockScroll();
-    document.getElementById('btnNotifications')?.setAttribute('aria-expanded', 'false');
-    notiTrigger?.focus();
-    notiTrigger = null;
+    closeModalAnimated('notificationsModal', () => {
+      unlockScroll();
+      document.getElementById('btnNotifications')?.setAttribute('aria-expanded', 'false');
+      notiTrigger?.focus();
+      notiTrigger = null;
+    });
   }
 
   const trapNotificationsFocus = createFocusTrap('notificationsModal', closeNotifications, { useOpenClass: true });
@@ -2264,9 +2313,10 @@
 
   function closeAuthGuard() {
     state.pendingPairingMethod = null;
-    document.getElementById('authGuardModal')?.classList.remove('open');
-    authGuardTrigger?.focus();
-    authGuardTrigger = null;
+    closeModalAnimated('authGuardModal', () => {
+      authGuardTrigger?.focus();
+      authGuardTrigger = null;
+    });
   }
 
   const trapAuthGuardFocus = createFocusTrap('authGuardModal', closeAuthGuard, { useOpenClass: true });
@@ -2336,10 +2386,10 @@
   }
 
   function closeFullscreenOnboarding() {
-    const fso = document.getElementById('fullscreenOnboarding');
-    if (fso) fso.hidden = true;
-    onboardingTrigger?.focus();
-    onboardingTrigger = null;
+    closeScreenAnimated('fullscreenOnboarding', () => {
+      onboardingTrigger?.focus();
+      onboardingTrigger = null;
+    });
   }
 
   function finishFullscreenOnboarding() {
@@ -2353,26 +2403,33 @@
   // --- HELP CENTER ---
   let helpCenterTrigger = null;
 
-  function openHelpCenter() {
+  function openHelpCenter(isBack = false) {
     const screen = document.getElementById('helpCenterScreen');
     if (!screen) return;
-    closeGlobalMenu();
-    helpCenterTrigger = document.activeElement;
-    closeFullscreenOnboarding();
-    closeServiceDetail();
-    closeCameraWall();
-    closeCameraControl();
-    closeProductList();
-    closeEnergyDetail();
+    closeGlobalMenuDirect();
+    if (!isBack) {
+      helpCenterTrigger = document.activeElement;
+      navPushScreen('helpCenterScreen', (a, b) => openHelpCenter(b), closeHelpCenterDirect);
+    }
     screen.hidden = false;
-    document.getElementById('closeHelpCenterBtn')?.focus();
+    document.getElementById('closeHelpCenterBtn')?.focus({ preventScroll: true });
+  }
+
+  function closeHelpCenterDirect(callback) {
+    closeScreenAnimated('helpCenterScreen', () => {
+      helpCenterTrigger?.focus();
+      helpCenterTrigger = null;
+      if (callback) callback();
+    });
   }
 
   function closeHelpCenter() {
-    const screen = document.getElementById('helpCenterScreen');
-    if (screen) screen.hidden = true;
-    helpCenterTrigger?.focus();
-    helpCenterTrigger = null;
+    const prev = navPopScreen('helpCenterScreen');
+    closeHelpCenterDirect(() => {
+      if (prev && typeof prev.openFn === 'function') {
+        prev.openFn(prev.arg, true);
+      }
+    });
   }
 
   const trapHelpCenterFocus = createFocusTrap('helpCenterScreen', closeHelpCenter, { selector: 'button, summary, [tabindex]:not([tabindex="-1"])' });
@@ -2485,21 +2542,34 @@
       + '<div class="sub-history-list">' + historyHTML + '</div>';
   }
 
-  function openSubscriptionPage() {
+  function openSubscriptionPage(isBack = false) {
     const screen = document.getElementById('subscriptionScreen');
     if (!screen) return;
-    closeGlobalMenu();
-    subscriptionTrigger = document.activeElement;
+    closeGlobalMenuDirect();
+    if (!isBack) {
+      subscriptionTrigger = document.activeElement;
+      navPushScreen('subscriptionScreen', (a, b) => openSubscriptionPage(b), closeSubscriptionPageDirect);
+    }
     renderSubscriptionPage();
     screen.hidden = false;
-    document.getElementById('closeSubscriptionBtn')?.focus();
+    document.getElementById('closeSubscriptionBtn')?.focus({ preventScroll: true });
+  }
+
+  function closeSubscriptionPageDirect(callback) {
+    closeScreenAnimated('subscriptionScreen', () => {
+      subscriptionTrigger?.focus();
+      subscriptionTrigger = null;
+      if (callback) callback();
+    });
   }
 
   function closeSubscriptionPage() {
-    const screen = document.getElementById('subscriptionScreen');
-    if (screen) screen.hidden = true;
-    subscriptionTrigger?.focus();
-    subscriptionTrigger = null;
+    const prev = navPopScreen('subscriptionScreen');
+    closeSubscriptionPageDirect(() => {
+      if (prev && typeof prev.openFn === 'function') {
+        prev.openFn(prev.arg, true);
+      }
+    });
   }
 
   const trapSubscriptionFocus = createFocusTrap('subscriptionScreen', closeSubscriptionPage, { selector: 'button, [tabindex]:not([tabindex="-1"])' });
@@ -2517,22 +2587,34 @@
     { id: 'm-pet-3', serviceId: 'ai-pet', type: 'photo', title: 'ภาพนิ่ง: ช่วงพักกลางวัน', cameraId: 'cam2', location: 'ห้องรับแขก', date: '2 วันที่แล้ว • 13:20', snapshot: 'https://images.unsplash.com/photo-1518717758536-85ae29035b6d?auto=format&fit=crop&w=600&q=80' }
   ];
 
-  function openServiceHome(serviceId) {
+  function openServiceHome(serviceId, isBack = false) {
     const screen = document.getElementById('serviceHomeScreen');
     if (!screen) return;
     if (serviceId !== 'cloud' && !digitalServicesData[serviceId]) return;
-    if (screen.hidden) serviceHomeTrigger = document.activeElement;
-    closeSubscriptionPage();
+    if (!isBack) {
+      serviceHomeTrigger = document.activeElement;
+      navPushScreen('serviceHomeScreen', (id, b) => openServiceHome(id, b), closeServiceHomeDirect, serviceId);
+    }
     renderServiceHome(serviceId);
     screen.hidden = false;
-    document.getElementById('closeServiceHomeBtn')?.focus();
+    document.getElementById('closeServiceHomeBtn')?.focus({ preventScroll: true });
+  }
+
+  function closeServiceHomeDirect(callback) {
+    closeScreenAnimated('serviceHomeScreen', () => {
+      serviceHomeTrigger?.focus();
+      serviceHomeTrigger = null;
+      if (callback) callback();
+    });
   }
 
   function closeServiceHome() {
-    const screen = document.getElementById('serviceHomeScreen');
-    if (screen) screen.hidden = true;
-    serviceHomeTrigger?.focus();
-    serviceHomeTrigger = null;
+    const prev = navPopScreen('serviceHomeScreen');
+    closeServiceHomeDirect(() => {
+      if (prev && typeof prev.openFn === 'function') {
+        prev.openFn(prev.arg, true);
+      }
+    });
   }
 
   const trapServiceHomeFocus = createFocusTrap('serviceHomeScreen', closeServiceHome, { selector: 'button, [tabindex]:not([tabindex="-1"])' });
@@ -2540,7 +2622,6 @@
   function openServiceCamera(cameraId) {
     if (!state.cameras.list.some((c) => c.id === cameraId)) return;
     state.cameras.activeId = cameraId;
-    closeServiceHome();
     openCameraControl();
   }
 
@@ -2780,14 +2861,24 @@
     }
 
     modal.hidden = false;
-    document.getElementById('closeServiceDetailBtn')?.focus();
+    document.getElementById('closeServiceDetailBtn')?.focus({ preventScroll: true });
+  }
+
+  function closeServiceDetailDirect(callback) {
+    closeScreenAnimated('serviceDetailModal', () => {
+      serviceDetailTrigger?.focus();
+      serviceDetailTrigger = null;
+      if (callback) callback();
+    });
   }
 
   function closeServiceDetail() {
-    const modal = document.getElementById('serviceDetailModal');
-    if (modal) modal.hidden = true;
-    serviceDetailTrigger?.focus();
-    serviceDetailTrigger = null;
+    const prev = navPopScreen('serviceDetailModal');
+    closeServiceDetailDirect(() => {
+      if (prev && typeof prev.openFn === 'function') {
+        prev.openFn(prev.arg, true);
+      }
+    });
   }
 
   const trapServiceDetailFocus = createFocusTrap('serviceDetailModal', closeServiceDetail);
@@ -2805,11 +2896,14 @@
     { id: 'sensor1', name: 'TrueX Door/Window Sensor', desc: 'เซนเซอร์ประตู/หน้าต่าง เชื่อมต่อ Zigbee แจ้งเตือนเมื่อเปิด', price: '฿490', img: 'assets/products/door-sensor1.png', badge: '' },
     { id: 'smoke', name: 'TrueX Smoke Detector', desc: 'เครื่องตรวจจับควันอัจฉริยะ แจ้งเตือนผ่านแอปเมื่อตรวจพบควัน', price: '฿790', img: 'assets/products/smoke-detect.png', badge: '' }
   ];
-  function openProductList() {
+  function openProductList(isBack = false) {
     const screen = document.getElementById('productListScreen');
     const body = document.getElementById('productListBody');
     if (!screen || !body) return;
-    productListTrigger = document.activeElement;
+    if (!isBack) {
+      productListTrigger = document.activeElement;
+      navPushScreen('productListScreen', (a, b) => openProductList(b), closeProductListDirect);
+    }
     body.innerHTML = `<div class="product-list-grid">${productListData.map(p => `
       <div class="product-list-card" role="button" tabindex="0" aria-label="ดูสินค้า ${p.name}">
         <div class="product-list-img-wrap">
@@ -2828,13 +2922,22 @@
       card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showToast('เปิดดูรายละเอียดสินค้า (Mockup)', 'info'); } });
     });
     screen.hidden = false;
-    document.getElementById('closeProductListBtn')?.focus();
+    document.getElementById('closeProductListBtn')?.focus({ preventScroll: true });
+  }
+  function closeProductListDirect(callback) {
+    closeScreenAnimated('productListScreen', () => {
+      productListTrigger?.focus();
+      productListTrigger = null;
+      if (callback) callback();
+    });
   }
   function closeProductList() {
-    const screen = document.getElementById('productListScreen');
-    if (screen) screen.hidden = true;
-    productListTrigger?.focus();
-    productListTrigger = null;
+    const prev = navPopScreen('productListScreen');
+    closeProductListDirect(() => {
+      if (prev && typeof prev.openFn === 'function') {
+        prev.openFn(prev.arg, true);
+      }
+    });
   }
 
   // --- ENERGY DETAIL SCREEN ---
@@ -2842,14 +2945,17 @@
 
   function setEnergyHorizon(horizon) {
     state.energy.activeHorizon = horizon;
-    openEnergyDetail();
+    openEnergyDetail(true);
   }
 
-  function openEnergyDetail() {
+  function openEnergyDetail(isBack = false) {
     const screen = document.getElementById('energyDetailScreen');
     const body = document.getElementById('energyDetailBody');
     if (!screen || !body) return;
-    energyDetailTrigger = document.activeElement;
+    if (!isBack) {
+      energyDetailTrigger = document.activeElement;
+      navPushScreen('energyDetailScreen', (a, b) => openEnergyDetail(b), closeEnergyDetailDirect);
+    }
     const m = state.energy.multiplier;
     const horizon = state.energy.activeHorizon || 'daily';
 
@@ -3101,7 +3207,7 @@
         <div class="energy-section">
           <div class="energy-section-title">สินค้าที่ช่วยประหยัดพลังงาน</div>
           <div class="energy-product-recommend">
-            <button class="energy-product-card" type="button" onclick="window.appAPI.closeEnergyDetail(); window.appAPI.openProductList();">
+            <button class="energy-product-card" type="button" onclick="window.appAPI.openProductList();">
               <img src="assets/products/truex-ir-remote.jpg" alt="TrueX IR Remote Hub" />
               <div class="energy-product-info">
                 <div class="energy-product-name">TrueX IR Remote Hub</div>
@@ -3109,7 +3215,7 @@
                 <div class="energy-product-price">฿1,290</div>
               </div>
             </button>
-            <button class="energy-product-card" type="button" onclick="window.appAPI.closeEnergyDetail(); window.appAPI.openProductList();">
+            <button class="energy-product-card" type="button" onclick="window.appAPI.openProductList();">
               <img src="assets/products/truex-smart-light-bulb.jpg" alt="TrueX Smart Light Bulb" />
               <div class="energy-product-info">
                 <div class="energy-product-name">TrueX Smart Light Bulb</div>
@@ -3122,13 +3228,22 @@
       </div>
     `;
     screen.hidden = false;
-    document.getElementById('closeEnergyDetailBtn')?.focus();
+    document.getElementById('closeEnergyDetailBtn')?.focus({ preventScroll: true });
+  }
+  function closeEnergyDetailDirect(callback) {
+    closeScreenAnimated('energyDetailScreen', () => {
+      energyDetailTrigger?.focus();
+      energyDetailTrigger = null;
+      if (callback) callback();
+    });
   }
   function closeEnergyDetail() {
-    const screen = document.getElementById('energyDetailScreen');
-    if (screen) screen.hidden = true;
-    energyDetailTrigger?.focus();
-    energyDetailTrigger = null;
+    const prev = navPopScreen('energyDetailScreen');
+    closeEnergyDetailDirect(() => {
+      if (prev && typeof prev.openFn === 'function') {
+        prev.openFn(prev.arg, true);
+      }
+    });
   }
 
   // --- APP SETTINGS SCREEN ---
@@ -3195,21 +3310,33 @@
       </div>`;
   }
 
-  function openSettingsScreen() {
+  function openSettingsScreen(isBack = false) {
     const screen = document.getElementById('settingsScreen');
     if (!screen) return;
-    settingsScreenTrigger = document.activeElement;
+    if (!isBack) {
+      settingsScreenTrigger = document.activeElement;
+      navPushScreen('settingsScreen', (a, b) => openSettingsScreen(b), closeSettingsScreenDirect);
+    }
     renderSettings();
     screen.hidden = false;
-    document.getElementById('closeSettingsBtn')?.focus();
+    document.getElementById('closeSettingsBtn')?.focus({ preventScroll: true });
+  }
+
+  function closeSettingsScreenDirect(callback) {
+    closeScreenAnimated('settingsScreen', () => {
+      settingsScreenTrigger?.focus();
+      settingsScreenTrigger = null;
+      if (callback) callback();
+    });
   }
 
   function closeSettingsScreen() {
-    const screen = document.getElementById('settingsScreen');
-    if (!screen || screen.hidden) return;
-    screen.hidden = true;
-    settingsScreenTrigger?.focus();
-    settingsScreenTrigger = null;
+    const prev = navPopScreen('settingsScreen');
+    closeSettingsScreenDirect(() => {
+      if (prev && typeof prev.openFn === 'function') {
+        prev.openFn(prev.arg, true);
+      }
+    });
   }
 
   function setNotificationPref(key, value) {
@@ -3327,9 +3454,17 @@
   }
 
   function closeGlobalMenu() {
-    document.getElementById('globalMenu')?.classList.remove('open');
+    closeModalAnimated('globalMenu', () => {
+      document.getElementById('menuButton')?.setAttribute('aria-expanded', 'false');
+      globalMenuTrigger?.focus();
+      globalMenuTrigger = null;
+    });
+  }
+
+  function closeGlobalMenuDirect() {
+    const modal = document.getElementById('globalMenu');
+    if (modal) modal.classList.remove('open', 'is-closing');
     document.getElementById('menuButton')?.setAttribute('aria-expanded', 'false');
-    globalMenuTrigger?.focus();
     globalMenuTrigger = null;
   }
 
@@ -3368,9 +3503,10 @@
   }
 
   function closeWidgetSettings() {
-    document.getElementById('widgetSettingsModal')?.classList.remove('open');
-    widgetSettingsTrigger?.focus();
-    widgetSettingsTrigger = null;
+    closeModalAnimated('widgetSettingsModal', () => {
+      widgetSettingsTrigger?.focus();
+      widgetSettingsTrigger = null;
+    });
   }
 
   function toggleHomeWidget(widgetId, shouldShow) {
@@ -3409,11 +3545,13 @@
     }, { once: true });
   }
 
-  function closeAddDevice() {
-    document.getElementById('addDeviceModal')?.classList.remove('open');
-    unlockScroll();
-    addDeviceTrigger?.focus();
-    addDeviceTrigger = null;
+  function closeAddDevice(e) {
+    if (e && e.target && e.target !== e.currentTarget && !e.target.closest('#closeAddDeviceBtn') && !e.target.closest('.modal-backdrop')) return;
+    closeModalAnimated('addDeviceModal', () => {
+      unlockScroll();
+      addDeviceTrigger?.focus();
+      addDeviceTrigger = null;
+    });
   }
 
   const trapAddDeviceFocus = createFocusTrap('addDeviceModal', closeAddDevice, { useOpenClass: true });
@@ -3984,11 +4122,11 @@
   const trapDeviceDetailFocus = createFocusTrap('deviceDetailModal', closeDetailModal, { useOpenClass: true });
 
   function closeDetailModal(e) {
-    if (e && e.target !== e.currentTarget) return;
-    const modal = document.getElementById('deviceDetailModal');
-    if (modal) modal.classList.remove('open');
-    deviceDetailTrigger?.focus();
-    deviceDetailTrigger = null;
+    if (e && e.target && e.target !== e.currentTarget && !e.target.closest('#closeDeviceDetailBtn') && !e.target.closest('.modal-backdrop')) return;
+    closeModalAnimated('deviceDetailModal', () => {
+      deviceDetailTrigger?.focus();
+      deviceDetailTrigger = null;
+    });
   }
 
   // --- CAMERA WALL ---
@@ -4052,7 +4190,6 @@
     grid.querySelectorAll('.cam-wall-tile').forEach(tile => {
       const open = () => {
         state.cameras.activeId = tile.dataset.cameraId;
-        closeCameraWall();
         openCameraControl();
       };
       tile.addEventListener('click', open);
@@ -4060,22 +4197,34 @@
     });
   }
 
-  function openCameraWall() {
+  function openCameraWall(isBack = false) {
     const screen = document.getElementById('cameraWallScreen');
     if (!screen) return;
-    const camCtrlOpen = !document.getElementById('cameraControlScreen')?.hidden;
-    cameraWallTrigger = camCtrlOpen ? null : document.activeElement;
+    if (!isBack) {
+      cameraWallTrigger = document.activeElement;
+      navPushScreen('cameraWallScreen', (a, b) => openCameraWall(b), closeCameraWallDirect);
+    }
     renderCameraWall();
     screen.hidden = false;
-    document.getElementById('closeCameraWallBtn')?.focus();
+    document.getElementById('closeCameraWallBtn')?.focus({ preventScroll: true });
+  }
+
+  function closeCameraWallDirect(callback) {
+    if (cameraWallRotateTimer) { clearInterval(cameraWallRotateTimer); cameraWallRotateTimer = null; }
+    closeScreenAnimated('cameraWallScreen', () => {
+      cameraWallTrigger?.focus();
+      cameraWallTrigger = null;
+      if (callback) callback();
+    });
   }
 
   function closeCameraWall() {
-    const screen = document.getElementById('cameraWallScreen');
-    if (screen) screen.hidden = true;
-    if (cameraWallRotateTimer) { clearInterval(cameraWallRotateTimer); cameraWallRotateTimer = null; }
-    cameraWallTrigger?.focus();
-    cameraWallTrigger = null;
+    const prev = navPopScreen('cameraWallScreen');
+    closeCameraWallDirect(() => {
+      if (prev && typeof prev.openFn === 'function') {
+        prev.openFn(prev.arg, true);
+      }
+    });
   }
 
   // --- CAMERA CONTROL SCREEN ---
@@ -4084,10 +4233,13 @@
   let camCtrlZoom = 1.0;
   let camCtrlRecTimer = null;
 
-  function openCameraControl() {
+  function openCameraControl(isBack = false) {
     const screen = document.getElementById('cameraControlScreen');
     if (!screen) return;
-    camCtrlTrigger = document.activeElement;
+    if (!isBack) {
+      camCtrlTrigger = document.activeElement;
+      navPushScreen('cameraControlScreen', (a, b) => openCameraControl(b), closeCameraControlDirect);
+    }
     const cam = state.cameras.list.find(c => c.id === state.cameras.activeId) || state.cameras.list[0];
     if (!cam) return;
     document.getElementById('camCtrlTitle').textContent = cam.name;
@@ -4120,7 +4272,7 @@
         svcContainer.innerHTML = `
           <div class="cam-ctrl-svc-title">บริการดิจิทัล</div>
           ${svcData.map(s => `
-            <button class="cam-ctrl-svc-card" onclick="window.appAPI.closeCameraControl(); window.appAPI.openServiceDetail('${s.id}')">
+            <button class="cam-ctrl-svc-card" onclick="window.appAPI.openServiceDetail('${s.id}')">
               <div class="cam-ctrl-svc-icon ${s.color}"><i class="ph-bold ${s.icon}"></i></div>
               <div class="cam-ctrl-svc-info">
                 <div class="cam-ctrl-svc-name">${s.name}</div>
@@ -4137,12 +4289,22 @@
     updateCamCtrlClock();
   }
 
-  function closeCameraControl() {
-    const screen = document.getElementById('cameraControlScreen');
-    if (screen) screen.hidden = true;
+  function closeCameraControlDirect(callback) {
     if (camCtrlRecording) { camCtrlRecording = false; clearInterval(camCtrlRecTimer); camCtrlRecTimer = null; updateRecUI(); }
-    camCtrlTrigger?.focus();
-    camCtrlTrigger = null;
+    closeScreenAnimated('cameraControlScreen', () => {
+      camCtrlTrigger?.focus();
+      camCtrlTrigger = null;
+      if (callback) callback();
+    });
+  }
+
+  function closeCameraControl() {
+    const prev = navPopScreen('cameraControlScreen');
+    closeCameraControlDirect(() => {
+      if (prev && typeof prev.openFn === 'function') {
+        prev.openFn(prev.arg, true);
+      }
+    });
   }
 
   function updateRecUI() {
@@ -4175,9 +4337,10 @@
     modal.classList.add('open');
   }
   function closeHomeSelector() {
-    document.getElementById('homeSelectorModal')?.classList.remove('open');
-    homeSelectorTrigger?.focus();
-    homeSelectorTrigger = null;
+    closeModalAnimated('homeSelectorModal', () => {
+      homeSelectorTrigger?.focus();
+      homeSelectorTrigger = null;
+    });
   }
   function selectHome(homeName) {
     state.homeName = homeName;
@@ -4271,9 +4434,10 @@
     }, { once: true });
   }
   function closeScenarioSettings() {
-    document.getElementById('scenarioSettingsModal')?.classList.remove('open');
-    scenarioSettingsTrigger?.focus();
-    scenarioSettingsTrigger = null;
+    closeModalAnimated('scenarioSettingsModal', () => {
+      scenarioSettingsTrigger?.focus();
+      scenarioSettingsTrigger = null;
+    });
   }
   function trapScenarioSettingsFocus(event) {
     const modal = document.getElementById('scenarioSettingsModal');
@@ -4345,10 +4509,11 @@
   }
 
   function closeSceneManage() {
-    document.getElementById('sceneManageModal')?.classList.remove('open');
-    unlockScroll();
-    sceneManageTrigger?.focus();
-    sceneManageTrigger = null;
+    closeModalAnimated('sceneManageModal', () => {
+      unlockScroll();
+      sceneManageTrigger?.focus();
+      sceneManageTrigger = null;
+    });
   }
 
   function trapSceneManageFocus(event) {
@@ -4446,10 +4611,11 @@
   }
 
   function closeSceneBuilder() {
-    document.getElementById('sceneBuilderModal')?.classList.remove('open');
-    unlockScroll();
-    sceneBuilderTrigger?.focus();
-    sceneBuilderTrigger = null;
+    closeModalAnimated('sceneBuilderModal', () => {
+      unlockScroll();
+      sceneBuilderTrigger?.focus();
+      sceneBuilderTrigger = null;
+    });
   }
 
   function trapSceneBuilderFocus(event) {
@@ -4716,36 +4882,36 @@
       } else if (themeToggle) {
         setTheme(state.theme === 'dark' ? 'light' : 'dark');
       } else if (actionButton?.dataset.menuAction === 'login-trueid') {
-        closeGlobalMenu();
+        closeGlobalMenuDirect();
         applySimulationPreset('firstLogin');
       } else if (actionButton?.dataset.menuAction === 'guest-add-device') {
-        closeGlobalMenu();
+        closeGlobalMenuDirect();
         state.pendingPairingMethod = 'scan';
         openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อเริ่มเชื่อมต่อและบันทึกอุปกรณ์ของคุณ');
       } else if (actionButton?.dataset.menuAction === 'guest-manage-home') {
-        closeGlobalMenu();
+        closeGlobalMenuDirect();
         openAuthGuard('คุณยังไม่ได้เข้าสู่ระบบ กรุณาเข้าสู่ระบบด้วย TrueID เพื่อจัดการบ้านและเชิญสมาชิกครอบครัว');
       } else if (actionButton?.dataset.menuAction === 'add-device') {
-        closeGlobalMenu();
+        closeGlobalMenuDirect();
         handleAddDeviceRequest('scan');
       } else if (actionButton?.dataset.menuAction === 'open-home-selector') {
-        closeGlobalMenu();
+        closeGlobalMenuDirect();
         openHomeSelector();
       } else if (actionButton?.dataset.menuAction === 'logout') {
-        closeGlobalMenu();
+        closeGlobalMenuDirect();
         applySimulationPreset('initial');
         showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
       } else if (actionButton?.dataset.menuAction === 'open-settings') {
-        closeGlobalMenu();
+        closeGlobalMenuDirect();
         openSettingsScreen();
       } else if (actionButton?.dataset.menuAction === 'help-center') {
-        closeGlobalMenu();
+        closeGlobalMenuDirect();
         openHelpCenter();
       } else if (actionButton?.dataset.menuAction === 'subscription') {
-        closeGlobalMenu();
+        closeGlobalMenuDirect();
         openSubscriptionPage();
       } else if (tabButton?.dataset.menuTab) {
-        closeGlobalMenu();
+        closeGlobalMenuDirect();
         switchTab(tabButton.dataset.menuTab);
       }
     });
@@ -4942,12 +5108,10 @@
       const action = event.target.closest('[data-settings-action]');
       if (!action) return;
       if (action.dataset.settingsAction === 'home') {
-        closeSettingsScreen();
         openHomeSelector();
       } else if (action.dataset.settingsAction === 'invite') {
         showToast('ฟีเจอร์เชิญสมาชิกจะพร้อมใช้งานในเวอร์ชันถัดไป', 'info');
       } else if (action.dataset.settingsAction === 'help') {
-        closeSettingsScreen();
         openHelpCenter();
       } else if (action.dataset.settingsAction === 'version') {
         showToast('TrueX Smart Living 1.0 (Prototype)', 'info');
