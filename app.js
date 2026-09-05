@@ -685,6 +685,7 @@
     }
 
     document.querySelector('.camera-card-section')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasCamera);
+    document.getElementById('homeServiceBannerStrip')?.toggleAttribute('hidden', !state.hasConnectedDevices);
     document.querySelector('#pane-home section[aria-label="อุปกรณ์โปรด"]')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasFavorite);
     document.querySelector('.home-widget-zone')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasMetric);
     const scenarios = document.querySelector('#pane-home .home-scenes-section');
@@ -1618,10 +1619,14 @@
     if (!cameraCard) return;
     if (!cameraCard.querySelector('.camera-viewport')) {
       cameraCard.innerHTML = `
-        <button class="camera-viewport" type="button" onclick="window.appAPI.openCameraControl()" aria-label="เปิดกล้อง">
+        <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
           <div class="cam-top-gradient-fade"></div>
           <div class="cam-badge-live"><span class="cam-pulse-dot"></span><span>สด (LIVE)</span></div>
-          <div class="cam-badge-model" id="appCamBadge">กล้อง TrueX</div>
+          <div class="cam-floating-actions-top">
+            <button type="button" class="cam-floating-btn cam-expand-btn" onclick="event.stopPropagation(); window.appAPI.openCameraControl()" aria-label="ควบคุมกล้องแบบเต็มจอ">
+              <i class="ph-bold ph-corners-out"></i>
+            </button>
+          </div>
           <img id="appCamImg" class="camera-stream-img" alt="ภาพตัวอย่างมุมกล้องหน้าบ้าน" />
           <div class="cam-bottom-gradient-fade"></div>
           <div class="cam-in-feed-osd">
@@ -1630,10 +1635,13 @@
               <span class="cam-osd-timestamp" id="appCamTimestamp">2026-08-20 10:45:12</span>
               <span class="cam-osd-fps">25 FPS</span>
             </div>
-            <div class="cam-osd-right"></div>
+            <div class="cam-osd-right">
+              <button type="button" class="cam-floating-btn cam-mic-btn" aria-label="กดค้างเพื่อสนทนา" onmousedown="event.stopPropagation(); this.classList.add('is-speaking')" onmouseup="event.stopPropagation(); this.classList.remove('is-speaking')" ontouchstart="event.stopPropagation(); this.classList.add('is-speaking')" ontouchend="event.stopPropagation(); this.classList.remove('is-speaking')">
+                <i class="ph-bold ph-microphone"></i>
+              </button>
+            </div>
           </div>
-        </button>
-        <div class="cam-footer"><div><div class="cam-info-title" id="appCamTitle"></div><div class="cam-info-sub" id="appCamSub"></div></div><div class="cam-actions"><button class="cam-footer-btn cam-mic-btn" aria-label="กดค้างเพื่อสนทนา" onmousedown="this.classList.add('is-speaking')" onmouseup="this.classList.remove('is-speaking')" ontouchstart="this.classList.add('is-speaking')" ontouchend="this.classList.remove('is-speaking')"><i class="ph-bold ph-microphone"></i></button><button class="cam-footer-btn cam-expand-btn" onclick="window.appAPI.openCameraControl()" aria-label="ควบคุมกล้อง"><i class="ph-bold ph-corners-out"></i></button></div></div>
+        </div>
         <div class="cam-switcher-row" id="appCamSwitcher"></div>`;
     }
     const activeCam = connectedCameras.find(c => c.id === state.cameras.activeId) || connectedCameras[0];
@@ -6025,6 +6033,142 @@
       if (event.target === event.currentTarget) closeDeviceContext();
     });
 
+    // Digital Services Slim Banner Slider
+    function initServiceBannerSlider() {
+      const slider = document.getElementById('serviceBannerSlider');
+      const track = document.getElementById('serviceBannerTrack');
+      if (!slider || !track) return;
+      const dots = slider.querySelectorAll('.service-banner-dot');
+      const items = track.querySelectorAll('.service-banner-item');
+      if (!items.length) return;
+
+      let currentIndex = 0;
+      let autoTimer = null;
+      let isPaused = false;
+      let isDragging = false;
+      let startX = 0;
+      let scrollStart = 0;
+      let dragMoved = false;
+
+      function updateDots(idx) {
+        dots.forEach((dot, i) => {
+          const isActive = i === idx;
+          dot.classList.toggle('active', isActive);
+          dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+      }
+
+      function goToSlide(idx) {
+        if (idx < 0) idx = items.length - 1;
+        if (idx >= items.length) idx = 0;
+        currentIndex = idx;
+        const target = items[idx];
+        if (target) {
+          track.scrollTo({
+            left: target.offsetLeft,
+            behavior: 'smooth'
+          });
+        }
+        updateDots(currentIndex);
+      }
+
+      // Track scroll event to update dots
+      let scrollDebounce = null;
+      track.addEventListener('scroll', () => {
+        clearTimeout(scrollDebounce);
+        scrollDebounce = setTimeout(() => {
+          const scrollLeft = track.scrollLeft;
+          const width = track.clientWidth || 1;
+          const newIdx = Math.round(scrollLeft / width);
+          if (newIdx >= 0 && newIdx < items.length && newIdx !== currentIndex) {
+            currentIndex = newIdx;
+            updateDots(currentIndex);
+          }
+        }, 50);
+      }, { passive: true });
+
+      // Click dots
+      dots.forEach((dot, i) => {
+        dot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSlide(i);
+          restartTimer();
+        });
+      });
+
+      // Pointer drag support (Desktop drag & touch)
+      track.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        dragMoved = false;
+        startX = e.pageX;
+        scrollStart = track.scrollLeft;
+        track.style.scrollBehavior = 'auto';
+        track.style.scrollSnapType = 'none';
+        isPaused = true;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const delta = e.pageX - startX;
+        if (Math.abs(delta) > 5) dragMoved = true;
+        track.scrollLeft = scrollStart - delta;
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        track.style.scrollBehavior = 'smooth';
+        track.style.scrollSnapType = 'x mandatory';
+        const width = track.clientWidth || 1;
+        const newIdx = Math.round(track.scrollLeft / width);
+        goToSlide(Math.max(0, Math.min(items.length - 1, newIdx)));
+        setTimeout(() => { isPaused = false; }, 2000);
+      }
+
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
+
+      // Banner item click (prevent click if was dragging)
+      items.forEach(item => {
+        item.addEventListener('click', (e) => {
+          if (dragMoved) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          const sid = item.dataset.serviceId;
+          if (sid) openServiceDetail(sid);
+        });
+      });
+
+      // Auto rotation
+      function startTimer() {
+        stopTimer();
+        autoTimer = setInterval(() => {
+          if (!isPaused && document.visibilityState === 'visible') {
+            goToSlide((currentIndex + 1) % items.length);
+          }
+        }, 10000);
+      }
+
+      function stopTimer() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+        }
+      }
+
+      function restartTimer() {
+        stopTimer();
+        startTimer();
+      }
+
+      slider.addEventListener('mouseenter', () => { isPaused = true; });
+      slider.addEventListener('mouseleave', () => { isPaused = false; });
+
+      startTimer();
+    }
+
     // Product gallery cards in Home → open product list
     document.querySelectorAll('#pane-home .product-card').forEach(card => {
       card.addEventListener('click', () => openProductList());
@@ -6034,6 +6178,9 @@
     document.querySelectorAll('#pane-home .service-card').forEach(card => {
       card.addEventListener('click', () => openServiceDetail('ai-security'));
     });
+
+    // Digital Services slim banner slider in Home
+    initServiceBannerSlider();
 
     // Toast toasts for security acknowledge
     const origAck = acknowledgeSecurityEvent;

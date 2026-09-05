@@ -464,63 +464,79 @@
 	                  </button>
 	                </div>
 
-	                <div class="camera-card">
-	                  <button class="camera-viewport" type="button" onclick="window.appAPI.openCameraControl()" aria-label="เปิดกล้อง">
-	                    <!-- Top Gradient Fade & Badges -->
-	                    <div class="cam-top-gradient-fade"></div>
-	                    <div class="cam-badge-live">
-	                      <span class="cam-pulse-dot"></span>
-	                      <span>สด (LIVE)</span>
-	                    </div>
-	                    <div class="cam-badge-model" id="appCamBadge">Cube QHD 4MP</div>
+		                <div class="camera-card">
+		                  <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
+		                    <!-- Top Gradient Fade & Live Badge -->
+		                    <div class="cam-top-gradient-fade"></div>
+		                    <div class="cam-badge-live">
+		                      <span class="cam-pulse-dot"></span>
+		                      <span>สด (LIVE)</span>
+		                    </div>
+		                    <div class="cam-floating-actions-top">
+		                      <button type="button" class="cam-floating-btn cam-expand-btn" onclick="event.stopPropagation(); window.appAPI.openCameraControl()" aria-label="ควบคุมกล้องแบบเต็มจอ">
+		                        <i class="ph-bold ph-corners-out"></i>
+		                      </button>
+		                    </div>
+	
+		                    <img id="appCamImg" class="camera-stream-img" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80" alt="ภาพตัวอย่างมุมกล้องหน้าบ้าน" />
+	
+		                    <!-- Bottom Gradient Fade & OSD + Mic Overlay -->
+		                    <div class="cam-bottom-gradient-fade"></div>
+		                    <div class="cam-in-feed-osd">
+		                      <div class="cam-osd-left">
+		                        <span class="cam-osd-signal"><i class="ph-bold ph-wifi-high"></i></span>
+		                        <span class="cam-osd-timestamp" id="appCamTimestamp">2026-08-20 10:45:12</span>
+		                        <span class="cam-osd-fps">25 FPS</span>
+		                      </div>
+		                      <div class="cam-osd-right">
+		                        <button type="button" class="cam-floating-btn cam-mic-btn" aria-label="กดค้างเพื่อสนทนา" onmousedown="event.stopPropagation(); this.classList.add('is-speaking')" onmouseup="event.stopPropagation(); this.classList.remove('is-speaking')" ontouchstart="event.stopPropagation(); this.classList.add('is-speaking')" ontouchend="event.stopPropagation(); this.classList.remove('is-speaking')">
+		                          <i class="ph-bold ph-microphone"></i>
+		                        </button>
+		                      </div>
+		                    </div>
+		                  </div>
+		                  <!-- Camera Quick Switcher -->
+		                  <div class="cam-switcher-row" id="appCamSwitcher">
+		                    <!-- Dynamically populated -->
+		                  </div>
+		                </div>
+		              </section>
 
-	                    <img id="appCamImg" class="camera-stream-img" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80" alt="ภาพตัวอย่างมุมกล้องหน้าบ้าน" />
-
-	                    <!-- Bottom Gradient Fade & OSD Info Overlay -->
-	                    <div class="cam-bottom-gradient-fade"></div>
-	                    <div class="cam-in-feed-osd">
-	                      <div class="cam-osd-left">
-	                        <span class="cam-osd-signal"><i class="ph-bold ph-wifi-high"></i></span>
-	                        <span class="cam-osd-timestamp" id="appCamTimestamp">2026-08-20 10:45:12</span>
-	                        <span class="cam-osd-fps">25 FPS</span>
-	                      </div>
-                      <div class="cam-osd-right">
-                        <!-- mic & expand moved to footer -->
-                      </div>
-	                    </div>
-	                  </button>
-                  <div class="cam-footer">
-                    <div>
-                      <div class="cam-info-title" id="appCamTitle">กล้องหน้าบ้าน</div>
-                      <div class="cam-info-sub" id="appCamSub">ทางเข้าหน้าบ้าน • สตรีมแบบเรียลไทม์</div>
-                    </div>
-                    <div class="cam-actions">
-                      <button class="cam-footer-btn cam-mic-btn" aria-label="กดค้างเพื่อสนทนา" onmousedown="this.classList.add('is-speaking')" onmouseup="this.classList.remove('is-speaking')" ontouchstart="this.classList.add('is-speaking')" ontouchend="this.classList.remove('is-speaking')"><i class="ph-bold ph-microphone"></i></button>
-                      <button class="cam-footer-btn cam-expand-btn" onclick="window.appAPI.openCameraControl()" aria-label="ควบคุมกล้อง"><i class="ph-bold ph-corners-out"></i></button>
-                    </div>
-                  </div>
-	                  <!-- Camera Quick Switcher -->
-	                  <div class="cam-switcher-row" id="appCamSwitcher">
-	                    <!-- Dynamically populated -->
+		              <!-- 2. Quick Scenarios (Macro Presets) -->
+	              <section class="home-scenes-section" aria-labelledby="homeScenesTitle">
+	                <div class="section-head">
+	                  <div>
+	                    <h3 class="section-title" id="homeScenesTitle">โหมดคำสั่งลัด (Scenes)</h3>
+	                    <p class="section-helper">แตะเพื่อใช้งานทันที</p>
 	                  </div>
+	                  <button class="section-link" id="manageScenesBtn" type="button">จัดการโหมด</button>
+	                </div>
+	                <div class="scenarios-rail">
+	                  <!-- Dynamically populated by renderScenariosRail() -->
 	                </div>
 	              </section>
 
-              <!-- 2. Quick Scenarios (Macro Presets) -->
-              <section class="home-scenes-section" aria-labelledby="homeScenesTitle">
-                <div class="section-head">
-                  <div>
-                    <h3 class="section-title" id="homeScenesTitle">โหมดคำสั่งลัด (Scenes)</h3>
-                    <p class="section-helper">แตะเพื่อใช้งานทันที</p>
-                  </div>
-                  <button class="section-link" id="manageScenesBtn" type="button">จัดการโหมด</button>
-                </div>
-                <div class="scenarios-rail">
-                  <!-- Dynamically populated by renderScenariosRail() -->
-                </div>
-              </section>
+		              <!-- Digital Services Slim Banner Slider (Above Favorites) -->
+		              <section class="service-banner-strip-section" id="homeServiceBannerStrip" aria-label="บริการดิจิทัล TrueX">
+		                <div class="service-banner-slider" id="serviceBannerSlider">
+		                  <div class="service-banner-track" id="serviceBannerTrack" tabindex="0" role="region" aria-roledescription="carousel" aria-label="บริการดิจิทัล TrueX">
+		                    <button type="button" class="service-banner-item" data-service-id="ai-security" aria-label="TrueX AI Security Care ตรวจจับผู้บุกรุก 24 ชม.">
+		                      <img src="assets/banner-service-security-light.png" alt="TrueX AI Security Care ตรวจจับผู้บุกรุก 24 ชม." class="service-banner-img service-banner-img-light" draggable="false" />
+		                      <img src="assets/banner-service-security.png" alt="TrueX AI Security Care ตรวจจับผู้บุกรุก 24 ชม." class="service-banner-img service-banner-img-dark" draggable="false" />
+		                    </button>
+		                    <button type="button" class="service-banner-item" data-service-id="ai-pet" aria-label="TrueX AI Pet Care &amp; Cloud บันทึกคลาวด์ 7 วัน">
+		                      <img src="assets/banner-service-petcare-light.png" alt="TrueX AI Pet Care &amp; Cloud บันทึกคลาวด์ 7 วัน" class="service-banner-img service-banner-img-light" draggable="false" />
+		                      <img src="assets/banner-service-petcare.png" alt="TrueX AI Pet Care &amp; Cloud บันทึกคลาวด์ 7 วัน" class="service-banner-img service-banner-img-dark" draggable="false" />
+		                    </button>
+		                  </div>
+		                  <div class="service-banner-dots" id="serviceBannerDots" role="tablist" aria-label="เลื่อนดูบริการ">
+		                    <button type="button" class="service-banner-dot active" role="tab" aria-selected="true" aria-label="บริการที่ 1 AI Security Care" data-index="0"></button>
+		                    <button type="button" class="service-banner-dot" role="tab" aria-selected="false" aria-label="บริการที่ 2 AI Pet Care" data-index="1"></button>
+		                  </div>
+		                </div>
+		              </section>
 
-              <!-- 3. Favorite Controls (Dual-Zone Tap: Tap Icon to Toggle, Tap Card to Detail) -->
+	              <!-- 3. Favorite Controls (Dual-Zone Tap: Tap Icon to Toggle, Tap Card to Detail) -->
               <section class="home-favorites-section" aria-labelledby="homeFavoritesTitle">
                 <div class="section-head">
                   <h3 class="section-title" id="homeFavoritesTitle">อุปกรณ์โปรด</h3>

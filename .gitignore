@@ -5,3 +5,6 @@ Thumbs.db
 .freebuff/
 .kilo/
 .playwright-mcp/
+
+# Sub-projects with their own repos
+CameraControl/
