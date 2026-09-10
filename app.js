@@ -685,7 +685,7 @@
     }
 
     document.querySelector('.camera-card-section')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasCamera);
-    document.getElementById('homeServiceBannerStrip')?.toggleAttribute('hidden', !state.hasConnectedDevices);
+    document.getElementById('homeServiceBannerStrip')?.toggleAttribute('hidden', !state.isLoggedIn);
     document.querySelector('#pane-home section[aria-label="อุปกรณ์โปรด"]')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasFavorite);
     document.querySelector('.home-widget-zone')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasMetric);
     const scenarios = document.querySelector('#pane-home .home-scenes-section');

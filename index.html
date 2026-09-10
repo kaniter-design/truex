@@ -406,6 +406,26 @@
               <!-- Multi-Alert Zone (Supports all 4 Alert Designs: Pill, Chips, Stack, Marquee) -->
               <div id="appAlertZone" class="app-alert-zone"></div>
 
+              <!-- Digital Services Slim Banner Slider (First Scene) -->
+              <section class="service-banner-strip-section" id="homeServiceBannerStrip" aria-label="บริการดิจิทัล TrueX">
+                <div class="service-banner-slider" id="serviceBannerSlider">
+                  <div class="service-banner-track" id="serviceBannerTrack" tabindex="0" role="region" aria-roledescription="carousel" aria-label="บริการดิจิทัล TrueX">
+                    <button type="button" class="service-banner-item" data-service-id="ai-security" aria-label="TrueX AI Security Care ตรวจจับผู้บุกรุก 24 ชม.">
+                      <img src="assets/banner-service-security-light.png" alt="TrueX AI Security Care ตรวจจับผู้บุกรุก 24 ชม." class="service-banner-img service-banner-img-light" draggable="false" />
+                      <img src="assets/banner-service-security.png" alt="TrueX AI Security Care ตรวจจับผู้บุกรุก 24 ชม." class="service-banner-img service-banner-img-dark" draggable="false" />
+                    </button>
+                    <button type="button" class="service-banner-item" data-service-id="ai-pet" aria-label="TrueX AI Pet Care &amp; Cloud บันทึกคลาวด์ 7 วัน">
+                      <img src="assets/banner-service-petcare-light.png" alt="TrueX AI Pet Care &amp; Cloud บันทึกคลาวด์ 7 วัน" class="service-banner-img service-banner-img-light" draggable="false" />
+                      <img src="assets/banner-service-petcare.png" alt="TrueX AI Pet Care &amp; Cloud บันทึกคลาวด์ 7 วัน" class="service-banner-img service-banner-img-dark" draggable="false" />
+                    </button>
+                  </div>
+                  <div class="service-banner-dots" id="serviceBannerDots" role="tablist" aria-label="เลื่อนดูบริการ">
+                    <button type="button" class="service-banner-dot active" role="tab" aria-selected="true" aria-label="บริการที่ 1 AI Security Care" data-index="0"></button>
+                    <button type="button" class="service-banner-dot" role="tab" aria-selected="false" aria-label="บริการที่ 2 AI Pet Care" data-index="1"></button>
+                  </div>
+                </div>
+              </section>
+
               <!-- First-run setup home -->
               <section class="first-run-setup" id="firstRunSetup" aria-labelledby="firstRunTitle">
                 <div class="first-run-icon" aria-hidden="true"><i class="ph-bold ph-house-line"></i></div>
@@ -515,26 +535,6 @@
 	                  <!-- Dynamically populated by renderScenariosRail() -->
 	                </div>
 	              </section>
-
-		              <!-- Digital Services Slim Banner Slider (Above Favorites) -->
-		              <section class="service-banner-strip-section" id="homeServiceBannerStrip" aria-label="บริการดิจิทัล TrueX">
-		                <div class="service-banner-slider" id="serviceBannerSlider">
-		                  <div class="service-banner-track" id="serviceBannerTrack" tabindex="0" role="region" aria-roledescription="carousel" aria-label="บริการดิจิทัล TrueX">
-		                    <button type="button" class="service-banner-item" data-service-id="ai-security" aria-label="TrueX AI Security Care ตรวจจับผู้บุกรุก 24 ชม.">
-		                      <img src="assets/banner-service-security-light.png" alt="TrueX AI Security Care ตรวจจับผู้บุกรุก 24 ชม." class="service-banner-img service-banner-img-light" draggable="false" />
-		                      <img src="assets/banner-service-security.png" alt="TrueX AI Security Care ตรวจจับผู้บุกรุก 24 ชม." class="service-banner-img service-banner-img-dark" draggable="false" />
-		                    </button>
-		                    <button type="button" class="service-banner-item" data-service-id="ai-pet" aria-label="TrueX AI Pet Care &amp; Cloud บันทึกคลาวด์ 7 วัน">
-		                      <img src="assets/banner-service-petcare-light.png" alt="TrueX AI Pet Care &amp; Cloud บันทึกคลาวด์ 7 วัน" class="service-banner-img service-banner-img-light" draggable="false" />
-		                      <img src="assets/banner-service-petcare.png" alt="TrueX AI Pet Care &amp; Cloud บันทึกคลาวด์ 7 วัน" class="service-banner-img service-banner-img-dark" draggable="false" />
-		                    </button>
-		                  </div>
-		                  <div class="service-banner-dots" id="serviceBannerDots" role="tablist" aria-label="เลื่อนดูบริการ">
-		                    <button type="button" class="service-banner-dot active" role="tab" aria-selected="true" aria-label="บริการที่ 1 AI Security Care" data-index="0"></button>
-		                    <button type="button" class="service-banner-dot" role="tab" aria-selected="false" aria-label="บริการที่ 2 AI Pet Care" data-index="1"></button>
-		                  </div>
-		                </div>
-		              </section>
 
 	              <!-- 3. Favorite Controls (Dual-Zone Tap: Tap Icon to Toggle, Tap Card to Detail) -->
               <section class="home-favorites-section" aria-labelledby="homeFavoritesTitle">
