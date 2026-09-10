@@ -4298,6 +4298,8 @@ header.shell-header::after {
 .service-gallery,
 .product-gallery { position: relative; }
 .camera-card-section + .home-scenes-section,
+.service-banner-strip-section + .home-favorites-section,
+.home-scenes-section + .home-favorites-section,
 .home-favorites-section + .home-widget-zone,
 .home-widget-zone + .service-gallery,
 .service-gallery + .product-gallery { padding-top: var(--space-3); border-top: 1px solid var(--app-border); }
