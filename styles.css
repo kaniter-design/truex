@@ -4715,6 +4715,594 @@ header.shell-header::after {
   color: #ffffff;
 }
 
+/* ==========================================================================
+   DIGITAL SERVICE CAMERA UPSELL STYLES (3 DESIGNS)
+   ========================================================================== */
+
+/* Design 1: Contextual Capability Bar with Auto-Rotating Service Slider */
+.cam-capability-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--app-surface-hover);
+  border-top: 1px solid var(--app-border);
+  font-size: var(--text-xs);
+  color: var(--app-text);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cam-capability-bar[hidden] {
+  display: none !important;
+}
+.cam-capability-bar:hover {
+  background: rgba(239, 68, 68, 0.05);
+}
+.cam-capability-bar:active {
+  opacity: 0.85;
+}
+.cam-cap-slider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 8px;
+}
+.cam-cap-slide {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+  animation: fadeInSlide 0.28s ease-out;
+}
+.cam-cap-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.cam-cap-tag.tag-sec {
+  background: rgba(59, 130, 246, 0.15);
+  color: #2563eb;
+}
+.cam-cap-tag.tag-pet {
+  background: rgba(245, 158, 11, 0.18);
+  color: #d97706;
+}
+.cam-cap-tag.tag-cloud {
+  background: rgba(6, 182, 212, 0.18);
+  color: #0891b2;
+}
+.cam-cap-text {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--app-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cam-cap-text b {
+  font-weight: 600;
+  color: var(--app-text);
+}
+.cam-cap-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.cam-cap-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cam-cap-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--app-text-muted);
+  opacity: 0.35;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  padding: 0;
+}
+.cam-cap-dot.active {
+  width: 14px;
+  border-radius: 999px;
+  background: var(--app-brand);
+  opacity: 1;
+}
+.cam-cap-action {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--app-brand);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Camera Top Bar Row */
+.cam-top-bar-row {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.cam-top-bar-row > * {
+  pointer-events: auto;
+}
+.cam-top-bar-row .cam-expand-btn {
+  margin-left: auto;
+}
+.cam-top-bar-row .cam-badge-live {
+  position: static;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cam-top-bar-row .cam-badge-live[hidden] {
+  display: none !important;
+}
+
+/* Sleek Compact Camera Selector (Style 1 - Unobtrusive & Lightweight) */
+.cam-compact-cam-selector {
+  position: relative;
+  z-index: 6;
+}
+.cam-compact-cam-selector[hidden] {
+  display: none !important;
+}
+.cam-compact-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.cam-compact-btn:hover {
+  background: rgba(15, 23, 42, 0.88);
+  transform: scale(1.03);
+}
+.cam-compact-btn:active {
+  transform: scale(0.96);
+}
+.cam-compact-name {
+  max-width: 95px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cam-compact-dropdown {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  min-width: 140px;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  padding: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: popIn 0.15s ease-out;
+}
+.cam-compact-dropdown[hidden] {
+  display: none !important;
+}
+.cam-compact-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+  transition: background-color 0.12s ease;
+}
+.cam-compact-item:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+.cam-compact-item.active {
+  background: var(--app-brand);
+  color: #ffffff;
+}
+
+/* Design 2: In-Stream Rotating Glass Pill */
+.cam-stream-cap-pill {
+  position: relative;
+  height: 32px;
+  padding: 0 4px 0 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 11px;
+  font-family: var(--font-sans);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: all 0.24s cubic-bezier(0.34, 1.3, 0.64, 1);
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  overflow: hidden;
+  max-width: calc(100% - 44px);
+}
+.cam-stream-cap-pill[hidden] {
+  display: none !important;
+}
+.cam-stream-cap-pill.is-collapsed {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.78);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+.cam-stream-cap-pill.is-collapsed:hover {
+  transform: scale(1.08);
+  background: rgba(15, 23, 42, 0.92);
+}
+.cam-stream-cap-pill.is-collapsed .cam-pill-expanded-content,
+.cam-stream-cap-pill.is-collapsed .cam-pill-collapse-btn {
+  display: none !important;
+}
+.cam-stream-cap-pill:not(.is-collapsed) .cam-pill-collapsed-icon {
+  display: none !important;
+}
+.cam-pill-collapsed-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.cam-pill-collapsed-icon i {
+  color: #fbbf24;
+  font-size: 15px;
+}
+.cam-pill-ping {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.9);
+  animation: pingPulse 2s infinite ease-in-out;
+}
+.cam-pill-expanded-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: fadeInSlide 0.28s ease-out;
+}
+.cam-pill-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.cam-pill-chip.tag-sec {
+  background: rgba(59, 130, 246, 0.3);
+  color: #93c5fd;
+  border: 1px solid rgba(147, 197, 253, 0.3);
+}
+.cam-pill-chip.tag-pet {
+  background: rgba(245, 158, 11, 0.3);
+  color: #fcd34d;
+  border: 1px solid rgba(252, 211, 77, 0.3);
+}
+.cam-pill-chip.tag-cloud {
+  background: rgba(6, 182, 212, 0.3);
+  color: #67e8f9;
+  border: 1px solid rgba(103, 232, 249, 0.3);
+}
+.cam-pill-text {
+  font-size: 11px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cam-pill-mini-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 2px;
+}
+.cam-pill-mini-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transition: all 0.2s ease;
+}
+.cam-pill-mini-dot.active {
+  background: #fbbf24;
+  width: 8px;
+  border-radius: 999px;
+}
+.cam-pill-collapse-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  margin-left: 2px;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  flex-shrink: 0;
+}
+.cam-pill-collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+.cam-pill-collapse-btn:active {
+  transform: scale(0.9);
+}
+
+/* OSD Live Tag */
+.cam-osd-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(239, 68, 68, 0.9);
+  color: #ffffff;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  letter-spacing: 0.3px;
+  text-shadow: none;
+}
+.cam-osd-live-tag[hidden] {
+  display: none !important;
+}
+.cam-osd-live-tag .cam-pulse-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+  animation: pulse 1.6s infinite;
+}
+
+/* Design 3: Smart Upgrade Strip with Auto-Rotating Carousel */
+.cam-upgrade-strip-section {
+  margin: 12px 0 0 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cam-upgrade-strip-section[hidden] {
+  display: none !important;
+}
+.cam-upgrade-carousel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cam-upgrade-strip-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  transition: transform var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+  animation: fadeInSlide 0.28s ease-out;
+}
+.cam-upgrade-strip-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+.cam-upgrade-strip-card:active {
+  transform: scale(0.98);
+}
+.cam-upgrade-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.cam-upgrade-info {
+  flex: 1;
+  min-width: 0;
+}
+.cam-upgrade-header-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cam-upgrade-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--app-text);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cam-upgrade-tag {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.cam-upgrade-tag.tag-sec {
+  background: rgba(59, 130, 246, 0.15);
+  color: #2563eb;
+}
+.cam-upgrade-tag.tag-pet {
+  background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+}
+.cam-upgrade-tag.tag-cloud {
+  background: rgba(6, 182, 212, 0.15);
+  color: #0891b2;
+}
+.cam-upgrade-sub {
+  font-size: 11px;
+  color: var(--app-text-secondary);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.cam-upgrade-btn {
+  padding: 6px 12px;
+  background: var(--app-surface-hover);
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.cam-upgrade-btn:hover {
+  background: var(--app-brand);
+  color: #ffffff !important;
+  border-color: var(--app-brand) !important;
+}
+.cam-upgrade-dots-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.cam-upgrade-dot-arrow {
+  background: transparent;
+  border: none;
+  color: var(--app-text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+.cam-upgrade-dot-arrow:hover {
+  color: var(--app-text);
+  transform: scale(1.15);
+}
+.cam-upgrade-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cam-upgrade-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--app-text-muted);
+  opacity: 0.3;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.cam-upgrade-dot.active {
+  width: 18px;
+  border-radius: 999px;
+  background: var(--app-brand);
+  opacity: 1;
+}
+
+@keyframes fadeInSlide {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 /* HOME ENVIRONMENT WIDGETS */
 .home-widget-zone {
   min-width: 0;

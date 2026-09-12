@@ -30,6 +30,9 @@
     securityHealthIssue: false,
     alertStyle: 'pill', // 'pill' | 'chips' | 'stack' | 'marquee'
     alertSimulationMode: 'multi', // 'multi' | 'single' | 'none'
+    cameraUpsellStyle: 'bar', // 'bar' | 'pill' | 'strip' | 'none'
+    cameraUpsellDismissed: false,
+    cameraUpsellCollapsed: false,
     dismissedAlertIds: [], // mock alerts acked from hub/sheet; cleared by sim mode or preset
     isAlertCollapsed: false,
     currentAlertIndex: 0,
@@ -158,7 +161,12 @@
       { id: 1, text: 'ระบบความปลอดภัยเริ่มทำงาน', time: '09:00', category: 'general' },
       { id: 2, text: 'ไฟทางเดินปรับความสว่างเป็น 80%', time: '09:15', category: 'energy' },
       { id: 3, text: 'ประตูหน้าปิดสนิท', time: '09:30', category: 'security' }
-    ]
+    ],
+
+    // Digital Service Camera Upsell State ('bar' | 'pill' | 'strip' | 'none')
+    cameraUpsellStyle: 'bar',
+    cameraUpsellCollapsed: false,
+    currentUpsellServiceIndex: 0
   };
 
   const simulationPresets = {
@@ -561,6 +569,11 @@
     setButton('ctrlAlertSimSingle', '1 เหตุการณ์', state.alertSimulationMode === 'single');
     setButton('ctrlAlertSimNone', 'ไม่มีการแจ้งเตือน', state.alertSimulationMode === 'none');
 
+    setButton('ctrlCamUpsellBar', 'แบบ 1: Capability Bar', state.cameraUpsellStyle === 'bar');
+    setButton('ctrlCamUpsellPill', 'แบบ 2: Glass Pill', state.cameraUpsellStyle === 'pill');
+    setButton('ctrlCamUpsellStrip', 'แบบ 3: Upgrade Strip', state.cameraUpsellStyle === 'strip');
+    setButton('ctrlCamUpsellNone', 'ปิดการแสดงผล (None)', state.cameraUpsellStyle === 'none');
+
     setButton('ctrlDoorBtn', state.sensors.frontDoor.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.frontDoor.open);
     setButton('ctrlWindowBtn', state.sensors.bedroomWindow.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.bedroomWindow.open);
     setButton('ctrlSecurityHealthBtn', state.securityHealthIssue ? 'ขัดข้อง' : 'ทำงานปกติ', !state.securityHealthIssue, state.securityHealthIssue);
@@ -637,6 +650,12 @@
     document.getElementById('ctrlPresetFirstLogin')?.classList.toggle('active', state.simulationPreset === 'firstLogin');
     document.getElementById('ctrlPresetOnboarding')?.classList.toggle('active', state.simulationPreset === 'onboarding');
     document.getElementById('ctrlPresetFull')?.classList.toggle('active', state.simulationPreset === 'full');
+
+    const currentUpsellStyle = state.cameraUpsellStyle || 'bar';
+    document.querySelectorAll('[data-cam-upsell]').forEach(btn => {
+      const s = btn.getAttribute('data-cam-upsell');
+      btn.classList.toggle('active', s === currentUpsellStyle);
+    });
   }
 
   function renderScenarioState() {
@@ -1102,6 +1121,218 @@
     state.isAlertCollapsed = false;
     renderControllerState();
     renderSecurity();
+  }
+
+  const cameraDigitalServices = [
+    {
+      id: 'ai-security',
+      name: 'AI Security Care',
+      tag: 'Security',
+      tagClass: 'tag-sec',
+      icon: 'ph-shield-check',
+      color: '#3b82f6',
+      bgGradient: 'linear-gradient(135deg, rgba(59, 130, 246, 0.16) 0%, rgba(99, 102, 241, 0.16) 100%)',
+      shortBenefit: 'ตรวจจับผู้บุกรุก & บุคคลแปลกหน้า 24 ชม.',
+      fullBenefit: 'ระบบ AI ตรวจจับผู้บุกรุก แยกแยะคนในบ้าน แจ้งเตือนฉุกเฉินเรียลไทม์ พร้อมบันทึกคลาวด์ 7 วัน',
+      priceText: 'เริ่มต้น 99.-/ด.',
+      actionText: 'ดูบริการ'
+    },
+    {
+      id: 'ai-pet',
+      name: 'AI Pet Care',
+      tag: 'Pet Care',
+      tagClass: 'tag-pet',
+      icon: 'ph-paw-print',
+      color: '#f59e0b',
+      bgGradient: 'linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(239, 68, 68, 0.16) 100%)',
+      shortBenefit: 'ตรวจจับพฤติกรรมสัตว์เลี้ยง & เสียงเห่าร้อง',
+      fullBenefit: 'AI เฝ้าดูสัตว์เลี้ยง แจ้งเตือนเมื่อสัตว์เลี้ยงเห่าร้องผิดปกติ หรือเดินเข้าพื้นที่เสี่ยงในบ้าน',
+      priceText: 'เริ่มต้น 99.-/ด.',
+      actionText: 'ดูบริการ'
+    },
+    {
+      id: 'ai-cloud',
+      name: 'TrueX Cloud Storage',
+      tag: 'Cloud 7 วัน',
+      tagClass: 'tag-cloud',
+      icon: 'ph-cloud-arrow-up',
+      color: '#06b6d4',
+      bgGradient: 'linear-gradient(135deg, rgba(6, 182, 212, 0.16) 0%, rgba(59, 130, 246, 0.16) 100%)',
+      shortBenefit: 'สำรองวิดีโอบบนคลาวด์ ปลอดภัย 100% ไม่กลัวกล้องหาย',
+      fullBenefit: 'บันทึกภาพวิดีโอย้อนหลัง 24 ชม. บนระบบคลาวด์มาตรฐานความปลอดภัยสูง ดูย้อนหลังได้ทุกที่',
+      priceText: 'เริ่มต้น 69.-/ด.',
+      actionText: 'ดูแพ็กเกจ'
+    }
+  ];
+
+  let upsellRotateTimer = null;
+  function startUpsellRotationTimer() {
+    if (upsellRotateTimer) clearInterval(upsellRotateTimer);
+    upsellRotateTimer = setInterval(() => {
+      if (document.hidden) return;
+      state.currentUpsellServiceIndex = (state.currentUpsellServiceIndex + 1) % cameraDigitalServices.length;
+      renderHomeCameraUpsell();
+    }, 6000);
+  }
+
+  function setCameraUpsellStyle(style) {
+    state.cameraUpsellStyle = style;
+    state.cameraUpsellDismissed = false;
+    state.cameraUpsellCollapsed = false;
+    renderControllerState();
+    renderHomeCameraUpsell();
+    startUpsellRotationTimer();
+  }
+
+  function renderHomeCameraUpsell() {
+    const style = state.cameraUpsellStyle || 'bar';
+    const barEl = document.getElementById('camCapabilityBar');
+    const pillEl = document.getElementById('camStreamCapPill');
+    const stripEl = document.getElementById('camUpgradeStrip');
+    const compactSelector = document.getElementById('appCamCompactSelector');
+    const externalSwitcher = document.getElementById('appCamSwitcher');
+    const topLiveBadge = document.getElementById('camTopLiveBadge');
+    const bottomLiveTag = document.getElementById('camBottomLiveTag');
+
+    if (!barEl && !pillEl && !stripEl) return;
+
+    if (!state.hasConnectedDevices || !state.isLoggedIn || style === 'none') {
+      if (barEl) barEl.hidden = true;
+      if (pillEl) pillEl.hidden = true;
+      if (stripEl) stripEl.hidden = true;
+      if (compactSelector) { compactSelector.hidden = true; }
+      if (externalSwitcher) { externalSwitcher.hidden = false; externalSwitcher.style.display = ''; }
+      if (topLiveBadge) topLiveBadge.hidden = false;
+      if (bottomLiveTag) bottomLiveTag.hidden = true;
+      return;
+    }
+
+    const currentIdx = state.currentUpsellServiceIndex % cameraDigitalServices.length;
+    const currentSvc = cameraDigitalServices[currentIdx];
+
+    // Style 1: Capability Bar (Auto-rotating slider below camera + compact camera selector in stream)
+    if (style === 'bar') {
+      if (compactSelector) compactSelector.hidden = false;
+      if (externalSwitcher) { externalSwitcher.hidden = true; externalSwitcher.style.display = 'none'; }
+      if (pillEl) pillEl.hidden = true;
+      if (stripEl) stripEl.hidden = true;
+      if (topLiveBadge) topLiveBadge.hidden = true;
+      if (bottomLiveTag) bottomLiveTag.hidden = false;
+
+      if (barEl) {
+        barEl.hidden = false;
+        barEl.innerHTML = `
+          <div class="cam-cap-slider" id="camCapSlider">
+            <div class="cam-cap-slide">
+              <span class="cam-cap-tag ${currentSvc.tagClass}"><i class="ph-bold ${currentSvc.icon}"></i> ${currentSvc.tag}</span>
+              <span class="cam-cap-text"><b>${currentSvc.name}:</b> ${currentSvc.shortBenefit}</span>
+            </div>
+            <div class="cam-cap-nav">
+              <span class="cam-cap-action">${currentSvc.priceText} <i class="ph-bold ph-caret-right"></i></span>
+            </div>
+          </div>
+        `;
+
+        barEl.onclick = (e) => {
+          e.stopPropagation();
+          window.appAPI.openServiceDetail(currentSvc.id);
+        };
+      }
+      return;
+    }
+
+    // Style 2: In-Stream Glass Badge / Capability Pill (COLLAPSIBLE & AUTO-ROTATING)
+    if (style === 'pill') {
+      if (compactSelector) compactSelector.hidden = true;
+      if (externalSwitcher) { externalSwitcher.hidden = false; externalSwitcher.style.display = ''; }
+      if (barEl) barEl.hidden = true;
+      if (stripEl) stripEl.hidden = true;
+      if (topLiveBadge) topLiveBadge.hidden = true;
+      if (bottomLiveTag) bottomLiveTag.hidden = false;
+
+      if (pillEl) {
+        pillEl.hidden = false;
+        if (state.cameraUpsellCollapsed) {
+          pillEl.classList.add('is-collapsed');
+          pillEl.innerHTML = `
+            <div class="cam-pill-collapsed-icon" title="มีบริการ TrueX AI แนะนำ (แตะเพื่อกางออก)">
+              <i class="ph-bold ph-sparkle"></i>
+              <span class="cam-pill-ping" aria-hidden="true"></span>
+            </div>
+          `;
+          pillEl.onclick = (e) => {
+            e.stopPropagation();
+            state.cameraUpsellCollapsed = false;
+            renderHomeCameraUpsell();
+            startUpsellRotationTimer();
+          };
+        } else {
+          pillEl.classList.remove('is-collapsed');
+          pillEl.innerHTML = `
+            <div class="cam-pill-expanded-content" title="แตะเพื่อดูรายละเอียด ${currentSvc.name}">
+              <span class="cam-pill-chip ${currentSvc.tagClass}"><i class="ph-bold ${currentSvc.icon}"></i> ${currentSvc.tag}</span>
+              <span class="cam-pill-text">${currentSvc.shortBenefit}</span>
+            </div>
+            <button type="button" class="cam-pill-collapse-btn" aria-label="พับเก็บเป็นปุ่มกลม" title="พับเก็บ">
+              <i class="ph-bold ph-caret-left"></i>
+            </button>
+          `;
+          pillEl.querySelector('.cam-pill-collapse-btn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state.cameraUpsellCollapsed = true;
+            renderHomeCameraUpsell();
+          });
+          pillEl.onclick = (e) => {
+            if (e.target.closest('.cam-pill-collapse-btn')) return;
+            e.stopPropagation();
+            window.appAPI.openServiceDetail(currentSvc.id);
+          };
+        }
+      }
+      return;
+    }
+
+    // Style 3: Smart Upgrade Strip (SWIPEABLE & ROTATING CAROUSEL CARD)
+    if (style === 'strip') {
+      if (compactSelector) compactSelector.hidden = true;
+      if (externalSwitcher) { externalSwitcher.hidden = false; externalSwitcher.style.display = ''; }
+      if (barEl) barEl.hidden = true;
+      if (pillEl) pillEl.hidden = true;
+      if (topLiveBadge) topLiveBadge.hidden = false;
+      if (bottomLiveTag) bottomLiveTag.hidden = true;
+
+      if (stripEl) {
+        stripEl.hidden = false;
+        stripEl.innerHTML = `
+          <div class="cam-upgrade-carousel" id="camUpgradeCarousel">
+            <div class="cam-upgrade-strip-card" style="border-left: 3.5px solid ${currentSvc.color};">
+              <div class="cam-upgrade-icon-wrap" style="background: ${currentSvc.bgGradient}; color: ${currentSvc.color};">
+                <i class="ph-bold ${currentSvc.icon}"></i>
+              </div>
+              <div class="cam-upgrade-info">
+                <div class="cam-upgrade-header-row">
+                  <span class="cam-upgrade-title">${currentSvc.name}</span>
+                  <span class="cam-upgrade-tag ${currentSvc.tagClass}">${currentSvc.tag}</span>
+                </div>
+                <div class="cam-upgrade-sub">${currentSvc.fullBenefit}</div>
+              </div>
+              <div class="cam-upgrade-actions">
+                <button type="button" class="cam-upgrade-btn" style="color: ${currentSvc.color}; border-color: ${currentSvc.color}40;">
+                  <span>${currentSvc.actionText}</span>
+                  <i class="ph-bold ph-caret-right"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        stripEl.onclick = (e) => {
+          e.stopPropagation();
+          window.appAPI.openServiceDetail(currentSvc.id);
+        };
+      }
+      return;
+    }
   }
 
   function nextAlert(e) {
@@ -1619,10 +1850,19 @@
     if (!cameraCard) return;
     if (!cameraCard.querySelector('.camera-viewport')) {
       cameraCard.innerHTML = `
-        <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
+        <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-compact-cam-selector')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
           <div class="cam-top-gradient-fade"></div>
-          <div class="cam-badge-live"><span class="cam-pulse-dot"></span><span>สด (LIVE)</span></div>
-          <div class="cam-floating-actions-top">
+          <div class="cam-top-bar-row">
+            <div class="cam-compact-cam-selector" id="appCamCompactSelector" hidden>
+              <button type="button" class="cam-compact-btn" id="camCompactTriggerBtn" aria-label="สลับกล้อง">
+                <i class="ph-bold ph-video-camera"></i>
+                <span class="cam-compact-name" id="camCompactName">หน้าบ้าน</span>
+                <i class="ph-bold ph-caret-down"></i>
+              </button>
+              <div class="cam-compact-dropdown" id="camCompactDropdown" hidden></div>
+            </div>
+            <div class="cam-stream-cap-pill" id="camStreamCapPill" role="region" aria-label="บริการ TrueX AI" hidden></div>
+            <span class="cam-badge-live" id="camTopLiveBadge" hidden><span class="cam-pulse-dot"></span><span>สด</span></span>
             <button type="button" class="cam-floating-btn cam-expand-btn" onclick="event.stopPropagation(); window.appAPI.openCameraControl()" aria-label="ควบคุมกล้องแบบเต็มจอ">
               <i class="ph-bold ph-corners-out"></i>
             </button>
@@ -1631,9 +1871,9 @@
           <div class="cam-bottom-gradient-fade"></div>
           <div class="cam-in-feed-osd">
             <div class="cam-osd-left">
+              <span class="cam-osd-live-tag" id="camBottomLiveTag"><span class="cam-pulse-dot"></span><span>สด</span></span>
               <span class="cam-osd-signal"><i class="ph-bold ph-wifi-high"></i></span>
               <span class="cam-osd-timestamp" id="appCamTimestamp">2026-08-20 10:45:12</span>
-              <span class="cam-osd-fps">25 FPS</span>
             </div>
             <div class="cam-osd-right">
               <button type="button" class="cam-floating-btn cam-mic-btn" aria-label="กดค้างเพื่อสนทนา" onmousedown="event.stopPropagation(); this.classList.add('is-speaking')" onmouseup="event.stopPropagation(); this.classList.remove('is-speaking')" ontouchstart="event.stopPropagation(); this.classList.add('is-speaking')" ontouchend="event.stopPropagation(); this.classList.remove('is-speaking')">
@@ -1642,7 +1882,8 @@
             </div>
           </div>
         </div>
-        <div class="cam-switcher-row" id="appCamSwitcher"></div>`;
+        <div class="cam-switcher-row" id="appCamSwitcher"></div>
+        <div class="cam-capability-bar" id="camCapabilityBar" role="button" tabindex="0" hidden></div>`;
     }
     const activeCam = connectedCameras.find(c => c.id === state.cameras.activeId) || connectedCameras[0];
     const imgEl = document.getElementById('appCamImg');
@@ -1650,6 +1891,10 @@
     const subEl = document.getElementById('appCamSub');
     const badgeEl = document.getElementById('appCamBadge');
     const switcherContainer = document.getElementById('appCamSwitcher');
+    const compactSelector = document.getElementById('appCamCompactSelector');
+    const compactName = document.getElementById('camCompactName');
+    const compactTrigger = document.getElementById('camCompactTriggerBtn');
+    const compactDropdown = document.getElementById('camCompactDropdown');
 
     if (imgEl) {
       const camStatus = activeCam.connectionStatus || 'online';
@@ -1709,6 +1954,15 @@
       }
     }
 
+    const onSwitchCam = (camId) => {
+      state.cameras.activeId = camId;
+      state.cameraUpsellDismissed = false;
+      const target = state.cameras.list.find(c => c.id === camId);
+      if (document.getElementById('ctrlCamSelect')) document.getElementById('ctrlCamSelect').value = camId;
+      if (document.getElementById('ctrlCamNameInput') && target) document.getElementById('ctrlCamNameInput').value = target.name;
+      renderCamera();
+    };
+
     if (switcherContainer) {
       switcherContainer.innerHTML = connectedCameras.map(c => `
         <button class="cam-switch-tab ${c.id === activeCam.id ? 'active' : ''}" data-cam-id="${c.id}" aria-pressed="${c.id === activeCam.id}">
@@ -1719,15 +1973,47 @@
       switcherContainer.querySelectorAll('.cam-switch-tab').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const camId = btn.getAttribute('data-cam-id');
-          state.cameras.activeId = camId;
-          const target = state.cameras.list.find(c => c.id === camId);
-          document.getElementById('ctrlCamSelect').value = camId;
-          document.getElementById('ctrlCamNameInput').value = target.name;
-          renderCamera();
+          onSwitchCam(btn.getAttribute('data-cam-id'));
         });
       });
     }
+
+    // Compact Camera Selector in Viewport (Style 1)
+    if (compactName) {
+      compactName.textContent = activeCam.name.replace('TrueX Smart Camera ', '').replace('TrueX Outdoor 2 4G Solar Camera', 'โรงจอดรถ');
+    }
+    if (compactDropdown && compactTrigger) {
+      compactDropdown.innerHTML = connectedCameras.map(c => {
+        const shortName = c.name.replace('TrueX Smart Camera ', '').replace('TrueX Outdoor 2 4G Solar Camera', 'โรงจอดรถ');
+        const isActive = c.id === activeCam.id;
+        return `
+          <button type="button" class="cam-compact-item ${isActive ? 'active' : ''}" data-cam-id="${c.id}">
+            <span>${shortName}</span>
+            ${isActive ? '<i class="ph-bold ph-check"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      compactTrigger.onclick = (e) => {
+        e.stopPropagation();
+        compactDropdown.hidden = !compactDropdown.hidden;
+      };
+
+      compactDropdown.querySelectorAll('.cam-compact-item').forEach(item => {
+        item.onclick = (e) => {
+          e.stopPropagation();
+          compactDropdown.hidden = true;
+          onSwitchCam(item.getAttribute('data-cam-id'));
+        };
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#appCamCompactSelector')) {
+          if (compactDropdown) compactDropdown.hidden = true;
+        }
+      });
+    }
+    renderHomeCameraUpsell();
   }
 
   // Helper: Render Digital Service Badges for Camera Cards (Marketing Capability Indicator)
@@ -5287,6 +5573,12 @@
     document.getElementById('ctrlAlertSimSingle')?.addEventListener('click', () => setAlertSimulationMode('single'));
     document.getElementById('ctrlAlertSimNone')?.addEventListener('click', () => setAlertSimulationMode('none'));
 
+    // Digital Service Camera Upsell 3 Designs Controller
+    document.getElementById('ctrlCamUpsellBar')?.addEventListener('click', () => setCameraUpsellStyle('bar'));
+    document.getElementById('ctrlCamUpsellPill')?.addEventListener('click', () => setCameraUpsellStyle('pill'));
+    document.getElementById('ctrlCamUpsellStrip')?.addEventListener('click', () => setCameraUpsellStyle('strip'));
+    document.getElementById('ctrlCamUpsellNone')?.addEventListener('click', () => setCameraUpsellStyle('none'));
+
     document.getElementById('closeAlertHubBtn')?.addEventListener('click', closeAlertHubModal);
     document.getElementById('alertHubModal')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeAlertHubModal();
@@ -5667,6 +5959,13 @@
     });
     document.getElementById('ctrlCamStatusBtn')?.addEventListener('click', () => {
       if (state.cameras.activeId) cycleCameraConnectionStatus(state.cameras.activeId);
+    });
+
+    // Digital Service Camera Upsell Style Switcher (Controller 05.1)
+    ['bar', 'pill', 'strip', 'none'].forEach(style => {
+      document.querySelectorAll(`[data-cam-upsell="${style}"]`).forEach(btn => {
+        btn.addEventListener('click', () => setCameraUpsellStyle(style));
+      });
     });
 
     // Lights
@@ -6299,6 +6598,7 @@
     applySimulationPreset('full');
     switchTab(state.activeTab);
     updateCamOsdClock();
+    startUpsellRotationTimer();
     setInterval(() => { updateCamOsdClock(); updateCamCtrlClock(); }, 1000);
   });
 })();
