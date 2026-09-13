@@ -2165,23 +2165,16 @@
           } else if (state.favoritePreset === '5') {
             activeList = ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow'];
           } else if (state.favoritePreset === '10') {
-            activeList = ['cam1', 'livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'cam2', 'speaker', 'smokeDetect', 'cam3'];
+            activeList = ['cam1', 'livingAc', 'hallway', 'livingRoom', 'cam2', 'speaker', 'frontDoor', 'bedroomWindow', 'smokeDetect', 'cam3'];
           } else {
             // Default 6 devices
             activeList = ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow', 'speaker'];
           }
 
           const totalCount = activeList.length;
-          // Count sensors to detect odd lone sensor
-          const sensorKeys = ['frontDoor', 'bedroomWindow', 'smokeDetect'];
-          const sensorListInActive = activeList.filter(id => sensorKeys.includes(id));
-          const hasOddSensors = (sensorListInActive.length % 2 === 1);
-          const loneSensorId = hasOddSensors ? sensorListInActive[sensorListInActive.length - 1] : null;
-
           favGrid.innerHTML = activeList.map((devId, idx) => {
-            const isLoneSensor = (devId === loneSensorId);
             const isLoneDevice = (totalCount === 1);
-            return renderBentoCardForDevice(devId, totalCount, idx, isLoneSensor, isLoneDevice);
+            return renderBentoCardForDevice(devId, totalCount, idx, false, isLoneDevice);
           }).join('');
         } else {
           // --- CLASSIC 1:1 UNIFORM GRID (Legacy) ---
@@ -4114,7 +4107,7 @@
               ${kebabHTML(cam.id)}
             </div>
           </div>
-          <div class="dev-cam-upsell-ribbon ${offer.themeClass}" onclick="event.stopPropagation(); window.appAPI.handleCameraWaterfallClick('${cam.id}', '${offer.id}')" role="region" aria-label="ข้อเสนอพิเศษกล้อง">
+          <div class="dev-cam-upsell-ribbon" onclick="event.stopPropagation(); window.appAPI.handleCameraWaterfallClick('${cam.id}', '${offer.id}')" role="region" aria-label="ข้อเสนอพิเศษกล้อง">
             <div class="dev-cam-upsell-left">
               <div class="dev-cam-upsell-icon"><i class="ph-bold ${offer.icon}"></i></div>
               <div class="dev-cam-upsell-content">
@@ -4139,11 +4132,11 @@
       return `
         <div class="device-card bento-medium dev-cat-cameras is-active" role="button" tabindex="0" aria-label="เปิดกล้อง${cam2.name}" onclick="window.appAPI.openCameraControl('cam2')">
           <div class="dev-bento-top">
-            <div class="dev-card-squircle-box" style="background: rgba(255,23,68,0.08); border-color: rgba(255,23,68,0.2);">
+            <div class="dev-card-squircle-box">
               <img src="assets/products/device-camera-5pro.png" class="dev-card-squircle-img" alt="${cam2.name}" />
             </div>
             <div class="dev-bento-actions">
-              <span class="sensor-status-badge safe" style="padding: 1px 6px; font-size: 10px;"><span class="cam-pulse-dot"></span> 3K AI</span>
+              <span class="sensor-battery-pill"><span class="cam-pulse-dot"></span> 3K AI</span>
               ${kebabHTML('cam2')}
             </div>
           </div>
@@ -4165,11 +4158,11 @@
       return `
         <div class="device-card bento-medium dev-cat-cameras" role="button" tabindex="0" aria-label="เปิดกล้อง${cam3.name}" onclick="window.appAPI.openCameraControl('cam3')">
           <div class="dev-bento-top">
-            <div class="dev-card-squircle-box" style="background: rgba(234,179,8,0.1); border-color: rgba(234,179,8,0.25);">
+            <div class="dev-card-squircle-box">
               <img src="assets/products/cctv-solar.png" class="dev-card-squircle-img" alt="${cam3.name}" />
             </div>
             <div class="dev-bento-actions">
-              <span class="sensor-status-badge alert" style="padding: 1px 6px; font-size: 10px;">ออฟไลน์</span>
+              <span class="sensor-battery-pill" style="color: var(--truex-orange);">ออฟไลน์</span>
               ${kebabHTML('cam3')}
             </div>
           </div>
@@ -4177,18 +4170,52 @@
             <div class="dev-info-name">${cam3.name}</div>
             <div class="dev-info-sub">${cam3.room} • โซลาร์ 4G</div>
           </div>
-          <div class="dev-info-off-hint" style="color: var(--status-alert);">แตะเพื่อตรวจสอบสัญญาณ</div>
+          <div class="dev-info-off-hint" style="color: var(--truex-orange);">แตะเพื่อตรวจสอบสัญญาณ</div>
         </div>
       `;
     }
 
     if (devId === 'livingAc') {
       const ac = state.remotes.livingAc;
-      const heroClass = isLoneDevice ? 'bento-lone-hero' : '';
+      if (isLoneDevice) {
+        return `
+          <div class="device-card bento-lone-hero dev-cat-remotes ${ac.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${ac.name}" onclick="window.appAPI.openAcDetail('livingAc')">
+            <div class="dev-hero-header">
+              <div class="dev-card-squircle-box">
+                <img src="assets/products/ac.png" class="dev-card-squircle-img" alt="${ac.name}" />
+              </div>
+              <div class="dev-hero-titles">
+                <div class="dev-hero-name">${ac.name}</div>
+                <div class="dev-hero-room">ห้องรับแขก • ประหยัดพลังงาน AI</div>
+              </div>
+              <div class="dev-bento-actions" onclick="event.stopPropagation()">
+                <button class="switch-control" role="switch" aria-checked="${ac.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="window.appAPI.toggleRemote('livingAc');"></button>
+                ${kebabHTML('livingAc')}
+              </div>
+            </div>
+            <div class="dev-hero-body">
+              <div class="dev-hero-temp-display">
+                <span class="dev-hero-temp-num">${ac.power ? ac.temp : '--'}</span>
+                <span class="dev-hero-temp-unit">°C</span>
+                <span class="dev-hero-mode-pill">${ac.power ? ac.mode : 'ปิดอยู่'}</span>
+              </div>
+              ${ac.power ? `
+                <div class="dev-hero-controls" onclick="event.stopPropagation()">
+                  <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(-1)" aria-label="ลดอุณหภูมิ"><i class="ph-bold ph-minus"></i></button>
+                  <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(1)" aria-label="เพิ่มอุณหภูมิ"><i class="ph-bold ph-plus"></i></button>
+                </div>
+              ` : `
+                <div class="dev-info-off-hint" style="margin: 0;">แตะสวิตช์เพื่อเปิดเครื่อง</div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
       return `
-        <div class="device-card bento-medium ${heroClass} dev-cat-remotes ${ac.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${ac.name}" onclick="window.appAPI.openAcDetail('livingAc')">
+        <div class="device-card bento-medium dev-cat-remotes ${ac.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${ac.name}" onclick="window.appAPI.openAcDetail('livingAc')">
           <div class="dev-bento-top">
-            <div class="dev-card-squircle-box tint-ac">
+            <div class="dev-card-squircle-box">
               <img src="assets/products/ac.png" class="dev-card-squircle-img" alt="${ac.name}" />
             </div>
             <div class="dev-bento-actions">
@@ -4215,11 +4242,10 @@
 
     if (devId === 'hallway') {
       const light = state.lights.hallway;
-      const heroClass = isLoneDevice ? 'bento-lone-hero' : '';
       return `
-        <div class="device-card bento-medium ${heroClass} dev-cat-lights ${light.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${light.name}" onclick="window.appAPI.openLightDetail('hallway')">
+        <div class="device-card bento-medium dev-cat-lights ${light.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${light.name}" onclick="window.appAPI.openLightDetail('hallway')">
           <div class="dev-bento-top">
-            <div class="dev-card-squircle-box tint-light">
+            <div class="dev-card-squircle-box">
               <img src="assets/products/device-bulb.png" class="dev-card-squircle-img" alt="${light.name}" />
             </div>
             <div class="dev-bento-actions">
@@ -4248,7 +4274,7 @@
       return `
         <div class="device-card bento-medium dev-cat-lights ${light.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${light.name}" onclick="window.appAPI.openLightDetail('livingRoom')">
           <div class="dev-bento-top">
-            <div class="dev-card-squircle-box tint-light">
+            <div class="dev-card-squircle-box">
               <img src="assets/products/device-bulb.png" class="dev-card-squircle-img" alt="${light.name}" />
             </div>
             <div class="dev-bento-actions">
@@ -4274,20 +4300,27 @@
 
     if (devId === 'frontDoor') {
       const door = state.sensors.frontDoor;
-      const colClass = isLoneSensor ? 'bento-lone-sensor' : 'bento-micro-col';
       return `
-        <div class="device-card-compact ${colClass} dev-cat-sensors ${door.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${door.name}" onclick="window.appAPI.openSensorDetail('frontDoor')">
-          <div class="dev-micro-box">
-            <i class="ph-bold ${door.open ? 'ph-door-open' : 'ph-door'}"></i>
-          </div>
-          <div class="dev-micro-info">
-            <div class="dev-micro-name">${door.name}</div>
-            <div class="dev-micro-badge-row">
-              <span class="sensor-status-badge ${door.open ? 'alert' : 'safe'}" style="padding: 1px 5px; font-size: 9.5px;">
-                ${door.open ? 'เปิดแง้ม' : 'ปิดสนิท'}
-              </span>
-              <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${door.battery}%</span>
+        <div class="device-card bento-medium dev-cat-sensors ${door.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${door.name}" onclick="window.appAPI.openSensorDetail('frontDoor')">
+          <div class="dev-bento-top">
+            <div class="dev-card-squircle-box">
+              <i class="ph-bold ${door.open ? 'ph-door-open' : 'ph-door'}" style="font-size: 20px;"></i>
             </div>
+            <div class="dev-bento-actions">
+              <span class="sensor-battery-pill"><i class="ph-bold ph-battery-charging"></i> ${door.battery}%</span>
+              ${kebabHTML('frontDoor')}
+            </div>
+          </div>
+          <div class="dev-bento-info">
+            <div class="dev-info-name">${door.name}</div>
+            <div class="dev-info-sub">${door.open ? 'ตรวจพบการเปิดแง้ม' : 'ประตูปิดสนิท เรียบร้อย'}</div>
+          </div>
+          <div class="dev-sensor-footer">
+            <span class="sensor-state-chip ${door.open ? 'chip-alert' : ''}">
+              <span class="sensor-dot"></span>
+              <span>${door.open ? 'เปิดแง้ม' : 'ปลอดภัย'}</span>
+            </span>
+            <span class="sensor-time-ago">เช็กล่าสุด 10 น.</span>
           </div>
         </div>
       `;
@@ -4295,20 +4328,27 @@
 
     if (devId === 'bedroomWindow') {
       const windowSensor = state.sensors.bedroomWindow || { name: 'หน้าต่างห้องนอน', open: false, battery: 88 };
-      const colClass = isLoneSensor ? 'bento-lone-sensor' : 'bento-micro-col';
       return `
-        <div class="device-card-compact ${colClass} dev-cat-sensors ${windowSensor.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${windowSensor.name}" onclick="window.appAPI.openSensorDetail('bedroomWindow')">
-          <div class="dev-micro-box">
-            <i class="ph-bold ${windowSensor.open ? 'ph-screencast' : 'ph-app-window'}"></i>
-          </div>
-          <div class="dev-micro-info">
-            <div class="dev-micro-name">${windowSensor.name}</div>
-            <div class="dev-micro-badge-row">
-              <span class="sensor-status-badge ${windowSensor.open ? 'alert' : 'safe'}" style="padding: 1px 5px; font-size: 9.5px;">
-                ${windowSensor.open ? 'เปิดแง้ม' : 'ปิดสนิท'}
-              </span>
-              <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${windowSensor.battery}%</span>
+        <div class="device-card bento-medium dev-cat-sensors ${windowSensor.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${windowSensor.name}" onclick="window.appAPI.openSensorDetail('bedroomWindow')">
+          <div class="dev-bento-top">
+            <div class="dev-card-squircle-box">
+              <i class="ph-bold ${windowSensor.open ? 'ph-screencast' : 'ph-app-window'}" style="font-size: 20px;"></i>
             </div>
+            <div class="dev-bento-actions">
+              <span class="sensor-battery-pill"><i class="ph-bold ph-battery-charging"></i> ${windowSensor.battery}%</span>
+              ${kebabHTML('bedroomWindow')}
+            </div>
+          </div>
+          <div class="dev-bento-info">
+            <div class="dev-info-name">${windowSensor.name}</div>
+            <div class="dev-info-sub">${windowSensor.open ? 'ตรวจพบการเปิดแง้ม' : 'หน้าต่างปิดสนิท เรียบร้อย'}</div>
+          </div>
+          <div class="dev-sensor-footer">
+            <span class="sensor-state-chip ${windowSensor.open ? 'chip-alert' : ''}">
+              <span class="sensor-dot"></span>
+              <span>${windowSensor.open ? 'เปิดแง้ม' : 'ปลอดภัย'}</span>
+            </span>
+            <span class="sensor-time-ago">เช็กล่าสุด 25 น.</span>
           </div>
         </div>
       `;
@@ -4316,18 +4356,27 @@
 
     if (devId === 'smokeDetect') {
       const smoke = state.sensors.smokeDetect || { name: 'ตรวจจับควัน', open: false, safe: true, battery: 96 };
-      const colClass = isLoneSensor ? 'bento-lone-sensor' : 'bento-micro-col';
       return `
-        <div class="device-card-compact ${colClass} dev-cat-sensors is-safe" role="button" tabindex="0" aria-label="เปิดรายละเอียด${smoke.name}" onclick="showToast('ตัวตรวจจับควันไฟ: ปกติ ปลอดภัย', 'success')">
-          <div class="dev-micro-box" style="background: rgba(16,185,129,0.1); color: #10b981;">
-            <i class="ph-bold ph-shield-check"></i>
-          </div>
-          <div class="dev-micro-info">
-            <div class="dev-micro-name">${smoke.name}</div>
-            <div class="dev-micro-badge-row">
-              <span class="sensor-status-badge safe" style="padding: 1px 5px; font-size: 9.5px;">ปลอดภัย</span>
-              <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${smoke.battery}%</span>
+        <div class="device-card bento-medium dev-cat-sensors is-safe" role="button" tabindex="0" aria-label="เปิดรายละเอียด${smoke.name}" onclick="showToast('ตัวตรวจจับควันไฟ: ปกติ ปลอดภัย', 'success')">
+          <div class="dev-bento-top">
+            <div class="dev-card-squircle-box">
+              <i class="ph-bold ph-shield-check" style="font-size: 20px;"></i>
             </div>
+            <div class="dev-bento-actions">
+              <span class="sensor-battery-pill"><i class="ph-bold ph-battery-charging"></i> ${smoke.battery}%</span>
+              ${kebabHTML('smokeDetect')}
+            </div>
+          </div>
+          <div class="dev-bento-info">
+            <div class="dev-info-name">${smoke.name}</div>
+            <div class="dev-info-sub">ไม่มีควันหรือความร้อนผิดปกติ</div>
+          </div>
+          <div class="dev-sensor-footer">
+            <span class="sensor-state-chip">
+              <span class="sensor-dot"></span>
+              <span>ปลอดภัย</span>
+            </span>
+            <span class="sensor-time-ago">ออนไลน์ 24 ชม.</span>
           </div>
         </div>
       `;
@@ -4338,7 +4387,7 @@
       return `
         <div class="device-card-media-bar dev-cat-remotes ${speaker.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดจัดการ${speaker.name}" onclick="window.appAPI.openAcDetail('speaker')">
           <div class="dev-media-left">
-            <div class="dev-card-squircle-box tint-speaker">
+            <div class="dev-card-squircle-box">
               <img src="assets/products/speaker.png" class="dev-card-squircle-img" alt="${speaker.name}" />
             </div>
             <div class="dev-media-info">
