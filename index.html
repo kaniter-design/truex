@@ -253,6 +253,52 @@
         </div>
       </div>
 
+      <!-- Section 05.3: Favorite Devices & Camera Waterfall Architecture -->
+      <div class="ctrl-card">
+        <div class="ctrl-card-title">
+          <span>05.3 / อุปกรณ์โปรด & ลำดับขายกล้อง (Waterfall)</span>
+          <i class="ph-bold ph-squares-four"></i>
+        </div>
+        <p class="ctrl-help-text">ระบบการ์ดยืดหยุ่นตามประเภทอุปกรณ์ และกลไก Up-sell บริการเฉพาะกล้องแบบลำดับขั้น (1 กล้อง / 1 สล็อต)</p>
+
+        <span class="ctrl-sub-label">รูปแบบเลย์เอาต์การ์ด:</span>
+        <div class="ctrl-btn-group" role="group" aria-label="เลือกเลย์เอาต์การ์ดอุปกรณ์โปรด">
+          <button class="btn-ctrl active" id="ctrlFavLayoutBento" type="button">
+            <i class="ph-bold ph-squares-four"></i> Bento อัจฉริยะ (Adaptive)
+          </button>
+          <button class="btn-ctrl" id="ctrlFavLayoutClassic" type="button">
+            <i class="ph-bold ph-grid-four"></i> จัตุรัสเดิม (Classic 1:1)
+          </button>
+        </div>
+
+        <div style="margin-top: 8px;">
+          <span class="ctrl-sub-label">ลำดับขั้นการขายกล้อง (Camera Waterfall Tier):</span>
+          <div class="ctrl-btn-group" style="display:grid; grid-template-columns: 1fr; gap: 4px;">
+            <button class="btn-ctrl active" id="ctrlWaterfallTier1" type="button" style="justify-content: flex-start; text-align: left;">
+              <i class="ph-bold ph-number-circle-one"></i> ขั้น 1: ยังไม่มี Cloud (ขาย Cloud 7 วัน)
+            </button>
+            <button class="btn-ctrl" id="ctrlWaterfallTier2" type="button" style="justify-content: flex-start; text-align: left;">
+              <i class="ph-bold ph-number-circle-two"></i> ขั้น 2: มี Cloud 7 วัน (ขาย Cloud 30 วัน)
+            </button>
+            <button class="btn-ctrl" id="ctrlWaterfallTier3" type="button" style="justify-content: flex-start; text-align: left;">
+              <i class="ph-bold ph-number-circle-three"></i> ขั้น 3: มี Cloud 30 วัน (ขาย AI Security)
+            </button>
+            <button class="btn-ctrl" id="ctrlWaterfallTier4" type="button" style="justify-content: flex-start; text-align: left;">
+              <i class="ph-bold ph-number-circle-four"></i> ขั้น 4: มี AI Security (ขาย AI Pet Care)
+            </button>
+            <button class="btn-ctrl" id="ctrlWaterfallTier5" type="button" style="justify-content: flex-start; text-align: left;">
+              <i class="ph-bold ph-crown"></i> ขั้น 5: ซื้อครบทุกบริการ (VIP Covered)
+            </button>
+          </div>
+        </div>
+
+        <div style="margin-top: 8px;">
+          <button class="btn-ctrl ctrl-small-btn" id="ctrlAdvanceWaterfall" type="button" style="width: 100%; background: var(--app-brand-tint); border-color: var(--app-brand); color: var(--app-brand); font-weight: 800;">
+            <i class="ph-bold ph-fast-forward"></i> จำลองซื้อบริการและก้าวไปขั้นถัดไป ⏭️
+          </button>
+        </div>
+      </div>
+
       <!-- Section 4: Lighting Grid -->
       <div class="ctrl-card">
         <div class="ctrl-card-title">

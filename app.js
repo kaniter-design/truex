@@ -39,6 +39,15 @@
       'ai-elderly': { subscribed: false }
     },
     miniAppCustomerProfile: 'mixed', // 'mixed' | 'all' | 'none'
+    favoriteLayoutMode: 'bento', // 'bento' | 'classic'
+    cameraWaterfall: {
+      cam1: {
+        cloudPlan: 'none', // 'none' | '7days' | '30days'
+        aiSecurity: false,
+        aiPet: false
+      }
+    },
+    cameraWaterfallTier: 1, // 1 to 5
     dismissedAlertIds: [], // mock alerts acked from hub/sheet; cleared by sim mode or preset
     isAlertCollapsed: false,
     currentAlertIndex: 0,
@@ -592,6 +601,15 @@
     if (lblSec) lblSec.textContent = secSub ? 'ซื้อแล้ว' : 'ยังไม่ซื้อ';
     const lblPet = document.getElementById('lblPetSubStatus');
     if (lblPet) lblPet.textContent = petSub ? 'ซื้อแล้ว' : 'ยังไม่ซื้อ';
+
+    setButton('ctrlFavLayoutBento', 'Bento อัจฉริยะ (Adaptive)', state.favoriteLayoutMode === 'bento');
+    setButton('ctrlFavLayoutClassic', 'จัตุรัสเดิม (Classic 1:1)', state.favoriteLayoutMode === 'classic');
+
+    setButton('ctrlWaterfallTier1', 'ขั้น 1: ยังไม่มี Cloud (ขาย Cloud 7 วัน)', state.cameraWaterfallTier === 1);
+    setButton('ctrlWaterfallTier2', 'ขั้น 2: มี Cloud 7 วัน (ขาย Cloud 30 วัน)', state.cameraWaterfallTier === 2);
+    setButton('ctrlWaterfallTier3', 'ขั้น 3: มี Cloud 30 วัน (ขาย AI Security)', state.cameraWaterfallTier === 3);
+    setButton('ctrlWaterfallTier4', 'ขั้น 4: มี AI Security (ขาย AI Pet Care)', state.cameraWaterfallTier === 4);
+    setButton('ctrlWaterfallTier5', 'ขั้น 5: ซื้อครบทุกบริการ (VIP Covered)', state.cameraWaterfallTier === 5);
 
     setButton('ctrlDoorBtn', state.sensors.frontDoor.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.frontDoor.open);
     setButton('ctrlWindowBtn', state.sensors.bedroomWindow.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.bedroomWindow.open);
@@ -2117,40 +2135,165 @@
   function renderDeviceCards() {
     // 1. Home Favorites
     const favGrid = document.getElementById('appFavoriteGrid');
-    const hasFavoriteDevices = state.connectedDeviceIds.includes('hallway') || state.connectedDeviceIds.includes('livingAc');
+    const hasFavoriteDevices = state.connectedDeviceIds.includes('hallway') || state.connectedDeviceIds.includes('livingAc') || state.connectedDeviceIds.includes('cam1');
     if (favGrid) {
       if (!hasFavoriteDevices) {
         favGrid.innerHTML = `<div class="device-empty-state"><i class="ph-bold ph-device-mobile"></i><strong>ยังไม่มีอุปกรณ์โปรด</strong><span>เพิ่มอุปกรณ์เพื่อเริ่มควบคุมบ้าน</span><button class="section-link" type="button" id="emptyFavoriteAddBtn">+ เพิ่มอุปกรณ์</button></div>`;
         document.getElementById('emptyFavoriteAddBtn')?.addEventListener('click', () => handleAddDeviceRequest('scan'));
       } else {
         const kebabHTML = (deviceId) => `<div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${deviceId}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>`;
-        favGrid.innerHTML = `
-        <!-- Hallway Light (Dual Zone) -->
-        <div class="device-card ${state.lights.hallway.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${state.lights.hallway.name}" onclick="window.appAPI.openLightDetail('hallway')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('hallway'); }">
-          <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${state.lights.hallway.name}" />
-          <div class="dev-card-top">
-            ${kebabHTML('hallway')}
-            <button class="switch-control" role="switch" aria-checked="${state.lights.hallway.on}" aria-label="สลับไฟทางเดินโถง" onclick="event.stopPropagation(); window.appAPI.toggleLight('hallway');"></button>
-          </div>
-          <div class="dev-card-info">
-            <div class="dev-info-name">${state.lights.hallway.name}</div>
-            <div class="dev-info-sub">${state.lights.hallway.on ? `เปิดอยู่ • สว่าง ${state.lights.hallway.brightness}%` : 'ปิดอยู่'}</div>
-          </div>
-        </div>
 
-        <!-- Living Room AC (Dual Zone) -->
-        <div class="device-card ${state.remotes.livingAc.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${state.remotes.livingAc.name}" onclick="window.appAPI.openAcDetail('livingAc')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('livingAc'); }">
-          <img src="assets/products/ac.png" class="dev-card-artwork" alt="${state.remotes.livingAc.name}" />
-          <div class="dev-card-top">
-            ${kebabHTML('livingAc')}
-            <button class="switch-control" role="switch" aria-checked="${state.remotes.livingAc.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="event.stopPropagation(); window.appAPI.toggleRemote('livingAc');"></button>
-          </div>
-          <div class="dev-card-info">
-            <div class="dev-info-name">${state.remotes.livingAc.name}</div>
-            <div class="dev-info-sub">${state.remotes.livingAc.power ? `${state.remotes.livingAc.temp}°C • ${state.remotes.livingAc.mode}` : 'ปิดอยู่'}</div>
-          </div>
-        </div>
-        `;
+        favGrid.className = 'devices-grid' + (state.favoriteLayoutMode === 'bento' ? ' bento-grid' : '');
+
+        if (state.favoriteLayoutMode === 'bento') {
+          // --- BENTO ADAPTIVE GRID ---
+          // 1. Wide Hero Camera Card (Cube QHD) with Dynamic Waterfall Up-Sell Ribbon
+          const cam = state.cameras.list.find(c => c.id === 'cam1') || state.cameras.list[0];
+          const offer = getCameraUpSellOffer(cam.id);
+
+          const camWideHtml = `
+            <div class="device-card-wide dev-cat-cameras" role="button" tabindex="0" aria-label="เปิดดูกล้อง${cam.name}" onclick="window.appAPI.openCameraControl('${cam.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl('${cam.id}'); }">
+              <div class="dev-wide-header">
+                <div class="dev-wide-title-group">
+                  <span class="dev-wide-icon"><i class="ph-bold ph-video-camera"></i></span>
+                  <div>
+                    <div class="dev-wide-name">${cam.name}</div>
+                    <div class="dev-wide-sub">${cam.room} • ออนไลน์</div>
+                  </div>
+                </div>
+                <div class="dev-wide-actions">
+                  <span class="sensor-status-badge safe"><span class="cam-pulse-dot"></span> ออนไลน์</span>
+                  ${kebabHTML(cam.id)}
+                </div>
+              </div>
+
+              <div class="dev-wide-viewport">
+                <img src="${cam.url}" class="dev-wide-img" alt="${cam.name}" />
+                <div class="dev-wide-view-overlay">
+                  <span class="dev-wide-live-tag"><span class="cam-pulse-dot"></span> สด</span>
+                  <button type="button" class="dev-wide-expand-btn" aria-label="ดูเต็มจอ" onclick="event.stopPropagation(); window.appAPI.openCameraControl('${cam.id}');">
+                    <i class="ph-bold ph-corners-out"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Waterfall Up-sell Ribbon (Only 1 Slot per Camera) -->
+              <div class="dev-cam-upsell-ribbon ${offer.themeClass}" onclick="event.stopPropagation(); window.appAPI.handleCameraWaterfallClick('${cam.id}', '${offer.id}')" role="region" aria-label="ข้อเสนอพิเศษกล้อง">
+                <div class="dev-cam-upsell-left">
+                  <div class="dev-cam-upsell-icon"><i class="ph-bold ${offer.icon}"></i></div>
+                  <div class="dev-cam-upsell-content">
+                    <div class="dev-cam-upsell-badge-row">
+                      <span class="dev-cam-upsell-badge">${offer.badge}</span>
+                      ${offer.price ? `<span class="dev-cam-upsell-price">${offer.price}</span>` : ''}
+                    </div>
+                    <div class="dev-cam-upsell-title">${offer.title}</div>
+                  </div>
+                </div>
+                <button type="button" class="dev-cam-upsell-btn">
+                  <span>${offer.ctaText}</span>
+                  <i class="ph-bold ph-arrow-up-right"></i>
+                </button>
+              </div>
+            </div>
+          `;
+
+          // 2. Rich Living Room AC Card (1 Column with Quick Temp Control)
+          const ac = state.remotes.livingAc;
+          const acHtml = `
+            <div class="device-card dev-cat-remotes ${ac.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${ac.name}" onclick="window.appAPI.openAcDetail('livingAc')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('livingAc'); }">
+              <img src="assets/products/ac.png" class="dev-card-artwork" alt="${ac.name}" />
+              <div class="dev-card-top">
+                ${kebabHTML('livingAc')}
+                <button class="switch-control" role="switch" aria-checked="${ac.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="event.stopPropagation(); window.appAPI.toggleRemote('livingAc');"></button>
+              </div>
+              <div class="dev-card-info">
+                <div class="dev-info-name">${ac.name}</div>
+                <div class="dev-info-sub">${ac.power ? `${ac.temp}°C • ${ac.mode}` : 'ปิดอยู่'}</div>
+                ${ac.power ? `
+                  <div class="dev-card-quick-actions" onclick="event.stopPropagation()">
+                    <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(-1)" aria-label="ลดอุณหภูมิ"><i class="ph-bold ph-minus"></i></button>
+                    <span class="dev-quick-val">${ac.temp}°C</span>
+                    <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(1)" aria-label="เพิ่มอุณหภูมิ"><i class="ph-bold ph-plus"></i></button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+
+          // 3. Rich Hallway Light Card (1 Column with Mini Brightness Bar)
+          const light = state.lights.hallway;
+          const lightHtml = `
+            <div class="device-card dev-cat-lights ${light.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${light.name}" onclick="window.appAPI.openLightDetail('hallway')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('hallway'); }">
+              <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${light.name}" />
+              <div class="dev-card-top">
+                ${kebabHTML('hallway')}
+                <button class="switch-control" role="switch" aria-checked="${light.on}" aria-label="สลับไฟทางเดินโถง" onclick="event.stopPropagation(); window.appAPI.toggleLight('hallway');"></button>
+              </div>
+              <div class="dev-card-info">
+                <div class="dev-info-name">${light.name}</div>
+                <div class="dev-info-sub">${light.on ? `เปิดอยู่ • สว่าง ${light.brightness}%` : 'ปิดอยู่'}</div>
+                ${light.on ? `
+                  <div class="dev-card-light-bar" onclick="event.stopPropagation()">
+                    <div class="dev-card-light-fill" style="width: ${light.brightness}%;"></div>
+                    <span class="dev-card-light-pct">${light.brightness}%</span>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+
+          // 4. Compact Metric Sensor Tile (Door Sensor - 2 Columns Full Width)
+          const door = state.sensors.frontDoor;
+          const doorHtml = `
+            <div class="device-card-compact dev-cat-sensors ${door.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${door.name}" onclick="window.appAPI.openSensorDetail('frontDoor')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openSensorDetail('frontDoor'); }">
+              <div class="dev-compact-icon-wrap">
+                <i class="ph-bold ${door.open ? 'ph-door-open' : 'ph-door'}"></i>
+              </div>
+              <div class="dev-compact-info">
+                <div class="dev-compact-name">${door.name}</div>
+                <div class="dev-compact-sub">${door.room}</div>
+              </div>
+              <div class="dev-compact-status">
+                <span class="sensor-status-badge ${door.open ? 'alert' : 'safe'}">
+                  <i class="ph-bold ${door.open ? 'ph-warning-circle' : 'ph-check-circle'}"></i>
+                  ${door.open ? 'เปิดแง้มอยู่' : 'ปิดสนิท'}
+                </span>
+                <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${door.battery}%</span>
+              </div>
+            </div>
+          `;
+
+          favGrid.innerHTML = camWideHtml + acHtml + lightHtml + doorHtml;
+        } else {
+          // --- CLASSIC 1:1 UNIFORM GRID (Legacy) ---
+          favGrid.innerHTML = `
+            <!-- Hallway Light (Dual Zone) -->
+            <div class="device-card ${state.lights.hallway.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${state.lights.hallway.name}" onclick="window.appAPI.openLightDetail('hallway')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('hallway'); }">
+              <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${state.lights.hallway.name}" />
+              <div class="dev-card-top">
+                ${kebabHTML('hallway')}
+                <button class="switch-control" role="switch" aria-checked="${state.lights.hallway.on}" aria-label="สลับไฟทางเดินโถง" onclick="event.stopPropagation(); window.appAPI.toggleLight('hallway');"></button>
+              </div>
+              <div class="dev-card-info">
+                <div class="dev-info-name">${state.lights.hallway.name}</div>
+                <div class="dev-info-sub">${state.lights.hallway.on ? `เปิดอยู่ • สว่าง ${state.lights.hallway.brightness}%` : 'ปิดอยู่'}</div>
+              </div>
+            </div>
+
+            <!-- Living Room AC (Dual Zone) -->
+            <div class="device-card ${state.remotes.livingAc.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${state.remotes.livingAc.name}" onclick="window.appAPI.openAcDetail('livingAc')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('livingAc'); }">
+              <img src="assets/products/ac.png" class="dev-card-artwork" alt="${state.remotes.livingAc.name}" />
+              <div class="dev-card-top">
+                ${kebabHTML('livingAc')}
+                <button class="switch-control" role="switch" aria-checked="${state.remotes.livingAc.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="event.stopPropagation(); window.appAPI.toggleRemote('livingAc');"></button>
+              </div>
+              <div class="dev-card-info">
+                <div class="dev-info-name">${state.remotes.livingAc.name}</div>
+                <div class="dev-info-sub">${state.remotes.livingAc.power ? `${state.remotes.livingAc.temp}°C • ${state.remotes.livingAc.mode}` : 'ปิดอยู่'}</div>
+              </div>
+            </div>
+          `;
+        }
       }
     }
 
@@ -3853,6 +3996,147 @@
     const appName = appId === 'ai-security' ? 'AI Security Care' : 'AI Pet Care';
     const statusText = state.miniApps[appId].subscribed ? 'ซื้อบริการแล้ว (พร้อมใช้)' : 'ยังไม่ซื้อ (Up-sell)';
     showToast(`${appName}: ${statusText}`, 'info');
+  }
+
+  // --- CAMERA UP-SELL WATERFALL ENGINE & FAVORITE CARDS ---
+  function getCameraUpSellOffer(camId) {
+    const sub = (state.cameraWaterfall && state.cameraWaterfall[camId]) || { cloudPlan: 'none', aiSecurity: false, aiPet: false };
+    
+    // Tier 1 (Priority 1): No Cloud -> Offer Cloud Storage 7 Days
+    if (!sub.cloudPlan || sub.cloudPlan === 'none') {
+      return {
+        tier: 1,
+        id: 'cloud-7d',
+        icon: 'ph-cloud-arrow-up',
+        badge: 'แนะนำอันดับ 1',
+        title: 'บันทึกภาพย้อนหลังบน Cloud 7 วัน',
+        price: 'ทดลองฟรี 30 วัน',
+        ctaText: 'รับสิทธิ์ฟรี',
+        themeClass: 'tier-cloud'
+      };
+    }
+
+    // Tier 2: Has Cloud 7 Days -> Offer Cloud Upgrade 30 Days
+    if (sub.cloudPlan === '7days') {
+      return {
+        tier: 2,
+        id: 'cloud-upgrade-30d',
+        icon: 'ph-arrows-clockwise',
+        badge: 'อัปเกรด Cloud',
+        title: 'ขยายเวลาบันทึกเป็น Cloud 30 วัน',
+        price: '+฿39/ด.',
+        ctaText: 'อัปเกรด',
+        themeClass: 'tier-upgrade'
+      };
+    }
+
+    // Tier 3: Has Cloud 30 Days -> Offer AI Security Care
+    if (!sub.aiSecurity) {
+      return {
+        tier: 3,
+        id: 'ai-security',
+        icon: 'ph-shield-check',
+        badge: 'AI Security Care',
+        title: 'เปิดระบบ AI ตรวจจับคนแปลกหน้า & อาวุธ',
+        price: '฿99/ด.',
+        ctaText: 'เปิดใช้ AI',
+        themeClass: 'tier-sec'
+      };
+    }
+
+    // Tier 4: Has AI Security -> Offer AI Pet Care
+    if (!sub.aiPet) {
+      return {
+        tier: 4,
+        id: 'ai-pet',
+        icon: 'ph-paw-print',
+        badge: 'AI Pet Care',
+        title: 'ระบบ AI ตรวจจับและบันทึกไฮไลต์สัตว์เลี้ยง',
+        price: '฿79/ด.',
+        ctaText: 'เปิดใช้ Pet',
+        themeClass: 'tier-pet'
+      };
+    }
+
+    // Tier 5: Fully Covered
+    return {
+      tier: 5,
+      id: 'fully-covered',
+      icon: 'ph-crown',
+      badge: 'VIP All-In-One',
+      title: 'เปิดใช้งานฟีเจอร์ AI และ Cloud ครบทุกระดับแล้ว',
+      price: '',
+      ctaText: 'ดูสถานะ',
+      themeClass: 'tier-vip'
+    };
+  }
+
+  function setCameraWaterfallTier(tier, camId = 'cam1') {
+    state.cameraWaterfallTier = tier;
+    if (!state.cameraWaterfall) state.cameraWaterfall = {};
+    if (!state.cameraWaterfall[camId]) {
+      state.cameraWaterfall[camId] = { cloudPlan: 'none', aiSecurity: false, aiPet: false };
+    }
+    const sub = state.cameraWaterfall[camId];
+
+    if (tier === 1) {
+      sub.cloudPlan = 'none';
+      sub.aiSecurity = false;
+      sub.aiPet = false;
+      showToast('ขั้น 1: กล้องยังไม่มี Cloud (เสนอขาย Cloud 7 วัน)', 'info');
+    } else if (tier === 2) {
+      sub.cloudPlan = '7days';
+      sub.aiSecurity = false;
+      sub.aiPet = false;
+      showToast('ขั้น 2: กล้องมี Cloud 7 วันแล้ว (เสนออัปเกรด Cloud 30 วัน)', 'info');
+    } else if (tier === 3) {
+      sub.cloudPlan = '30days';
+      sub.aiSecurity = false;
+      sub.aiPet = false;
+      showToast('ขั้น 3: กล้องมี Cloud 30 วันแล้ว (เสนอขาย AI Security Care)', 'info');
+    } else if (tier === 4) {
+      sub.cloudPlan = '30days';
+      sub.aiSecurity = true;
+      sub.aiPet = false;
+      showToast('ขั้น 4: กล้องมี AI Security แล้ว (เสนอขาย AI Pet Care)', 'info');
+    } else if (tier === 5) {
+      sub.cloudPlan = '30days';
+      sub.aiSecurity = true;
+      sub.aiPet = true;
+      showToast('ขั้น 5: กล้องมีครบทุกบริการ (VIP All-In-One Covered)', 'success');
+    }
+
+    renderControllerState();
+    renderDeviceCards();
+  }
+
+  function advanceCameraWaterfall(camId = 'cam1') {
+    let nextTier = (state.cameraWaterfallTier || 1) + 1;
+    if (nextTier > 5) nextTier = 1;
+    setCameraWaterfallTier(nextTier, camId);
+  }
+
+  function handleCameraWaterfallClick(camId, offerId) {
+    if (offerId === 'cloud-7d') {
+      showToast('เปิดหน้าต่างข้อเสนอ: ทดลองใช้ TrueX Cloud 7 วัน ฟรี 30 วัน', 'info');
+      setTimeout(() => advanceCameraWaterfall(camId), 1200);
+    } else if (offerId === 'cloud-upgrade-30d') {
+      showToast('เปิดหน้าต่างอัปเกรด Cloud เป็น 30 วัน (+฿39/ด.)', 'info');
+      setTimeout(() => advanceCameraWaterfall(camId), 1200);
+    } else if (offerId === 'ai-security') {
+      openMiniApp('ai-security');
+    } else if (offerId === 'ai-pet') {
+      openMiniApp('ai-pet');
+    } else if (offerId === 'fully-covered') {
+      showToast('กล้องตัวนี้ได้รับการปกป้องระดับสูงสุด (VIP All-In-One)', 'success');
+    }
+  }
+
+  function setFavoriteLayoutMode(mode) {
+    state.favoriteLayoutMode = mode;
+    renderControllerState();
+    renderDeviceCards();
+    showToast(mode === 'bento' ? 'สลับเป็นเลย์เอาต์: Bento อัจฉริยะ (Adaptive)' : 'สลับเป็นเลย์เอาต์: การ์ดจัตุรัสเดิม (Classic 1:1)', 'info');
   }
 
   // --- PRODUCT LIST SCREEN ---
@@ -5991,6 +6275,16 @@
     document.getElementById('ctrlLaunchPetMiniApp')?.addEventListener('click', () => openMiniApp('ai-pet'));
     document.getElementById('ctrlLaunchElderMiniApp')?.addEventListener('click', () => openMiniApp('ai-elderly'));
 
+    // Section 05.3: Favorite Devices Bento & Camera Waterfall bindings
+    document.getElementById('ctrlFavLayoutBento')?.addEventListener('click', () => setFavoriteLayoutMode('bento'));
+    document.getElementById('ctrlFavLayoutClassic')?.addEventListener('click', () => setFavoriteLayoutMode('classic'));
+    document.getElementById('ctrlWaterfallTier1')?.addEventListener('click', () => setCameraWaterfallTier(1));
+    document.getElementById('ctrlWaterfallTier2')?.addEventListener('click', () => setCameraWaterfallTier(2));
+    document.getElementById('ctrlWaterfallTier3')?.addEventListener('click', () => setCameraWaterfallTier(3));
+    document.getElementById('ctrlWaterfallTier4')?.addEventListener('click', () => setCameraWaterfallTier(4));
+    document.getElementById('ctrlWaterfallTier5')?.addEventListener('click', () => setCameraWaterfallTier(5));
+    document.getElementById('ctrlAdvanceWaterfall')?.addEventListener('click', () => advanceCameraWaterfall());
+
     // Mini-App Modal bindings
     document.getElementById('closeMiniAppBtn')?.addEventListener('click', closeMiniApp);
     document.getElementById('miniAppActionRefresh')?.addEventListener('click', () => {
@@ -7024,7 +7318,12 @@
     closeMiniApp,
     setMiniAppCustomerProfile,
     toggleMiniAppSubscription,
-    renderMiniAppsZone
+    setFavoriteLayoutMode,
+    setCameraWaterfallTier,
+    advanceCameraWaterfall,
+    handleCameraWaterfallClick,
+    renderMiniAppsZone,
+    renderDeviceCards
   };
 
   function updateCamOsdClock() {
