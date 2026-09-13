@@ -40,6 +40,8 @@
     },
     miniAppCustomerProfile: 'mixed', // 'mixed' | 'all' | 'none'
     favoriteLayoutMode: 'bento', // 'bento' | 'classic'
+    favoritePreset: '5', // '1' | '3' | '5' | '10' | 'random'
+    favoriteCustomList: null,
     cameraWaterfall: {
       cam1: {
         cloudPlan: 'none', // 'none' | '7days' | '30days'
@@ -53,7 +55,8 @@
     currentAlertIndex: 0,
     sensors: {
       frontDoor: { id: 'frontDoor', name: 'ประตูหน้า', room: 'ทางเข้าหน้าบ้าน', type: 'sensor', capabilities: ['security'], open: false, battery: 94 },
-      bedroomWindow: { id: 'bedroomWindow', name: 'หน้าต่างห้องนอน', room: 'ห้องนอน', type: 'sensor', capabilities: ['security', 'pm25'], open: false, battery: 88 }
+      bedroomWindow: { id: 'bedroomWindow', name: 'หน้าต่างห้องนอน', room: 'ห้องนอน', type: 'sensor', capabilities: ['security', 'pm25'], open: false, battery: 88 },
+      smokeDetect: { id: 'smokeDetect', name: 'ตรวจจับควัน', room: 'ห้องครัว', type: 'sensor', capabilities: ['security'], open: false, safe: true, battery: 96 }
     },
     motion: {
       alertActive: false,
@@ -604,6 +607,11 @@
 
     setButton('ctrlFavLayoutBento', 'Bento อัจฉริยะ (Adaptive)', state.favoriteLayoutMode === 'bento');
     setButton('ctrlFavLayoutClassic', 'จัตุรัสเดิม (Classic 1:1)', state.favoriteLayoutMode === 'classic');
+
+    setButton('ctrlFavPreset1', '1 ชิ้น', state.favoritePreset === '1');
+    setButton('ctrlFavPreset3', '3 ชิ้น', state.favoritePreset === '3');
+    setButton('ctrlFavPreset5', '5 ชิ้น', state.favoritePreset === '5');
+    setButton('ctrlFavPreset10', '10 ชิ้น', state.favoritePreset === '10');
 
     setButton('ctrlWaterfallTier1', 'ขั้น 1: ยังไม่มี Cloud (ขาย Cloud 7 วัน)', state.cameraWaterfallTier === 1);
     setButton('ctrlWaterfallTier2', 'ขั้น 2: มี Cloud 7 วัน (ขาย Cloud 30 วัน)', state.cameraWaterfallTier === 2);
@@ -2146,181 +2154,35 @@
         favGrid.className = 'devices-grid' + (state.favoriteLayoutMode === 'bento' ? ' bento-grid' : '');
 
         if (state.favoriteLayoutMode === 'bento') {
-          // --- BENTO ADAPTIVE GRID ---
-          // 1. Bento Camera Device Card (Cube QHD) with Dynamic Waterfall Up-Sell Ribbon (No Video View)
-          const cam = state.cameras.list.find(c => c.id === 'cam1') || state.cameras.list[0];
-          const offer = getCameraUpSellOffer(cam.id);
-          const camArtwork = 'assets/products/device-camera-cube.png';
+          // --- BENTO ADAPTIVE AUTO-PACKING GRID ---
+          let activeList = [];
+          if (state.favoriteCustomList) {
+            activeList = state.favoriteCustomList;
+          } else if (state.favoritePreset === '1') {
+            activeList = ['livingAc'];
+          } else if (state.favoritePreset === '3') {
+            activeList = ['cam1', 'livingAc', 'hallway'];
+          } else if (state.favoritePreset === '5') {
+            activeList = ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow'];
+          } else if (state.favoritePreset === '10') {
+            activeList = ['cam1', 'livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'cam2', 'speaker', 'smokeDetect', 'cam3'];
+          } else {
+            // Default 6 devices
+            activeList = ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow', 'speaker'];
+          }
 
-          const camWideHtml = `
-            <div class="device-card-wide dev-card-cam-bento dev-cat-cameras" role="button" tabindex="0" aria-label="เปิดจัดการ${cam.name}" onclick="window.appAPI.openCameraControl('${cam.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl('${cam.id}'); }">
-              <!-- Top Device Row (Hardware & Status) -->
-              <div class="dev-cam-main-row">
-                <div class="dev-cam-thumb-box">
-                  <img src="${camArtwork}" class="dev-cam-product-img" alt="${cam.name}" />
-                  <span class="dev-cam-online-dot" title="ออนไลน์"></span>
-                </div>
-                <div class="dev-cam-meta-col">
-                  <div class="dev-cam-name">${cam.name}</div>
-                  <div class="dev-cam-desc-row">
-                    <span class="sensor-status-badge safe" style="padding: 1px 6px; font-size: 10px; font-weight: 700;"><span class="cam-pulse-dot"></span> ออนไลน์</span>
-                    <span class="dev-cam-divider">•</span>
-                    <span class="dev-cam-room">${cam.room}</span>
-                  </div>
-                </div>
-                <div class="dev-cam-actions-col" onclick="event.stopPropagation()">
-                  <button type="button" class="dev-cam-open-btn" onclick="window.appAPI.openCameraControl('${cam.id}')" aria-label="เปิดดูกล้อง">
-                    <i class="ph-bold ph-video-camera"></i>
-                    <span>ดูสด</span>
-                  </button>
-                  ${kebabHTML(cam.id)}
-                </div>
-              </div>
+          const totalCount = activeList.length;
+          // Count sensors to detect odd lone sensor
+          const sensorKeys = ['frontDoor', 'bedroomWindow', 'smokeDetect'];
+          const sensorListInActive = activeList.filter(id => sensorKeys.includes(id));
+          const hasOddSensors = (sensorListInActive.length % 2 === 1);
+          const loneSensorId = hasOddSensors ? sensorListInActive[sensorListInActive.length - 1] : null;
 
-              <!-- Waterfall Up-sell Ribbon (Only 1 Slot per Camera) -->
-              <div class="dev-cam-upsell-ribbon ${offer.themeClass}" onclick="event.stopPropagation(); window.appAPI.handleCameraWaterfallClick('${cam.id}', '${offer.id}')" role="region" aria-label="ข้อเสนอพิเศษกล้อง">
-                <div class="dev-cam-upsell-left">
-                  <div class="dev-cam-upsell-icon"><i class="ph-bold ${offer.icon}"></i></div>
-                  <div class="dev-cam-upsell-content">
-                    <div class="dev-cam-upsell-badge-row">
-                      <span class="dev-cam-upsell-badge">${offer.badge}</span>
-                      ${offer.price ? `<span class="dev-cam-upsell-price">${offer.price}</span>` : ''}
-                    </div>
-                    <div class="dev-cam-upsell-title">${offer.title}</div>
-                  </div>
-                </div>
-                <button type="button" class="dev-cam-upsell-btn">
-                  <span>${offer.ctaText}</span>
-                  <i class="ph-bold ph-arrow-up-right"></i>
-                </button>
-              </div>
-            </div>
-          `;
-
-          // 2. Rich Living Room AC Card (1 Column Medium with Stepper, No Background Clutter)
-          const ac = state.remotes.livingAc;
-          const acHtml = `
-            <div class="device-card bento-medium dev-cat-remotes ${ac.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${ac.name}" onclick="window.appAPI.openAcDetail('livingAc')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('livingAc'); }">
-              <div class="dev-bento-top">
-                <div class="dev-card-squircle-box tint-ac">
-                  <img src="assets/products/ac.png" class="dev-card-squircle-img" alt="${ac.name}" />
-                </div>
-                <div class="dev-bento-actions">
-                  <button class="switch-control" role="switch" aria-checked="${ac.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="event.stopPropagation(); window.appAPI.toggleRemote('livingAc');"></button>
-                  ${kebabHTML('livingAc')}
-                </div>
-              </div>
-              <div class="dev-bento-info">
-                <div class="dev-info-name">${ac.name}</div>
-                <div class="dev-info-sub">${ac.power ? `${ac.temp}°C • ${ac.mode}` : 'ปิดอยู่'}</div>
-              </div>
-              ${ac.power ? `
-                <div class="dev-card-quick-actions" onclick="event.stopPropagation()">
-                  <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(-1)" aria-label="ลดอุณหภูมิ"><i class="ph-bold ph-minus"></i></button>
-                  <span class="dev-quick-val">${ac.temp}°C</span>
-                  <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(1)" aria-label="เพิ่มอุณหภูมิ"><i class="ph-bold ph-plus"></i></button>
-                </div>
-              ` : `
-                <div class="dev-info-off-hint">แตะสวิตช์เพื่อเปิด</div>
-              `}
-            </div>
-          `;
-
-          // 3. Rich Hallway Light Card (1 Column Medium with Brightness Bar, No Background Clutter)
-          const light = state.lights.hallway;
-          const lightHtml = `
-            <div class="device-card bento-medium dev-cat-lights ${light.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${light.name}" onclick="window.appAPI.openLightDetail('hallway')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('hallway'); }">
-              <div class="dev-bento-top">
-                <div class="dev-card-squircle-box tint-light">
-                  <img src="assets/products/device-bulb.png" class="dev-card-squircle-img" alt="${light.name}" />
-                </div>
-                <div class="dev-bento-actions">
-                  <button class="switch-control" role="switch" aria-checked="${light.on}" aria-label="สลับไฟทางเดินโถง" onclick="event.stopPropagation(); window.appAPI.toggleLight('hallway');"></button>
-                  ${kebabHTML('hallway')}
-                </div>
-              </div>
-              <div class="dev-bento-info">
-                <div class="dev-info-name">${light.name}</div>
-                <div class="dev-info-sub">${light.on ? `เปิดอยู่ • สว่าง ${light.brightness}%` : 'ปิดอยู่'}</div>
-              </div>
-              ${light.on ? `
-                <div class="dev-card-light-bar" onclick="event.stopPropagation()">
-                  <div class="dev-card-light-fill" style="width: ${light.brightness}%;"></div>
-                  <span class="dev-card-light-pct">${light.brightness}%</span>
-                </div>
-              ` : `
-                <div class="dev-info-off-hint">แตะสวิตช์เพื่อเปิด</div>
-              `}
-            </div>
-          `;
-
-          // 4. Compact Micro Sensor (Door Sensor - 1 Column Micro Tile, Height ~62px)
-          const door = state.sensors.frontDoor;
-          const doorSensorHtml = `
-            <div class="device-card-compact bento-micro-col dev-cat-sensors ${door.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${door.name}" onclick="window.appAPI.openSensorDetail('frontDoor')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openSensorDetail('frontDoor'); }">
-              <div class="dev-micro-box">
-                <i class="ph-bold ${door.open ? 'ph-door-open' : 'ph-door'}"></i>
-              </div>
-              <div class="dev-micro-info">
-                <div class="dev-micro-name">${door.name}</div>
-                <div class="dev-micro-badge-row">
-                  <span class="sensor-status-badge ${door.open ? 'alert' : 'safe'}" style="padding: 1px 5px; font-size: 9.5px;">
-                    ${door.open ? 'เปิดแง้ม' : 'ปิดสนิท'}
-                  </span>
-                  <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${door.battery}%</span>
-                </div>
-              </div>
-            </div>
-          `;
-
-          // 5. Compact Micro Sensor (Bedroom Window - 1 Column Micro Tile, Height ~62px)
-          const windowSensor = state.sensors.bedroomWindow || { name: 'หน้าต่างห้องนอน', open: false, battery: 88 };
-          const windowSensorHtml = `
-            <div class="device-card-compact bento-micro-col dev-cat-sensors ${windowSensor.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${windowSensor.name}" onclick="window.appAPI.openSensorDetail('bedroomWindow')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openSensorDetail('bedroomWindow'); }">
-              <div class="dev-micro-box">
-                <i class="ph-bold ${windowSensor.open ? 'ph-screencast' : 'ph-app-window'}"></i>
-              </div>
-              <div class="dev-micro-info">
-                <div class="dev-micro-name">${windowSensor.name}</div>
-                <div class="dev-micro-badge-row">
-                  <span class="sensor-status-badge ${windowSensor.open ? 'alert' : 'safe'}" style="padding: 1px 5px; font-size: 9.5px;">
-                    ${windowSensor.open ? 'เปิดแง้ม' : 'ปิดสนิท'}
-                  </span>
-                  <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${windowSensor.battery}%</span>
-                </div>
-              </div>
-            </div>
-          `;
-
-          // 6. Media Wide Bar (Smart Speaker - 2 Columns Slim Media Tile, Height ~68px)
-          const speaker = state.remotes.speaker || { id: 'speaker', name: 'ลำโพงอัจฉริยะ', power: true };
-          const speakerHtml = `
-            <div class="device-card-media-bar dev-cat-remotes ${speaker.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดจัดการ${speaker.name}" onclick="window.appAPI.openAcDetail('speaker')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('speaker'); }">
-              <div class="dev-media-left">
-                <div class="dev-card-squircle-box tint-speaker">
-                  <img src="assets/products/speaker.png" class="dev-card-squircle-img" alt="${speaker.name}" />
-                </div>
-                <div class="dev-media-info">
-                  <div class="dev-media-title">${speaker.name}</div>
-                  <div class="dev-media-sub">
-                    <i class="ph-bold ph-music-notes"></i>
-                    <span>${speaker.power ? 'TrueID Music • Acoustic Chill' : 'พักการเล่น (สแตนด์บาย)'}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="dev-media-actions" onclick="event.stopPropagation()">
-                ${speaker.power ? `
-                  <button type="button" class="dev-media-play-btn" aria-label="หยุดชั่วคราว" title="หยุดชั่วคราว" onclick="showToast('สลับเล่น/หยุดเพลงบนลำโพง', 'info')">
-                    <i class="ph-bold ph-pause"></i>
-                  </button>
-                ` : ''}
-                <button class="switch-control" role="switch" aria-checked="${speaker.power}" aria-label="สลับเปิดปิดลำโพง" onclick="window.appAPI.toggleRemote('speaker');"></button>
-                ${kebabHTML('speaker')}
-              </div>
-            </div>
-          `;
-
-          favGrid.innerHTML = camWideHtml + acHtml + lightHtml + doorSensorHtml + windowSensorHtml + speakerHtml;
+          favGrid.innerHTML = activeList.map((devId, idx) => {
+            const isLoneSensor = (devId === loneSensorId);
+            const isLoneDevice = (totalCount === 1);
+            return renderBentoCardForDevice(devId, totalCount, idx, isLoneSensor, isLoneDevice);
+          }).join('');
         } else {
           // --- CLASSIC 1:1 UNIFORM GRID (Legacy) ---
           favGrid.innerHTML = `
@@ -4194,6 +4056,313 @@
     renderControllerState();
     renderDeviceCards();
     showToast(mode === 'bento' ? 'สลับเป็นเลย์เอาต์: Bento อัจฉริยะ (Adaptive)' : 'สลับเป็นเลย์เอาต์: การ์ดจัตุรัสเดิม (Classic 1:1)', 'info');
+  }
+
+  function setFavoritePreset(preset) {
+    state.favoritePreset = preset;
+    state.favoriteCustomList = null;
+    renderControllerState();
+    renderDeviceCards();
+    const labelMap = {
+      '1': 'จำลอง 1 ชิ้น: แอร์ห้องรับแขก (Lone Hero เต็มแถว)',
+      '3': 'จำลอง 3 ชิ้น: กล้อง Cube (2 คอลัมน์) + แอร์ (1 คอลัมน์) + ไฟทางเดิน (1 คอลัมน์)',
+      '5': 'จำลอง 5 ชิ้น: กล้อง + แอร์ + ไฟ + เซนเซอร์คู่ ประกบพอดี',
+      '10': 'จำลอง 10 ชิ้น: ระบบเต็มบ้าน คละไซส์จัดลงตัวแบบ Dense Grid'
+    };
+    showToast(labelMap[preset] || `จำลองอุปกรณ์ ${preset} ชิ้น`, 'info');
+  }
+
+  function randomizeFavoriteDevices() {
+    const allAvailable = ['cam1', 'livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'cam2', 'speaker', 'smokeDetect', 'cam3'];
+    const count = Math.floor(Math.random() * 8) + 2;
+    const shuffled = [...allAvailable].sort(() => 0.5 - Math.random());
+    state.favoriteCustomList = shuffled.slice(0, count);
+    state.favoritePreset = 'random';
+    renderControllerState();
+    renderDeviceCards();
+    showToast(`🎲 สุ่มอุปกรณ์ ${count} ชิ้น ในลำดับแบบไม่ตายตัว (Auto-Pack)`, 'info');
+  }
+
+  function renderBentoCardForDevice(devId, totalCount, idx, isLoneSensor, isLoneDevice) {
+    const kebabHTML = (deviceId) => `<div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${deviceId}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>`;
+
+    if (devId === 'cam1') {
+      const cam = state.cameras.list.find(c => c.id === 'cam1') || state.cameras.list[0];
+      const offer = getCameraUpSellOffer(cam.id);
+      const camArtwork = 'assets/products/device-camera-cube.png';
+
+      return `
+        <div class="device-card-wide dev-card-cam-bento dev-cat-cameras" role="button" tabindex="0" aria-label="เปิดจัดการ${cam.name}" onclick="window.appAPI.openCameraControl('${cam.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl('${cam.id}'); }">
+          <div class="dev-cam-main-row">
+            <div class="dev-cam-thumb-box">
+              <img src="${camArtwork}" class="dev-cam-product-img" alt="${cam.name}" />
+              <span class="dev-cam-online-dot" title="ออนไลน์"></span>
+            </div>
+            <div class="dev-cam-meta-col">
+              <div class="dev-cam-name">${cam.name}</div>
+              <div class="dev-cam-desc-row">
+                <span class="sensor-status-badge safe" style="padding: 1px 6px; font-size: 10px; font-weight: 700;"><span class="cam-pulse-dot"></span> ออนไลน์</span>
+                <span class="dev-cam-divider">•</span>
+                <span class="dev-cam-room">${cam.room}</span>
+              </div>
+            </div>
+            <div class="dev-cam-actions-col" onclick="event.stopPropagation()">
+              <button type="button" class="dev-cam-open-btn" onclick="window.appAPI.openCameraControl('${cam.id}')" aria-label="เปิดดูกล้อง">
+                <i class="ph-bold ph-video-camera"></i>
+                <span>ดูสด</span>
+              </button>
+              ${kebabHTML(cam.id)}
+            </div>
+          </div>
+          <div class="dev-cam-upsell-ribbon ${offer.themeClass}" onclick="event.stopPropagation(); window.appAPI.handleCameraWaterfallClick('${cam.id}', '${offer.id}')" role="region" aria-label="ข้อเสนอพิเศษกล้อง">
+            <div class="dev-cam-upsell-left">
+              <div class="dev-cam-upsell-icon"><i class="ph-bold ${offer.icon}"></i></div>
+              <div class="dev-cam-upsell-content">
+                <div class="dev-cam-upsell-badge-row">
+                  <span class="dev-cam-upsell-badge">${offer.badge}</span>
+                  ${offer.price ? `<span class="dev-cam-upsell-price">${offer.price}</span>` : ''}
+                </div>
+                <div class="dev-cam-upsell-title">${offer.title}</div>
+              </div>
+            </div>
+            <button type="button" class="dev-cam-upsell-btn">
+              <span>${offer.ctaText}</span>
+              <i class="ph-bold ph-arrow-up-right"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (devId === 'cam2') {
+      const cam2 = state.cameras.list.find(c => c.id === 'cam2') || { name: 'กล้อง 5 PRO AI', room: 'ห้องรับแขก' };
+      return `
+        <div class="device-card bento-medium dev-cat-cameras is-active" role="button" tabindex="0" aria-label="เปิดกล้อง${cam2.name}" onclick="window.appAPI.openCameraControl('cam2')">
+          <div class="dev-bento-top">
+            <div class="dev-card-squircle-box" style="background: rgba(255,23,68,0.08); border-color: rgba(255,23,68,0.2);">
+              <img src="assets/products/device-camera-5pro.png" class="dev-card-squircle-img" alt="${cam2.name}" />
+            </div>
+            <div class="dev-bento-actions">
+              <span class="sensor-status-badge safe" style="padding: 1px 6px; font-size: 10px;"><span class="cam-pulse-dot"></span> 3K AI</span>
+              ${kebabHTML('cam2')}
+            </div>
+          </div>
+          <div class="dev-bento-info">
+            <div class="dev-info-name">${cam2.name}</div>
+            <div class="dev-info-sub">${cam2.room} • หมุน 360°</div>
+          </div>
+          <div style="margin-top: 6px;">
+            <button type="button" class="dev-cam-open-btn" style="width: 100%; justify-content: center;" onclick="event.stopPropagation(); window.appAPI.openCameraControl('cam2');">
+              <i class="ph-bold ph-video-camera"></i> เปิดดูสด
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (devId === 'cam3') {
+      const cam3 = state.cameras.list.find(c => c.id === 'cam3') || { name: 'กล้อง Solar โรงจอดรถ', room: 'โรงจอดรถ' };
+      return `
+        <div class="device-card bento-medium dev-cat-cameras" role="button" tabindex="0" aria-label="เปิดกล้อง${cam3.name}" onclick="window.appAPI.openCameraControl('cam3')">
+          <div class="dev-bento-top">
+            <div class="dev-card-squircle-box" style="background: rgba(234,179,8,0.1); border-color: rgba(234,179,8,0.25);">
+              <img src="assets/products/cctv-solar.png" class="dev-card-squircle-img" alt="${cam3.name}" />
+            </div>
+            <div class="dev-bento-actions">
+              <span class="sensor-status-badge alert" style="padding: 1px 6px; font-size: 10px;">ออฟไลน์</span>
+              ${kebabHTML('cam3')}
+            </div>
+          </div>
+          <div class="dev-bento-info">
+            <div class="dev-info-name">${cam3.name}</div>
+            <div class="dev-info-sub">${cam3.room} • โซลาร์ 4G</div>
+          </div>
+          <div class="dev-info-off-hint" style="color: var(--status-alert);">แตะเพื่อตรวจสอบสัญญาณ</div>
+        </div>
+      `;
+    }
+
+    if (devId === 'livingAc') {
+      const ac = state.remotes.livingAc;
+      const heroClass = isLoneDevice ? 'bento-lone-hero' : '';
+      return `
+        <div class="device-card bento-medium ${heroClass} dev-cat-remotes ${ac.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${ac.name}" onclick="window.appAPI.openAcDetail('livingAc')">
+          <div class="dev-bento-top">
+            <div class="dev-card-squircle-box tint-ac">
+              <img src="assets/products/ac.png" class="dev-card-squircle-img" alt="${ac.name}" />
+            </div>
+            <div class="dev-bento-actions">
+              <button class="switch-control" role="switch" aria-checked="${ac.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="event.stopPropagation(); window.appAPI.toggleRemote('livingAc');"></button>
+              ${kebabHTML('livingAc')}
+            </div>
+          </div>
+          <div class="dev-bento-info">
+            <div class="dev-info-name">${ac.name}</div>
+            <div class="dev-info-sub">${ac.power ? `${ac.temp}°C • ${ac.mode}` : 'ปิดอยู่'}</div>
+          </div>
+          ${ac.power ? `
+            <div class="dev-card-quick-actions" onclick="event.stopPropagation()">
+              <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(-1)" aria-label="ลดอุณหภูมิ"><i class="ph-bold ph-minus"></i></button>
+              <span class="dev-quick-val">${ac.temp}°C</span>
+              <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(1)" aria-label="เพิ่มอุณหภูมิ"><i class="ph-bold ph-plus"></i></button>
+            </div>
+          ` : `
+            <div class="dev-info-off-hint">แตะสวิตช์เพื่อเปิด</div>
+          `}
+        </div>
+      `;
+    }
+
+    if (devId === 'hallway') {
+      const light = state.lights.hallway;
+      const heroClass = isLoneDevice ? 'bento-lone-hero' : '';
+      return `
+        <div class="device-card bento-medium ${heroClass} dev-cat-lights ${light.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${light.name}" onclick="window.appAPI.openLightDetail('hallway')">
+          <div class="dev-bento-top">
+            <div class="dev-card-squircle-box tint-light">
+              <img src="assets/products/device-bulb.png" class="dev-card-squircle-img" alt="${light.name}" />
+            </div>
+            <div class="dev-bento-actions">
+              <button class="switch-control" role="switch" aria-checked="${light.on}" aria-label="สลับไฟทางเดินโถง" onclick="event.stopPropagation(); window.appAPI.toggleLight('hallway');"></button>
+              ${kebabHTML('hallway')}
+            </div>
+          </div>
+          <div class="dev-bento-info">
+            <div class="dev-info-name">${light.name}</div>
+            <div class="dev-info-sub">${light.on ? `เปิดอยู่ • สว่าง ${light.brightness}%` : 'ปิดอยู่'}</div>
+          </div>
+          ${light.on ? `
+            <div class="dev-card-light-bar" onclick="event.stopPropagation()">
+              <div class="dev-card-light-fill" style="width: ${light.brightness}%;"></div>
+              <span class="dev-card-light-pct">${light.brightness}%</span>
+            </div>
+          ` : `
+            <div class="dev-info-off-hint">แตะสวิตช์เพื่อเปิด</div>
+          `}
+        </div>
+      `;
+    }
+
+    if (devId === 'livingRoom') {
+      const light = state.lights.livingRoom;
+      return `
+        <div class="device-card bento-medium dev-cat-lights ${light.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${light.name}" onclick="window.appAPI.openLightDetail('livingRoom')">
+          <div class="dev-bento-top">
+            <div class="dev-card-squircle-box tint-light">
+              <img src="assets/products/device-bulb.png" class="dev-card-squircle-img" alt="${light.name}" />
+            </div>
+            <div class="dev-bento-actions">
+              <button class="switch-control" role="switch" aria-checked="${light.on}" aria-label="สลับไฟห้องรับแขก" onclick="event.stopPropagation(); window.appAPI.toggleLight('livingRoom');"></button>
+              ${kebabHTML('livingRoom')}
+            </div>
+          </div>
+          <div class="dev-bento-info">
+            <div class="dev-info-name">${light.name}</div>
+            <div class="dev-info-sub">${light.on ? `เปิดอยู่ • สว่าง ${light.brightness}%` : 'ปิดอยู่'}</div>
+          </div>
+          ${light.on ? `
+            <div class="dev-card-light-bar" onclick="event.stopPropagation()">
+              <div class="dev-card-light-fill" style="width: ${light.brightness}%;"></div>
+              <span class="dev-card-light-pct">${light.brightness}%</span>
+            </div>
+          ` : `
+            <div class="dev-info-off-hint">แตะสวิตช์เพื่อเปิด</div>
+          `}
+        </div>
+      `;
+    }
+
+    if (devId === 'frontDoor') {
+      const door = state.sensors.frontDoor;
+      const colClass = isLoneSensor ? 'bento-lone-sensor' : 'bento-micro-col';
+      return `
+        <div class="device-card-compact ${colClass} dev-cat-sensors ${door.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${door.name}" onclick="window.appAPI.openSensorDetail('frontDoor')">
+          <div class="dev-micro-box">
+            <i class="ph-bold ${door.open ? 'ph-door-open' : 'ph-door'}"></i>
+          </div>
+          <div class="dev-micro-info">
+            <div class="dev-micro-name">${door.name}</div>
+            <div class="dev-micro-badge-row">
+              <span class="sensor-status-badge ${door.open ? 'alert' : 'safe'}" style="padding: 1px 5px; font-size: 9.5px;">
+                ${door.open ? 'เปิดแง้ม' : 'ปิดสนิท'}
+              </span>
+              <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${door.battery}%</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (devId === 'bedroomWindow') {
+      const windowSensor = state.sensors.bedroomWindow || { name: 'หน้าต่างห้องนอน', open: false, battery: 88 };
+      const colClass = isLoneSensor ? 'bento-lone-sensor' : 'bento-micro-col';
+      return `
+        <div class="device-card-compact ${colClass} dev-cat-sensors ${windowSensor.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${windowSensor.name}" onclick="window.appAPI.openSensorDetail('bedroomWindow')">
+          <div class="dev-micro-box">
+            <i class="ph-bold ${windowSensor.open ? 'ph-screencast' : 'ph-app-window'}"></i>
+          </div>
+          <div class="dev-micro-info">
+            <div class="dev-micro-name">${windowSensor.name}</div>
+            <div class="dev-micro-badge-row">
+              <span class="sensor-status-badge ${windowSensor.open ? 'alert' : 'safe'}" style="padding: 1px 5px; font-size: 9.5px;">
+                ${windowSensor.open ? 'เปิดแง้ม' : 'ปิดสนิท'}
+              </span>
+              <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${windowSensor.battery}%</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (devId === 'smokeDetect') {
+      const smoke = state.sensors.smokeDetect || { name: 'ตรวจจับควัน', open: false, safe: true, battery: 96 };
+      const colClass = isLoneSensor ? 'bento-lone-sensor' : 'bento-micro-col';
+      return `
+        <div class="device-card-compact ${colClass} dev-cat-sensors is-safe" role="button" tabindex="0" aria-label="เปิดรายละเอียด${smoke.name}" onclick="showToast('ตัวตรวจจับควันไฟ: ปกติ ปลอดภัย', 'success')">
+          <div class="dev-micro-box" style="background: rgba(16,185,129,0.1); color: #10b981;">
+            <i class="ph-bold ph-shield-check"></i>
+          </div>
+          <div class="dev-micro-info">
+            <div class="dev-micro-name">${smoke.name}</div>
+            <div class="dev-micro-badge-row">
+              <span class="sensor-status-badge safe" style="padding: 1px 5px; font-size: 9.5px;">ปลอดภัย</span>
+              <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${smoke.battery}%</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (devId === 'speaker') {
+      const speaker = state.remotes.speaker || { id: 'speaker', name: 'ลำโพงอัจฉริยะ', power: true };
+      return `
+        <div class="device-card-media-bar dev-cat-remotes ${speaker.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดจัดการ${speaker.name}" onclick="window.appAPI.openAcDetail('speaker')">
+          <div class="dev-media-left">
+            <div class="dev-card-squircle-box tint-speaker">
+              <img src="assets/products/speaker.png" class="dev-card-squircle-img" alt="${speaker.name}" />
+            </div>
+            <div class="dev-media-info">
+              <div class="dev-media-title">${speaker.name}</div>
+              <div class="dev-media-sub">
+                <i class="ph-bold ph-music-notes"></i>
+                <span>${speaker.power ? 'TrueID Music • Acoustic Chill' : 'พักการเล่น (สแตนด์บาย)'}</span>
+              </div>
+            </div>
+          </div>
+          <div class="dev-media-actions" onclick="event.stopPropagation()">
+            ${speaker.power ? `
+              <button type="button" class="dev-media-play-btn" aria-label="หยุดชั่วคราว" title="หยุดชั่วคราว" onclick="showToast('สลับเล่น/หยุดเพลงบนลำโพง', 'info')">
+                <i class="ph-bold ph-pause"></i>
+              </button>
+            ` : ''}
+            <button class="switch-control" role="switch" aria-checked="${speaker.power}" aria-label="สลับเปิดปิดลำโพง" onclick="window.appAPI.toggleRemote('speaker');"></button>
+            ${kebabHTML('speaker')}
+          </div>
+        </div>
+      `;
+    }
+
+    return '';
   }
 
   // --- PRODUCT LIST SCREEN ---
@@ -6335,6 +6504,11 @@
     // Section 05.3: Favorite Devices Bento & Camera Waterfall bindings
     document.getElementById('ctrlFavLayoutBento')?.addEventListener('click', () => setFavoriteLayoutMode('bento'));
     document.getElementById('ctrlFavLayoutClassic')?.addEventListener('click', () => setFavoriteLayoutMode('classic'));
+    document.getElementById('ctrlFavPreset1')?.addEventListener('click', () => setFavoritePreset('1'));
+    document.getElementById('ctrlFavPreset3')?.addEventListener('click', () => setFavoritePreset('3'));
+    document.getElementById('ctrlFavPreset5')?.addEventListener('click', () => setFavoritePreset('5'));
+    document.getElementById('ctrlFavPreset10')?.addEventListener('click', () => setFavoritePreset('10'));
+    document.getElementById('ctrlFavRandomize')?.addEventListener('click', () => randomizeFavoriteDevices());
     document.getElementById('ctrlWaterfallTier1')?.addEventListener('click', () => setCameraWaterfallTier(1));
     document.getElementById('ctrlWaterfallTier2')?.addEventListener('click', () => setCameraWaterfallTier(2));
     document.getElementById('ctrlWaterfallTier3')?.addEventListener('click', () => setCameraWaterfallTier(3));
@@ -7376,6 +7550,9 @@
     setMiniAppCustomerProfile,
     toggleMiniAppSubscription,
     setFavoriteLayoutMode,
+    setFavoritePreset,
+    randomizeFavoriteDevices,
+    renderBentoCardForDevice,
     setCameraWaterfallTier,
     advanceCameraWaterfall,
     handleCameraWaterfallClick,

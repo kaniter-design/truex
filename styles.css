@@ -11412,11 +11412,33 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 12px 10px;
+  grid-auto-flow: dense;
   align-items: stretch;
 }
 .devices-grid.bento-grid > .device-card {
   aspect-ratio: auto;
-  min-height: 148px;
+  min-height: 136px;
+}
+.devices-grid.bento-grid > .device-card.bento-lone-hero {
+  grid-column: span 2;
+  min-height: 124px;
+  padding: 16px 18px;
+}
+.devices-grid.bento-grid > .device-card.bento-lone-hero .dev-bento-top {
+  margin-bottom: 8px;
+}
+.devices-grid.bento-grid > .device-card.bento-lone-hero .dev-info-name {
+  font-size: 15px;
+}
+.devices-grid.bento-grid > .device-card.bento-lone-hero .dev-card-quick-actions {
+  max-width: 220px;
+  margin-top: 10px;
+  padding: 4px 8px;
+}
+.devices-grid.bento-grid > .device-card-compact.bento-lone-sensor {
+  grid-column: span 2;
+  min-height: 56px;
+  padding: 10px 14px;
 }
 
 /* 1. Bento Camera Device Card (2 Columns - Pure Device Card, No Video View) */
