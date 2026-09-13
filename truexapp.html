@@ -239,17 +239,17 @@
 		                </div>
 
 		                <div class="camera-card">
-		                  <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
+		                  <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-compact-cam-selector, .cam-compact-dropdown')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
 		                    <!-- Top Gradient Fade -->
 		                    <div class="cam-top-gradient-fade"></div>
 		                    
 		                    <!-- Top Bar: Left = Compact Camera Selector or Glass Pill or Live Badge, Right = Expand Button -->
 		                    <div class="cam-top-bar-row">
 		                      <div class="cam-compact-cam-selector" id="appCamCompactSelector" hidden>
-		                        <button type="button" class="cam-compact-btn" id="camCompactTriggerBtn" aria-label="สลับกล้อง">
+		                        <button type="button" class="cam-compact-btn" id="camCompactTriggerBtn" aria-label="สลับกล้อง" aria-haspopup="listbox" aria-expanded="false">
 		                          <i class="ph-bold ph-video-camera"></i>
 		                          <span class="cam-compact-name" id="camCompactName">หน้าบ้าน</span>
-		                          <i class="ph-bold ph-caret-down"></i>
+		                          <i class="ph-bold ph-caret-down cam-compact-arrow"></i>
 		                        </button>
 		                        <div class="cam-compact-dropdown" id="camCompactDropdown" hidden></div>
 		                      </div>
@@ -1491,9 +1491,9 @@
         <div style="margin-top: 10px;">
           <span class="ctrl-sub-label">จำลองจำนวนแจ้งเตือน:</span>
           <div class="ctrl-btn-group alert-count-group">
-            <button class="btn-ctrl active" id="ctrlAlertSimMulti" data-alert-sim="multi"><i class="ph-bold ph-warning-octagon"></i> หลายเหตุการณ์ (มีด/ล้ม/บุกรุก)</button>
+            <button class="btn-ctrl" id="ctrlAlertSimMulti" data-alert-sim="multi"><i class="ph-bold ph-warning-octagon"></i> หลายเหตุการณ์ (มีด/ล้ม/บุกรุก)</button>
             <button class="btn-ctrl" id="ctrlAlertSimSingle" data-alert-sim="single">1 เหตุการณ์</button>
-            <button class="btn-ctrl" id="ctrlAlertSimNone" data-alert-sim="none">ไม่มีการแจ้งเตือน</button>
+            <button class="btn-ctrl active" id="ctrlAlertSimNone" data-alert-sim="none">ไม่มีการแจ้งเตือน</button>
           </div>
         </div>
       </div>

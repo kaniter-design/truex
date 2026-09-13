@@ -29,10 +29,16 @@
     // Security & Sensors
     securityHealthIssue: false,
     alertStyle: 'pill', // 'pill' | 'chips' | 'stack' | 'marquee'
-    alertSimulationMode: 'multi', // 'multi' | 'single' | 'none'
+    alertSimulationMode: 'none', // 'multi' | 'single' | 'none'
     cameraUpsellStyle: 'bar', // 'bar' | 'pill' | 'strip' | 'none'
     cameraUpsellDismissed: false,
     cameraUpsellCollapsed: false,
+    miniApps: {
+      'ai-security': { subscribed: true },
+      'ai-pet': { subscribed: false },
+      'ai-elderly': { subscribed: false }
+    },
+    miniAppCustomerProfile: 'mixed', // 'mixed' | 'all' | 'none'
     dismissedAlertIds: [], // mock alerts acked from hub/sheet; cleared by sim mode or preset
     isAlertCollapsed: false,
     currentAlertIndex: 0,
@@ -574,6 +580,19 @@
     setButton('ctrlCamUpsellStrip', 'แบบ 3: Upgrade Strip', state.cameraUpsellStyle === 'strip');
     setButton('ctrlCamUpsellNone', 'ปิดการแสดงผล (None)', state.cameraUpsellStyle === 'none');
 
+    setButton('ctrlMiniAppPresetMixed', 'ทั่วไป (มีเฉพาะ Security)', state.miniAppCustomerProfile === 'mixed');
+    setButton('ctrlMiniAppPresetAll', 'VIP (ซื้อครบทุกแอป)', state.miniAppCustomerProfile === 'all');
+    setButton('ctrlMiniAppPresetNone', 'ลูกค้าใหม่ (ยังไม่เคยซื้อ)', state.miniAppCustomerProfile === 'none');
+
+    const secSub = !!state.miniApps['ai-security']?.subscribed;
+    const petSub = !!state.miniApps['ai-pet']?.subscribed;
+    setButton('ctrlToggleSecSub', `Security: ${secSub ? 'ซื้อแล้ว' : 'ยังไม่ซื้อ'}`, secSub);
+    setButton('ctrlTogglePetSub', `Pet: ${petSub ? 'ซื้อแล้ว' : 'ยังไม่ซื้อ'}`, petSub);
+    const lblSec = document.getElementById('lblSecSubStatus');
+    if (lblSec) lblSec.textContent = secSub ? 'ซื้อแล้ว' : 'ยังไม่ซื้อ';
+    const lblPet = document.getElementById('lblPetSubStatus');
+    if (lblPet) lblPet.textContent = petSub ? 'ซื้อแล้ว' : 'ยังไม่ซื้อ';
+
     setButton('ctrlDoorBtn', state.sensors.frontDoor.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.frontDoor.open);
     setButton('ctrlWindowBtn', state.sensors.bedroomWindow.open ? 'เปิดอยู่ (เตือน)' : 'ปิดสนิท (ปกติ)', false, state.sensors.bedroomWindow.open);
     setButton('ctrlSecurityHealthBtn', state.securityHealthIssue ? 'ขัดข้อง' : 'ทำงานปกติ', !state.securityHealthIssue, state.securityHealthIssue);
@@ -750,6 +769,7 @@
     renderActivityView();
     renderGlobalMenu();
     renderNotifications();
+    renderMiniAppsZone();
   }
 
   function setEnergyMultiplier(m) {
@@ -777,6 +797,7 @@
     state.securityHealthIssue = false;
     state.dismissedAlertIds = [];
     state.isAlertCollapsed = false;
+    state.alertSimulationMode = 'none';
     state.connectedDeviceIds = [...preset.connectedIds];
     state.homeWidgets.visible = [...preset.widgets];
     state.energy.multiplier = 1;
@@ -1850,14 +1871,14 @@
     if (!cameraCard) return;
     if (!cameraCard.querySelector('.camera-viewport')) {
       cameraCard.innerHTML = `
-        <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-compact-cam-selector')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
+        <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-compact-cam-selector, .cam-compact-dropdown')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
           <div class="cam-top-gradient-fade"></div>
           <div class="cam-top-bar-row">
             <div class="cam-compact-cam-selector" id="appCamCompactSelector" hidden>
-              <button type="button" class="cam-compact-btn" id="camCompactTriggerBtn" aria-label="สลับกล้อง">
+              <button type="button" class="cam-compact-btn" id="camCompactTriggerBtn" aria-label="สลับกล้อง" aria-haspopup="listbox" aria-expanded="false">
                 <i class="ph-bold ph-video-camera"></i>
                 <span class="cam-compact-name" id="camCompactName">หน้าบ้าน</span>
-                <i class="ph-bold ph-caret-down"></i>
+                <i class="ph-bold ph-caret-down cam-compact-arrow"></i>
               </button>
               <div class="cam-compact-dropdown" id="camCompactDropdown" hidden></div>
             </div>
@@ -1983,34 +2004,61 @@
       compactName.textContent = activeCam.name.replace('TrueX Smart Camera ', '').replace('TrueX Outdoor 2 4G Solar Camera', 'โรงจอดรถ');
     }
     if (compactDropdown && compactTrigger) {
-      compactDropdown.innerHTML = connectedCameras.map(c => {
-        const shortName = c.name.replace('TrueX Smart Camera ', '').replace('TrueX Outdoor 2 4G Solar Camera', 'โรงจอดรถ');
-        const isActive = c.id === activeCam.id;
-        return `
-          <button type="button" class="cam-compact-item ${isActive ? 'active' : ''}" data-cam-id="${c.id}">
-            <span>${shortName}</span>
-            ${isActive ? '<i class="ph-bold ph-check"></i>' : ''}
-          </button>
-        `;
-      }).join('');
+      compactDropdown.innerHTML = `
+        <div class="cam-compact-dropdown-header">
+          <span>เลือกมุมกล้อง</span>
+          <span class="cam-compact-count">${connectedCameras.length} ตัว</span>
+        </div>
+        <div class="cam-compact-dropdown-list">
+          ${connectedCameras.map(c => {
+            const shortName = c.name.replace('TrueX Smart Camera ', '').replace('TrueX Outdoor 2 4G Solar Camera', 'โรงจอดรถ');
+            const isActive = c.id === activeCam.id;
+            const isOffline = c.connectionStatus === 'offline';
+            return `
+              <button type="button" class="cam-compact-item ${isActive ? 'active' : ''} ${isOffline ? 'is-offline' : ''}" data-cam-id="${c.id}" role="option" aria-selected="${isActive}">
+                <div class="cam-compact-item-main">
+                  <div class="cam-compact-item-icon-wrap">
+                    <i class="ph-bold ${isOffline ? 'ph-video-camera-slash' : 'ph-video-camera'}"></i>
+                  </div>
+                  <div class="cam-compact-item-info">
+                    <span class="cam-compact-item-name">${shortName}</span>
+                    <span class="cam-compact-item-meta">${c.room} ${isOffline ? '• ออฟไลน์' : '• สตรีมสด'}</span>
+                  </div>
+                </div>
+                ${isActive ? '<i class="ph-bold ph-check cam-item-check-icon"></i>' : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const positionCompactDropdown = () => {
+        if (!compactDropdown.hidden) {
+          const rect = compactTrigger.getBoundingClientRect();
+          compactDropdown.style.top = `${Math.round(rect.bottom + 6)}px`;
+          compactDropdown.style.left = `${Math.round(rect.left)}px`;
+        }
+      };
 
       compactTrigger.onclick = (e) => {
         e.stopPropagation();
-        compactDropdown.hidden = !compactDropdown.hidden;
+        const willOpen = compactDropdown.hidden;
+        compactDropdown.hidden = !willOpen;
+        compactTrigger.classList.toggle('is-open', willOpen);
+        compactTrigger.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) {
+          positionCompactDropdown();
+        }
       };
 
       compactDropdown.querySelectorAll('.cam-compact-item').forEach(item => {
         item.onclick = (e) => {
           e.stopPropagation();
           compactDropdown.hidden = true;
+          compactTrigger.classList.remove('is-open');
+          compactTrigger.setAttribute('aria-expanded', 'false');
           onSwitchCam(item.getAttribute('data-cam-id'));
         };
-      });
-
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('#appCamCompactSelector')) {
-          if (compactDropdown) compactDropdown.hidden = true;
-        }
       });
     }
     renderHomeCameraUpsell();
@@ -3452,6 +3500,360 @@
 
   const trapServiceDetailFocus = createFocusTrap('serviceDetailModal', closeServiceDetail);
   const trapDeviceContextFocus = createFocusTrap('deviceContextSheet', closeDeviceContext, { useOpenClass: true });
+
+  // --- MINI-APPS (OUTSOURCED SMART SERVICES) ARCHITECTURE ---
+  const miniAppsData = [
+    {
+      id: 'ai-security',
+      title: 'AI Security Care',
+      shortTitle: 'AI Security',
+      partner: 'TrueX Vision AI Partner',
+      icon: 'ph-shield-check',
+      iconClass: 'miniapp-icon-sec',
+      subscribedStatusText: '● เฝ้าระวังปกติ • 2 กล้อง',
+      unsubscribedStatusText: 'ตรวจจับบุคคล & มีด',
+      promoBadge: 'ฟรี 30 วัน',
+      isComingSoon: false,
+      bannerImg: 'assets/header_ai_security.jpg'
+    },
+    {
+      id: 'ai-pet',
+      title: 'AI Pet Care',
+      shortTitle: 'AI Pet Care',
+      partner: 'PetSense AI Cloud',
+      icon: 'ph-paw-print',
+      iconClass: 'miniapp-icon-pet',
+      subscribedStatusText: '● แมวส้ม: พักผ่อน 45 น.',
+      unsubscribedStatusText: 'ติดตามพฤติกรรม 24ชม.',
+      promoBadge: 'ยอดนิยม',
+      isComingSoon: false,
+      bannerImg: 'assets/header_ai_pet_care.jpg'
+    },
+    {
+      id: 'ai-elderly',
+      title: 'AI Elderly Care',
+      shortTitle: 'AI Elderly',
+      partner: 'SilverCare Health Tech',
+      icon: 'ph-heart-straight',
+      iconClass: 'miniapp-icon-elder',
+      subscribedStatusText: '🔒 เปิดตัวเร็วๆ นี้',
+      unsubscribedStatusText: 'เรดาร์ตรวจจับหกล้ม',
+      promoBadge: 'เร็วๆ นี้',
+      isComingSoon: true,
+      bannerImg: null
+    }
+  ];
+
+  function renderMiniAppsZone() {
+    const container = document.getElementById('miniAppsContainer');
+    if (!container) return;
+
+    container.innerHTML = miniAppsData.map(app => {
+      const isSubscribed = !!state.miniApps[app.id]?.subscribed && !app.isComingSoon;
+      
+      let stateClass = '';
+      let tagHtml = '';
+      let ariaDesc = '';
+
+      if (app.isComingSoon) {
+        stateClass = 'is-soon';
+        tagHtml = `<span class="miniapp-pill-tag tag-soon"><i class="ph-bold ph-lock-key"></i> เร็วๆ นี้</span>`;
+        ariaDesc = `${app.title} (เปิดตัวเร็วๆ นี้)`;
+      } else if (isSubscribed) {
+        stateClass = 'is-subscribed';
+        tagHtml = `
+          <span class="miniapp-pill-tag tag-owned"><i class="ph-bold ph-check"></i> พร้อมใช้</span>
+          <i class="ph-bold ph-arrow-up-right miniapp-pill-launch" aria-hidden="true"></i>
+        `;
+        ariaDesc = `${app.title} (ซื้อแล้ว แตะเพื่อเปิดแอป)`;
+      } else {
+        stateClass = 'is-upsell';
+        const promoClass = app.id === 'ai-security' ? 'tag-free' : 'tag-pop';
+        const promoText = app.id === 'ai-security' ? '+ ลองฟรี 30 วัน' : '+ สมัคร ฿79/ด.';
+        tagHtml = `<span class="miniapp-pill-tag ${promoClass}">${promoText}</span>`;
+        ariaDesc = `${app.title} (บริการเสริม ${promoText})`;
+      }
+
+      return `
+        <button type="button" class="miniapp-pill-btn ${stateClass}" onclick="window.appAPI.handleMiniAppClick('${app.id}')" aria-label="${ariaDesc}">
+          <div class="miniapp-pill-icon ${app.iconClass}">
+            <i class="ph-bold ${app.icon}"></i>
+          </div>
+          <span class="miniapp-pill-title">${app.shortTitle}</span>
+          ${tagHtml}
+        </button>
+      `;
+    }).join('');
+  }
+
+  function handleMiniAppClick(appId) {
+    const app = miniAppsData.find(a => a.id === appId);
+    if (!app) return;
+    const isSubscribed = !!state.miniApps[appId]?.subscribed && !app.isComingSoon;
+
+    if (app.isComingSoon) {
+      openMiniApp('ai-elderly');
+    } else if (isSubscribed) {
+      openMiniApp(appId);
+    } else {
+      openServiceDetail(appId);
+    }
+  }
+
+  let miniAppTrigger = null;
+  function openMiniApp(appId, isBack = false) {
+    const modal = document.getElementById('miniAppModal');
+    const titleEl = document.getElementById('miniAppNavTitle');
+    const subEl = document.getElementById('miniAppNavSub');
+    const body = document.getElementById('miniAppBody');
+    if (!modal || !body) return;
+
+    const app = miniAppsData.find(a => a.id === appId);
+    if (!app) return;
+
+    if (!isBack) {
+      miniAppTrigger = document.activeElement;
+      navPushScreen('miniAppModal', (id, b) => openMiniApp(id, b), closeMiniAppDirect, appId);
+    }
+
+    if (titleEl) titleEl.textContent = app.title;
+    if (subEl) subEl.textContent = `ขับเคลื่อนโดย ${app.partner}`;
+
+    if (appId === 'ai-security') {
+      body.innerHTML = `
+        <div class="miniapp-hero-banner">
+          <img src="assets/header_ai_security.jpg" class="miniapp-hero-img" alt="AI Security Care" />
+          <div class="miniapp-hero-overlay">
+            <div class="miniapp-hero-info">
+              <div>
+                <div class="miniapp-hero-title">ระบบตรวจจับความปลอดภัย AI</div>
+                <div style="font-size:11px; opacity:0.85;">เชื่อมโยงกล้อง 2 ตัว • ตรวจจับ 24 ชม.</div>
+              </div>
+              <span class="miniapp-hero-pill"><span class="miniapp-pulse-dot"></span> ปกติ</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="miniapp-stat-grid">
+          <div class="miniapp-stat-card">
+            <span class="miniapp-stat-val" style="color:var(--status-safe);">ปกติ</span>
+            <span class="miniapp-stat-label">สถานะบ้าน</span>
+          </div>
+          <div class="miniapp-stat-card">
+            <span class="miniapp-stat-val">2</span>
+            <span class="miniapp-stat-label">กล้องเชื่อมต่อ</span>
+          </div>
+          <div class="miniapp-stat-card">
+            <span class="miniapp-stat-val" style="color:var(--app-brand);">0</span>
+            <span class="miniapp-stat-label">เตือนภัยค้าง</span>
+          </div>
+        </div>
+
+        <div class="miniapp-control-card">
+          <div class="miniapp-control-row">
+            <div class="miniapp-control-label">
+              <i class="ph-bold ph-shield-check"></i>
+              <span>ระบบ AI Guard เฝ้าระวังอัตโนมัติ</span>
+            </div>
+            <button type="button" class="btn-ctrl active" onclick="this.classList.toggle('active'); this.textContent = this.classList.contains('active') ? 'เปิด' : 'ปิด'; showToast('ปรับโหมด AI Guard เรียบร้อย', 'info');">เปิด</button>
+          </div>
+          <div class="miniapp-control-row">
+            <div class="miniapp-control-label">
+              <i class="ph-bold ph-polygon"></i>
+              <span>เส้นขอบเขตตรวจจับ (Virtual Fence)</span>
+            </div>
+            <button type="button" class="btn-ctrl active" onclick="this.classList.toggle('active'); this.textContent = this.classList.contains('active') ? 'เปิด' : 'ปิด'; showToast('ปรับเส้นขอบเขตเรียบร้อย', 'info');">เปิด</button>
+          </div>
+        </div>
+
+        <div class="sub-section-title">เหตุการณ์ AI ล่าสุดจากระบบพาร์ทเนอร์</div>
+        <div class="miniapp-event-feed">
+          <div class="miniapp-event-item">
+            <div class="miniapp-event-icon miniapp-icon-sec"><i class="ph-bold ph-person"></i></div>
+            <div class="miniapp-event-info">
+              <div class="miniapp-event-title">ตรวจพบบุคคลผ่านหน้าบ้าน (AI แม่นยำ 98%)</div>
+              <div class="miniapp-event-time">10:45 น. • กล้อง Cube QHD หน้าบ้าน</div>
+            </div>
+            <button type="button" class="btn-ctrl ctrl-small-btn" onclick="window.appAPI.openQuickClipModal('evt-sim-knife')"><i class="ph-bold ph-play"></i> คลิป</button>
+          </div>
+          <div class="miniapp-event-item">
+            <div class="miniapp-event-icon miniapp-icon-sec"><i class="ph-bold ph-shield-check"></i></div>
+            <div class="miniapp-event-info">
+              <div class="miniapp-event-title">AI ตรวจสอบสภาพแวดล้อมอัตโนมัติ</div>
+              <div class="miniapp-event-time">08:00 น. • ทุกจุดปลอดภัย</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="miniapp-action-btn-full" onclick="showToast('ส่งสัญญาณไซเรนฉุกเฉินผ่าน Mini-App', 'warning')">
+          <i class="ph-bold ph-warning-octagon"></i> สั่งเปิดไซเรนขับไล่ฉุกเฉิน
+        </button>
+      `;
+    } else if (appId === 'ai-pet') {
+      body.innerHTML = `
+        <div class="miniapp-hero-banner">
+          <img src="assets/header_ai_pet_care.jpg" class="miniapp-hero-img" alt="AI Pet Care" />
+          <div class="miniapp-hero-overlay">
+            <div class="miniapp-hero-info">
+              <div>
+                <div class="miniapp-hero-title">PetSense AI Diary & Monitor</div>
+                <div style="font-size:11px; opacity:0.85;">สัตว์เลี้ยงที่ติดตาม: แมวส้ม (โซฟาห้องนั่งเล่น)</div>
+              </div>
+              <span class="miniapp-hero-pill" style="background:#a855f7;"><i class="ph-bold ph-paw-print"></i> พักผ่อน</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="miniapp-stat-grid">
+          <div class="miniapp-stat-card">
+            <span class="miniapp-stat-val" style="color:#a855f7;">14.2 ชม.</span>
+            <span class="miniapp-stat-label">เวลานอนวันนี้</span>
+          </div>
+          <div class="miniapp-stat-card">
+            <span class="miniapp-stat-val">3 ครั้ง</span>
+            <span class="miniapp-stat-label">กินอาหาร</span>
+          </div>
+          <div class="miniapp-stat-card">
+            <span class="miniapp-stat-val" style="color:var(--status-safe);">92%</span>
+            <span class="miniapp-stat-label">ดัชนีความสุข</span>
+          </div>
+        </div>
+
+        <div class="sub-section-title">ไทม์ไลน์พฤติกรรมสัตว์เลี้ยงวันนี้</div>
+        <div class="miniapp-event-feed">
+          <div class="miniapp-event-item">
+            <div class="miniapp-event-icon miniapp-icon-pet"><i class="ph-bold ph-moon"></i></div>
+            <div class="miniapp-event-info">
+              <div class="miniapp-event-title">แมวส้มนอนหลับบนเบาะนวม</div>
+              <div class="miniapp-event-time">10:15 น. (หลับต่อเนื่อง 45 นาที)</div>
+            </div>
+          </div>
+          <div class="miniapp-event-item">
+            <div class="miniapp-event-icon miniapp-icon-pet"><i class="ph-bold ph-bowl-food"></i></div>
+            <div class="miniapp-event-info">
+              <div class="miniapp-event-title">แมวส้มทานอาหารเม็ดเรียบร้อย</div>
+              <div class="miniapp-event-time">08:20 น. • ปริมาณประมาณ 35 กรัม</div>
+            </div>
+          </div>
+          <div class="miniapp-event-item">
+            <div class="miniapp-event-icon miniapp-icon-pet"><i class="ph-bold ph-sparkle"></i></div>
+            <div class="miniapp-event-info">
+              <div class="miniapp-event-title">AI ตัดต่อวิดีโอไฮไลต์ประจำวันอัตโนมัติ</div>
+              <div class="miniapp-event-time">เมื่อวาน • ความยาว 15 วินาที</div>
+            </div>
+            <button type="button" class="btn-ctrl ctrl-small-btn" onclick="showToast('กำลังโหลดคลิปไฮไลต์สัตว์เลี้ยง...', 'info')"><i class="ph-bold ph-play"></i> ดู</button>
+          </div>
+        </div>
+
+        <button type="button" class="miniapp-action-btn-outline" onclick="showToast('บันทึกการให้อาหารพิเศษเรียบร้อย', 'success')">
+          <i class="ph-bold ph-plus-circle"></i> บันทึกการให้อาหาร/ขนม
+        </button>
+      `;
+    } else if (appId === 'ai-elderly') {
+      body.innerHTML = `
+        <div class="miniapp-hero-banner" style="background:linear-gradient(135deg, #0d9488 0%, #115e59 100%); min-height:130px;">
+          <div style="padding: 20px; color:#ffffff;">
+            <div style="display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.2); padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; margin-bottom:8px;">
+              <i class="ph-bold ph-clock"></i> เปิดตัวไตรมาส 4 / 2026
+            </div>
+            <h3 style="font-size:18px; font-weight:800; margin:0 0 4px;">AI Elderly Care</h3>
+            <p style="font-size:12px; opacity:0.9; margin:0;">ระบบเรดาร์ตรวจจับการหกล้มและปุ่มฉุกเฉินเชื่อมสายด่วน 24 ชม.</p>
+          </div>
+        </div>
+
+        <div class="sub-section-title">ฟีเจอร์หลักที่จะเปิดให้บริการ</div>
+        <div class="miniapp-control-card">
+          <div class="miniapp-control-row">
+            <div class="miniapp-control-label">
+              <i class="ph-bold ph-person-simple-walk" style="color:#0d9488;"></i>
+              <div>
+                <div>Fall Detection Radar (mmWave)</div>
+                <div style="font-size:11px; color:var(--app-text-muted); font-weight:normal;">ตรวจจับการล้มโดยไม่ต้องติดกล้องในห้องนอน เพื่อความเป็นส่วนตัว</div>
+              </div>
+            </div>
+          </div>
+          <div class="miniapp-control-row">
+            <div class="miniapp-control-label">
+              <i class="ph-bold ph-phone-call" style="color:#0d9488;"></i>
+              <div>
+                <div>24/7 SOS Nurse Care Center</div>
+                <div style="font-size:11px; color:var(--app-text-muted); font-weight:normal;">ทีมพยาบาลโทรประสานงานครอบครัวทันทีเมื่อเกิดเหตุ</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="miniapp-control-card" style="background:var(--app-surface-hover); border-color:rgba(13,148,136,0.3);">
+          <div style="font-size:13px; font-weight:700; color:var(--app-text-primary); margin-bottom:4px;">
+            <i class="ph-bold ph-gift" style="color:#0d9488;"></i> รับสิทธิ์ทดลองใช้ Early Bird ลด 50%
+          </div>
+          <p style="font-size:11px; color:var(--app-text-muted); margin:0 0 10px;">ลงทะเบียนความสนใจล่วงหน้าเพื่อรับการแจ้งเตือนและสิทธิ์ทดลองฟรีคนแรก</p>
+          <div style="display:flex; gap:8px;">
+            <input type="tel" class="input-ctrl" id="elderlyRegisterTel" placeholder="ระบุเบอร์โทรศัพท์ (08x-xxx-xxxx)" style="flex:1;" value="081-234-5678" />
+            <button type="button" class="btn-ctrl active" onclick="showToast('ลงทะเบียนสนใจ AI Elderly Care เรียบร้อยแล้ว!', 'success');" style="background:#0d9488; border-color:#0d9488; color:#fff;">ลงทะเบียน</button>
+          </div>
+        </div>
+      `;
+    }
+
+    modal.hidden = false;
+    document.getElementById('closeMiniAppBtn')?.focus({ preventScroll: true });
+  }
+
+  function closeMiniAppDirect(callback) {
+    closeScreenAnimated('miniAppModal', () => {
+      miniAppTrigger?.focus();
+      miniAppTrigger = null;
+      if (callback) callback();
+    });
+  }
+
+  function closeMiniApp() {
+    const prev = navPopScreen('miniAppModal');
+    closeMiniAppDirect(() => {
+      if (prev && typeof prev.openFn === 'function') {
+        prev.openFn(prev.arg, true);
+      }
+    });
+  }
+
+  const trapMiniAppFocus = createFocusTrap('miniAppModal', closeMiniApp);
+
+  function setMiniAppCustomerProfile(profile) {
+    state.miniAppCustomerProfile = profile;
+    if (profile === 'mixed') {
+      state.miniApps['ai-security'].subscribed = true;
+      state.miniApps['ai-pet'].subscribed = false;
+      showToast('จำลอง: ลูกค้าทั่วไป (มีเฉพาะ Security Care)', 'info');
+    } else if (profile === 'all') {
+      state.miniApps['ai-security'].subscribed = true;
+      state.miniApps['ai-pet'].subscribed = true;
+      showToast('จำลอง: ลูกค้า VIP (ซื้อครบทุกบริการ)', 'success');
+    } else if (profile === 'none') {
+      state.miniApps['ai-security'].subscribed = false;
+      state.miniApps['ai-pet'].subscribed = false;
+      showToast('จำลอง: ลูกค้าใหม่ (Up-sell ทุกบริการ)', 'info');
+    }
+    renderControllerState();
+    renderMiniAppsZone();
+  }
+
+  function toggleMiniAppSubscription(appId) {
+    if (!state.miniApps[appId]) return;
+    state.miniApps[appId].subscribed = !state.miniApps[appId].subscribed;
+    if (state.miniApps['ai-security'].subscribed && state.miniApps['ai-pet'].subscribed) {
+      state.miniAppCustomerProfile = 'all';
+    } else if (!state.miniApps['ai-security'].subscribed && !state.miniApps['ai-pet'].subscribed) {
+      state.miniAppCustomerProfile = 'none';
+    } else {
+      state.miniAppCustomerProfile = 'mixed';
+    }
+    renderControllerState();
+    renderMiniAppsZone();
+    const appName = appId === 'ai-security' ? 'AI Security Care' : 'AI Pet Care';
+    const statusText = state.miniApps[appId].subscribed ? 'ซื้อบริการแล้ว (พร้อมใช้)' : 'ยังไม่ซื้อ (Up-sell)';
+    showToast(`${appName}: ${statusText}`, 'info');
+  }
 
   // --- PRODUCT LIST SCREEN ---
   let productListTrigger = null;
@@ -5579,6 +5981,41 @@
     document.getElementById('ctrlCamUpsellStrip')?.addEventListener('click', () => setCameraUpsellStyle('strip'));
     document.getElementById('ctrlCamUpsellNone')?.addEventListener('click', () => setCameraUpsellStyle('none'));
 
+    // Mini-Apps Simulation Controller bindings
+    document.getElementById('ctrlMiniAppPresetMixed')?.addEventListener('click', () => setMiniAppCustomerProfile('mixed'));
+    document.getElementById('ctrlMiniAppPresetAll')?.addEventListener('click', () => setMiniAppCustomerProfile('all'));
+    document.getElementById('ctrlMiniAppPresetNone')?.addEventListener('click', () => setMiniAppCustomerProfile('none'));
+    document.getElementById('ctrlToggleSecSub')?.addEventListener('click', () => toggleMiniAppSubscription('ai-security'));
+    document.getElementById('ctrlTogglePetSub')?.addEventListener('click', () => toggleMiniAppSubscription('ai-pet'));
+    document.getElementById('ctrlLaunchSecMiniApp')?.addEventListener('click', () => openMiniApp('ai-security'));
+    document.getElementById('ctrlLaunchPetMiniApp')?.addEventListener('click', () => openMiniApp('ai-pet'));
+    document.getElementById('ctrlLaunchElderMiniApp')?.addEventListener('click', () => openMiniApp('ai-elderly'));
+
+    // Mini-App Modal bindings
+    document.getElementById('closeMiniAppBtn')?.addEventListener('click', closeMiniApp);
+    document.getElementById('miniAppActionRefresh')?.addEventListener('click', () => {
+      showToast('รีเฟรชข้อมูลมินิแอปเรียบร้อย', 'success');
+    });
+    document.addEventListener('keydown', trapMiniAppFocus);
+
+    // Global dismiss for compact camera dropdown
+    const closeCompactDropdown = () => {
+      const dd = document.getElementById('camCompactDropdown');
+      const trigger = document.getElementById('camCompactTriggerBtn');
+      if (dd && !dd.hidden) {
+        dd.hidden = true;
+        trigger?.classList.remove('is-open');
+        trigger?.setAttribute('aria-expanded', 'false');
+      }
+    };
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#appCamCompactSelector') && !e.target.closest('#camCompactDropdown')) {
+        closeCompactDropdown();
+      }
+    });
+    document.querySelector('.app-scroll-body')?.addEventListener('scroll', closeCompactDropdown, { passive: true });
+    window.addEventListener('resize', closeCompactDropdown, { passive: true });
+
     document.getElementById('closeAlertHubBtn')?.addEventListener('click', closeAlertHubModal);
     document.getElementById('alertHubModal')?.addEventListener('click', (event) => {
       if (event.target === event.currentTarget) closeAlertHubModal();
@@ -6581,7 +7018,13 @@
     toggleDeviceMenu,
     openDeviceContext,
     closeDeviceContext,
-    applySimulationPreset
+    applySimulationPreset,
+    handleMiniAppClick,
+    openMiniApp,
+    closeMiniApp,
+    setMiniAppCustomerProfile,
+    toggleMiniAppSubscription,
+    renderMiniAppsZone
   };
 
   function updateCamOsdClock() {
@@ -6597,6 +7040,7 @@
     setTheme('light');
     applySimulationPreset('full');
     switchTab(state.activeTab);
+    renderMiniAppsZone();
     updateCamOsdClock();
     startUpsellRotationTimer();
     setInterval(() => { updateCamOsdClock(); updateCamCtrlClock(); }, 1000);
