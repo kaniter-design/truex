@@ -1,7 +1,7 @@
 # TrueX Smart Home Hub — Session Handoff
 
 > **Last updated:** 2026-09-13
-> **Branch:** `main` | **Latest commit:** `43b30e6`
+> **Branch:** `main` | **Latest commit:** `9fc1b4a`
 > **Repo:** https://github.com/kaniter-design/truex.git
 
 ---
