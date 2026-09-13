@@ -2197,73 +2197,130 @@
             </div>
           `;
 
-          // 2. Rich Living Room AC Card (1 Column with Quick Temp Control)
+          // 2. Rich Living Room AC Card (1 Column Medium with Stepper, No Background Clutter)
           const ac = state.remotes.livingAc;
           const acHtml = `
-            <div class="device-card dev-cat-remotes ${ac.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${ac.name}" onclick="window.appAPI.openAcDetail('livingAc')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('livingAc'); }">
-              <img src="assets/products/ac.png" class="dev-card-artwork" alt="${ac.name}" />
-              <div class="dev-card-top">
-                ${kebabHTML('livingAc')}
-                <button class="switch-control" role="switch" aria-checked="${ac.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="event.stopPropagation(); window.appAPI.toggleRemote('livingAc');"></button>
+            <div class="device-card bento-medium dev-cat-remotes ${ac.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${ac.name}" onclick="window.appAPI.openAcDetail('livingAc')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('livingAc'); }">
+              <div class="dev-bento-top">
+                <div class="dev-card-squircle-box tint-ac">
+                  <img src="assets/products/ac.png" class="dev-card-squircle-img" alt="${ac.name}" />
+                </div>
+                <div class="dev-bento-actions">
+                  <button class="switch-control" role="switch" aria-checked="${ac.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="event.stopPropagation(); window.appAPI.toggleRemote('livingAc');"></button>
+                  ${kebabHTML('livingAc')}
+                </div>
               </div>
-              <div class="dev-card-info">
+              <div class="dev-bento-info">
                 <div class="dev-info-name">${ac.name}</div>
                 <div class="dev-info-sub">${ac.power ? `${ac.temp}°C • ${ac.mode}` : 'ปิดอยู่'}</div>
-                ${ac.power ? `
-                  <div class="dev-card-quick-actions" onclick="event.stopPropagation()">
-                    <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(-1)" aria-label="ลดอุณหภูมิ"><i class="ph-bold ph-minus"></i></button>
-                    <span class="dev-quick-val">${ac.temp}°C</span>
-                    <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(1)" aria-label="เพิ่มอุณหภูมิ"><i class="ph-bold ph-plus"></i></button>
-                  </div>
-                ` : ''}
               </div>
+              ${ac.power ? `
+                <div class="dev-card-quick-actions" onclick="event.stopPropagation()">
+                  <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(-1)" aria-label="ลดอุณหภูมิ"><i class="ph-bold ph-minus"></i></button>
+                  <span class="dev-quick-val">${ac.temp}°C</span>
+                  <button type="button" class="dev-quick-btn" onclick="window.appAPI.adjustTemp(1)" aria-label="เพิ่มอุณหภูมิ"><i class="ph-bold ph-plus"></i></button>
+                </div>
+              ` : `
+                <div class="dev-info-off-hint">แตะสวิตช์เพื่อเปิด</div>
+              `}
             </div>
           `;
 
-          // 3. Rich Hallway Light Card (1 Column with Mini Brightness Bar)
+          // 3. Rich Hallway Light Card (1 Column Medium with Brightness Bar, No Background Clutter)
           const light = state.lights.hallway;
           const lightHtml = `
-            <div class="device-card dev-cat-lights ${light.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${light.name}" onclick="window.appAPI.openLightDetail('hallway')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('hallway'); }">
-              <img src="assets/products/device-bulb.png" class="dev-card-artwork" alt="${light.name}" />
-              <div class="dev-card-top">
-                ${kebabHTML('hallway')}
-                <button class="switch-control" role="switch" aria-checked="${light.on}" aria-label="สลับไฟทางเดินโถง" onclick="event.stopPropagation(); window.appAPI.toggleLight('hallway');"></button>
+            <div class="device-card bento-medium dev-cat-lights ${light.on ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${light.name}" onclick="window.appAPI.openLightDetail('hallway')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openLightDetail('hallway'); }">
+              <div class="dev-bento-top">
+                <div class="dev-card-squircle-box tint-light">
+                  <img src="assets/products/device-bulb.png" class="dev-card-squircle-img" alt="${light.name}" />
+                </div>
+                <div class="dev-bento-actions">
+                  <button class="switch-control" role="switch" aria-checked="${light.on}" aria-label="สลับไฟทางเดินโถง" onclick="event.stopPropagation(); window.appAPI.toggleLight('hallway');"></button>
+                  ${kebabHTML('hallway')}
+                </div>
               </div>
-              <div class="dev-card-info">
+              <div class="dev-bento-info">
                 <div class="dev-info-name">${light.name}</div>
                 <div class="dev-info-sub">${light.on ? `เปิดอยู่ • สว่าง ${light.brightness}%` : 'ปิดอยู่'}</div>
-                ${light.on ? `
-                  <div class="dev-card-light-bar" onclick="event.stopPropagation()">
-                    <div class="dev-card-light-fill" style="width: ${light.brightness}%;"></div>
-                    <span class="dev-card-light-pct">${light.brightness}%</span>
-                  </div>
-                ` : ''}
               </div>
+              ${light.on ? `
+                <div class="dev-card-light-bar" onclick="event.stopPropagation()">
+                  <div class="dev-card-light-fill" style="width: ${light.brightness}%;"></div>
+                  <span class="dev-card-light-pct">${light.brightness}%</span>
+                </div>
+              ` : `
+                <div class="dev-info-off-hint">แตะสวิตช์เพื่อเปิด</div>
+              `}
             </div>
           `;
 
-          // 4. Compact Metric Sensor Tile (Door Sensor - 2 Columns Full Width)
+          // 4. Compact Micro Sensor (Door Sensor - 1 Column Micro Tile, Height ~62px)
           const door = state.sensors.frontDoor;
-          const doorHtml = `
-            <div class="device-card-compact dev-cat-sensors ${door.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${door.name}" onclick="window.appAPI.openSensorDetail('frontDoor')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openSensorDetail('frontDoor'); }">
-              <div class="dev-compact-icon-wrap">
+          const doorSensorHtml = `
+            <div class="device-card-compact bento-micro-col dev-cat-sensors ${door.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${door.name}" onclick="window.appAPI.openSensorDetail('frontDoor')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openSensorDetail('frontDoor'); }">
+              <div class="dev-micro-box">
                 <i class="ph-bold ${door.open ? 'ph-door-open' : 'ph-door'}"></i>
               </div>
-              <div class="dev-compact-info">
-                <div class="dev-compact-name">${door.name}</div>
-                <div class="dev-compact-sub">${door.room}</div>
-              </div>
-              <div class="dev-compact-status">
-                <span class="sensor-status-badge ${door.open ? 'alert' : 'safe'}">
-                  <i class="ph-bold ${door.open ? 'ph-warning-circle' : 'ph-check-circle'}"></i>
-                  ${door.open ? 'เปิดแง้มอยู่' : 'ปิดสนิท'}
-                </span>
-                <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${door.battery}%</span>
+              <div class="dev-micro-info">
+                <div class="dev-micro-name">${door.name}</div>
+                <div class="dev-micro-badge-row">
+                  <span class="sensor-status-badge ${door.open ? 'alert' : 'safe'}" style="padding: 1px 5px; font-size: 9.5px;">
+                    ${door.open ? 'เปิดแง้ม' : 'ปิดสนิท'}
+                  </span>
+                  <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${door.battery}%</span>
+                </div>
               </div>
             </div>
           `;
 
-          favGrid.innerHTML = camWideHtml + acHtml + lightHtml + doorHtml;
+          // 5. Compact Micro Sensor (Bedroom Window - 1 Column Micro Tile, Height ~62px)
+          const windowSensor = state.sensors.bedroomWindow || { name: 'หน้าต่างห้องนอน', open: false, battery: 88 };
+          const windowSensorHtml = `
+            <div class="device-card-compact bento-micro-col dev-cat-sensors ${windowSensor.open ? 'is-alert' : 'is-safe'}" role="button" tabindex="0" aria-label="เปิดรายละเอียด${windowSensor.name}" onclick="window.appAPI.openSensorDetail('bedroomWindow')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openSensorDetail('bedroomWindow'); }">
+              <div class="dev-micro-box">
+                <i class="ph-bold ${windowSensor.open ? 'ph-screencast' : 'ph-app-window'}"></i>
+              </div>
+              <div class="dev-micro-info">
+                <div class="dev-micro-name">${windowSensor.name}</div>
+                <div class="dev-micro-badge-row">
+                  <span class="sensor-status-badge ${windowSensor.open ? 'alert' : 'safe'}" style="padding: 1px 5px; font-size: 9.5px;">
+                    ${windowSensor.open ? 'เปิดแง้ม' : 'ปิดสนิท'}
+                  </span>
+                  <span class="dev-compact-battery"><i class="ph-bold ph-battery-charging"></i> ${windowSensor.battery}%</span>
+                </div>
+              </div>
+            </div>
+          `;
+
+          // 6. Media Wide Bar (Smart Speaker - 2 Columns Slim Media Tile, Height ~68px)
+          const speaker = state.remotes.speaker || { id: 'speaker', name: 'ลำโพงอัจฉริยะ', power: true };
+          const speakerHtml = `
+            <div class="device-card-media-bar dev-cat-remotes ${speaker.power ? 'is-active' : ''}" role="button" tabindex="0" aria-label="เปิดจัดการ${speaker.name}" onclick="window.appAPI.openAcDetail('speaker')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openAcDetail('speaker'); }">
+              <div class="dev-media-left">
+                <div class="dev-card-squircle-box tint-speaker">
+                  <img src="assets/products/speaker.png" class="dev-card-squircle-img" alt="${speaker.name}" />
+                </div>
+                <div class="dev-media-info">
+                  <div class="dev-media-title">${speaker.name}</div>
+                  <div class="dev-media-sub">
+                    <i class="ph-bold ph-music-notes"></i>
+                    <span>${speaker.power ? 'TrueID Music • Acoustic Chill' : 'พักการเล่น (สแตนด์บาย)'}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="dev-media-actions" onclick="event.stopPropagation()">
+                ${speaker.power ? `
+                  <button type="button" class="dev-media-play-btn" aria-label="หยุดชั่วคราว" title="หยุดชั่วคราว" onclick="showToast('สลับเล่น/หยุดเพลงบนลำโพง', 'info')">
+                    <i class="ph-bold ph-pause"></i>
+                  </button>
+                ` : ''}
+                <button class="switch-control" role="switch" aria-checked="${speaker.power}" aria-label="สลับเปิดปิดลำโพง" onclick="window.appAPI.toggleRemote('speaker');"></button>
+                ${kebabHTML('speaker')}
+              </div>
+            </div>
+          `;
+
+          favGrid.innerHTML = camWideHtml + acHtml + lightHtml + doorSensorHtml + windowSensorHtml + speakerHtml;
         } else {
           // --- CLASSIC 1:1 UNIFORM GRID (Legacy) ---
           favGrid.innerHTML = `
