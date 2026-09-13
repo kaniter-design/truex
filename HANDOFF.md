@@ -1,7 +1,7 @@
 # TrueX Smart Home Hub — Session Handoff
 
-> **Last updated:** 2026-08-21
-> **Branch:** `main` | **Latest commit:** `5cc4611`
+> **Last updated:** 2026-09-13
+> **Branch:** `main` | **Latest commit:** `121a837`
 > **Repo:** https://github.com/kaniter-design/truex.git
 
 ---
@@ -13,9 +13,9 @@ Plain HTML + CSS + Vanilla JS prototype of a Thai smart home app called **TrueX 
 ### Files
 | File | Purpose | Lines |
 |------|---------|-------|
-| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | ~1291 |
-| `styles.css` | All styling: design tokens, components, responsive, dark mode | ~4963 |
-| `app.js` | State management, renderers, event bindings, app logic | ~3102 |
+| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | ~1895 |
+| `styles.css` | All styling: design tokens, components, responsive, dark mode | ~11919 |
+| `app.js` | State management, renderers, event bindings, app logic | ~7569 |
 | `assets/` | Images, logos, product photos, onboarding graphics | — |
 
 ### Architecture Pattern
@@ -96,12 +96,12 @@ state = {
 ### Camera Model (per camera)
 ```js
 {
-  id: 'cam1' | 'cam2' | 'cam3',
-  name: 'กล้องหน้าบ้าน' | 'กล้องห้องรับแขก' | 'กล้องโรงจอดรถ',
+  id: 'cam1' | 'cam2' | 'cam3' | 'cam4',
+  name: 'กล้องหน้าบ้าน Cube QHD' | 'กล้องห้องรับแขก 5 PRO AI' | 'กล้องโรงจอดรถ Solar' | 'กล้องสัตว์เลี้ยง 4 PRO AI',
   room: string,
-  model: 'Cube QHD 4MP (2560×1440P)' | '5 PRO AI 3K Dual Band' | 'Outdoor 2 4G Solar IP65',
+  model: 'Cube QHD 4MP (2560×1440P)' | '5 PRO AI 3K Dual Band' | 'Outdoor 2 4G Solar IP65' | '4 PRO AI Pan & Tilt (2K)',
   connectionStatus: 'online' | 'offline' | 'loading' | 'error',
-  supportedServices: [] | ['ai-security'] | ['ai-security', 'ai-pet'],
+  supportedServices: [] | ['ai-security'] | ['ai-security', 'ai-pet'] | ['ai-security', 'ai-pet', 'cloud'],
   url: string (unsplash)
 }
 ```
@@ -347,9 +347,10 @@ All above functions are exported on `window.appAPI` for inline onclick handlers.
 ### Supported Services per Camera
 | Camera | Model | supportedServices |
 |--------|-------|-------------------|
-| cam1 | Cube QHD 4MP | `['ai-security']` |
-| cam2 | 5 PRO AI 3K | `['ai-security', 'ai-pet']` |
-| cam3 | Outdoor 4G Solar | `[]` |
+| cam1 | Cube QHD 4MP | `['ai-security', 'cloud']` |
+| cam2 | 5 PRO AI 3K | `['ai-security', 'ai-pet', 'cloud']` |
+| cam3 | Outdoor 4G Solar | `['cloud']` |
+| cam4 | 4 PRO AI Pan & Tilt | `['ai-pet', 'ai-security', 'cloud']` |
 
 ### Where Services Appear
 - **Camera Control screen**: services section below quick toggles (dark glass style)
@@ -374,8 +375,9 @@ All above functions are exported on `window.appAPI` for inline onclick handlers.
 | `index.html` alert banner | `style="display: none"` | ✅ Initial state, acceptable |
 | `app.js` sensor card (was) | `style="color/font-weight"` | ✅ Migrated to `.device-alert-copy` / `.device-safe` |
 | `app.js` energy dots (was) | `style="background: #8b5cf6"` | ✅ Migrated to `.energy-dot-camera` / `.energy-dot-other` |
+| `index.html` controller toggle buttons | `style="width/background/border-color..."` | ⚠️ Controller-only, acceptable for prototype |
 
-No remaining problematic inline styles.
+**Current state:** `index.html` still contains 23 inline `style=` attributes. The majority now live on the *prototype controller panel* (left side), including the camera Waterfall tier buttons 1–5 and the 🎲 randomize button added in the Bento session. These are dev-only controls that never ship inside the mobile viewport, so they are accepted as-is. The app viewport itself has no problematic inline styles. (Recounted 2026-09-13 — still 23.)
 
 ---
 
@@ -467,6 +469,37 @@ git status                   # Review changes
 - Removed dropdown menu (replaced with bottom sheet)
 - Shortened sensor names
 - Removed upsell for unsupported cameras
+- Removed dead `.bento-lone-sensor` CSS rule and consolidated the duplicated `.bento-lone-hero` definitions into a single 124px block
+- Removed the vestigial `isLoneSensor` parameter from `renderBentoCardForDevice()`
+- Synced HANDOFF metadata (update date, latest commit, real file line counts, inline-style status)
+
+### Later the Same Day (2026-09-13, uncommitted at the time of writing — now in this commit)
+
+**UI Audit (measured live, findings in transcript):**
+- Dark mode P0 fixes: Waterfall CTA (white-on-white 1.05:1) now red surface with white text; scenario chips fixed
+- Dark mode color diet: 27→20 background colors, 15→9 text colors, 27→15 border colors; removed dark-only hues (rose/violet/teal)
+- Unified greens to `--sev-safe-*` tokens and ambers to `--sev-warning-solid`; de-colored non-alert widget icons
+- Known trade-off: product "New" badge on green in dark mode has ~2.5:1 contrast (was ~3.4)
+- Full P0/P1/P2 audit numbers (contrast failures, touch targets, dead CSS classes, z-index scale) in transcript — not yet written to `audit.md`
+
+**Copy Reduction (−23% visible text on Home):**
+- Removed all 8 section sub-headlines; section headers are now `<h3>`-only (first-run headline kept)
+- Sensor cards: removed middle rows that duplicated status chips (name + chip + last-checked remain)
+- Removed context-duplicating prefixes ("On • ", room names in values) and the widget source lines
+- Camera upsell ribbon trimmed from 4 text layers to 3; smoke-detector toast shortened
+- Removed dead code together with the copy: `#devicesRecommendSub` block, `.dev-cam-upsell-badge` rules, `offer.badge`
+
+**Per-Camera Service Ladder (minimal redesign):**
+- Replaced the heavy multi-layer camera upsell ribbon with a one-line per-camera service slot: icon + current step + 4 step dots (ladder: Cloud → Cloud Plus → Pet Care → Security Care → Fully covered; order swapped from Security-before-Pet per product decision)
+- Step dots show position without words; fully-covered state collapses to quiet "Fully covered"
+- Ladder is independent per camera (`state.cameraWaterfall[camId]`); tier buttons in the controller now drive the ladder per camera
+- Price/promotion copy moved out of the card into aria-label + tap toast (e.g. "Simulate purchase: Cloud Plus 30 days +฿39/day")
+- Added missing cam4 render branch; cam4 included in Favorite preset 10 and randomize pool (preset 10 now demos 4 cameras)
+- Removed all 13 legacy `.dev-cam-upsell` CSS rules; added cam2 "Live view" button removal (redundant)
+
+**Known Open Items:**
+- Real rendered card heights differ (sensors ~124px vs AC/light ~145px due to control rows) — uniform grid needs a content decision, not a min-height tweak
+- Full service pitch (price + benefits) has no dedicated home in the camera control screen yet
 
 ---
 

@@ -738,14 +738,10 @@
     if (chipAc) chipAc.hidden = !state.hasConnectedDevices && !hasFavorite;
     if (chipAir) chipAir.hidden = !state.hasConnectedDevices && !hasMetric;
 
-    // Devices cross-sell section title/helper dynamic update
+    // Devices cross-sell section title dynamic update
     const devRecTitle = document.getElementById('devicesRecommendTitle');
-    const devRecSub = document.getElementById('devicesRecommendSub');
     if (devRecTitle) {
       devRecTitle.textContent = state.hasConnectedDevices ? 'อุปกรณ์แนะนำสำหรับบ้านคุณ' : 'อุปกรณ์แนะนำสำหรับเริ่มต้น';
-    }
-    if (devRecSub) {
-      devRecSub.textContent = state.hasConnectedDevices ? 'อุปกรณ์ยอดนิยมที่เชื่อมต่อและใช้งานร่วมกันได้ทันที' : 'อุปกรณ์ยอดนิยมสำหรับเชื่อมต่อและเริ่มต้นใช้งาน';
     }
 
     document.querySelector('.camera-card-section')?.toggleAttribute('hidden', !state.hasConnectedDevices || !hasCamera);
@@ -1855,7 +1851,6 @@
           </div>
           <div class="home-widget-label">${widget.label}</div>
           <div class="home-widget-value" aria-label="${widget.label} ${value} ${widget.unit}">${value}<span>${widget.unit}</span></div>
-          <div class="home-widget-source">จาก ${widget.source}</div>
         </article>`;
     }).join('');
   }
@@ -2165,7 +2160,7 @@
           } else if (state.favoritePreset === '5') {
             activeList = ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow'];
           } else if (state.favoritePreset === '10') {
-            activeList = ['cam1', 'livingAc', 'hallway', 'livingRoom', 'cam2', 'speaker', 'frontDoor', 'bedroomWindow', 'smokeDetect', 'cam3'];
+            activeList = ['cam1', 'cam4', 'livingAc', 'hallway', 'cam2', 'speaker', 'frontDoor', 'bedroomWindow', 'smokeDetect', 'cam3'];
           } else {
             // Default 6 devices
             activeList = ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow', 'speaker'];
@@ -2174,7 +2169,7 @@
           const totalCount = activeList.length;
           favGrid.innerHTML = activeList.map((devId, idx) => {
             const isLoneDevice = (totalCount === 1);
-            return renderBentoCardForDevice(devId, totalCount, idx, false, isLoneDevice);
+            return renderBentoCardForDevice(devId, totalCount, idx, isLoneDevice);
           }).join('');
         } else {
           // --- CLASSIC 1:1 UNIFORM GRID (Legacy) ---
@@ -2188,7 +2183,7 @@
               </div>
               <div class="dev-card-info">
                 <div class="dev-info-name">${state.lights.hallway.name}</div>
-                <div class="dev-info-sub">${state.lights.hallway.on ? `เปิดอยู่ • สว่าง ${state.lights.hallway.brightness}%` : 'ปิดอยู่'}</div>
+                <div class="dev-info-sub">${state.lights.hallway.on ? `สว่าง ${state.lights.hallway.brightness}%` : 'ปิดอยู่'}</div>
               </div>
             </div>
 
@@ -2287,7 +2282,7 @@
                 </div>
                 <div class="dev-card-info">
                   <div class="dev-info-name">${d.name}</div>
-                  <div class="dev-info-sub">${d.room} • ${d.on ? `สว่าง ${d.brightness}%` : 'ปิดอยู่'}</div>
+                  <div class="dev-info-sub">${d.on ? `สว่าง ${d.brightness}%` : 'ปิดอยู่'}</div>
                 </div>
               </div>`;
           } else if (d.category === 'sensors') {
@@ -2306,7 +2301,7 @@
                 </div>
                 <div class="dev-card-info">
                   <div class="dev-info-name">${d.name}</div>
-                  <div class="dev-info-sub ${d.open ? 'device-alert-copy' : 'device-safe'}">${d.open ? '<i class="ph-bold ph-warning-circle" aria-hidden="true"></i> มีการเปิดทิ้งไว้' : `${d.room} • แบต ${d.battery}%`}</div>
+                  <div class="dev-info-sub ${d.open ? 'device-alert-copy' : 'device-safe'}">${d.open ? '<i class="ph-bold ph-warning-circle" aria-hidden="true"></i> มีการเปิดทิ้งไว้' : `แบต ${d.battery}%`}</div>
                 </div>
               </div>`;
           } else if (d.category === 'cameras') {
@@ -2332,7 +2327,7 @@
                 </div>
                 <div class="dev-card-info">
                   <div class="dev-info-name">${d.name}</div>
-                  <div class="dev-info-sub">${d.room} • ${camStatusLabel}</div>
+                  <div class="dev-info-sub">${camStatusLabel}</div>
                   ${svcPillsHtml}
                 </div>
               </div>`;
@@ -2353,7 +2348,7 @@
                 </div>
                 <div class="dev-card-info">
                   <div class="dev-info-name">${d.name}</div>
-                  <div class="dev-info-sub">${d.room} • ${d.temp ? `${d.temp}°C ${d.mode}` : (d.power ? 'เปิดอยู่ • บลูทูธ' : 'ปิดอยู่')}</div>
+                  <div class="dev-info-sub">${d.temp ? `${d.temp}°C ${d.mode}` : (d.power ? 'เปิดอยู่ • บลูทูธ' : 'ปิดอยู่')}</div>
                 </div>
               </div>`;
           }
@@ -3910,77 +3905,32 @@
     showToast(`${appName}: ${statusText}`, 'info');
   }
 
-  // --- CAMERA UP-SELL WATERFALL ENGINE & FAVORITE CARDS ---
+  // --- CAMERA DIGITAL-SERVICE LADDER (per camera) ---
+  // Ladder order: Cloud -> Cloud Plus -> Pet Care -> Security Care -> covered
   function getCameraUpSellOffer(camId) {
-    const sub = (state.cameraWaterfall && state.cameraWaterfall[camId]) || { cloudPlan: 'none', aiSecurity: false, aiPet: false };
-    
-    // Tier 1 (Priority 1): No Cloud -> Offer Cloud Storage 7 Days
+    const sub = (state.cameraWaterfall && state.cameraWaterfall[camId]) || { cloudPlan: 'none', aiPet: false, aiSecurity: false };
+
     if (!sub.cloudPlan || sub.cloudPlan === 'none') {
-      return {
-        tier: 1,
-        id: 'cloud-7d',
-        icon: 'ph-cloud-arrow-up',
-        badge: 'แนะนำอันดับ 1',
-        title: 'บันทึกภาพย้อนหลังบน Cloud 7 วัน',
-        price: 'ทดลองฟรี 30 วัน',
-        ctaText: 'รับสิทธิ์ฟรี',
-        themeClass: 'tier-cloud'
-      };
+      return { step: 1, id: 'cloud-7d', icon: 'ph-cloud-arrow-up', line: 'Cloud', aria: 'Cloud 7 วัน ทดลองฟรี 30 วัน' };
     }
-
-    // Tier 2: Has Cloud 7 Days -> Offer Cloud Upgrade 30 Days
     if (sub.cloudPlan === '7days') {
-      return {
-        tier: 2,
-        id: 'cloud-upgrade-30d',
-        icon: 'ph-arrows-clockwise',
-        badge: 'อัปเกรด Cloud',
-        title: 'ขยายเวลาบันทึกเป็น Cloud 30 วัน',
-        price: '+฿39/ด.',
-        ctaText: 'อัปเกรด',
-        themeClass: 'tier-upgrade'
-      };
+      return { step: 2, id: 'cloud-upgrade-30d', icon: 'ph-cloud-check', line: 'Cloud 30', aria: 'Cloud Plus 30 วัน +฿39/ด.' };
     }
-
-    // Tier 3: Has Cloud 30 Days -> Offer AI Security Care
-    if (!sub.aiSecurity) {
-      return {
-        tier: 3,
-        id: 'ai-security',
-        icon: 'ph-shield-check',
-        badge: 'AI Security Care',
-        title: 'เปิดระบบ AI ตรวจจับคนแปลกหน้า & อาวุธ',
-        price: '฿99/ด.',
-        ctaText: 'เปิดใช้ AI',
-        themeClass: 'tier-sec'
-      };
-    }
-
-    // Tier 4: Has AI Security -> Offer AI Pet Care
     if (!sub.aiPet) {
-      return {
-        tier: 4,
-        id: 'ai-pet',
-        icon: 'ph-paw-print',
-        badge: 'AI Pet Care',
-        title: 'ระบบ AI ตรวจจับและบันทึกไฮไลต์สัตว์เลี้ยง',
-        price: '฿79/ด.',
-        ctaText: 'เปิดใช้ Pet',
-        themeClass: 'tier-pet'
-      };
+      return { step: 3, id: 'ai-pet', icon: 'ph-paw-print', line: 'Pet Care', aria: 'Pet Care ฿79/ด.' };
     }
+    if (!sub.aiSecurity) {
+      return { step: 4, id: 'ai-security', icon: 'ph-shield-check', line: 'Security', aria: 'Security Care ฿99/ด.' };
+    }
+    return { step: 5, id: 'fully-covered', icon: 'ph-seal-check', line: 'ครบแล้ว', aria: 'ใช้ครบทุกบริการแล้ว' };
+  }
 
-    // Tier 5: Fully Covered
-    return {
-      tier: 5,
-      id: 'fully-covered',
-      icon: 'ph-crown',
-      badge: 'VIP All-In-One',
-      title: 'เปิดใช้งานฟีเจอร์ AI และ Cloud ครบทุกระดับแล้ว',
-      price: '',
-      ctaText: 'ดูสถานะ',
-      themeClass: 'tier-vip'
-    };
+  // Minimal per-camera service slot: one line of copy + 4 step dots (no badge/price/CTA stack)
+  function renderCamServiceStrip(camId) {
+    const offer = getCameraUpSellOffer(camId);
+    const dots = [1, 2, 3, 4].map(n => `<span class="cam-svc-step${n < offer.step ? ' is-done' : ''}"></span>`).join('');
+    const covered = offer.id === 'fully-covered';
+    return `<div class="cam-svc-strip${covered ? ' is-covered' : ''}" role="button" tabindex="0" aria-label="บริการเสริมกล้อง ${offer.aria}" onclick="event.stopPropagation(); window.appAPI.handleCameraWaterfallClick('${camId}', '${offer.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();window.appAPI.handleCameraWaterfallClick('${camId}','${offer.id}');}"><i class="ph-bold ${offer.icon} cam-svc-strip-icon" aria-hidden="true"></i><span class="cam-svc-strip-text">${offer.line}</span><span class="cam-svc-steps" aria-hidden="true">${dots}</span><i class="ph-bold ph-caret-right cam-svc-strip-arrow" aria-hidden="true"></i></div>`;
   }
 
   function setCameraWaterfallTier(tier, camId = 'cam1') {
@@ -3993,55 +3943,48 @@
 
     if (tier === 1) {
       sub.cloudPlan = 'none';
-      sub.aiSecurity = false;
       sub.aiPet = false;
-      showToast('ขั้น 1: กล้องยังไม่มี Cloud (เสนอขาย Cloud 7 วัน)', 'info');
+      sub.aiSecurity = false;
+      showToast('ขั้น 1: ยังไม่มี Cloud (เสนอ Cloud 7 วัน)', 'info');
     } else if (tier === 2) {
       sub.cloudPlan = '7days';
-      sub.aiSecurity = false;
       sub.aiPet = false;
-      showToast('ขั้น 2: กล้องมี Cloud 7 วันแล้ว (เสนออัปเกรด Cloud 30 วัน)', 'info');
+      sub.aiSecurity = false;
+      showToast('ขั้น 2: มี Cloud 7 วัน (เสนอ Cloud Plus 30 วัน)', 'info');
     } else if (tier === 3) {
       sub.cloudPlan = '30days';
-      sub.aiSecurity = false;
       sub.aiPet = false;
-      showToast('ขั้น 3: กล้องมี Cloud 30 วันแล้ว (เสนอขาย AI Security Care)', 'info');
+      sub.aiSecurity = false;
+      showToast('ขั้น 3: มี Cloud 30 วัน (เสนอ Pet Care)', 'info');
     } else if (tier === 4) {
       sub.cloudPlan = '30days';
-      sub.aiSecurity = true;
-      sub.aiPet = false;
-      showToast('ขั้น 4: กล้องมี AI Security แล้ว (เสนอขาย AI Pet Care)', 'info');
+      sub.aiPet = true;
+      sub.aiSecurity = false;
+      showToast('ขั้น 4: มี Pet Care (เสนอ Security Care)', 'info');
     } else if (tier === 5) {
       sub.cloudPlan = '30days';
-      sub.aiSecurity = true;
       sub.aiPet = true;
-      showToast('ขั้น 5: กล้องมีครบทุกบริการ (VIP All-In-One Covered)', 'success');
+      sub.aiSecurity = true;
+      showToast('ขั้น 5: ครบทุกบริการของกล้องตัวนี้', 'success');
     }
 
     renderControllerState();
     renderDeviceCards();
   }
 
+  // Advance this camera's own ladder step (each camera progresses independently)
   function advanceCameraWaterfall(camId = 'cam1') {
-    let nextTier = (state.cameraWaterfallTier || 1) + 1;
-    if (nextTier > 5) nextTier = 1;
-    setCameraWaterfallTier(nextTier, camId);
+    const current = getCameraUpSellOffer(camId).step;
+    setCameraWaterfallTier(current >= 5 ? 1 : current + 1, camId);
   }
 
   function handleCameraWaterfallClick(camId, offerId) {
-    if (offerId === 'cloud-7d') {
-      showToast('เปิดหน้าต่างข้อเสนอ: ทดลองใช้ TrueX Cloud 7 วัน ฟรี 30 วัน', 'info');
-      setTimeout(() => advanceCameraWaterfall(camId), 1200);
-    } else if (offerId === 'cloud-upgrade-30d') {
-      showToast('เปิดหน้าต่างอัปเกรด Cloud เป็น 30 วัน (+฿39/ด.)', 'info');
-      setTimeout(() => advanceCameraWaterfall(camId), 1200);
-    } else if (offerId === 'ai-security') {
-      openMiniApp('ai-security');
-    } else if (offerId === 'ai-pet') {
-      openMiniApp('ai-pet');
-    } else if (offerId === 'fully-covered') {
-      showToast('กล้องตัวนี้ได้รับการปกป้องระดับสูงสุด (VIP All-In-One)', 'success');
+    if (offerId === 'fully-covered') {
+      showToast('กล้องตัวนี้มีครบทุกบริการแล้ว', 'success');
+      return;
     }
+    showToast(`จำลองซื้อ: ${getCameraUpSellOffer(camId).aria}`, 'info');
+    setTimeout(() => advanceCameraWaterfall(camId), 900);
   }
 
   function setFavoriteLayoutMode(mode) {
@@ -4066,7 +4009,7 @@
   }
 
   function randomizeFavoriteDevices() {
-    const allAvailable = ['cam1', 'livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'cam2', 'speaker', 'smokeDetect', 'cam3'];
+    const allAvailable = ['cam1', 'livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'cam2', 'cam4', 'speaker', 'smokeDetect', 'cam3'];
     const count = Math.floor(Math.random() * 8) + 2;
     const shuffled = [...allAvailable].sort(() => 0.5 - Math.random());
     state.favoriteCustomList = shuffled.slice(0, count);
@@ -4076,12 +4019,11 @@
     showToast(`🎲 สุ่มอุปกรณ์ ${count} ชิ้น ในลำดับแบบไม่ตายตัว (Auto-Pack)`, 'info');
   }
 
-  function renderBentoCardForDevice(devId, totalCount, idx, isLoneSensor, isLoneDevice) {
+  function renderBentoCardForDevice(devId, totalCount, idx, isLoneDevice) {
     const kebabHTML = (deviceId) => `<div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${deviceId}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>`;
 
     if (devId === 'cam1') {
       const cam = state.cameras.list.find(c => c.id === 'cam1') || state.cameras.list[0];
-      const offer = getCameraUpSellOffer(cam.id);
       const camArtwork = 'assets/products/device-camera-cube.png';
 
       return `
@@ -4107,22 +4049,7 @@
               ${kebabHTML(cam.id)}
             </div>
           </div>
-          <div class="dev-cam-upsell-ribbon" onclick="event.stopPropagation(); window.appAPI.handleCameraWaterfallClick('${cam.id}', '${offer.id}')" role="region" aria-label="ข้อเสนอพิเศษกล้อง">
-            <div class="dev-cam-upsell-left">
-              <div class="dev-cam-upsell-icon"><i class="ph-bold ${offer.icon}"></i></div>
-              <div class="dev-cam-upsell-content">
-                <div class="dev-cam-upsell-badge-row">
-                  <span class="dev-cam-upsell-badge">${offer.badge}</span>
-                  ${offer.price ? `<span class="dev-cam-upsell-price">${offer.price}</span>` : ''}
-                </div>
-                <div class="dev-cam-upsell-title">${offer.title}</div>
-              </div>
-            </div>
-            <button type="button" class="dev-cam-upsell-btn">
-              <span>${offer.ctaText}</span>
-              <i class="ph-bold ph-arrow-up-right"></i>
-            </button>
-          </div>
+          ${renderCamServiceStrip(cam.id)}
         </div>
       `;
     }
@@ -4142,13 +4069,8 @@
           </div>
           <div class="dev-bento-info">
             <div class="dev-info-name">${cam2.name}</div>
-            <div class="dev-info-sub">${cam2.room} • หมุน 360°</div>
           </div>
-          <div style="margin-top: 6px;">
-            <button type="button" class="dev-cam-open-btn" style="width: 100%; justify-content: center;" onclick="event.stopPropagation(); window.appAPI.openCameraControl('cam2');">
-              <i class="ph-bold ph-video-camera"></i> เปิดดูสด
-            </button>
-          </div>
+          ${renderCamServiceStrip('cam2')}
         </div>
       `;
     }
@@ -4168,9 +4090,29 @@
           </div>
           <div class="dev-bento-info">
             <div class="dev-info-name">${cam3.name}</div>
-            <div class="dev-info-sub">${cam3.room} • โซลาร์ 4G</div>
           </div>
-          <div class="dev-info-off-hint" style="color: var(--truex-orange);">แตะเพื่อตรวจสอบสัญญาณ</div>
+          ${renderCamServiceStrip('cam3')}
+        </div>
+      `;
+    }
+
+    if (devId === 'cam4') {
+      const cam4 = state.cameras.list.find(c => c.id === 'cam4') || { name: 'กล้องสัตว์เลี้ยง 4 PRO AI', room: 'ห้องนั่งเล่น' };
+      return `
+        <div class="device-card bento-medium dev-cat-cameras is-active" role="button" tabindex="0" aria-label="เปิดกล้อง${cam4.name}" onclick="window.appAPI.openCameraControl('cam4')">
+          <div class="dev-bento-top">
+            <div class="dev-card-squircle-box">
+              <img src="assets/products/device-camera-5pro.png" class="dev-card-squircle-img" alt="${cam4.name}" />
+            </div>
+            <div class="dev-bento-actions">
+              <span class="sensor-battery-pill"><span class="cam-pulse-dot"></span> 2K Pet</span>
+              ${kebabHTML('cam4')}
+            </div>
+          </div>
+          <div class="dev-bento-info">
+            <div class="dev-info-name">${cam4.name}</div>
+          </div>
+          ${renderCamServiceStrip('cam4')}
         </div>
       `;
     }
@@ -4186,7 +4128,7 @@
               </div>
               <div class="dev-hero-titles">
                 <div class="dev-hero-name">${ac.name}</div>
-                <div class="dev-hero-room">ห้องรับแขก • ประหยัดพลังงาน AI</div>
+                <div class="dev-hero-room">ห้องรับแขก</div>
               </div>
               <div class="dev-bento-actions" onclick="event.stopPropagation()">
                 <button class="switch-control" role="switch" aria-checked="${ac.power}" aria-label="สลับแอร์ห้องรับแขก" onclick="window.appAPI.toggleRemote('livingAc');"></button>
@@ -4255,7 +4197,7 @@
           </div>
           <div class="dev-bento-info">
             <div class="dev-info-name">${light.name}</div>
-            <div class="dev-info-sub">${light.on ? `เปิดอยู่ • สว่าง ${light.brightness}%` : 'ปิดอยู่'}</div>
+            <div class="dev-info-sub">${light.on ? `สว่าง ${light.brightness}%` : 'ปิดอยู่'}</div>
           </div>
           ${light.on ? `
             <div class="dev-card-light-bar" onclick="event.stopPropagation()">
@@ -4284,7 +4226,7 @@
           </div>
           <div class="dev-bento-info">
             <div class="dev-info-name">${light.name}</div>
-            <div class="dev-info-sub">${light.on ? `เปิดอยู่ • สว่าง ${light.brightness}%` : 'ปิดอยู่'}</div>
+            <div class="dev-info-sub">${light.on ? `สว่าง ${light.brightness}%` : 'ปิดอยู่'}</div>
           </div>
           ${light.on ? `
             <div class="dev-card-light-bar" onclick="event.stopPropagation()">
@@ -4313,7 +4255,6 @@
           </div>
           <div class="dev-bento-info">
             <div class="dev-info-name">${door.name}</div>
-            <div class="dev-info-sub">${door.open ? 'ตรวจพบการเปิดแง้ม' : 'ประตูปิดสนิท เรียบร้อย'}</div>
           </div>
           <div class="dev-sensor-footer">
             <span class="sensor-state-chip ${door.open ? 'chip-alert' : ''}">
@@ -4341,7 +4282,6 @@
           </div>
           <div class="dev-bento-info">
             <div class="dev-info-name">${windowSensor.name}</div>
-            <div class="dev-info-sub">${windowSensor.open ? 'ตรวจพบการเปิดแง้ม' : 'หน้าต่างปิดสนิท เรียบร้อย'}</div>
           </div>
           <div class="dev-sensor-footer">
             <span class="sensor-state-chip ${windowSensor.open ? 'chip-alert' : ''}">
@@ -4357,7 +4297,7 @@
     if (devId === 'smokeDetect') {
       const smoke = state.sensors.smokeDetect || { name: 'ตรวจจับควัน', open: false, safe: true, battery: 96 };
       return `
-        <div class="device-card bento-medium dev-cat-sensors is-safe" role="button" tabindex="0" aria-label="เปิดรายละเอียด${smoke.name}" onclick="showToast('ตัวตรวจจับควันไฟ: ปกติ ปลอดภัย', 'success')">
+        <div class="device-card bento-medium dev-cat-sensors is-safe" role="button" tabindex="0" aria-label="เปิดรายละเอียด${smoke.name}" onclick="showToast('ปกติ', 'success')">
           <div class="dev-bento-top">
             <div class="dev-card-squircle-box">
               <i class="ph-bold ph-shield-check" style="font-size: 20px;"></i>
@@ -4369,7 +4309,6 @@
           </div>
           <div class="dev-bento-info">
             <div class="dev-info-name">${smoke.name}</div>
-            <div class="dev-info-sub">ไม่มีควันหรือความร้อนผิดปกติ</div>
           </div>
           <div class="dev-sensor-footer">
             <span class="sensor-state-chip">
