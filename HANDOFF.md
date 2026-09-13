@@ -141,6 +141,7 @@ state = {
 | Scenario Settings | `scenarioSettingsModal` | "ปรับแต่ง" in scenes section |
 | Home Selector | `homeSelectorModal` | "บ้านของฉัน" header button |
 | Device Context | `deviceContextSheet` | 3-dot kebab on device cards |
+| Camera Service Pitch | `cameraServiceSheet` | Service slot tap on camera favorite cards |
 
 ---
 
@@ -225,7 +226,7 @@ state = {
 
 | # | Flow | Status |
 |---|------|--------|
-| 1 | Dark mode: controller panel has no dark styles | Partial |
+| 1 | ~~Dark mode: controller panel has no dark styles~~ | **Closed 2026-09-13** — controller is permanently dark by design (fixed `--ctrl-*` tokens); verified byte-identical across app themes (region `#0f172a`, buttons, text) |
 | 2 | Pairing method switch: only changes copy text | Partial |
 | 3 | Widget settings: doesn't persist after close | Prototype OK |
 | 4 | Camera detail sheet (openCamDetail): still accessible but deprioritized | Legacy |
@@ -327,6 +328,7 @@ state = {
 - `openScenarioSettings()` / `closeScenarioSettings()`
 - `openDeviceContext(id)` / `closeDeviceContext()`
 - `openAuthGuard(message)` / `closeAuthGuard()`
+- `openCameraServiceSheet(camId)` / `closeCameraServiceSheet()` / `purchaseCameraService(camId)` — camera service pitch sheet (price + benefits of the next ladder tier)
 - `openFullscreenOnboarding()` / `closeFullscreenOnboarding()`
 - `showFsoSlide(n)`
 - `createFocusTrap(modalId, closeFn, options)` — reusable focus trap factory
@@ -353,6 +355,7 @@ All above functions are exported on `window.appAPI` for inline onclick handlers.
 | cam4 | 4 PRO AI Pan & Tilt | `['ai-pet', 'ai-security', 'cloud']` |
 
 ### Where Services Appear
+- **Favorite camera cards**: one-line per-camera service slot (icon + the one service on offer, no dots) — tap opens the `cameraServiceSheet` pitch (price + benefits of the next tier)
 - **Camera Control screen**: services section below quick toggles (dark glass style)
 - **Device context bottom sheet**: "บริการดิจิทัล" section with active/promo badges
 - **Camera detail sheet** (openCamDetail): service badges below camera info
@@ -497,18 +500,59 @@ git status                   # Review changes
 - Added missing cam4 render branch; cam4 included in Favorite preset 10 and randomize pool (preset 10 now demos 4 cameras)
 - Removed all 13 legacy `.dev-cam-upsell` CSS rules; added cam2 "Live view" button removal (redundant)
 
-**Known Open Items:**
-- Real rendered card heights differ (sensors ~124px vs AC/light ~145px due to control rows) — uniform grid needs a content decision, not a min-height tweak
-- Full service pitch (price + benefits) has no dedicated home in the camera control screen yet
+**Known Open Items (from earlier on 2026-09-13 — all resolved later the same day, see below):**
+- ~~Real rendered card heights differ (sensors ~124px vs AC/light ~145px)~~ → unified (see §15 "Second Batch")
+- ~~Full service pitch (price + benefits) has no dedicated home~~ → `cameraServiceSheet` added
+- ~~Full P0/P1/P2 audit numbers not in `audit.md`~~ → recorded (see §15 "Second Batch")
+
+### Second Batch, Same Day (2026-09-13, uncommitted)
+
+**Camera Service Pitch Sheet (slot tap → price + full benefits):**
+- Tapping a camera's service slot no longer toast-simulates a purchase — it opens the `cameraServiceSheet` bottom sheet: tier icon + name + camera name, price line (TrueX Red), trial note, 3–4 benefit bullets, single CTA "สมัครรับบริการ (จำลอง)"
+- Pitch copy lives in `cameraServicePitch` (app.js) keyed by ladder offer id (`cloud-7d`, `cloud-upgrade-30d`, `ai-pet`, `ai-security`), sourced from existing service data; cloud-7d post-trial price normalized to ฿49/ด. (was inconsistent 39/49/69 across the codebase — ladder prices otherwise unchanged)
+- CTA advances that camera's ladder (per-camera `state.cameraWaterfall`) + success toast; cam1 syncs the controller tier display. "ครบแล้ว" strip keeps its quiet toast. Escape / backdrop / close button all close; focus lands on the close button after `animationend` and returns to the trigger on close (`createFocusTrap` registered)
+- Sheet is token-only and theme-native (TrueX Red only on price + CTA); card stays copy-diet clean
+
+**P1 Contrast Fixes + Audit Round Written Down:**
+- `.section-link`: new `--app-link` token — light `#db0d34` (3.85→5.1:1), dark keeps brand red (4.64:1 passes)
+- "ใหม่" badges unified: `.product-card-badge.new` + `.product-list-badge` → fixed green `#047857` + white, both themes (light 3.77→5.48:1; dark 2.54→5.48:1 — the dark color-diet trade-off is resolved)
+- `.dev-svc-pill.svc-elderly` light: → `var(--sev-safe-text)` (3.35→6.83:1); dark variant already passed
+- Full 2026-09-13 audit round (aggregate numbers, before/after tables, remaining P2s: `.cam-upgrade-tag.tag-pet` 2.84:1, `.addon-status-pill.online` 3.58:1) written to `audit.md`
+
+**Bento Grid — Truly Equal 124px Rows (content decision, not min-height):**
+- All 1-column bento cards now share one 3-row anatomy: icon row / name / footer row
+- AC + light cards: dropped the `.dev-info-sub` line and the card-level quick controls (AC ±stepper, read-only light bar — the bar duplicated the sub text); added a sensor-style footer: live-value chip (`24°C` / `สว่าง 80%`, neutral dot) when on, muted `ปิดอยู่` chip when off; AC keeps its mode as footer meta. Depth controls remain in the detail sheets; the top-row switch stays the quick toggle. Also removes two 24px sub-44px touch targets
+- Footer classes renamed shared: `.dev-sensor-footer`→`.dev-card-footer`, `.sensor-state-chip`→`.dev-state-chip` (+ new `is-value`/`is-off` variants), `.sensor-time-ago`→`.dev-footer-meta`
+- Root cause of the old 124-vs-145 mismatch was twofold: the control rows AND Thai device names wrapping to a 2nd line — bento names are now single-line ellipsized (with `title`), and the cam service strip was tightened (margin 8→5, padding 6→4) so camera content fits the 124px floor
+- Measured: every 1-column card renders exactly 124px across presets 1/3/5/10 and 8 randomize draws (cam1-wide 105 and speaker 64 sit alone on their own rows); lone-hero (preset 1) untouched
+
+**A11y & Hygiene (HANDOFF §16):**
+- `aria-live="polite"` added to `#appAlertZone` and `#camCtrlStatus`; toast already had `role="status" aria-live="polite"`; critical motion pill already `role="alert"`
+- Controller dark-mode item CLOSED with evidence: controller styling uses fixed `--ctrl-*` tokens — verified byte-identical across themes (region bg `rgb(15,23,42)` in both)
+- New `scripts/check-dead-css.mjs` (plain Node, no deps): reports dead classes + dynamic-suspects; `--prune` removes rules whose selectors are 100% dead (fixpoint, comments preserved). Corpus = app.js + index.html + truexapp.html (it links styles.css too)
+- Pruned 111 dead classes / ~1,040 CSS lines (138 was the earlier transcript estimate; 22 remain, all inside rules shared with used classes). Also deleted `.dev-svc-pill.svc-cloud` manually (confirmed zero generators) — this resolves the audit P2 "check if svc-cloud is dead": it was
+
+**User Review Round (same day, still uncommitted) — "ขาย digital ทีละ service" + "กล้องควรมี area ใหญ่":**
+- **No step dots anywhere** — the 4-dot ladder indicator is gone from the service strip and the pitch sheet head (one service is offered at a time; there is no visible ladder). Strip = `[icon] [service name] [›]`; dot CSS removed (`.cam-svc-steps/.cam-svc-step/.cam-svc-pitch-steps`). The ladder still exists only as the internal sequence for what to offer next (and the controller's ขั้น 1–5 sandbox), never as a visible progression.
+- **Text pass (user picked option A)** — the service strip now carries the full service name + one muted benefit on a single line, e.g. `Cloud 7 วัน · บันทึกคลิปไว้ดูย้อนหลัง ›` (fits the wide card's 279px text room, measured). Covered state drops the arrow entirely (`ครบแล้ว` quiet text only — nothing to open). Camera Control's section title trimmed "บริการดิจิทัลสำหรับกล้องนี้" → "บริการดิจิทัล" (screen context already names the camera), and the non-AI soft tip shortened to one line: "ต้องการ AI? ใช้ร่วมกับกล้องรุ่น TrueX PRO AI". Prices stay sheet-only.
+- **One service at a time, everywhere a camera sells digital services:**
+  - Camera Control's services section no longer lists all supported services with prices (was a 3-service price menu). Now: owned services = non-clickable status rows ("ใช้งานอยู่", cloud row names the actual plan 7 วัน/Plus 30) + exactly ONE upsell card (the ladder's next offer, price badge) → opens `cameraServiceSheet`. Fully covered → one quiet "ครบทุกบริการของกล้องนี้แล้ว" row. `allServiceMeta` deleted.
+  - Device-context sheet camera services now read the per-camera ladder state too (they wrongly showed `supportedServices` as subscribed): owned = status rows, plus ONE upsell row → closes context + opens the pitch sheet; covered → quiet covered row. Sensor's ai-security upsell row unchanged (not camera-attached).
+  - The bento strip + pitch sheet already sold one at a time — unchanged. Camera Wall badges and capability pills are informational, not selling.
+  - `openCameraServiceSheet` exported on `window.appAPI` for these entry points.
+- **All four cameras are now full-width hardware tiles in Favorites** (were 1-col 124px for cam2/3/4): one generic `wideCamArtwork` branch renders cam1–cam4 with the cam1-style layout — product image + online dot, status badge (offline for cam3 via `connectionStatus`), room, ดูสด button + kebab, service strip. ~335×105 vs 163×124 before (~75% more area), and row rhythm for 1-col cards stays 124px.
+  - Preset 10 repacked: speaker steps out (was forcing an odd 1-column count → grid hole); now 4 camera rows + 3 device pairs. Speaker stays in presets 6-default and randomize.
+  - Randomizer made pack-proof by construction: picks 0–5 wide + an even count (2/4/6) of 1-column devices, wides first — verified zero holes in 10 draws (odd 1-col counts made half-empty rows possible before).
 
 ---
 
 ## 16. Next Recommended Work
 
-1. **Dark mode audit**: Controller panel needs dark mode styles
+1. **P2 contrast batch**: `.cam-upgrade-tag.tag-pet` (2.84:1) and `.addon-status-pill.online` (3.58:1) — numbers + suggested fixes in `audit.md`
 2. **Page transition animations**: Smooth tab switching
 3. **Skeleton loading states**: For sections loading data
 4. **Conversation history**: AI chat should persist during session
 5. **Widget settings persistence**: Remember toggle state
 6. **Remaining inline onclick handlers**: Migrate to addEventListener
-7. **Accessibility**: Add aria-live for dynamic content, improve screen reader support
+7. **Dead CSS maintenance**: Re-run `node scripts/check-dead-css.mjs` after removing features; 22 dead classes remain inside rules shared with used classes (needs selector-level surgery, low priority)
+8. **Touch targets**: 30/51 below 44px per the 2026-09-13 audit — tighten opportunistically when touching a component

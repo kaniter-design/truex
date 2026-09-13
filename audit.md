@@ -223,6 +223,51 @@ Home, Devices, AI, Activity และ Add-ons ได้พื้นที่เ�
 4. ปรับ live-region announcements
 5. ย้าย inline event handlers
 
+## Audit Round — 2026-09-13
+
+วิธีวัด: เสิร์ฟโฟลเดอร์ด้วย static server แล้ววัด computed style + WCAG contrast จาก DOM จริง (คำนวณ composite พื้นหลังโปร่งใสจาก ancestor chain) ทั้งโหมดสว่างและโหมดมืด ก่อน/หลังแก้
+
+### ตัวเลขรวมของรอบนี้ (จากการวัดเต็มรอบ 2026-09-13)
+
+- Contrast ฝั่ง light: fail 14/74 ตัวอย่าง
+- Touch targets: ต่ำกว่า 44px 30/51 จุด
+- Dead CSS: 138 คลาสไม่มีผู้ใช้ (scan ด้วย `scripts/check-dead-css.mjs`)
+- z-index: ไม่มีสเกลกลาง ค่ากระจัดกระจาย 1–9999
+
+### P0 ที่แก้แล้วในรอบนี้ (dark mode)
+
+- Waterfall CTA ขาวบนขาว 1.05:1 → พื้นแดง ตัวอักษรขาว
+- toast / ชิปซีนที่เลือก / CTA ที่ใช้ `var(--app-text-primary)` เป็นพื้นหลัง (token กลับขั้วใน dark) → แก้เป็น token ขั้วตรง
+- Dark color diet: bg 27→20, text 15→9, border 27→15; ลบ hue เฉพาะ dark (rose/violet/teal)
+
+### P1 ฝั่ง light + ป้าย dark — แก้แล้ว (ตัวเลขก่อน/หลัง วัดจากหน้าจริง)
+
+| ตัวเลือก | ก่อน | หลัง | วิธีแก้ |
+|---|---|---|---|
+| `.section-link` (12px) | 3.85:1 (`#ff1744` บนขาว) | **5.1:1** | token ใหม่ `--app-link`: light = `--truex-app-accent-hover` (#db0d34), dark คง `--app-brand` (4.64:1 ผ่านอยู่) |
+| `.product-card-badge.new` light | 3.77:1 (ขาวบน `--sev-safe-solid` #059669) | **5.48:1** | พื้นเขียวเข้มคงที่ `#047857` + ตัวขาว ทั้งสองธีม |
+| `.product-card-badge.new` dark | 2.54:1 (ขาวบน #10b981 ที่ token กลับขั้ว) | **5.48:1** | rule เดียวกับข้างบน (แก้ trade-off เดิมของ dark color diet) |
+| `.product-list-badge` light | 3.9:1 (ขาวบน `--app-brand`) | **5.48:1** | รวมเป็นเขียว `#047857` เดียวกับ badge "ใหม่" ของการ์ดสินค้า |
+| `.dev-svc-pill.svc-elderly` (9.5px) light | 3.35:1 (`#059669` บน tint เหนือ `--app-surface`) | **6.83:1** | สีตัวอักษร → `var(--sev-safe-text)` (#065f46); ฝั่ง dark ผ่านอยู่แล้ว (9.09:1) |
+
+หมายเหตุ badge "ใหม่": badge ลอยบนรูปสินค้า จึงต้องใช้พื้นทึบ และ `--sev-safe-solid` เป็น token ที่กลับขั้ว (light #059669 → dark #10b981) ทำให้ตัวขาวพังใน dark จึงล็อกเป็นเขียวกลาง #047857 คงที่ทั้งสองธีมแทน
+
+### P2 ที่วัดแล้ว ยังไม่แก้ (โทนสีประจำตัวของฟีเจอร์ ตัดสินใจแยก)
+
+| ตัวเลือก | ค่า | ข้อเสนอแก้ |
+|---|---|---|
+| `.cam-upgrade-tag.tag-pet` (9.5px) | 2.84:1 (`#d97706` บน tint อำพัน) | ใช้ `--sev-warning-text` (#92400e) |
+| ~~`.dev-svc-pill.svc-cloud`~~ | 3.78:1 | แก้แล้วแบบต่างเป้าหมาย: ไม่มี generator สร้าง markup นี้เลย → ลบเป็น dead CSS แล้ว |
+| `.addon-status-pill.online` (11px) | 3.58:1 (#059669 บน `--sev-safe-bg`) | ใช้ `--sev-safe-text` เป็นสีตัวอักษร |
+
+### สรุปสถานะ
+
+- P0 dark mode: ปิดแล้วทั้งหมด (รอบเดียวกัน ก่อนหน้าส่วนนี้)
+- P1 ที่ระบุข้างต้น: ปิดแล้วทั้ง 4 รายการ (วัดหลังแก้ผ่าน AA ทั้งสองธีม)
+- ค้าง: P2 3 รายการ + touch targets + z-index สเกล + dead CSS (ทำเป็น batch แยก)
+
+---
+
 ## Scope note
 
-ไฟล์นี้เป็น audit เท่านั้น. ยังไม่มีการแก้ code หรือ functionality.
+ไฟล์นี้เป็น audit เท่านั้น. ยังไม่มีการแก้ code หรือ functionality. *(หมายเหตุ: ใช้กับรอบ 2026-08-21 — รอบ 2026-09-13 ข้างบนมีการแก้จริงตามตาราง P0/P1 ที่ระบุ)*
