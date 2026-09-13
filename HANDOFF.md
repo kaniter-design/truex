@@ -421,7 +421,19 @@ git status                   # Review changes
 
 ## 15. What Was Done This Session
 
-### New Features
+### New Features (Latest Session)
+- **Bento Grid Favorite Devices Architecture:**
+  - Removed duplicated video stream from Favorite Camera card; converted into sleek hardware tile (`.dev-card-cam-bento`) with integrated Waterfall Up-sell ribbon (1 slot max, rotating through Tiers 1-5).
+  - Modern Squircle Product Boxes (`.dev-card-squircle-box`) replacing legacy background cutout artwork (`.dev-card-artwork`) across all devices.
+  - Favorite Presets simulator for 1, 3, 5, 10 devices (`#ctrlFavPreset1`, `#ctrlFavPreset3`, `#ctrlFavPreset5`, `#ctrlFavPreset10`) + Random Auto-Packing Engine (`#ctrlFavRandomize`).
+  - Executive Climate Hub (`.bento-lone-hero`) for single device mode (large temperature display, mode selector, centered steppers).
+  - Standard 1-Column Sensor Cards (124px height, exactly matching AC and Light cards) with status pills `[✓ ปิดสนิท]` and timestamps (`เช็กล่าสุด 10 น.`), eliminating micro card height mismatches and empty stretched bars.
+- **System-Wide Color Audit & Minimalism:**
+  - Eliminated rainbow-tinted cards (`.tint-ac`, `.tint-light`, `.tint-speaker`, `.tint-sensor`, red/yellow background fills).
+  - Unified all product squircle boxes to a clean, frosted neutral slate surface (`var(--app-surface-hover)`).
+  - Redesigned Camera Waterfall Up-sell ribbon into a luxury minimal footer with dark slate/neutral surfaces and TrueX red accent strictly on price/CTA.
+  - Streamlined Mini-Apps Launcher pills with neutral slate squircle icons and quiet, dignified tags (owned badge uses muted slate/charcoal, avoiding neon green).
+  - Enforced strict semantic color discipline: base palette is monochrome slate/white/gray, reserving TrueX Red exclusively for primary actions and active alerts.
 - Camera connection states (online/offline/loading/error) with visual feedback
 - Consolidated focus trap factory (`createFocusTrap()`)
 - Home selector mockup (3 homes, bottom sheet)
