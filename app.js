@@ -2147,33 +2147,33 @@
 
         if (state.favoriteLayoutMode === 'bento') {
           // --- BENTO ADAPTIVE GRID ---
-          // 1. Wide Hero Camera Card (Cube QHD) with Dynamic Waterfall Up-Sell Ribbon
+          // 1. Bento Camera Device Card (Cube QHD) with Dynamic Waterfall Up-Sell Ribbon (No Video View)
           const cam = state.cameras.list.find(c => c.id === 'cam1') || state.cameras.list[0];
           const offer = getCameraUpSellOffer(cam.id);
+          const camArtwork = 'assets/products/device-camera-cube.png';
 
           const camWideHtml = `
-            <div class="device-card-wide dev-cat-cameras" role="button" tabindex="0" aria-label="เปิดดูกล้อง${cam.name}" onclick="window.appAPI.openCameraControl('${cam.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl('${cam.id}'); }">
-              <div class="dev-wide-header">
-                <div class="dev-wide-title-group">
-                  <span class="dev-wide-icon"><i class="ph-bold ph-video-camera"></i></span>
-                  <div>
-                    <div class="dev-wide-name">${cam.name}</div>
-                    <div class="dev-wide-sub">${cam.room} • ออนไลน์</div>
+            <div class="device-card-wide dev-card-cam-bento dev-cat-cameras" role="button" tabindex="0" aria-label="เปิดจัดการ${cam.name}" onclick="window.appAPI.openCameraControl('${cam.id}')" onkeydown="if(event.key==='Enter'||event.key===' ') { event.preventDefault(); window.appAPI.openCameraControl('${cam.id}'); }">
+              <!-- Top Device Row (Hardware & Status) -->
+              <div class="dev-cam-main-row">
+                <div class="dev-cam-thumb-box">
+                  <img src="${camArtwork}" class="dev-cam-product-img" alt="${cam.name}" />
+                  <span class="dev-cam-online-dot" title="ออนไลน์"></span>
+                </div>
+                <div class="dev-cam-meta-col">
+                  <div class="dev-cam-name">${cam.name}</div>
+                  <div class="dev-cam-desc-row">
+                    <span class="sensor-status-badge safe" style="padding: 1px 6px; font-size: 10px; font-weight: 700;"><span class="cam-pulse-dot"></span> ออนไลน์</span>
+                    <span class="dev-cam-divider">•</span>
+                    <span class="dev-cam-room">${cam.room}</span>
                   </div>
                 </div>
-                <div class="dev-wide-actions">
-                  <span class="sensor-status-badge safe"><span class="cam-pulse-dot"></span> ออนไลน์</span>
-                  ${kebabHTML(cam.id)}
-                </div>
-              </div>
-
-              <div class="dev-wide-viewport">
-                <img src="${cam.url}" class="dev-wide-img" alt="${cam.name}" />
-                <div class="dev-wide-view-overlay">
-                  <span class="dev-wide-live-tag"><span class="cam-pulse-dot"></span> สด</span>
-                  <button type="button" class="dev-wide-expand-btn" aria-label="ดูเต็มจอ" onclick="event.stopPropagation(); window.appAPI.openCameraControl('${cam.id}');">
-                    <i class="ph-bold ph-corners-out"></i>
+                <div class="dev-cam-actions-col" onclick="event.stopPropagation()">
+                  <button type="button" class="dev-cam-open-btn" onclick="window.appAPI.openCameraControl('${cam.id}')" aria-label="เปิดดูกล้อง">
+                    <i class="ph-bold ph-video-camera"></i>
+                    <span>ดูสด</span>
                   </button>
+                  ${kebabHTML(cam.id)}
                 </div>
               </div>
 
