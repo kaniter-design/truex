@@ -1210,12 +1210,8 @@
 
   let upsellRotateTimer = null;
   function startUpsellRotationTimer() {
-    if (upsellRotateTimer) clearInterval(upsellRotateTimer);
-    upsellRotateTimer = setInterval(() => {
-      if (document.hidden) return;
-      state.currentUpsellServiceIndex = (state.currentUpsellServiceIndex + 1) % cameraDigitalServices.length;
-      renderHomeCameraUpsell();
-    }, 6000);
+    if (upsellRotateTimer) { clearInterval(upsellRotateTimer); upsellRotateTimer = null; }
+    // Per-camera single service offer — no auto-rotation across different services
   }
 
   function setCameraUpsellStyle(style) {
@@ -1250,10 +1246,14 @@
       return;
     }
 
-    const currentIdx = state.currentUpsellServiceIndex % cameraDigitalServices.length;
-    const currentSvc = cameraDigitalServices[currentIdx];
+    const activeCamId = state.cameras.activeId || 'cam1';
+    const offer = getCameraUpSellOffer(activeCamId);
+    const covered = offer.id === 'fully-covered';
+    const pitch = cameraServicePitch[offer.id];
+    const tagClass = offer.id === 'ai-pet' ? 'tag-pet' : offer.id === 'ai-security' ? 'tag-sec' : 'tag-cloud';
+    const color = offer.id === 'ai-pet' ? '#f59e0b' : offer.id === 'ai-security' ? '#3b82f6' : '#06b6d4';
 
-    // Style 1: Capability Bar (Auto-rotating slider below camera + compact camera selector in stream)
+    // Style 1: Capability Bar (Single service offer below camera)
     if (style === 'bar') {
       if (compactSelector) compactSelector.hidden = false;
       if (externalSwitcher) { externalSwitcher.hidden = true; externalSwitcher.style.display = 'none'; }
@@ -1264,27 +1264,41 @@
 
       if (barEl) {
         barEl.hidden = false;
-        barEl.innerHTML = `
-          <div class="cam-cap-slider" id="camCapSlider">
-            <div class="cam-cap-slide">
-              <span class="cam-cap-tag ${currentSvc.tagClass}"><i class="ph-bold ${currentSvc.icon}"></i> ${currentSvc.tag}</span>
-              <span class="cam-cap-text"><b>${currentSvc.name}:</b> ${currentSvc.shortBenefit}</span>
+        if (covered) {
+          barEl.innerHTML = `
+            <div class="cam-cap-slider" id="camCapSlider">
+              <div class="cam-cap-slide">
+                <span class="cam-cap-tag tag-sec"><i class="ph-bold ph-seal-check"></i> ครบแล้ว</span>
+                <span class="cam-cap-text">กล้องนี้สมัครครบทุกบริการดิจิทัลแล้ว</span>
+              </div>
             </div>
-            <div class="cam-cap-nav">
-              <span class="cam-cap-action">${currentSvc.priceText} <i class="ph-bold ph-caret-right"></i></span>
+          `;
+          barEl.onclick = (e) => {
+            e.stopPropagation();
+            showToast('กล้องตัวนี้มีครบทุกบริการแล้ว', 'success');
+          };
+        } else if (pitch) {
+          barEl.innerHTML = `
+            <div class="cam-cap-slider" id="camCapSlider">
+              <div class="cam-cap-slide">
+                <span class="cam-cap-tag ${tagClass}"><i class="ph-bold ${pitch.icon}"></i> ${pitch.name}</span>
+                <span class="cam-cap-text">${pitch.benefits[0]}</span>
+              </div>
+              <div class="cam-cap-nav">
+                <span class="cam-cap-action">${pitch.price} <i class="ph-bold ph-caret-right"></i></span>
+              </div>
             </div>
-          </div>
-        `;
-
-        barEl.onclick = (e) => {
-          e.stopPropagation();
-          window.appAPI.openServiceDetail(currentSvc.id);
-        };
+          `;
+          barEl.onclick = (e) => {
+            e.stopPropagation();
+            window.appAPI.openCameraServiceSheet(activeCamId);
+          };
+        }
       }
       return;
     }
 
-    // Style 2: In-Stream Glass Badge / Capability Pill (COLLAPSIBLE & AUTO-ROTATING)
+    // Style 2: In-Stream Glass Badge / Capability Pill (COLLAPSIBLE, Single Offer)
     if (style === 'pill') {
       if (compactSelector) compactSelector.hidden = true;
       if (externalSwitcher) { externalSwitcher.hidden = false; externalSwitcher.style.display = ''; }
@@ -1298,7 +1312,7 @@
         if (state.cameraUpsellCollapsed) {
           pillEl.classList.add('is-collapsed');
           pillEl.innerHTML = `
-            <div class="cam-pill-collapsed-icon" title="มีบริการ TrueX AI แนะนำ (แตะเพื่อกางออก)">
+            <div class="cam-pill-collapsed-icon" title="มีบริการ TrueX แนะนำ (แตะเพื่อกางออก)">
               <i class="ph-bold ph-sparkle"></i>
               <span class="cam-pill-ping" aria-hidden="true"></span>
             </div>
@@ -1307,14 +1321,25 @@
             e.stopPropagation();
             state.cameraUpsellCollapsed = false;
             renderHomeCameraUpsell();
-            startUpsellRotationTimer();
           };
-        } else {
+        } else if (covered) {
           pillEl.classList.remove('is-collapsed');
           pillEl.innerHTML = `
-            <div class="cam-pill-expanded-content" title="แตะเพื่อดูรายละเอียด ${currentSvc.name}">
-              <span class="cam-pill-chip ${currentSvc.tagClass}"><i class="ph-bold ${currentSvc.icon}"></i> ${currentSvc.tag}</span>
-              <span class="cam-pill-text">${currentSvc.shortBenefit}</span>
+            <div class="cam-pill-expanded-content">
+              <span class="cam-pill-chip tag-sec"><i class="ph-bold ph-seal-check"></i> ครบแล้ว</span>
+              <span class="cam-pill-text">สมัครครบทุกบริการดิจิทัลแล้ว</span>
+            </div>
+          `;
+          pillEl.onclick = (e) => {
+            e.stopPropagation();
+            showToast('กล้องตัวนี้มีครบทุกบริการแล้ว', 'success');
+          };
+        } else if (pitch) {
+          pillEl.classList.remove('is-collapsed');
+          pillEl.innerHTML = `
+            <div class="cam-pill-expanded-content" title="แตะเพื่อดูรายละเอียด ${pitch.name}">
+              <span class="cam-pill-chip ${tagClass}"><i class="ph-bold ${pitch.icon}"></i> ${pitch.name}</span>
+              <span class="cam-pill-text">${pitch.benefits[0]}</span>
             </div>
             <button type="button" class="cam-pill-collapse-btn" aria-label="พับเก็บเป็นปุ่มกลม" title="พับเก็บ">
               <i class="ph-bold ph-caret-left"></i>
@@ -1328,14 +1353,14 @@
           pillEl.onclick = (e) => {
             if (e.target.closest('.cam-pill-collapse-btn')) return;
             e.stopPropagation();
-            window.appAPI.openServiceDetail(currentSvc.id);
+            window.appAPI.openCameraServiceSheet(activeCamId);
           };
         }
       }
       return;
     }
 
-    // Style 3: Smart Upgrade Strip (SWIPEABLE & ROTATING CAROUSEL CARD)
+    // Style 3: Smart Upgrade Strip (Single Service Card)
     if (style === 'strip') {
       if (compactSelector) compactSelector.hidden = true;
       if (externalSwitcher) { externalSwitcher.hidden = false; externalSwitcher.style.display = ''; }
@@ -1346,33 +1371,47 @@
 
       if (stripEl) {
         stripEl.hidden = false;
-        stripEl.innerHTML = `
-          <div class="cam-upgrade-carousel" id="camUpgradeCarousel">
-            <div class="cam-upgrade-strip-card" style="border-left: 3.5px solid ${currentSvc.color};">
-              <div class="cam-upgrade-icon-wrap" style="background: ${currentSvc.bgGradient}; color: ${currentSvc.color};">
-                <i class="ph-bold ${currentSvc.icon}"></i>
-              </div>
-              <div class="cam-upgrade-info">
-                <div class="cam-upgrade-header-row">
-                  <span class="cam-upgrade-title">${currentSvc.name}</span>
-                  <span class="cam-upgrade-tag ${currentSvc.tagClass}">${currentSvc.tag}</span>
+        if (covered) {
+          stripEl.innerHTML = `
+            <div class="cam-upgrade-carousel" id="camUpgradeCarousel">
+              <div class="cam-upgrade-strip-card" style="border-left: 3.5px solid #059669;">
+                <div class="cam-upgrade-icon-wrap" style="background: rgba(5,150,105,0.16); color: #059669;">
+                  <i class="ph-bold ph-seal-check"></i>
                 </div>
-                <div class="cam-upgrade-sub">${currentSvc.fullBenefit}</div>
-              </div>
-              <div class="cam-upgrade-actions">
-                <button type="button" class="cam-upgrade-btn" style="color: ${currentSvc.color}; border-color: ${currentSvc.color}40;">
-                  <span>${currentSvc.actionText}</span>
-                  <i class="ph-bold ph-caret-right"></i>
-                </button>
+                <div class="cam-upgrade-info">
+                  <div class="cam-upgrade-header-row">
+                    <span class="cam-upgrade-title">ครบทุกบริการ</span>
+                  </div>
+                  <div class="cam-upgrade-sub">กล้องนี้สมัครครบทุกบริการดิจิทัลแล้ว</div>
+                </div>
               </div>
             </div>
-          </div>
-        `;
-
-        stripEl.onclick = (e) => {
-          e.stopPropagation();
-          window.appAPI.openServiceDetail(currentSvc.id);
-        };
+          `;
+          stripEl.onclick = () => showToast('กล้องตัวนี้มีครบทุกบริการแล้ว', 'success');
+        } else if (pitch) {
+          stripEl.innerHTML = `
+            <div class="cam-upgrade-carousel" id="camUpgradeCarousel">
+              <div class="cam-upgrade-strip-card" style="border-left: 3.5px solid ${color};">
+                <div class="cam-upgrade-icon-wrap" style="background: rgba(255,255,255,0.1); color: ${color};">
+                  <i class="ph-bold ${pitch.icon}"></i>
+                </div>
+                <div class="cam-upgrade-info">
+                  <div class="cam-upgrade-header-row">
+                    <span class="cam-upgrade-title">${pitch.name}</span>
+                  </div>
+                  <div class="cam-upgrade-sub">${pitch.benefits[0]}</div>
+                </div>
+                <div class="cam-upgrade-actions">
+                  <button type="button" class="cam-upgrade-btn" style="color: ${color}; border-color: ${color}40;">
+                    <span>${pitch.price}</span>
+                    <i class="ph-bold ph-caret-right"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+          stripEl.onclick = () => window.appAPI.openCameraServiceSheet(activeCamId);
+        }
       }
       return;
     }
@@ -4004,6 +4043,7 @@
 
     renderControllerState();
     renderDeviceCards();
+    renderHomeCameraUpsell();
   }
 
   // Advance this camera's own ladder step (each camera progresses independently)
@@ -4132,6 +4172,7 @@
     closeCameraServiceSheet();
     renderControllerState();
     renderDeviceCards();
+    renderHomeCameraUpsell();
     showToast(`สมัครสำเร็จ (จำลอง): ${cameraServicePitch[offer.id].name}`, 'success');
   }
 
@@ -5887,7 +5928,7 @@
             <div class="cam-ctrl-svc-name">${pitch.name}</div>
             <div class="cam-ctrl-svc-desc">${pitch.benefits[0]}</div>
           </div>
-          <span class="cam-ctrl-svc-badge promo"><i class="ph-bold ph-sparkle"></i> สมัคร ${pitch.price}</span>
+          <span class="cam-ctrl-svc-badge promo"><i class="ph-bold ph-sparkle"></i> ${pitch.price}</span>
         </button>` : `
         <div class="cam-ctrl-svc-card is-active-sub">
           <div class="cam-ctrl-svc-icon ai-cloud"><i class="ph-bold ph-seal-check"></i></div>

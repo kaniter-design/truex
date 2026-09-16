@@ -268,6 +268,35 @@ Home, Devices, AI, Activity และ Add-ons ได้พื้นที่เ�
 
 ---
 
+## App-zone UX/UI Audit — 2026-09-13 (Round 2, กวาดครบโซนแอป ทั้งสองธีม)
+
+วิธี: เสิร์ฟ static server → เดิน Home/อุปกรณ์/AI/ประวัติ/บริการเสริม + Camera Wall, หน้าควบคุมกล้อง ทั้ง light/dark → ภาพจริง + computed style + HTML parser
+
+### P0 — พังจริง แก้แล้วในรอบนี้
+
+1. **แผง controller พังตั้งแต่ "06 / ระบบไฟส่องสว่าง" ลงไป** (ที่มา: user) — `</div>` เกิน 1 ตัวในการ์ด 05.3 ของ `index.html` (ฝังมาตั้งแต่งานบันไดกล้อง commit `43b30e6`) ทำให้ browser ปิด `<aside>` ก่อนเวลา แล้วส่วน 06–09 (ไฟ / IR / Scenes / Energy) หลุดออกนอกแผงไปเป็นลูก `<body>` ทั้งชุด (ยืนยันด้วย html.parser: `</div>@311 implicitly closed aside@41`, `</aside>@392 STRAY`) → ลบตัวเกิน; parser ยืนยัน 01–09 อยู่ใน aside ครบ (หมายเหตุ: truexapp.html ไม่เป็น — controller ฝั่งนั้นเป็นชุดเก่าไม่มีการ์ด 05.3)
+2. **ป้าย ● REC โชว์ตลอด** ทั้งที่ไม่ได้อัด — markup ใส่ `hidden` แต่ `.cam-ctrl-rec-indicator { display:flex }` กลบ attribute (กลไกเดียวกับ gotcha เดิมเรื่อง hidden) → เพิ่ม global `[hidden] { display: none !important; }` และทดสอบ record round-trip: ซ่อน → โชว์ตอนอัด → ซ่อน ถูกต้อง
+3. **Toggle หน้าควบคุมกล้องสีม่วง** (`.cam-ctrl-toggle[aria-pressed="true"]` = violet border/glow #8b5cf6) — hue ที่โทน mono+แดง+เขียวไม่มี → เปลี่ยน active เป็น neutral ขาว
+4. **ชื่อบริการในการ์ดขายของหน้าควบคุมกล้องตัดบรรทัด** — badge "สมัคร ทดลองฟรี 30 วัน" ยาวจนชื่อ "TrueX Cloud 7 วัน" ขึ้นสองบรรทัด → badge เหลือ "ทดลองฟรี 30 วัน" (การ์ดเองคือปุ่มสมัครอยู่แล้ว), ชื่อกลับมาบรรทัดเดียว
+5. **Ribbon ใต้กล้อง Live บนหน้าแรก** (`renderHomeCameraUpsell`) — เดิมหมุน carousel 3 บริการขัดกฎขายทีละตัวและราคาเก่า (69/99) → แก้แล้ว: เชื่อมกับ active camera offer (`getCameraUpSellOffer` + `cameraServicePitch`) ขาย service เดียวของกล้องที่กำลังดู แตะเปิด `cameraServiceSheet` ตรงกัน และหยุด timer หมุนวน
+
+### P1 — เจอแล้ว ยังไม่แก้ (ตัดสินใจเชิงผลิตภัณฑ์)
+
+6. **Banner "บริการแนะนำ" ท้ายหน้าแรก** ใช้ภาพเดียว (`assets/truex-ai-security-care.jpg`, โพสเตอร์พื้นมืด) ทั้งสองธีม — ขัดกฎ theme-native promo → ต้องการภาพ light variant (ผู้ใช้ generate เองตามเคย)
+
+### P2 — ค้างสะสม
+
+- badge "ขายดี" ขาวบนแดง `#ff1744` 3.9:1 (10px) — ตระกูลเดียวกับที่แก้แล้ว
+- touch targets ต่ำกว่า 44px 30/51 จุด, z-index ไม่มีสเกล, 22 dead classes ใน rule ที่แชร์กับคลาสมีชีวิต
+- pills ความสามารถบน Camera Wall เป็น icon-only (มีแค่ title attr)
+
+### ผ่าน (ตรวจแล้วไม่เจอปัญหา)
+
+- หน้าแรก: glance chips, ฉาก, การ์ดกล้องเต็มแถว + สล็อตขาย, widgets, energy, ป้าย "ใหม่" เขียวใหม่ถูกต้อง
+- แท็บอุปกรณ์ (Solar ออฟไลน์เทา + ป้ายแดง ตรงสถานะ), แท็บ AI, แท็บบริการเสริม, Camera Wall (LIVE/ออฟไลน์ตรงจริง), ธีมมืดทั้งโซน
+
+---
+
 ## Scope note
 
 ไฟล์นี้เป็น audit เท่านั้น. ยังไม่มีการแก้ code หรือ functionality. *(หมายเหตุ: ใช้กับรอบ 2026-08-21 — รอบ 2026-09-13 ข้างบนมีการแก้จริงตามตาราง P0/P1 ที่ระบุ)*

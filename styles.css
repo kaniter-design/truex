@@ -9005,6 +9005,8 @@ header.shell-header::after {
 .cam-ctrl-feed-time { font-size: 10px; color: rgba(255,255,255,0.7); font-family: var(--font-mono); }
 .cam-ctrl-feed-bottom { text-align: center; }
 .cam-ctrl-feed-res { font-size: 10px; color: rgba(255,255,255,0.5); font-family: var(--font-mono); }
+/* hidden attribute always wins — display:flex classes must not defeat it (REC indicator bug) */
+[hidden] { display: none !important; }
 .cam-ctrl-rec-indicator {
   position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
   display: flex; align-items: center; gap: 5px;
@@ -9102,10 +9104,10 @@ header.shell-header::after {
   color: #f8fafc;
 }
 .cam-ctrl-toggle[aria-pressed="true"] {
-  background: rgba(124,58,237,0.22);
-  border-color: #8b5cf6;
-  color: #c4b5fd;
-  box-shadow: 0 0 10px rgba(139,92,246,0.25);
+  background: rgba(255,255,255,0.16);
+  border-color: rgba(255,255,255,0.5);
+  color: #f8fafc;
+  box-shadow: 0 0 10px rgba(255,255,255,0.12);
 }
 .cam-ctrl-toggle:active {
   transform: scale(0.95);

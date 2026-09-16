@@ -137,6 +137,17 @@
 
 ---
 
+### 🩺 13. App-zone Audit Round 2 — แก้ controller พัง + 4 P0 (2026-09-13)
+
+- **แก้แผง controller พังตั้งแต่ "06 / ระบบไฟส่องสว่าง" ลงไป** (ที่มาจาก user): `</div>` เกิน 1 ตัวในการ์ด 05.3 ของ index.html (จากงานบันไดกล้อง session ก่อน) ทำให้ browser ปิด `<aside>` ก่อนเวลา ส่วน 06–09 หลุดเป็นลูก `<body>` ทั้งชุด → ลบตัวเกิน ยืนยันด้วย HTML parser + ภาพจริง (truexapp.html ไม่กระทบ)
+- **ป้าย ● REC ติดค้าง**: `hidden` attribute ถูก `display:flex` กลบ → เพิ่ม global `[hidden]{display:none!important}` ทดสอบ record round-trip แล้ว
+- **Toggle หน้าควบคุมกล้อง active สีม่วง** → neutral ขาว (คุมโทน mono+แดง+เขียว)
+- **Badge การ์ดขายในหน้าควบคุมกล้อง** "สมัคร ทดลองฟรี 30 วัน" ยาวจนชื่อตัดบรรทัด → เหลือ "ทดลองฟรี 30 วัน"
+- **Ribbon ใต้กล้อง Live บนหน้าแรก** (`renderHomeCameraUpsell`): เชื่อมกับ active camera offer (`getCameraUpSellOffer` + `cameraServicePitch`) ขาย service เดียวของกล้องที่กำลังดู แตะเปิด `cameraServiceSheet` ตรงกัน และหยุด timer หมุนวน
+- **ตั้งข้อสังเกตไว้ใน audit.md Round 2** (ยังไม่แก้ รอตัดสินใจ): banner "บริการแนะนำ" ใช้โพสเตอร์มืดทั้งสองธีม (ต้องการ light variant); badge "ขายดี" ขาวบนแดง 3.9:1
+
+---
+
 ### 🎥 12. ขายบริการกล้องทีละตัว + การ์ดกล้องเต็มแถว (User Review Round, 2026-09-13)
 
 **ไม่มี dot — ไม่มีภาพบันได 4 ขั้นบนหน้า UI:**
