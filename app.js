@@ -49,6 +49,14 @@
         return null;
       }
     })(),
+    favoriteAlign: (() => {
+      try {
+        const savedFavAlign = localStorage.getItem('truex_fav_align');
+        return savedFavAlign ? JSON.parse(savedFavAlign) : {};
+      } catch (e) {
+        return {};
+      }
+    })(),
     favoriteReorderMode: false,
     cameraWaterfall: {
       cam1: {
@@ -2252,11 +2260,11 @@
     return ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow', 'speaker'];
   }
 
-  let favTouchDragState = null;
+  let favDragState = null;
 
-  function createGhostFrame(isWide) {
+  function createGhostFrame(isWide, isRight) {
     const ghost = document.createElement('div');
-    ghost.className = 'fav-ghost-frame' + (isWide ? ' is-wide' : '');
+    ghost.className = 'fav-ghost-frame' + (isWide ? ' is-wide' : '') + (isRight ? ' is-right' : '');
     ghost.id = 'favGhostFrame';
     ghost.innerHTML = `
       <i class="ph-bold ph-corners-out ghost-frame-icon"></i>
@@ -2266,180 +2274,378 @@
     return ghost;
   }
 
-  function setupFavoriteGridDnD(favGrid) {
-    if (!favGrid) return;
+  // --- FAVORITES REORDER: unified Pointer Events drag (mouse / touch / pen) ---
+  // Replaces the old HTML5 DnD + raw touch handlers. This code never writes inline styles
+  // (no display:none), so a missed cleanup can leave a stray ghost frame but can never
+  // make a device card disappear.
 
-    // Mouse Drag and Drop with Ghost Frame & Live Grid Reflow
-    favGrid.ondragstart = (e) => {
-      const card = e.target.closest('[data-device-id]');
-      if (!card) return;
-      const devId = card.dataset.deviceId;
-      const isWide = card.classList.contains('device-card-wide');
-      e.dataTransfer.effectAllowed = 'move';
-      e.dataTransfer.setData('text/plain', devId);
-      card.classList.add('is-dragging');
+  function favPointerThreshold(e) {
+    return e.pointerType === 'touch' ? 8 : 5;
+  }
 
-      let ghost = document.getElementById('favGhostFrame');
-      if (!ghost) ghost = createGhostFrame(isWide);
-      favGrid.insertBefore(ghost, card);
-      setTimeout(() => {
-        card.style.display = 'none';
-      }, 0);
-    };
+  // --- Edge auto-scroll while dragging a grid taller than the scrollport ---
+  const FAV_SCROLL_BAND = 64;         // px from the scrollport edge where scrolling starts
+  const FAV_SCROLL_MAX_SPEED = 800;   // px per second at the very edge
+  const FAV_SCROLL_FRAME_MAX = 0.032; // clamp dt so high-refresh screens don't scroll faster
 
-    favGrid.ondragend = () => {
-      const ghost = document.getElementById('favGhostFrame');
-      ghost?.remove();
-      const draggingCard = favGrid.querySelector('[data-device-id].is-dragging');
-      if (draggingCard) {
-        draggingCard.classList.remove('is-dragging');
-        draggingCard.style.display = '';
+  // Nearest scrollable ancestor of the grid, so this keeps working in any host layout.
+  function favScrollContainer(el) {
+    let node = el ? el.parentElement : null;
+    while (node && node !== document.body && node !== document.documentElement) {
+      const overflowY = getComputedStyle(node).overflowY;
+      if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight + 1) return node;
+      node = node.parentElement;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+
+  // Signed scroll speed (px/s) for a pointer at y. Anything outside the scrollport counts
+  // as "past the edge" and scrolls at full speed.
+  function favEdgeScrollSpeed(y, top, bottom) {
+    const above = (top + FAV_SCROLL_BAND) - y;
+    const below = y - (bottom - FAV_SCROLL_BAND);
+    const raw = Math.max(above, below) / FAV_SCROLL_BAND;
+    if (raw <= 0) return 0;
+    const t = Math.min(raw, 1);
+    return (above > below ? -1 : 1) * FAV_SCROLL_MAX_SPEED * t * t;
+  }
+
+  // Bounds the auto-scroll may travel: the whole grid stays reachable, but the view never
+  // drifts off into the blurred sections around it. Measured on the post-drop layout (the
+  // dragged card's own slot is ignored, its ghost stands in), so a grid that already fits
+  // the scrollport reports nothing to do and the drag behaves exactly as before.
+  function favDragScrollRange(st) {
+    const scroller = st.scroller;
+    const rect = st._scrollRect;
+    if (!scroller || !rect || rect.height <= 0) return null;
+    const grid = document.getElementById('appFavoriteGrid');
+    if (!grid) return null;
+    const others = Array.from(grid.children).filter(el => el !== st.card);
+    if (!others.length) return null;
+    const gridRect = grid.getBoundingClientRect();
+    const gridTop = gridRect.top - rect.top + scroller.scrollTop;
+    let contentBottom = gridRect.top;
+    others.forEach((el) => {
+      const bottom = el.getBoundingClientRect().bottom;
+      if (bottom > contentBottom) contentBottom = bottom;
+    });
+    const gridBottom = contentBottom - rect.top + scroller.scrollTop;
+    // The pinned reorder head sits over the top of the scrollport, so the first row has to
+    // clear it instead of hiding underneath it.
+    const head = document.querySelector('.home-favorites-section .section-head');
+    const headH = head ? head.getBoundingClientRect().height : 0;
+    const min = gridTop - headH - 8;
+    const max = gridBottom - rect.height;
+    if (max <= min) return null;
+    return { scroller, rect, min, max };
+  }
+
+  // The drag loop: owns all geometry while a drag is live (edge scrolling + ghost position).
+  // One frame costs a couple of comparisons when the pointer is far from the edges.
+  function favDragFrame(now) {
+    const st = favDragState;
+    if (!st || !st.active) return;
+    st._loop = requestAnimationFrame(favDragFrame);
+    const dt = Math.min(Math.max(now - st._lastFrame, 0) / 1000, FAV_SCROLL_FRAME_MAX);
+    st._lastFrame = now;
+
+    const prevScrollTop = st._scrollTop;
+    let scrolled = false;
+    if (st.scroller) {
+      if (!st._scrollRect || st.viewH !== window.innerHeight) {
+        st._scrollRect = st.scroller.getBoundingClientRect();
+        st.viewH = window.innerHeight;
       }
-    };
-
-    favGrid.ondragover = (e) => {
-      e.preventDefault();
-      e.dataTransfer.dropEffect = 'move';
-      const ghost = document.getElementById('favGhostFrame');
-      if (!ghost) return;
-
-      const targetCard = e.target.closest('#appFavoriteGrid [data-device-id]:not(.is-dragging)');
-      if (targetCard) {
-        const rect = targetCard.getBoundingClientRect();
-        const isBefore = (e.clientY - rect.top) < (rect.height / 2);
-        if (isBefore) {
-          if (targetCard.previousElementSibling !== ghost) {
-            favGrid.insertBefore(ghost, targetCard);
-          }
-        } else {
-          if (targetCard.nextElementSibling !== ghost) {
-            favGrid.insertBefore(ghost, targetCard.nextSibling);
-          }
-        }
-      } else if (e.target === favGrid) {
-        favGrid.appendChild(ghost);
-      }
-    };
-
-    favGrid.ondrop = (e) => {
-      e.preventDefault();
-      const srcId = e.dataTransfer.getData('text/plain');
-      const ghost = document.getElementById('favGhostFrame');
-      const draggingCard = favGrid.querySelector('[data-device-id].is-dragging');
-
-      if (!ghost || !srcId) {
-        if (draggingCard) {
-          draggingCard.classList.remove('is-dragging');
-          draggingCard.style.display = '';
-        }
-        ghost?.remove();
-        return;
-      }
-
-      const visibleItems = Array.from(favGrid.children).filter(el => el !== draggingCard);
-      const targetIdx = visibleItems.indexOf(ghost);
-      ghost.remove();
-
-      if (draggingCard) {
-        draggingCard.classList.remove('is-dragging');
-        draggingCard.style.display = '';
-      }
-
-      if (targetIdx === -1) return;
-
-      const list = getActiveFavoriteList();
-      const fromIdx = list.indexOf(srcId);
-      if (fromIdx === -1) return;
-
-      const updated = [...list];
-      const [moved] = updated.splice(fromIdx, 1);
-      const safeInsertIdx = Math.min(targetIdx, updated.length);
-      updated.splice(safeInsertIdx, 0, moved);
-
-      state.favoriteCustomList = updated;
-      try {
-        localStorage.setItem('truex_fav_order', JSON.stringify(updated));
-      } catch (err) {}
-      renderDeviceCards();
-    };
-
-    // Touch Drag and Drop with Ghost Frame & Live Grid Reflow
-    favGrid.ontouchstart = (e) => {
-      const handle = e.target.closest('.fav-drag-handle');
-      if (!handle) return;
-      const card = handle.closest('[data-device-id]');
-      if (!card) return;
-      const devId = card.dataset.deviceId;
-      const isWide = card.classList.contains('device-card-wide');
-      card.classList.add('is-dragging');
-
-      let ghost = document.getElementById('favGhostFrame');
-      if (!ghost) ghost = createGhostFrame(isWide);
-      favGrid.insertBefore(ghost, card);
-      card.style.display = 'none';
-
-      favTouchDragState = { card, devId, ghost, isWide };
-    };
-
-    favGrid.ontouchmove = (e) => {
-      if (!favTouchDragState) return;
-      const touch = e.touches[0];
-      const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
-      const targetCard = elemBelow?.closest('#appFavoriteGrid [data-device-id]:not(.is-dragging)');
-      const ghost = favTouchDragState.ghost;
-
-      if (targetCard && ghost) {
-        const rect = targetCard.getBoundingClientRect();
-        const isBefore = (touch.clientY - rect.top) < (rect.height / 2);
-        if (isBefore) {
-          if (targetCard.previousElementSibling !== ghost) {
-            favGrid.insertBefore(ghost, targetCard);
-          }
-        } else {
-          if (targetCard.nextElementSibling !== ghost) {
-            favGrid.insertBefore(ghost, targetCard.nextSibling);
+      const rect = st._scrollRect;
+      const speed = favEdgeScrollSpeed(st.lastY, rect.top, rect.bottom);
+      if (speed) {
+        st._acc += speed * dt;
+        const step = Math.trunc(st._acc);
+        if (step) {
+          const range = favDragScrollRange(st);
+          if (range) {
+            st._acc -= step;
+            const before = range.scroller.scrollTop;
+            const next = Math.min(Math.max(before + step, range.min), range.max);
+            if (next !== before) {
+              range.scroller.scrollTop = next;
+              scrolled = true;
+            }
+          } else {
+            st._acc = 0;
           }
         }
-      } else if (elemBelow === favGrid && ghost) {
-        favGrid.appendChild(ghost);
+      } else {
+        st._acc = 0;
       }
-    };
+    }
 
-    favGrid.ontouchend = () => {
-      if (!favTouchDragState) return;
-      const { card, devId, ghost } = favTouchDragState;
-      favTouchDragState = null;
+    const scrollTop = st.scroller ? st.scroller.scrollTop : 0;
+    st._scrollTop = scrollTop;
+    // Reposition when we scrolled, when the pointer moved, or when something else moved the
+    // container (mouse wheel) under a stationary pointer.
+    if (scrolled || st.pendingPos || scrollTop !== prevScrollTop) {
+      st.pendingPos = false;
+      positionFavGhost();
+    }
+  }
 
-      if (!ghost || !devId) {
-        card.classList.remove('is-dragging');
-        card.style.display = '';
-        ghost?.remove();
-        return;
+  // Single guaranteed cleanup path. Idempotent and safe to call at any time.
+  function abortFavDrag() {
+    const st = favDragState;
+    favDragState = null;
+    if (!st) return;
+    if (st._loop) cancelAnimationFrame(st._loop);
+    st._acc = 0;
+    st.origin.removeEventListener('pointermove', onFavPointerMove);
+    st.origin.removeEventListener('pointerup', onFavPointerUp);
+    st.origin.removeEventListener('pointercancel', onFavPointerCancel);
+    st.origin.removeEventListener('lostpointercapture', onFavPointerCancel);
+    try {
+      if (st.origin.hasPointerCapture && st.origin.hasPointerCapture(st.pointerId)) {
+        st.origin.releasePointerCapture(st.pointerId);
       }
-
-      const visibleItems = Array.from(favGrid.children).filter(el => el !== card);
-      const targetIdx = visibleItems.indexOf(ghost);
-      ghost.remove();
+    } catch (err) {}
+    st.ghost?.remove();
+    // Defensive sweep: clears the class and any legacy stuck-hide left by the old drag path.
+    document.querySelectorAll('#appFavoriteGrid [data-device-id]').forEach((card) => {
       card.classList.remove('is-dragging');
       card.style.display = '';
+    });
+  }
 
-      if (targetIdx === -1) return;
+  // Only runs once the pointer has moved past the threshold: a tap stays a tap.
+  function beginFavDrag() {
+    const st = favDragState;
+    const grid = document.getElementById('appFavoriteGrid');
+    if (!st || !grid) return;
+    st.active = true;
+    st.card.classList.add('is-dragging');
+    st.ghost = createGhostFrame(st.isWide);
+    grid.insertBefore(st.ghost, st.card); // start at the source slot: no visual jump
+    // Edge auto-scroll: resolve the scroller once, then let the drag loop drive it.
+    st.scroller = favScrollContainer(grid);
+    st._scrollRect = st.scroller ? st.scroller.getBoundingClientRect() : null;
+    st.viewH = window.innerHeight;
+    st._scrollTop = st.scroller ? st.scroller.scrollTop : 0;
+    st._acc = 0;
+    st._lastFrame = performance.now();
+    st._loop = requestAnimationFrame(favDragFrame);
+  }
 
-      const list = getActiveFavoriteList();
-      const fromIdx = list.indexOf(devId);
-      if (fromIdx === -1) return;
+  function moveGhostBefore(st, grid, card) {
+    if (card.previousElementSibling !== st.ghost) grid.insertBefore(st.ghost, card);
+  }
 
-      const updated = [...list];
-      const [moved] = updated.splice(fromIdx, 1);
-      const safeInsertIdx = Math.min(targetIdx, updated.length);
-      updated.splice(safeInsertIdx, 0, moved);
+  function moveGhostAfter(st, grid, card) {
+    if (card.nextElementSibling !== st.ghost) grid.insertBefore(st.ghost, card.nextSibling);
+  }
 
-      state.favoriteCustomList = updated;
+  function setGhostAlign(st, grid, on) {
+    const want = !!on && !st.isWide;
+    if (st.pendingAlign === want) return;
+    st.pendingAlign = want;
+    st.ghost.classList.toggle('is-right', want);
+  }
+
+  function positionFavGhost() {
+    const st = favDragState;
+    if (!st || !st.active || !st.ghost) return;
+    const grid = document.getElementById('appFavoriteGrid');
+    if (!grid) return;
+    const cards = Array.from(grid.children).filter(el => el !== st.ghost && el !== st.card);
+    if (!cards.length) return;
+    const x = st.lastX;
+    const y = st.lastY;
+
+    // The ghost frame is pointer-events:none, so it is never the hit-test result.
+    const el = document.elementFromPoint(x, y);
+    if (el && st.card.contains(el)) return; // hovering the dragged card: hold position
+
+    // Over a card: before its vertical midpoint, else after it.
+    const hovered = el?.closest('#appFavoriteGrid [data-device-id]:not(.is-dragging)');
+    if (hovered) {
+      const rect = hovered.getBoundingClientRect();
+      if ((y - rect.top) < (rect.height / 2)) moveGhostBefore(st, grid, hovered);
+      else moveGhostAfter(st, grid, hovered);
+      setGhostAlign(st, grid, false);
+      return;
+    }
+
+    // Over an EMPTY cell: the right cell beside a lone card, or the hole a wide card
+    // leaves behind. Fall back to the row under the pointer and pick the side by X, so
+    // those slots stay droppable instead of being ignored.
+    const rows = [];
+    cards.forEach((card) => {
+      const rect = card.getBoundingClientRect();
+      const row = rows.find(r => Math.abs(r.top - rect.top) < 4);
+      const entry = { card, left: rect.left, right: rect.right };
+      if (row) row.cards.push(entry);
+      else rows.push({ top: rect.top, bottom: rect.bottom, cards: [entry] });
+    });
+    rows.sort((a, b) => a.top - b.top);
+
+    // Below every other card: park at the end.
+    if (y > rows[rows.length - 1].bottom) {
+      if (grid.lastElementChild !== st.ghost) grid.appendChild(st.ghost);
+      // Bottom-right half: drop alone in the right cell, left cell left empty.
+      const gridRect = grid.getBoundingClientRect();
+      setGhostAlign(st, grid, (x - gridRect.left) > gridRect.width / 2);
+      return;
+    }
+
+    let row = rows.find(r => y >= r.top - 4 && y <= r.bottom + 4);
+    if (!row) {
+      row = rows.reduce((best, r) => {
+        const dist = y < r.top ? r.top - y : y - r.bottom;
+        const bestDist = best ? (y < best.top ? best.top - y : y - best.bottom) : Infinity;
+        return dist < bestDist ? r : best;
+      }, null);
+    }
+    row.cards.sort((a, b) => a.left - b.left);
+    let anchor = null;
+    row.cards.forEach((c) => { if (x > c.left + (c.right - c.left) / 2) anchor = c.card; });
+    if (anchor) moveGhostAfter(st, grid, anchor);
+    else moveGhostBefore(st, grid, row.cards[0].card);
+    setGhostAlign(st, grid, false);
+  }
+
+  function onFavPointerMove(e) {
+    const st = favDragState;
+    if (!st || e.pointerId !== st.pointerId) return;
+    st.lastX = e.clientX;
+    st.lastY = e.clientY;
+
+    if (!st.active) {
+      const dx = e.clientX - st.startX;
+      const dy = e.clientY - st.startY;
+      if (Math.sqrt(dx * dx + dy * dy) < favPointerThreshold(e)) return;
+      beginFavDrag();
+      if (!st.active) return;
+    }
+
+    if (e.pointerType === 'touch') e.preventDefault();
+    // The drag loop does the repositioning, so pointermove only records the intent.
+    st.pendingPos = true;
+  }
+
+  // Released: commit the drop. A tap or a below-threshold gesture commits nothing.
+  function onFavPointerUp(e) {
+    const st = favDragState;
+    if (!st || e.pointerId !== st.pointerId) return;
+
+    let targetIdx = -1;
+    let dropTop = null;
+    if (st.active && st.ghost) {
+      const grid = document.getElementById('appFavoriteGrid');
+      if (grid) {
+        const others = Array.from(grid.children).filter(el => el !== st.card);
+        targetIdx = others.indexOf(st.ghost);
+      }
+      // Where the user aimed, for the post-drop re-anchor. Only when the ghost was on
+      // screen: an off-screen ghost must never yank the view somewhere else.
+      const ghostRect = st.ghost.getBoundingClientRect();
+      const view = document.querySelector('.app-scroll-body');
+      const viewRect = view ? view.getBoundingClientRect() : null;
+      if (!viewRect || (ghostRect.top < viewRect.bottom && ghostRect.bottom > viewRect.top)) {
+        dropTop = ghostRect.top;
+      }
+    }
+    const devId = st.devId;
+    abortFavDrag();
+    if (targetIdx === -1) return; // tap: no state change, no re-render
+    commitFavoriteMove(devId, targetIdx, st.pendingAlign, dropTop);
+  }
+
+  // Browser-initiated cancel (or a captured pointer going away): clean up, never commit.
+  function onFavPointerCancel(e) {
+    const st = favDragState;
+    if (!st || e.pointerId !== st.pointerId) return;
+    abortFavDrag();
+  }
+
+  function commitFavoriteMove(devId, targetIdx, alignRight, anchorTop) {
+    const list = getActiveFavoriteList();
+    const fromIdx = list.indexOf(devId);
+    if (fromIdx === -1 || targetIdx < 0) return;
+    if (typeof alignRight === 'boolean') {
+      const nextAlign = Object.assign({}, state.favoriteAlign || {});
+      if (alignRight) nextAlign[devId] = true; else delete nextAlign[devId];
+      state.favoriteAlign = nextAlign;
       try {
-        localStorage.setItem('truex_fav_order', JSON.stringify(updated));
+        localStorage.setItem('truex_fav_align', JSON.stringify(nextAlign));
       } catch (err) {}
-      renderDeviceCards();
+    }
+    const updated = [...list];
+    const [moved] = updated.splice(fromIdx, 1);
+    updated.splice(Math.min(targetIdx, updated.length), 0, moved);
+    state.favoriteCustomList = updated;
+    try {
+      localStorage.setItem('truex_fav_order', JSON.stringify(updated));
+    } catch (err) {}
+    renderDeviceCards();
+    // The drop settles: the dragged card's own slot collapses, so the layout shifts under
+    // the pointer. Re-anchor on the ghost's last position, otherwise a long drag drops the
+    // card somewhere noticeably above where the user was told it would land.
+    if (anchorTop != null) {
+      const scroller = document.querySelector('.app-scroll-body');
+      const moved = document.querySelector(`#appFavoriteGrid [data-device-id="${devId}"]`);
+      if (scroller && moved) scroller.scrollTop += moved.getBoundingClientRect().top - anchorTop;
+    }
+  }
+
+  function onFavPointerDown(e) {
+    if (!state.favoriteReorderMode || e.button !== 0) return;
+    const card = e.target.closest('#appFavoriteGrid [data-device-id]');
+    if (!card) return;
+    if (e.target.closest('.fav-nudge-btn, .fav-align-btn')) return;
+    const handle = e.target.closest('.fav-drag-handle');
+    // Touch may only grab the handle, so a swipe on the card body still scrolls the page.
+    if (e.pointerType === 'touch' && !handle) return;
+    const origin = handle || card;
+
+    favDragState = {
+      pointerId: e.pointerId,
+      origin,
+      card,
+      devId: card.dataset.deviceId,
+      isWide: card.classList.contains('device-card-wide'),
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
+      active: false,
+      pendingAlign: false,
+      ghost: null,
+      pendingPos: false,
+      scroller: null,
+      viewH: 0,
+      _acc: 0,
+      _lastFrame: 0,
+      _loop: null,
+      _scrollRect: null,
+      _scrollTop: 0
     };
+
+    origin.addEventListener('pointermove', onFavPointerMove);
+    origin.addEventListener('pointerup', onFavPointerUp);
+    origin.addEventListener('pointercancel', onFavPointerCancel);
+    origin.addEventListener('lostpointercapture', onFavPointerCancel);
+    try {
+      origin.setPointerCapture(e.pointerId);
+    } catch (err) {}
+    if (e.pointerType !== 'touch') e.preventDefault(); // no native image/text drag on mouse
+  }
+
+  function setupFavoriteGridDnD(favGrid) {
+    if (!favGrid || favGrid._favDndBound) return;
+    favGrid._favDndBound = true;
+    favGrid.addEventListener('pointerdown', onFavPointerDown);
+    // Safety net, bubble phase so the captured origin handlers always run first.
+    window.addEventListener('pointerup', () => abortFavDrag());
+    window.addEventListener('pointercancel', () => abortFavDrag());
+    window.addEventListener('blur', () => abortFavDrag());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) abortFavDrag(); });
   }
 
   function nudgeFavoriteItem(devId, dir) {
@@ -2448,12 +2654,21 @@
     if (idx === -1) return;
     const newIdx = idx + dir;
     if (newIdx < 0 || newIdx >= list.length) return;
-    const updated = [...list];
-    const [moved] = updated.splice(idx, 1);
-    updated.splice(newIdx, 0, moved);
-    state.favoriteCustomList = updated;
+    commitFavoriteMove(devId, newIdx);
+  }
+
+  function isFavRightAligned(devId) {
+    return !!(state.favoriteAlign && state.favoriteAlign[devId]);
+  }
+
+  // A right-aligned favorite is pinned to grid column 2, so it sits alone in the right
+  // cell and the left cell of that row stays empty. The flag travels with the device.
+  function toggleFavoriteAlign(devId) {
+    const next = Object.assign({}, state.favoriteAlign || {});
+    if (next[devId]) delete next[devId]; else next[devId] = true;
+    state.favoriteAlign = next;
     try {
-      localStorage.setItem('truex_fav_order', JSON.stringify(updated));
+      localStorage.setItem('truex_fav_align', JSON.stringify(next));
     } catch (e) {}
     renderDeviceCards();
   }
@@ -2461,8 +2676,10 @@
   function resetFavoriteOrder() {
     try {
       localStorage.removeItem('truex_fav_order');
+      localStorage.removeItem('truex_fav_align');
     } catch (e) {}
     state.favoriteCustomList = null;
+    state.favoriteAlign = {};
     renderDeviceCards();
     showToast('คืนค่าการจัดเรียงอุปกรณ์เริ่มต้นแล้ว', 'info');
   }
@@ -2516,6 +2733,8 @@
     const favGrid = document.getElementById('appFavoriteGrid');
     const hasFavoriteDevices = state.connectedDeviceIds.includes('hallway') || state.connectedDeviceIds.includes('livingAc') || state.connectedDeviceIds.includes('cam1');
     if (favGrid) {
+      // Any rebuild invalidates an in-flight drag (captured pointer + ghost frame).
+      abortFavDrag();
       if (!hasFavoriteDevices) {
         favGrid.innerHTML = `<div class="device-empty-state"><i class="ph-bold ph-device-mobile"></i><strong>ยังไม่มีอุปกรณ์โปรด</strong><span>เพิ่มอุปกรณ์เพื่อเริ่มควบคุมบ้าน</span><button class="section-link" type="button" id="emptyFavoriteAddBtn">+ เพิ่มอุปกรณ์</button></div>`;
         document.getElementById('emptyFavoriteAddBtn')?.addEventListener('click', () => handleAddDeviceRequest('scan'));
@@ -2538,7 +2757,7 @@
 
         if (!favGrid._reorderCaptureBound) {
           favGrid.addEventListener('click', (e) => {
-            if (state.favoriteReorderMode && !e.target.closest('.fav-nudge-btn')) {
+            if (state.favoriteReorderMode && !e.target.closest('.fav-nudge-btn, .fav-align-btn')) {
               e.stopPropagation();
               e.preventDefault();
             }
@@ -4855,10 +5074,14 @@
 
   let cardHtml = getRawCardHtml();
   if (!cardHtml) return '';
+  const favIsWideCard = cardHtml.indexOf('device-card-wide') !== -1 || cardHtml.indexOf('device-card-media-bar') !== -1;
+  const favAlignCls = isFavRightAligned(devId) ? ' fav-align-right' : '';
   if (isReordering) {
+    const favAlignBtn = favIsWideCard ? '' : `<button type="button" class="fav-align-btn${isFavRightAligned(devId) ? ' is-on' : ''}" title="จัดชิดขวา (เว้นช่องซ้าย)" aria-label="จัดอุปกรณ์ชิดขวา" aria-pressed="${isFavRightAligned(devId)}" onclick="event.stopPropagation(); window.appAPI.toggleFavoriteAlign('${devId}')"><i class="ph-bold ph-align-right-simple"></i></button>`;
     const reorderBar = `
       <div class="fav-reorder-bar" onclick="event.stopPropagation()">
         <span class="fav-drag-handle" title="ลากเพื่อย้ายตำแหน่ง"><i class="ph-bold ph-dots-six-vertical"></i></span>
+        ${favAlignBtn}
         <div class="fav-nudge-group">
           <button type="button" class="fav-nudge-btn" title="เลื่อนไปข้างหน้า" aria-label="เลื่อนอุปกรณ์ไปข้างหน้า" ${idx === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); window.appAPI.nudgeFavoriteItem('${devId}', -1)">
             <i class="ph-bold ph-caret-left"></i>
@@ -4868,10 +5091,10 @@
           </button>
         </div>
       </div>`;
-    cardHtml = cardHtml.replace(/class="([^"]+)"/, 'class="$1 is-reordering" data-device-id="' + devId + '" draggable="true"');
+    cardHtml = cardHtml.replace(/class="([^"]+)"/, 'class="$1 is-reordering' + favAlignCls + '" data-device-id="' + devId + '"');
     cardHtml = cardHtml.replace(/(<div[^>]*>)/, '$1' + reorderBar);
   } else {
-    cardHtml = cardHtml.replace(/class="([^"]+)"/, 'class="$1" data-device-id="' + devId + '"');
+    cardHtml = cardHtml.replace(/class="([^"]+)"/, 'class="$1' + favAlignCls + '" data-device-id="' + devId + '"');
   }
   return cardHtml;
 }
@@ -8095,7 +8318,8 @@
     renderDeviceCards,
     toggleFavoriteReorder,
     resetFavoriteOrder,
-    nudgeFavoriteItem
+    nudgeFavoriteItem,
+    toggleFavoriteAlign
   };
 
   function updateCamOsdClock() {

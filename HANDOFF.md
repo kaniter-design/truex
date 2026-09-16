@@ -1,7 +1,7 @@
 # TrueX Smart Home Hub — Session Handoff
 
 > **Last updated:** 2026-09-16
-> **Branch:** `main` | **Latest commit:** `ca83c6a`
+> **Branch:** `main` | **Latest commit:** `a8ea427` (the favorites-reorder rework and the P1 UI pass below ship in the next commit)
 > **Repo:** https://github.com/kaniter-design/truex.git
 
 ---
@@ -14,8 +14,8 @@ Plain HTML + CSS + Vanilla JS prototype of a Thai smart home app called **TrueX 
 | File | Purpose | Lines |
 |------|---------|-------|
 | `index.html` | Full markup: controller panel (left) + mobile app preview (right) | ~1789 |
-| `styles.css` | All styling: design tokens, components, responsive, dark mode | ~11114 |
-| `app.js` | State management, renderers, event bindings, app logic | ~7498 |
+| `styles.css` | All styling: design tokens, components, responsive, dark mode | ~11634 |
+| `app.js` | State management, renderers, event bindings, app logic | ~8343 |
 | `truexapp.html` | Standalone mobile preview markup (kept in parity) | ~1688 |
 | `assets/` | Images, logos, product photos, onboarding graphics | — |
 
@@ -85,6 +85,14 @@ state = {
     available: { pm25, temperature, humidity, energy }
   }
   // energy: { today: 12.4, month: 286, cost: 1144 }
+
+  // Favorites (home grid) — order, layout, reorder session
+  favoriteLayoutMode: 'bento' | 'classic',
+  favoritePreset: '1' | '3' | '5' | '10' | 'random',
+  favoriteCustomList: string[] | null,  // device ids; overrides the preset
+  favoriteAlign: { [deviceId]: true },  // pinned to grid column 2 (left cell stays empty)
+  favoriteReorderMode: boolean,
+  // persisted: localStorage 'truex_fav_order' (order) + 'truex_fav_align' (right-alignment)
 
   // Device Filters
   deviceFilters: { room: 'all' | string, category: 'all' | string }
@@ -159,6 +167,7 @@ state = {
 - ✅ Camera switcher tabs: switch active camera
 - ✅ "ดูกล้องทั้งหมด" → opens Camera Wall
 - ✅ Favorite device cards: toggle switch + click → detail sheet
+- ✅ Favorite reorder mode: "จัดเรียง" → drag (mouse: anywhere on the card, touch: handle only), nudge arrows, right-align toggle, edge auto-scroll on grids taller than the screen → "เสร็จสิ้น" / "คืนค่าเดิม"
 - ✅ Home widgets: "แก้ไข" → widget settings sheet
 - ✅ Energy widget: "ดูพลังงานทั้งหมด" → energy detail screen
 - ✅ Service gallery card: click → service detail
@@ -243,14 +252,25 @@ state = {
 ```
 --app-bg, --app-surface, --app-surface-hover, --app-surface-active
 --app-text-primary, --app-text-secondary, --app-text-muted
---app-border, --brand-50..900 (purple), --truex-orange
---status-alert, --status-safe, --status-warning
+--app-border
+--status-alert, --status-safe, --status-warning      (solid/bg/text triad each)
+--sev-critical|warning|info|safe-solid|-bg|-border|-text
+--app-link      red text on the page surface  (light #db0d34, dark brand)
+--app-link-soft red text on a raised surface  (light #c40d33, dark #ff9aa5)
+--truex-gradient, --truex-app-accent, --truex-app-accent-hover
 --text-xs, --text-sm, --text-body, --text-lg
 --radius-card, --radius-pill, --space-2..5
 --ease-out: cubic-bezier(0.23, 1, 0.32, 1)
 --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)
 --motion-fast: 120ms, --motion-normal: 200ms
 ```
+
+**Palette discipline (enforced since the 2026-09-13 audit, completed 2026-09-16):** monochrome
+slate surfaces + TrueX Red for primary actions and alerts + `--sev-safe` / `--sev-warning` for status.
+Secondary hues are gone at the token level — `--truex-violet` aliases `--sev-info-*`, `--truex-pink`
+aliases the brand accent, and `--truex-gradient` is a red-family ramp (`#ff1744 → #d61138 → #a80c2c`)
+rather than pink→violet. Status colors used as text must use the `-text` token, never the solid one.
+Verified by a computed-style hue sweep over all five tabs in both themes: only slate neutrals remain.
 
 ### Theme System
 - `.mobile-chassis.theme-light` / `.mobile-chassis.theme-dark`
@@ -313,6 +333,7 @@ state = {
 - `toggleHomeWidget(id, visible)`
 - `selectHome(name)`
 - `sendAiMessage()`
+- Favorite reorder (drag controller): `setupFavoriteGridDnD()`, `onFavPointerDown()`, `onFavPointerMove()`, `onFavPointerUp()`, `onFavPointerCancel()`, `abortFavDrag()`, `favDragFrame()`, `positionFavGhost()`, `favDragScrollRange()`, `favEdgeScrollSpeed()`, `favScrollContainer()`, `commitFavoriteMove()`, `nudgeFavoriteItem()`, `toggleFavoriteAlign()`, `toggleFavoriteReorder()`, `resetFavoriteOrder()`
 
 ### Modal/Screen System
 - `openCameraWall()` / `closeCameraWall()`
@@ -550,8 +571,26 @@ git status                   # Review changes
 - **In-Place Favorite Devices Reorder System:**
   - Added "จัดเรียง" (Reorder) trigger button & badge in `#homeFavoritesSection`. Clicking activates reorder mode with "เสร็จสิ้น" (Done) and "คืนค่าเดิม" (Reset to Default) actions.
   - App focus mode (`#pane-home.reorder-focus-mode`): Fades and blurs non-favorites sections to center attention on layout customization.
-  - Drag handles (`.fav-drag-handle`) and nudge step buttons (`.fav-nudge-btn`) embedded directly in card header bars.
-  - User custom arrangement is persisted to `localStorage ('truex_fav_order')` and dynamically loaded on boot.
+  - Drag handles (`.fav-drag-handle`), nudge step buttons (`.fav-nudge-btn`), and a per-card right-align toggle (`.fav-align-btn`, 1-column cards only, `aria-pressed`) embedded directly in card header bars.
+  - User custom arrangement is persisted to `localStorage ('truex_fav_order')` and right-alignment to `'truex_fav_align'`; both are loaded on boot and both are cleared by "คืนค่าเดิม".
+- **Drag Gesture Rewrite — Pointer Events, no `display:none` (§15.1 P0 fix):**
+  - `setupFavoriteGridDnD()` is now a bind-once Pointer Events controller (`favGrid._favDndBound`). Every HTML5 DnD handler (`ondragstart`/`ondragover`/`ondrop`/`ondragend`) and raw touch handler (`ontouchstart`/`ontouchmove`/`ontouchend`) was deleted, along with both `card.style.display = 'none'` writes that made a tapped card vanish.
+  - A press stays inert until the pointer travels 5px (mouse/pen) or 8px (touch) — a tap on the handle starts nothing and never moves the page.
+  - Mouse/pen can grab anywhere on the card (nudge and align buttons keep working); touch must grab the handle, so swiping the card body still scrolls the page.
+  - The source card stays in the DOM and in the layout, dimmed via `.is-dragging` (opacity 0.35 + scale 0.96). `abortFavDrag()` is the one idempotent cleanup path — pointerup, pointercancel, lostpointercapture, window blur, visibilitychange, and any pre-render rebuild — and it also removes the ghost, cancels the rAF loop, and sweeps legacy inline `display` off every card.
+- **Empty-Cell Drop Targeting (ช่องว่างที่ลากวางได้จริง):**
+  - The old "pointer is not over a card → hold position" rule made every empty cell undroppable (the hole beside a lone card, or the slot a full-width camera leaves behind), so a drop landed wherever the ghost already sat.
+  - `positionFavGhost()` now resolves the slot from geometry: group the remaining cards into rows by shared `top`, take the row under the pointer (or the nearest row when the pointer sits in the gap between rows), then pick the side by X against that row's cards; below the lowest row appends to the end.
+- **Right-Aligned Cards (การ์ดชิดขวาโดยเว้นช่องซ้ายว่าง):**
+  - New `.fav-align-btn` toggle on 1-column cards; `grid-column: 2` pins that card to the right column while the cell to its left stays empty (the auto-placement cursor advances past it, so the following card starts the next row).
+  - The bottom-right half of the grid is a drop gesture for the same flag; `.fav-ghost-frame.is-right` previews it while dragging, and any other drop clears it for that card.
+- **Edge Auto-Scroll for Grids Taller Than the Screen:**
+  - One rAF loop (`favDragFrame`) now owns all drag geometry. Holding the pointer within 64px of the scrollport edge scrolls the page — 800px/s ceiling, `t²` falloff, `dt` clamped to 32ms so 120Hz+ displays don't scroll faster.
+  - Scrolling is clamped to the grid (`min` = grid top − pinned head height − 8, `max` = post-drop grid bottom − scrollport height) and stays completely inert when the grid already fits, so short-grid drags behave exactly as before.
+  - Pointer coordinates are viewport coordinates, so content sliding under a stationary pointer re-derives the drop target through the unchanged `positionFavGhost()` — no separate targeting path.
+- **Sticky Reorder Head & Drop Re-Anchor:**
+  - `.home-favorites-section.is-reordering .section-head` is `position: sticky; top: 0` — "เสร็จสิ้น"/"คืนค่าเดิม" (the only exit from reorder mode) stay reachable while dragging a tall grid.
+  - Releasing a card now re-anchors `scrollTop` on the dropped card so it lands exactly where the ghost frame showed it: the source slot collapsing used to shift the layout 164px on a long drag (measured 0px after the fix, both hosts). The anchor only applies when the ghost was on screen at release.
 - **Ghost Frame Placeholder & Live Real-Time Grid Reflow:**
   - Replaced border indicator lines with an independent, dedicated Ghost Frame (`.fav-ghost-frame`) styled in TrueX Red with dashed border, pulsing breathing glow, center placement icon, and "วางอุปกรณ์ตรงนี้" label.
   - Dynamically sized: 1 column for standard sensors/lights/climate, 2 columns (`.is-wide`) for camera tiles.
@@ -563,55 +602,86 @@ git status                   # Review changes
   - Cards in reorder mode automatically expand to `min-height: 154px; height: auto !important;`, preventing the addition of the reorder bar from clipping footer status chips and temperature details.
 - **Visual Scroll Anchoring:**
   - Seamlessly captures viewport position of the active card when exiting reorder mode and compensates `scrollTop` for the layout contraction (154px → 124px), eliminating visual jumping.
+  - The same technique now covers the drop itself (see "Drop Re-Anchor" above), so a card released far from where it was picked up lands where the ghost frame promised.
 - **Hierarchy & Layout Refinements:**
   - Relocated "โหมดคำสั่งลัด (Scenes)" above the Camera hero card for immediate home control access.
   - Streamlined Camera upgrade strip Style 3 to avoid bulkiness.
   - Maintained strict code parity between `index.html` and `truexapp.html`.
 
+### P1 UI Pass (2026-09-16, `styles.css` only — both HTML hosts untouched)
+
+**Palette discipline completed (Add-ons + Devices tabs):**
+- `--truex-gradient` / `--truex-gradient-diagonal` were `#ff007a → #ff1744 → #ff3b16 → #7900d9` (pink, red, orange, violet); now `#ff1744 → #d61138 → #a80c2c`. `header.shell-header::after` uses the token instead of its own literal gradient copy.
+- `--truex-violet` / `--truex-violet-tint` / `--truex-pink` resolve to `--sev-info-*` / brand accent, so every element that used to inherit violet (Matter box, AI Pet, Enterprise, utility, shop solutions, ความนิยม badges, dark-mode overrides) became neutral slate in one place. `.addon-solution-icon.sol-*`, `.cam-cap-tag.tag-*`, `.cam-pill-chip.tag-*`, `.cam-ctrl-svc-icon.ai-*` and `.glow-*` collapsed from three hue variants each into one consolidated rule.
+- Devices tab: blue Cloud pills and violet AI-Pet pills → `--sev-info-*`; AI Security pills → brand tint; amber battery/energy icons → `--app-text-secondary`; recommend icons, `.energy-dot-camera`, `.svc-home-usage-bar`, `.drawer-avatar` gradient, `.product-card-badge` → brand family; `.tab-nav-btn.active` → `--app-link` (3.85 → **5.10:1**).
+
+**Small-text contrast cluster (audit P1 item 4):**
+- `cam-cap-tag.tag-cloud` 2.88 → **9.45:1**, `miniapp tag-pop` 3.36 → **5.14**, `cam-cap-action` 3.51 → **5.55**, sensor alert badge **7.30**, `tag-soon` / `sensor-battery-pill` / `addon-status-pill.standby` (light) **9.45**, `product-card-badge` **6.08**, `.addon-status-pill.online` 3.58 → **7.29**.
+- New `--app-link-soft` token covers red text on a *raised* surface, where brand red fails: `#c40d33` light / `#ff9aa5` dark. `energy-meta-cost` 3.68 → **5.81** (light) and 3.80 → **7.26** (dark), `cam-cap-action` 2.69 → **5.14** (dark), dark standby pill 4.04 → **6.97**.
+- Measured floor across 14 targeted small-text/badge elements: **4.51:1 light / 4.64:1 dark**, zero below 4.5.
+
+**Product art separation (audit P1 item 5):**
+- Canvas-sampled the renders: `ac.png` averages `rgb(211,212,214)`, `device-bulb.png` `rgb(203,231,189)` — **1.42:1 / 1.28:1** against the `#f8fafc` light card surface (speaker.png is 10.72:1, which is why dark renders looked fine).
+- Both the large `.dev-card-artwork` layer and the 26px `.dev-card-squircle-img` now carry `drop-shadow(0 0 0.5px rgba(15,23,42,.55)) drop-shadow(0 1px 3px rgba(15,23,42,.25))`, putting the immediate boundary near 3.4:1. Dark keeps its own light-rim variant.
+- Gotcha: `.device-card.is-active .dev-card-squircle-img` sets its own `filter`, so a plain `.dev-card-squircle-img` rule is dead — the light rules must out-specify both state rules.
+
+**Layout + targets:**
+- `#fullDevicesList:not(.devices-list):not(.devices-list-no-img) { align-items: stretch }` — Devices grid rows now bottom out evenly (measured 163/163 within each row, previously 171 next to 188 when an offline tile dropped its service-pill row).
+- Reorder controls 24×24 → **32×32** (`.fav-drag-handle`, `.fav-nudge-btn`, `.fav-align-btn`) plus a `:focus-visible` ring matching the rest of the sheet.
+
+**Editing incident (for the record):** a batch-edit script corrupted eight rules mid-pass (chopped selector names, a swallowed `.energy-trend` block, stray fragments). Repaired from HEAD text and then verified structurally: HEAD 1934 rule selectors vs 1935 now, every delta intended, braces 2044/2044.
+
 ---
 
-## 15.1 Known Issue & Priority Fix for Next Session: Drag Handle Card Disappearance
+## 15.1 Favorite Reorder — Implementation Reference (2026-09-16)
 
-> ⚠️ **CRITICAL BUG REPORTED BY USER (2026-09-16):**
-> In Reorder Mode (`โหมดจัดเรียง`), when clicking or pressing the drag handle button (`.fav-drag-handle`), the device card disappears from the grid entirely.
+> ✅ **RESOLVED.** The drag-handle disappearance reported here (tapping `.fav-drag-handle` removed the card from the grid until reload) was fixed in the same session by the Pointer Events rewrite described below. This section is now the reference for how reordering works and which invariants must not be reintroduced.
 
-### Root Cause Analysis
-1. In `app.js` (`setupFavoriteGridDnD`):
-   - In `ondragstart` and `ontouchstart`:
-     ```javascript
-     card.style.display = 'none';
-     ```
-   - When a user simply clicks or taps the `.fav-drag-handle` without performing a drag move (or when HTML5 DnD aborts/cancels drag due to immediate layout changes), `card.style.display = 'none'` is triggered immediately.
-   - If no valid drop occurs, or if the user simply clicks/taps to grab, the card is immediately removed from the visual flow and hidden, leaving an empty spot or ghost frame without restoring `display = ''`.
-   - In Chromium/WebKit, calling `style.display = 'none'` on the source element inside `dragstart` can also prematurely terminate the drag session, preventing subsequent `dragover`, `drop`, or `dragend` events from firing reliably, which causes the card to stay permanently hidden until reload.
+### Original Defect (for the record)
+`setupFavoriteGridDnD()` set `card.style.display = 'none'` inside `ondragstart` (deferred by `setTimeout(..., 0)`) and inside `ontouchstart`. A bare tap/click — or a Chromium drag session that aborted during start — left the card hidden with no `dragend`/`touchend` to restore it, and nothing re-rendered while the user stayed in reorder mode. The touch path was worse: hiding the card inside `touchstart` detached the touch target, and there was no `touchcancel` handler at all. Triggering was also too broad (the whole card was a native drag source) and the ghost width was inferred from `.device-card-wide` only.
 
-### Recommended Resolution (To implement in next session)
-1. **Do NOT use `style.display = 'none'` on dragstart/touchstart.**
-2. Instead of hiding the element from the DOM:
-   - Use CSS opacity/scaling or a dedicated class:
-     ```css
-     .home-favorites-section.is-reordering .device-card.is-dragging {
-       opacity: 0.35;
-       transform: scale(0.96);
-       /* Keep in DOM, do NOT hide with display: none */
-     }
-     ```
-   - Only activate the Ghost Frame when actual pointer movement exceeds a movement threshold (e.g. `distance > 6px` or `pointermove`/`touchmove`), so a simple tap or click on the handle does not trigger reorder/disappear.
-3. In `ontouchstart` / `ondragstart`, ensure robust cleanup:
-   - On `ontouchend` / `ondragend` / `ondragleave`: Always ensure `card.style.display = ''` and `card.classList.remove('is-dragging')`.
-   - If `ghost` was created but no move happened, remove `ghost` and keep the original card fully visible.
-4. For cross-browser reliability, consider using pointer events (`onpointerdown`, `onpointermove`, `onpointerup`) with `setPointerCapture` on `.fav-drag-handle` rather than mixing raw touch and HTML5 drag-and-drop.
+### Current Architecture
+All of this lives in `app.js`, favorites-reorder block (~L2263–L2580). `favDragState` holds one object per in-flight gesture: `pointerId`, `origin` (handle for touch, card for mouse), `card`, `devId`, `isWide`, start/last coords, `active`, `pendingAlign`, `ghost`, `pendingPos`, `scroller` + cached scroll rect + `viewH`, `_acc`, `_lastFrame`, `_loop`.
+
+- `setupFavoriteGridDnD(favGrid)` — bind-once (`favGrid._favDndBound`): a single `pointerdown` listener plus window `pointerup`/`pointercancel` and `blur`/`visibilitychange` safety nets. No HTML5 DnD, no raw touch handlers.
+- `onFavPointerDown()` → `favPointerThreshold()` (5px mouse/pen, 8px touch) → `beginFavDrag()` (ghost inserted at the source slot, `favScrollContainer()` resolved, rAF loop started) → `favDragFrame(now)`.
+- `favDragFrame(now)` — the single rAF loop while a drag is live, and the only place that touches geometry: edge auto-scroll via `favEdgeScrollSpeed()` + `favDragScrollRange()`, then `positionFavGhost()` when it scrolled, the pointer moved, or the container moved by other means (mouse wheel over a stationary pointer).
+- `positionFavGhost()` — drop-slot resolution: over a card → before/after its vertical midpoint; over an empty cell → group the other cards into rows by shared `top`, take the row under the pointer (nearest row when between rows), then pick the side by X; below the lowest row → append to the end; hovering the dragged card → hold position.
+- `moveGhostBefore()` / `moveGhostAfter()` / `setGhostAlign()` — ghost placement helpers; `.fav-ghost-frame.is-right` previews the right-aligned drop (empty left cell) when the ghost is parked at the end and the pointer is in the bottom-right half of the grid.
+- `onFavPointerUp()` → `commitFavoriteMove(devId, targetIdx, alignRight, anchorTop)`, which is also shared by the nudge buttons. `onFavPointerCancel()` and `lostpointercapture` are cleanup-only and never commit.
+- `abortFavDrag()` — the single idempotent cleanup path (pointerup, pointercancel, lostpointercapture, window blur, visibilitychange, and before any `renderDeviceCards()` rebuild): detaches listeners, releases capture, removes the ghost, cancels the rAF loop, and sweeps `.is-dragging` plus any legacy inline `display` off every card.
+
+### Invariants To Preserve
+1. Never hide a card with inline `display` or remove it from the layout — dim it with `.is-dragging` (opacity 0.35 + scale 0.96) only.
+2. Every gesture exit path funnels through `abortFavDrag()`; it is idempotent and also stops the loop.
+3. `positionFavGhost()` runs at most once per animation frame, called from the loop — never directly from a pointermove handler (reflow feedback otherwise flips the ghost front↔end).
+4. Pointer coordinates are viewport coordinates: scrolling moves the drop target under a stationary pointer with no extra targeting code. Keep it that way.
+5. Edge auto-scroll stays clamped to the grid and stays inert when the grid fits the scrollport (`favDragScrollRange()` returns `null` → identical behaviour to pre-auto-scroll).
+6. Touch may only grab the handle (`.fav-drag-handle` is `touch-action: none`), so swiping the card body still scrolls the page.
+7. The ghost frame is `pointer-events: none`, so it is never the `elementFromPoint()` result — the hit-test can therefore rely on cards only.
+
+### Verification (2026-09-16, `index.html` + `truexapp.html`, server `127.0.0.1:8137`)
+- Tap on the handle and sub-threshold moves: no ghost, no scroll, no order change.
+- Mouse drag from the card body and touch drag from the handle both commit; touch on the card body is rejected.
+- Ghost index trail is monotonic in both directions (down `3→5→6→8`, up `8→4→2→0`) — no front↔end oscillation.
+- Edge auto-scroll: one-frame latency, 585px/s measured against a 570px/s target at 116fps (`dt` clamped to 32ms); saturates exactly at the clamp bounds (`min` 490, `max` 1153–1154 in the 9-card layout) and freezes the moment the gesture ends.
+- `pointercancel`, window `blur`, and a mid-drag re-render all clean up with no commit, no stuck card, no leftover inline styles; console clean; `node --check`, `git diff --check`, CSS braces balanced (2050/2050).
+- Drop re-anchor: a 164px post-drop layout jump before the fix → **0px** after, on both hosts.
+- Sticky reorder head: pinned at the scrollport top, exit button hit-testable mid-grid, and a real click exits reorder mode.
+- Right-alignment: toggling moved a card from `left=517` to `left=689` and pushed its neighbour to the next row's left cell; the flag survives reload; the bottom-right drop sets it and any other drop clears it.
+- Short-grid regression: with a grid that fits (3 cards, 317px in a 660px scrollport) both bands scroll nothing while the drag and ghost keep working.
 
 ---
 
 ## 16. Next Recommended Work
 
-1. **[P0 Fix] Fix drag handle card disappearance bug** (detailed in §15.1 above).
-2. **P2 contrast batch**: `.cam-upgrade-tag.tag-pet` (2.84:1) and `.addon-status-pill.online` (3.58:1) — numbers + suggested fixes in `audit.md`
-3. **Page transition animations**: Smooth tab switching
-4. **Skeleton loading states**: For sections loading data
-5. **Conversation history**: AI chat should persist during session
-6. **Widget settings persistence**: Remember toggle state
-7. **Remaining inline onclick handlers**: Migrate to addEventListener
-8. **Dead CSS maintenance**: Re-run `node scripts/check-dead-css.mjs` after removing features; 22 dead classes remain inside rules shared with used classes (needs selector-level surgery, low priority)
-9. **Touch targets**: 30/51 below 44px per the 2026-09-13 audit — tighten opportunistically when touching a component
+1. **Reorder polish**: the speaker's 2-column media bar still gets a 1-column ghost frame; "จัดเรียง" stays clickable in Classic 1:1 layout, where reorder has no `data-device-id` to act on
+2. **Home information architecture**: the control surface (favorites grid) starts exactly at the 660px fold while a 260px camera hero, mini-apps, the services rail and a 220px product rail all sit above it — the first screen shows upsell before it shows controls. This is a product decision, not a cleanup.
+3. **Remaining P2 cleanup** (`audit.md`): z-index scale consolidation, 22 dead classes inside shared rules, Camera Wall icon-only capability pills, footer string mistranslations ("Smart Living Services" among Thai titles, speaker subtitle truncating by 17px), and the 22px gap between the sticky reorder head and the card beneath it
+4. **Page transition animations**: Smooth tab switching
+5. **Skeleton loading states**: For sections loading data
+6. **Conversation history**: AI chat should persist during session
+7. **Widget settings persistence**: Remember toggle state
+8. **Remaining inline onclick handlers**: Migrate to addEventListener
+9. **Dead CSS maintenance**: Re-run `node scripts/check-dead-css.mjs` after removing features; 22 dead classes remain inside rules shared with used classes (needs selector-level surgery, low priority)
+10. **Touch targets**: 30/51 below 44px per the 2026-09-13 audit (the four reorder controls are now 32px) — tighten opportunistically when touching a component

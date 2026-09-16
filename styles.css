@@ -38,13 +38,13 @@ html { color-scheme: light; }
   --truex-app-accent-hover: #db0d34;
   --truex-app-accent-light: #fff0f2;
   --truex-app-accent-tint: rgba(255, 23, 68, 0.08);
-  --truex-gradient: linear-gradient(115deg, #ff007a 0%, #ff1744 34%, #ff3b16 66%, #7900d9 100%);
-  --truex-gradient-diagonal: linear-gradient(135deg, #ff007a 0%, #ff1744 34%, #ff3b16 66%, #7900d9 100%);
+  --truex-gradient: linear-gradient(115deg, #ff1744 0%, #d61138 55%, #a80c2c 100%);
+  --truex-gradient-diagonal: linear-gradient(135deg, #ff1744 0%, #d61138 55%, #a80c2c 100%);
 
-  /* TrueX Secondary Accents (Controlled & Sparingly used) */
-  --truex-violet: #7900d9;
-  --truex-violet-tint: rgba(121, 0, 217, 0.08);
-  --truex-pink: #ff007a;
+  /* Secondary accents are neutral slate — colour stays reserved for status + primary actions */
+  --truex-violet: var(--sev-info-text);
+  --truex-violet-tint: var(--sev-info-bg);
+  --truex-pink: var(--truex-app-accent);
 
   /* Neutral Surface Palette */
   --color-white: #ffffff;
@@ -262,7 +262,7 @@ header.shell-header {
 
 .ai-status-badge {
   background: var(--status-safe-bg);
-  color: var(--status-safe);
+  color: var(--status-safe-text);
   border-color: transparent;
 }
 
@@ -280,7 +280,7 @@ header.shell-header::after {
   right: 0;
   bottom: 0;
   height: 3px;
-  background: linear-gradient(90deg, #ff007a 0%, #ff1744 34%, #ff3b16 66%, #7900d9 100%);
+  background: var(--truex-gradient);
 }
 
 /* Split Main Container */
@@ -568,6 +568,8 @@ header.shell-header::after {
   --app-brand-tint: var(--truex-app-accent-light);
   /* Link red darkened for AA on white (#ff1744 = 3.9:1) */
   --app-link: var(--truex-app-accent-hover);
+  /* Red on a raised/light-tinted chip: --app-link (#db0d34) only reaches 4.3:1 there */
+  --app-link-soft: #c40d33;
   --app-tab-bg: #ffffff;
   --app-tab-border: #f1f5f9;
   --app-switch-bg: #cbd5e1;
@@ -594,11 +596,13 @@ header.shell-header::after {
   --app-brand-tint: rgba(255, 23, 68, 0.18);
   /* #ff1744 on #0f172a = 4.6:1, passes AA — keep brand red on dark */
   --app-link: var(--app-brand);
+  /* Same red on a raised dark surface (#1e293b 3.8:1, #334155 2.7:1) needs lifting */
+  --app-link-soft: #ff9aa5;
   --app-tab-bg: #0f172a;
   --app-tab-border: #1e293b;
   --app-switch-bg: #334155;
-  --truex-violet: #c084fc;
-  --truex-violet-tint: rgba(192, 132, 252, 0.18);
+  --truex-violet: var(--sev-info-text);
+  --truex-violet-tint: var(--sev-info-bg);
   --truex-orange-light: rgba(255, 23, 68, 0.18);
 
   /* Unified TrueX Semantic Severity Tokens - Dark Mode */
@@ -641,15 +645,10 @@ header.shell-header::after {
 }
 
 /* Viewport Layout */
-.mobile-chassis.theme-dark .addon-service-icon.ai-pet,
-.mobile-chassis.theme-dark .addon-mini-badge.badge-violet,
-.mobile-chassis.theme-dark .addon-solution-icon.sol-ent {
-  background: var(--truex-violet-tint);
-  color: var(--truex-violet);
-}
-.mobile-chassis.theme-dark .addon-solution-icon.sol-utility {
-  background: var(--status-warning-bg);
-  color: var(--status-warning);
+.mobile-chassis.theme-dark .addon-status-pill.standby,
+.mobile-chassis.theme-dark .addon-icon-box.network-matter {
+  background: var(--sev-info-bg);
+  color: var(--sev-info-text);
 }
 .mobile-chassis.theme-dark .addon-solution-icon.sol-home,
 .mobile-chassis.theme-dark .addon-service-icon.ai-sec,
@@ -1107,19 +1106,19 @@ header.shell-header::after {
   font-size: 12px;
   line-height: 1;
 }
-.service-source-tag.svc-ai-security i { color: #ff007a; }
-.service-source-tag.svc-ai-pet i { color: #7900d9; }
+.service-source-tag.svc-ai-security i { color: var(--app-brand); }
+.service-source-tag.svc-ai-pet i { color: var(--sev-info-text); }
 /* Light surfaces (hub rows, security sheet): distinct tinted chip */
 .alert-hub-item .service-source-tag.svc-ai-security,
 .security-event-copy .service-source-tag.svc-ai-security {
-  background: rgba(255, 0, 122, 0.08);
-  color: #ff007a;
+  background: var(--truex-app-accent-tint);
+  color: var(--app-link);
   opacity: 1;
 }
 .alert-hub-item .service-source-tag.svc-ai-pet,
 .security-event-copy .service-source-tag.svc-ai-pet {
-  background: rgba(121, 0, 217, 0.08);
-  color: #7900d9;
+  background: var(--sev-info-bg);
+  color: var(--sev-info-text);
   opacity: 1;
 }
 .alert-hub-item .service-source-tag,
@@ -1762,8 +1761,8 @@ header.shell-header::after {
   font-weight: 700;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 0, 122, 0.08);
-  color: #ff007a;
+  background: var(--truex-app-accent-tint);
+  color: var(--app-link);
   line-height: 1.4;
 }
 .clip-duration-tag {
@@ -2214,7 +2213,7 @@ header.shell-header::after {
 }
 .theater-timeline-fill {
   height: 100%;
-  background: linear-gradient(90deg, #ff007a 0%, #ff1744 100%);
+  background: linear-gradient(90deg, #ff1744 0%, #d61138 100%);
   border-radius: 4px;
   position: relative;
   transition: width 0.1s linear;
@@ -2287,7 +2286,7 @@ header.shell-header::after {
 .theater-circle-btn.main-play {
   width: 42px;
   height: 42px;
-  background: linear-gradient(135deg, #ff007a 0%, #ff1744 100%);
+  background: linear-gradient(135deg, #ff1744 0%, #d61138 100%);
   border-color: transparent;
   box-shadow: 0 4px 16px rgba(255, 23, 68, 0.4);
   font-size: 18px;
@@ -2437,10 +2436,10 @@ header.shell-header::after {
   color: var(--status-alert);
 }
 .incident-sensor-box.sev-warning i {
-  color: var(--status-warning);
+  color: var(--status-warning-text);
 }
 .incident-sensor-box.sev-info i {
-  color: #3b82f6;
+  color: var(--sev-info-text);
 }
 .incident-dot-indicator.sev-critical {
   background: var(--status-alert);
@@ -2450,19 +2449,19 @@ header.shell-header::after {
   background: var(--status-warning);
 }
 .incident-dot-indicator.sev-info {
-  background: #3b82f6;
+  background: var(--sev-info-solid);
 }
 .incident-tag.sev-critical {
   background: rgba(239, 68, 68, 0.1);
   color: var(--status-alert);
 }
 .incident-tag.sev-warning {
-  background: rgba(245, 158, 11, 0.1);
-  color: var(--status-warning);
+  background: var(--status-warning-bg);
+  color: var(--status-warning-text);
 }
 .incident-tag.sev-info {
-  background: rgba(59, 130, 246, 0.1);
-  color: #3b82f6;
+  background: var(--sev-info-bg);
+  color: var(--sev-info-text);
 }
 
 /* Empty State inside Alert Hub */
@@ -2480,7 +2479,7 @@ header.shell-header::after {
   height: 64px;
   border-radius: 20px;
   background: var(--sev-safe-bg);
-  color: var(--sev-safe-solid);
+  color: var(--sev-safe-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2735,9 +2734,9 @@ header.shell-header::after {
   opacity: 0.25;
   z-index: 1;
 }
-.glow-pink { background: #ff007a; }
-.glow-red { background: #ff1744; }
-.glow-orange { background: #ff5722; }
+.glow-pink,
+.glow-red,
+.glow-orange { background: var(--truex-app-accent); }
 
 /* Vertical App Store Graphic Frame */
 .fso-poster-frame {
@@ -3572,7 +3571,7 @@ header.shell-header::after {
 .devices-grid.devices-list-no-img .device-card.is-active .dev-card-type-icon,
 .devices-grid.devices-list-no-img .device-card.is-safe .dev-card-type-icon {
   background: var(--sev-safe-bg);
-  color: var(--sev-safe-solid);
+  color: var(--sev-safe-text);
 }
 
 /* Alert Red for Warning / Open state */
@@ -3793,7 +3792,7 @@ header.shell-header::after {
 .camera-wall-heading { flex: 1; min-width: 0; }
 .camera-wall-heading h2 { font: inherit; font-size: var(--text-base); font-weight: 800; color: var(--app-text-primary); margin: 0; }
 .camera-wall-heading span { color: var(--app-text-muted); font-size: var(--text-xs); }
-.camera-wall-online { color: var(--status-safe); background: var(--status-safe-bg); padding: 4px 10px; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
+.camera-wall-online { color: var(--status-safe-text); background: var(--status-safe-bg); padding: 4px 10px; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
 .camera-wall-controls { box-sizing: border-box; padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--app-surface); border-bottom: 1px solid var(--app-border); flex-shrink: 0; }
 .camera-wall-view-switch { display: flex; gap: 3px; padding: 3px; background: var(--app-bg); border: 1px solid var(--app-border); border-radius: var(--radius-pill); flex-shrink: 0; }
 .camera-wall-view-btn, .camera-wall-action { min-height: 32px; border: 1px solid transparent; border-radius: var(--radius-pill); background: transparent; color: var(--app-text-muted); font: inherit; font-size: var(--text-xs); font-weight: 700; cursor: pointer; }
@@ -3821,8 +3820,8 @@ header.shell-header::after {
 .cam-wall-room-tag { font-size: 10.5px; color: var(--app-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; font-weight: 500; }
 .cam-wall-services { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
 .cam-wall-svc-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 12px; }
-.cam-wall-svc-badge.svc-security { background: var(--sev-safe-bg); color: var(--sev-safe-solid); }
-.cam-wall-svc-badge.svc-pet { background: rgba(245, 158, 11, 0.14); color: #f59e0b; }
+.cam-wall-svc-badge.svc-security { background: var(--truex-app-accent-tint); color: var(--app-link); }
+.cam-wall-svc-badge.svc-pet { background: var(--sev-info-bg); color: var(--sev-info-text); }
 
 .cam-wall-tile:focus-visible, .camera-wall-back:focus-visible, .camera-wall-view-btn:focus-visible, .camera-wall-action:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 
@@ -4095,17 +4094,11 @@ header.shell-header::after {
   border-radius: 6px;
   flex-shrink: 0;
 }
-.cam-cap-tag.tag-sec {
-  background: rgba(59, 130, 246, 0.15);
-  color: #2563eb;
-}
-.cam-cap-tag.tag-pet {
-  background: rgba(245, 158, 11, 0.18);
-  color: var(--sev-warning-solid);
-}
+.cam-cap-tag.tag-sec,
+.cam-cap-tag.tag-pet,
 .cam-cap-tag.tag-cloud {
-  background: rgba(6, 182, 212, 0.18);
-  color: #0891b2;
+  background: var(--sev-info-bg);
+  color: var(--sev-info-text);
 }
 .cam-cap-text {
   font-size: 11.5px;
@@ -4134,7 +4127,7 @@ header.shell-header::after {
 .cam-cap-action {
   font-size: 11px;
   font-weight: 700;
-  color: var(--app-brand);
+  color: var(--app-link-soft);
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -4421,7 +4414,7 @@ header.shell-header::after {
   position: relative;
 }
 .cam-pill-collapsed-icon i {
-  color: #fbbf24;
+  color: #e2e8f0;
   font-size: 15px;
 }
 .cam-pill-ping {
@@ -4454,20 +4447,12 @@ header.shell-header::after {
   border-radius: 6px;
   flex-shrink: 0;
 }
-.cam-pill-chip.tag-sec {
-  background: rgba(59, 130, 246, 0.3);
-  color: #93c5fd;
-  border: 1px solid rgba(147, 197, 253, 0.3);
-}
-.cam-pill-chip.tag-pet {
-  background: rgba(245, 158, 11, 0.3);
-  color: #fcd34d;
-  border: 1px solid rgba(252, 211, 77, 0.3);
-}
+.cam-pill-chip.tag-sec,
+.cam-pill-chip.tag-pet,
 .cam-pill-chip.tag-cloud {
-  background: rgba(6, 182, 212, 0.3);
-  color: #67e8f9;
-  border: 1px solid rgba(103, 232, 249, 0.3);
+  background: rgba(148, 163, 184, 0.28);
+  color: #e2e8f0;
+  border: 1px solid rgba(203, 213, 225, 0.3);
 }
 .cam-pill-text {
   font-size: 11px;
@@ -4477,7 +4462,7 @@ header.shell-header::after {
   text-overflow: ellipsis;
 }
 .cam-pill-mini-dot.active {
-  background: #fbbf24;
+  background: var(--app-brand);
   width: 8px;
   border-radius: 999px;
 }
@@ -4578,7 +4563,7 @@ header.shell-header::after {
 }
 .cam-upgrade-strip-card.is-covered .cam-upgrade-icon-wrap {
   background: var(--sev-safe-bg);
-  color: var(--sev-safe-solid);
+  color: var(--sev-safe-text);
 }
 .cam-upgrade-info {
   display: flex;
@@ -4597,7 +4582,7 @@ header.shell-header::after {
   flex-shrink: 0;
 }
 .cam-upgrade-strip-card.is-covered .cam-upgrade-title {
-  color: var(--sev-safe-solid);
+  color: var(--sev-safe-text);
 }
 .cam-upgrade-sep {
   color: var(--app-text-muted);
@@ -5090,6 +5075,10 @@ header.shell-header::after {
   gap: 14px 10px;
   align-items: start;
 }
+/* Devices tab grid view: equal row bottoms (an offline tile drops its service-pill row) */
+#fullDevicesList:not(.devices-list):not(.devices-list-no-img) {
+  align-items: stretch;
+}
 .devices-grid > .device-card,
 .device-grid-item > .device-card { aspect-ratio: 1 / 1; }
 
@@ -5180,11 +5169,11 @@ header.shell-header::after {
 }
 .sensor-status-badge.safe {
   background: var(--status-safe-bg);
-  color: var(--status-safe);
+  color: var(--status-safe-text);
 }
 .sensor-status-badge.alert {
   background: var(--status-alert-bg);
-  color: var(--status-alert);
+  color: var(--status-alert-text);
 }
 
 /* Layer 1: Large Product Artwork (75% Height as Background, Left-aligned ~75% visible) */
@@ -5209,6 +5198,11 @@ header.shell-header::after {
 .device-card:not(.is-active) .dev-card-artwork {
   opacity: 0.35;
   filter: grayscale(0.5);
+}
+/* Large white/light product renders (ac 1.42:1, bulb 1.28:1) need a real silhouette on the
+   light card surface: a crisp ~0.5px halo at 55% reads as an outline, the soft pass adds depth. */
+.mobile-chassis.theme-light .device-card.is-active .dev-card-artwork {
+  filter: drop-shadow(0 0 0.5px rgba(15, 23, 42, 0.55)) drop-shadow(0 1px 3px rgba(15, 23, 42, 0.25));
 }
 .device-card.is-active .dev-card-watermark {
   opacity: 0.22;
@@ -5311,8 +5305,8 @@ header.shell-header::after {
   display: flex; align-items: center; justify-content: center;
   font-size: 16px; flex-shrink: 0;
 }
-.device-context-svc-icon.ai-sec { background: rgba(59,130,246,0.1); color: #3b82f6; }
-.device-context-svc-icon.ai-pet { background: rgba(168,85,247,0.1); color: #a855f7; }
+.device-context-svc-icon.ai-sec { background: var(--truex-app-accent-tint); color: var(--app-brand); }
+.device-context-svc-icon.ai-pet { background: var(--sev-info-bg); color: var(--sev-info-text); }
 .device-context-svc-info { flex: 1; min-width: 0; }
 .device-context-svc-name { font-size: 13px; font-weight: 700; color: var(--app-text-primary); }
 .device-context-svc-desc { font-size: 11px; color: var(--app-text-muted); margin-top: 1px; }
@@ -5322,8 +5316,8 @@ header.shell-header::after {
   padding: 3px 8px; border-radius: 8px;
   flex-shrink: 0;
 }
-.device-context-svc-status.active { background: var(--sev-safe-bg); color: var(--sev-safe-solid); }
-.device-context-svc-status.promo { background: rgba(249,115,22,0.1); color: #ea580c; }
+.device-context-svc-status.active { background: var(--sev-safe-bg); color: var(--sev-safe-text); }
+.device-context-svc-status.promo { background: var(--sev-warning-bg); color: var(--sev-warning-text); }
 
 /* --- Camera Digital Services Capability Badges (Marketing Feature) --- */
 .dev-card-svc-group {
@@ -5367,28 +5361,28 @@ header.shell-header::after {
 }
 
 /* Service-Specific Color Themes (Curated HSL Accents) */
-/* AI Security Care: Vibrant Royal Blue Theme */
+/* AI Security Care: brand red (the flagship digital service) */
 .dev-svc-pill.svc-sec {
-  background: rgba(37, 99, 235, 0.08);
-  color: #2563eb;
-  border: 1px solid rgba(37, 99, 235, 0.22);
+  background: var(--truex-app-accent-tint);
+  color: var(--app-link);
+  border: 1px solid var(--app-brand-tint);
 }
 .mobile-chassis.theme-dark .dev-svc-pill.svc-sec {
-  background: rgba(59, 130, 246, 0.16);
-  color: #93c5fd;
-  border-color: rgba(96, 165, 250, 0.3);
+  background: var(--truex-app-accent-tint);
+  color: var(--sev-critical-text);
+  border-color: var(--app-brand-tint);
 }
 
-/* AI Pet Care: Warm Violet / Magenta Theme */
+/* AI Pet Care: neutral slate (a capability, not a status) */
 .dev-svc-pill.svc-pet {
-  background: rgba(168, 85, 247, 0.08);
-  color: #9333ea;
-  border: 1px solid rgba(168, 85, 247, 0.22);
+  background: var(--sev-info-bg);
+  color: var(--sev-info-text);
+  border: 1px solid var(--sev-info-border);
 }
 .mobile-chassis.theme-dark .dev-svc-pill.svc-pet {
-  background: rgba(192, 132, 252, 0.16);
-  color: #e9d5ff;
-  border-color: rgba(192, 132, 252, 0.3);
+  background: var(--sev-info-bg);
+  color: var(--sev-info-text);
+  border-color: var(--sev-info-border);
 }
 
 /* AI Elderly Care: Emerald Health Theme */
@@ -5477,18 +5471,14 @@ header.shell-header::after {
 }
 
 .cam-ctrl-svc-icon.ai-sec {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(37, 99, 235, 0.32));
-  color: #93c5fd;
+  background: rgba(255, 23, 68, 0.22);
+  color: #ffc2cc;
 }
 
-.cam-ctrl-svc-icon.ai-pet {
-  background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(147, 51, 234, 0.32));
-  color: #c084fc;
-}
-
+.cam-ctrl-svc-icon.ai-pet,
 .cam-ctrl-svc-icon.ai-cloud {
-  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(2, 132, 199, 0.32));
-  color: #7dd3fc;
+  background: rgba(148, 163, 184, 0.22);
+  color: #e2e8f0;
 }
 
 .cam-ctrl-svc-info {
@@ -5549,8 +5539,8 @@ header.shell-header::after {
   margin-top: 12px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.05));
-  border: 1px dashed rgba(245, 158, 11, 0.35);
+  background: var(--sev-info-bg);
+  border: 1px dashed var(--sev-info-border);
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -5559,11 +5549,11 @@ header.shell-header::after {
 }
 .cam-ctrl-tip-icon {
   font-size: 16px;
-  color: #fbbf24;
+  color: var(--sev-info-text);
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: rgba(245, 158, 11, 0.2);
+  background: var(--sev-info-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -5720,7 +5710,7 @@ header.shell-header::after {
   background: var(--status-alert);
 }
 .activity-dot.automation {
-  background: var(--truex-violet);
+  background: var(--sev-info-solid);
 }
 
 .activity-text-wrap {
@@ -6027,7 +6017,7 @@ header.shell-header::after {
   border-radius: 8px;
 }
 .tab-nav-btn.active {
-  color: var(--app-brand);
+  color: var(--app-link);
   position: relative;
 }
 .tab-nav-btn.active::after {
@@ -6145,12 +6135,12 @@ header.shell-header::after {
   font-size: 18px;
 }
 .addon-icon-box.network-matter {
-  background: rgba(121, 0, 217, 0.12);
-  color: var(--truex-violet);
+  background: var(--sev-info-bg);
+  color: var(--sev-info-text);
 }
 .addon-icon-box.network-zigbee {
-  background: rgba(255, 59, 22, 0.12);
-  color: var(--truex-orange);
+  background: var(--truex-app-accent-tint);
+  color: var(--app-brand);
 }
 .addon-status-pill {
   font-size: var(--text-xs);
@@ -6160,15 +6150,15 @@ header.shell-header::after {
 }
 .addon-status-pill.online {
   background: var(--status-safe-bg);
-  color: var(--status-safe);
+  color: var(--status-safe-text);
 }
 .addon-status-pill.standby {
   background: var(--color-slate-100);
-  color: var(--app-text-muted);
+  color: var(--app-text-secondary);
 }
 .mobile-chassis.theme-dark .addon-status-pill.standby {
   background: var(--app-surface-hover);
-  color: var(--app-text-muted);
+  color: var(--app-text-secondary);
 }
 .addon-card-title {
   font-size: var(--text-body);
@@ -6227,8 +6217,8 @@ header.shell-header::after {
   color: var(--truex-orange);
 }
 .addon-service-icon.ai-pet {
-  background: rgba(121, 0, 217, 0.12);
-  color: var(--truex-violet);
+  background: var(--sev-info-bg);
+  color: var(--sev-info-text);
 }
 .addon-service-icon.ai-elder {
   background: rgba(5, 150, 105, 0.12);
@@ -6265,12 +6255,12 @@ header.shell-header::after {
   color: var(--truex-orange);
 }
 .addon-mini-badge.badge-violet {
-  background: rgba(121, 0, 217, 0.1);
-  color: var(--truex-violet);
+  background: var(--sev-info-bg);
+  color: var(--sev-info-text);
 }
 .addon-mini-badge.badge-teal {
   background: var(--status-safe-bg);
-  color: var(--status-safe);
+  color: var(--status-safe-text);
 }
 .addon-chevron {
   font-size: 16px;
@@ -6372,7 +6362,7 @@ header.shell-header::after {
 }
 .sub-service-icon.ai-sec { background: var(--truex-orange-light); color: var(--truex-orange); }
 .sub-service-icon.ai-pet { background: var(--truex-violet-tint); color: var(--truex-violet); }
-.sub-service-icon.ai-cloud { background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
+.sub-service-icon.ai-cloud { background: var(--sev-info-bg); color: var(--sev-info-text); }
 
 /* --- Service Home (post-purchase hub) --- */
 #serviceHomeBody .sub-section-title {
@@ -6591,7 +6581,7 @@ header.shell-header::after {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #3b82f6;
+  background: var(--app-brand);
 }
 .svc-home-usage-note {
   margin: 0;
@@ -7051,21 +7041,12 @@ header.shell-header::after {
   font-size: 18px;
   margin-bottom: 2px;
 }
-.addon-solution-icon.sol-home {
-  background: rgba(255, 23, 68, 0.1);
-  color: var(--truex-orange);
-}
-.addon-solution-icon.sol-ent {
-  background: rgba(121, 0, 217, 0.1);
-  color: var(--truex-violet);
-}
-.addon-solution-icon.sol-utility {
-  background: rgba(217, 119, 6, 0.1);
-  color: var(--status-warning);
-}
+.addon-solution-icon.sol-home,
+.addon-solution-icon.sol-ent,
+.addon-solution-icon.sol-utility,
 .addon-solution-icon.sol-shop {
-  background: rgba(255, 0, 122, 0.1);
-  color: var(--truex-pink);
+  background: var(--sev-info-bg);
+  color: var(--sev-info-text);
 }
 .addon-solution-title {
   font-size: var(--text-body);
@@ -7497,7 +7478,7 @@ header.shell-header::after {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #ff1744 0%, #7900d9 100%);
+  background: linear-gradient(135deg, #ff1744 0%, #d61138 100%);
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -7531,8 +7512,8 @@ header.shell-header::after {
   margin-top: 2px;
   font-size: 10px;
   font-weight: 700;
-  color: #f59e0b;
-  background: rgba(245, 158, 11, 0.12);
+  color: var(--sev-warning-text);
+  background: var(--sev-warning-bg);
   padding: 2px 6px;
   border-radius: 4px;
   width: fit-content;
@@ -7894,7 +7875,7 @@ header.shell-header::after {
 }
 .noti-ack-btn:hover {
   background: var(--status-safe-bg);
-  color: var(--status-safe);
+  color: var(--status-safe-text);
   border-color: var(--status-safe);
 }
 .noti-ack-btn:active {
@@ -7992,9 +7973,9 @@ header.shell-header::after {
   background: rgba(245, 158, 11, 0.06);
 }
 .noti-sensor-pill.sev-info {
-  color: #3b82f6;
-  border-color: rgba(59, 130, 246, 0.25);
-  background: rgba(59, 130, 246, 0.06);
+  color: var(--sev-info-text);
+  border-color: var(--sev-info-border);
+  background: var(--sev-info-bg);
 }
 .noti-unread-dot {
   width: 8px;
@@ -9075,7 +9056,7 @@ header.shell-header::after {
 .devices-recommend-card:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .devices-recommend-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
 .devices-recommend-icon.ai-sec { background: rgba(255, 23, 68, 0.12); color: var(--truex-orange); }
-.devices-recommend-icon.ai-pet { background: rgba(121, 0, 217, 0.12); color: var(--truex-violet); }
+.devices-recommend-icon.ai-pet { background: var(--sev-info-bg); color: var(--sev-info-text); }
 .devices-recommend-info { flex: 1; min-width: 0; }
 .devices-recommend-name { font-size: var(--text-sm); font-weight: 700; }
 .devices-recommend-desc { font-size: var(--text-xs); color: var(--app-text-muted); margin-top: 1px; }
@@ -9336,7 +9317,7 @@ header.shell-header::after {
   position: absolute; inset: 0; background: #fff; z-index: 10;
   animation: snapFlash 350ms ease-out forwards;
 }
-.energy-dot-camera { background: var(--brand-500, #8b5cf6); }
+.energy-dot-camera { background: var(--truex-app-accent); }
 .energy-dot-other { background: var(--app-text-muted, #64748b); }
 @keyframes snapFlash {
   0% { opacity: 0.8; }
@@ -9349,14 +9330,14 @@ header.shell-header::after {
 .cam-service-label { font-size: var(--text-sm); font-weight: 600; color: var(--app-text-secondary); display: flex; align-items: center; gap: 4px; }
 .cam-service-list { display: flex; gap: 6px; flex-wrap: wrap; }
 .cam-service-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-.cam-service-tag.ai-security { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
-.cam-service-tag.ai-pet { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+.cam-service-tag.ai-security { background: var(--truex-app-accent-tint); color: var(--app-link); }
+.cam-service-tag.ai-pet { background: var(--sev-info-bg); color: var(--sev-info-text); }
 .cam-service-hint { font-size: 12px; color: var(--app-text-muted); line-height: 1.4; }
 .cam-wall-services { display: flex; gap: 4px; padding: 0 8px 6px; }
 .cam-wall-svc-badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; line-height: 1; }
-.cam-wall-svc-badge.svc-security { background: rgba(59,130,246,0.12); color: #3b82f6; }
-.cam-wall-svc-badge.svc-pet { background: rgba(168,85,247,0.12); color: #a855f7; }
-.cam-badge-model.has-services::after { content: '✦'; margin-left: 4px; font-size: 9px; color: #a855f7; }
+.cam-wall-svc-badge.svc-security { background: var(--truex-app-accent-tint); color: var(--app-link); }
+.cam-wall-svc-badge.svc-pet { background: var(--sev-info-bg); color: var(--sev-info-text); }
+.cam-badge-model.has-services::after { content: '✦'; margin-left: 4px; font-size: 9px; color: var(--app-text-muted); }
 
 /* Camera detail recommendations */
 .cam-recommend-section { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--app-border); }
@@ -9391,7 +9372,8 @@ header.shell-header::after {
   left: 8px;
   padding: 3px 8px;
   border-radius: 6px;
-  background: var(--truex-orange);
+  /* Fixed dark brand red so white text passes AA in BOTH themes (the token flips in dark) */
+  background: #c40d33;
   color: #fff;
   font-size: 10px;
   font-weight: 700;
@@ -9504,7 +9486,7 @@ header.shell-header::after {
   font-weight: 600;
 }
 .cross-sell-rating i {
-  color: #eab308;
+  color: var(--sev-warning-solid);
   font-size: 11px;
 }
 
@@ -9543,7 +9525,7 @@ header.shell-header::after {
   display: flex;
   align-items: center;
   gap: 3px;
-  color: var(--sev-safe-solid);
+  color: var(--sev-safe-text);
   background: var(--sev-safe-bg);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -9566,7 +9548,7 @@ header.shell-header::after {
   align-items: center;
   gap: 4px;
 }
-.energy-meta-cost { font-weight: 700; color: var(--truex-orange); }
+.energy-meta-cost { font-weight: 700; color: var(--app-link-soft); }
 
 /* ===== PRODUCT LIST SCREEN ===== */
 .product-list-screen { position: absolute; inset: 0; z-index: 105; background: var(--app-bg); display: flex; flex-direction: column; overflow: hidden; }
@@ -9746,8 +9728,8 @@ header.shell-header::after {
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 20px;
-  background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
+  background: var(--sev-warning-bg);
+  color: var(--sev-warning-text);
 }
 .energy-tou-bar {
   display: flex;
@@ -10277,13 +10259,13 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 
 .tag-free,
 .tag-pop {
-  background: rgba(255, 23, 68, 0.06);
-  color: var(--truex-orange);
-  border: 1px solid rgba(255, 23, 68, 0.15);
+  background: var(--truex-app-accent-tint);
+  color: var(--app-link-soft);
+  border: 1px solid var(--app-brand-tint);
 }
 .tag-soon {
   background: var(--app-surface-hover);
-  color: var(--app-text-muted);
+  color: var(--app-text-secondary);
   border: 1px solid var(--app-border);
 }
 
@@ -10920,6 +10902,15 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 }
 
 /* --- Modern Bento Product Squircle Boxes & Multi-Size Cards --- */
+/* White/light product renders sit at ~1.4:1 against the light tile: give them a silhouette.
+   The active/inactive state rules below set their own filter, so the shadow must out-specify them. */
+.mobile-chassis.theme-light .device-card.is-active .dev-card-squircle-img,
+.mobile-chassis.theme-light .device-card:not(.is-active) .dev-card-squircle-img {
+  filter: drop-shadow(0 0 0.5px rgba(15, 23, 42, 0.55)) drop-shadow(0 1px 1px rgba(15, 23, 42, 0.25));
+}
+.mobile-chassis.theme-dark .device-card.is-active .dev-card-squircle-img {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 1px rgba(226, 232, 240, 0.45));
+}
 .dev-card-squircle-box {
   width: 38px;
   height: 38px;
@@ -11106,7 +11097,7 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 .sensor-battery-pill {
   font-size: 10px;
   font-weight: 700;
-  color: var(--app-text-muted);
+  color: var(--app-text-secondary);
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -11352,6 +11343,42 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   transform: scale(0.95);
 }
 
+/* Right-aligned favorite: sits alone in the right column, left cell left empty */
+.devices-grid.bento-grid > .fav-align-right {
+  grid-column: 2;
+}
+
+.fav-ghost-frame.is-right {
+  grid-column: 2;
+}
+
+.fav-align-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-hover);
+  color: var(--app-text);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s ease;
+}
+
+.fav-align-btn:hover {
+  background: var(--app-brand);
+  color: #ffffff;
+  border-color: var(--app-brand);
+}
+
+.fav-align-btn.is-on {
+  background: var(--app-brand);
+  border-color: var(--app-brand);
+  color: #ffffff;
+}
+
 /* Card Styling during Reorder Mode */
 .home-favorites-section.is-reordering .device-card,
 .home-favorites-section.is-reordering .device-card-wide,
@@ -11379,6 +11406,12 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 .home-favorites-section.is-reordering .dev-media-play-btn {
   pointer-events: none !important;
   opacity: 0.55;
+}
+
+/* No native image drag inside reorder mode (pointer drag only) */
+.home-favorites-section.is-reordering img {
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 /* Reorder Bar inside Card */
@@ -11412,9 +11445,9 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   background: rgba(235, 25, 41, 0.08);
   color: var(--app-brand);
   cursor: grab;
@@ -11428,6 +11461,13 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   color: #ffffff;
 }
 
+.fav-drag-handle:focus-visible,
+.fav-nudge-btn:focus-visible,
+.fav-align-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .fav-nudge-group {
   display: inline-flex;
   align-items: center;
@@ -11438,9 +11478,9 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   border: 1px solid var(--app-border);
   background: var(--app-surface-hover);
   color: var(--app-text);
@@ -11580,4 +11620,14 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   padding: 12px 10px 14px 10px;
   margin: -4px -10px 8px -10px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--app-border);
+}
+
+/* Pin the reorder head while the grid is dragged: with edge auto-scroll the view travels
+   past the section title, and the head holds the only exit controls. */
+.home-favorites-section.is-reordering .section-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--app-surface);
+  padding: 4px 0 6px 0;
 }
