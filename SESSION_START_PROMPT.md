@@ -1,6 +1,6 @@
 # TrueX Smart Home — Session Start Prompt
 
-อ่าน `HANDOFF.md` และ `CHANGELOG.md` ก่อนเริ่มงาน และใช้เป็น source of truth หลักของ session นี้ (ล่าสุด: 2026-09-16 — favorite devices in-place reorder, ghost frame placeholder & live grid reflow, sequential row flow, anti-clipping card height, visual scroll anchoring, scenes relocation, camera style 3 cleanup)
+อ่าน `HANDOFF.md` และ `CHANGELOG.md` ก่อนเริ่มงาน และใช้เป็น source of truth หลักของ session นี้ (ล่าสุด: 2026-09-16 — favorite devices in-place reorder, ghost frame placeholder & live grid reflow, sequential row flow, anti-clipping card height, visual scroll anchoring; ⚠️ **P0 KNOWN BUG to fix first:** Drag handle tap makes card disappear, see `HANDOFF.md` §15.1)
 
 ## โปรเจกต์
 - Workspace: `D:\Works\TrueX\TrueX`
@@ -23,4 +23,4 @@
 - ไม่ commit หรือ push จนกว่าผู้ใช้จะสั่งชัดเจน
 
 ## คำสั่งสำหรับ AI เมื่อเริ่ม Session
-**สำคัญมาก**: ในรอบแรกให้อ่านไฟล์ `HANDOFF.md` และ `CHANGELOG.md` ให้เข้าใจบริบทปัจจุบันทั้งหมด ตรวจสอบ git status และสรุปสั้นๆ ว่าพร้อมรับคำสั่งถัดไป **ห้ามเริ่มทำงานหรือแก้ไขไฟล์ใดๆ เองจนกว่าผู้ใช้จะสั่ง**
+**สำคัญมาก**: ในรอบแรกให้อ่านไฟล์ `HANDOFF.md` และ `CHANGELOG.md` ให้เข้าใจบริบทปัจจุบันทั้งหมด ตรวจสอบ git status และสรุปสั้นๆ ว่าพร้อมรับคำสั่งถัดไป (เน้นรับทราบ P0 bug ใน `HANDOFF.md` §15.1) **ห้ามเริ่มทำงานหรือแก้ไขไฟล์ใดๆ เองจนกว่าผู้ใช้จะสั่ง**

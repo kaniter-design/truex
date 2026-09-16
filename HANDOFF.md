@@ -570,13 +570,48 @@ git status                   # Review changes
 
 ---
 
+## 15.1 Known Issue & Priority Fix for Next Session: Drag Handle Card Disappearance
+
+> ⚠️ **CRITICAL BUG REPORTED BY USER (2026-09-16):**
+> In Reorder Mode (`โหมดจัดเรียง`), when clicking or pressing the drag handle button (`.fav-drag-handle`), the device card disappears from the grid entirely.
+
+### Root Cause Analysis
+1. In `app.js` (`setupFavoriteGridDnD`):
+   - In `ondragstart` and `ontouchstart`:
+     ```javascript
+     card.style.display = 'none';
+     ```
+   - When a user simply clicks or taps the `.fav-drag-handle` without performing a drag move (or when HTML5 DnD aborts/cancels drag due to immediate layout changes), `card.style.display = 'none'` is triggered immediately.
+   - If no valid drop occurs, or if the user simply clicks/taps to grab, the card is immediately removed from the visual flow and hidden, leaving an empty spot or ghost frame without restoring `display = ''`.
+   - In Chromium/WebKit, calling `style.display = 'none'` on the source element inside `dragstart` can also prematurely terminate the drag session, preventing subsequent `dragover`, `drop`, or `dragend` events from firing reliably, which causes the card to stay permanently hidden until reload.
+
+### Recommended Resolution (To implement in next session)
+1. **Do NOT use `style.display = 'none'` on dragstart/touchstart.**
+2. Instead of hiding the element from the DOM:
+   - Use CSS opacity/scaling or a dedicated class:
+     ```css
+     .home-favorites-section.is-reordering .device-card.is-dragging {
+       opacity: 0.35;
+       transform: scale(0.96);
+       /* Keep in DOM, do NOT hide with display: none */
+     }
+     ```
+   - Only activate the Ghost Frame when actual pointer movement exceeds a movement threshold (e.g. `distance > 6px` or `pointermove`/`touchmove`), so a simple tap or click on the handle does not trigger reorder/disappear.
+3. In `ontouchstart` / `ondragstart`, ensure robust cleanup:
+   - On `ontouchend` / `ondragend` / `ondragleave`: Always ensure `card.style.display = ''` and `card.classList.remove('is-dragging')`.
+   - If `ghost` was created but no move happened, remove `ghost` and keep the original card fully visible.
+4. For cross-browser reliability, consider using pointer events (`onpointerdown`, `onpointermove`, `onpointerup`) with `setPointerCapture` on `.fav-drag-handle` rather than mixing raw touch and HTML5 drag-and-drop.
+
+---
+
 ## 16. Next Recommended Work
 
-1. **P2 contrast batch**: `.cam-upgrade-tag.tag-pet` (2.84:1) and `.addon-status-pill.online` (3.58:1) — numbers + suggested fixes in `audit.md`
-2. **Page transition animations**: Smooth tab switching
-3. **Skeleton loading states**: For sections loading data
-4. **Conversation history**: AI chat should persist during session
-5. **Widget settings persistence**: Remember toggle state
-6. **Remaining inline onclick handlers**: Migrate to addEventListener
-7. **Dead CSS maintenance**: Re-run `node scripts/check-dead-css.mjs` after removing features; 22 dead classes remain inside rules shared with used classes (needs selector-level surgery, low priority)
-8. **Touch targets**: 30/51 below 44px per the 2026-09-13 audit — tighten opportunistically when touching a component
+1. **[P0 Fix] Fix drag handle card disappearance bug** (detailed in §15.1 above).
+2. **P2 contrast batch**: `.cam-upgrade-tag.tag-pet` (2.84:1) and `.addon-status-pill.online` (3.58:1) — numbers + suggested fixes in `audit.md`
+3. **Page transition animations**: Smooth tab switching
+4. **Skeleton loading states**: For sections loading data
+5. **Conversation history**: AI chat should persist during session
+6. **Widget settings persistence**: Remember toggle state
+7. **Remaining inline onclick handlers**: Migrate to addEventListener
+8. **Dead CSS maintenance**: Re-run `node scripts/check-dead-css.mjs` after removing features; 22 dead classes remain inside rules shared with used classes (needs selector-level surgery, low priority)
+9. **Touch targets**: 30/51 below 44px per the 2026-09-13 audit — tighten opportunistically when touching a component
