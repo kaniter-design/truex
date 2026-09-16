@@ -1,7 +1,7 @@
 # TrueX Smart Home Hub — Session Handoff
 
 > **Last updated:** 2026-09-13
-> **Branch:** `main` | **Latest commit:** `9fc1b4a`
+> **Branch:** `main` | **Latest commit:** `d625992`
 > **Repo:** https://github.com/kaniter-design/truex.git
 
 ---
@@ -13,9 +13,10 @@ Plain HTML + CSS + Vanilla JS prototype of a Thai smart home app called **TrueX 
 ### Files
 | File | Purpose | Lines |
 |------|---------|-------|
-| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | ~1895 |
-| `styles.css` | All styling: design tokens, components, responsive, dark mode | ~11919 |
-| `app.js` | State management, renderers, event bindings, app logic | ~7569 |
+| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | ~1908 |
+| `styles.css` | All styling: design tokens, components, responsive, dark mode | ~11006 |
+| `app.js` | State management, renderers, event bindings, app logic | ~7746 |
+| `truexapp.html` | Standalone mobile preview markup (kept in parity) | ~1793 |
 | `assets/` | Images, logos, product photos, onboarding graphics | — |
 
 ### Architecture Pattern
@@ -535,6 +536,7 @@ git status                   # Review changes
 **User Review Round (same day, still uncommitted) — "ขาย digital ทีละ service" + "กล้องควรมี area ใหญ่":**
 - **No step dots anywhere** — the 4-dot ladder indicator is gone from the service strip and the pitch sheet head (one service is offered at a time; there is no visible ladder). Strip = `[icon] [service name] [›]`; dot CSS removed (`.cam-svc-steps/.cam-svc-step/.cam-svc-pitch-steps`). The ladder still exists only as the internal sequence for what to offer next (and the controller's ขั้น 1–5 sandbox), never as a visible progression.
 - **Text pass (user picked option A)** — the service strip now carries the full service name + one muted benefit on a single line, e.g. `Cloud 7 วัน · บันทึกคลิปไว้ดูย้อนหลัง ›` (fits the wide card's 279px text room, measured). Covered state drops the arrow entirely (`ครบแล้ว` quiet text only — nothing to open). Camera Control's section title trimmed "บริการดิจิทัลสำหรับกล้องนี้" → "บริการดิจิทัล" (screen context already names the camera), and the non-AI soft tip shortened to one line: "ต้องการ AI? ใช้ร่วมกับกล้องรุ่น TrueX PRO AI". Prices stay sheet-only.
+- **App-zone UX/UI audit round 2 (user-ordered, after "controller พัง" report):** ROOT-CAUSE FIXED — the controller breaking from "06 / ระบบไฟส่องสว่าง" down was an EXTRA `</div>` in the 05.3 card of index.html (shipped in `43b30e6`): the browser closed the `<aside>` early and sections 06–09 became `<body>` children. Also fixed: REC indicator permanently visible (`hidden` defeated by `display:flex` → global `[hidden]{display:none!important}`), violet camera toggles → neutral white, cam-control upsell badge shortened (service name was wrapping), home live-camera upsell ribbon (`renderHomeCameraUpsell`) unified to single active camera offer via `getCameraUpSellOffer` + `cameraServicePitch` (no rotating 3 services, prices match ladder, tapping opens pitch sheet). Full round recorded in `audit.md`. NOTE: a global `[hidden]` rule now exists — audit any markup that relied on `hidden` + CSS display overrides.
 - **One service at a time, everywhere a camera sells digital services:**
   - Camera Control's services section no longer lists all supported services with prices (was a 3-service price menu). Now: owned services = non-clickable status rows ("ใช้งานอยู่", cloud row names the actual plan 7 วัน/Plus 30) + exactly ONE upsell card (the ladder's next offer, price badge) → opens `cameraServiceSheet`. Fully covered → one quiet "ครบทุกบริการของกล้องนี้แล้ว" row. `allServiceMeta` deleted.
   - Device-context sheet camera services now read the per-camera ladder state too (they wrongly showed `supportedServices` as subscribed): owned = status rows, plus ONE upsell row → closes context + opens the pitch sheet; covered → quiet covered row. Sensor's ai-security upsell row unchanged (not camera-attached).
