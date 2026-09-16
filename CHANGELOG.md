@@ -2,7 +2,62 @@
 
 ## [Latest Release] — 2026-09-16
 
-### 🔄 1. Favorite Devices Reordering, Ghost Frame & Live Grid Reflow
+### 🔀 Spatial Drag Detection & Custom Row Break / Right Align (ขึ้นแถวใหม่และจัดชิดขวา "ซ้ายว่าง ขวาเต็ม" ด้วยการลาก 2D Spatial)
+- **Zero-Button Spatial Intent & Empty Cell Targeting (ตรวจจับเจตนาจากพิกัดลาก X/Y โดยตรง):**
+  - **ย้ายจากช่องซ้ายไปช่องขวาที่ว่าง (`ซ้ายว่าง ขวาเต็มแทน`):**
+    - เมื่อผู้ใช้ลากการ์ดที่อยู่เดี่ยวๆ หรือการ์ดท้ายแถวไปยังคอลัมน์ 2 ของแถวนั้น (`X >= midX`) ตัว Ghost Frame จะปรับเป็น `.is-right` (`grid-column: 2 !important;`) ทำให้การ์ดไปอยู่คอลัมน์ขวา และเว้นคอลัมน์ซ้ายว่างไว้ (`[   ][ Card ]`)
+    - หากลากกลับมาคอลัมน์ซ้าย (`X < midX`) การ์ดจะสลับกลับมาอยู่คอลัมน์ 1 ตามปกติ (`[ Card ][   ]`)
+  - **ลากไปคอลัมน์ 2 ข้างการ์ดเดี่ยว (`X >= midX`):** ระบบตรวจจับเป็นการนำมาจับคู่ (`Pair Up`) อยู่ในแถวเดียวกันทันที
+  - **ลากไปคอลัมน์ 1 ใต้การ์ดเดี่ยว (`X < midX`):** ระบบตรวจจับเป็นการสร้างแถวใหม่ (`New Row Break`) ให้การ์ดเริ่มที่ Column 1 ของแถวถัดไป
+  - รองรับการจัดเลย์เอาต์ตามที่ผู้ใช้ต้องการได้ทุกรูปแบบอย่างอิสระ:
+    - `[ 1 ][ 2 ]` / `[   ][ 3 ]` (ซ้ายว่าง ขวาเต็ม)
+    - `[ 1 ]` / `[ 2 ][ 3 ]`
+    - `[ 1 ]` / `[ 3 ][ 2 ]`
+    - `[ 1 ]` / `[ 2 ]` / `[ 3 ]`
+    - `[ 1 ][ 2 ]` / `[ 3 ]`
+- **Ghost Frame Preview & Live CSS Auto-Placement:**
+  - เพิ่มคลาส `.fav-align-right` (`grid-column: 2 !important;`) และ `.fav-ghost-frame.is-right`
+  - คลาส `.fav-new-row` (`grid-column: 1 !important;`) และ `.fav-ghost-frame.is-new-row`
+  - ขณะลาก Ghost Frame จะขยับสลับตำแหน่งระหว่างคอลัมน์ 1 และคอลัมน์ 2 ทันทีตามตำแหน่งเมาส์/นิ้ว
+  - มีการยกเว้นการ์ดขนาดใหญ่ (กล้องวงจรปิด, ลำโพงมีเดียบาร์) เพื่อคงคุณสมบัติเต็ม 2 คอลัมน์ไว้อย่างสมบูรณ์
+- **Persistence & Clean Reset:**
+  - บันทึกสถานะชิดขวาลงใน `localStorage ('truex_fav_align')` และสถานะขึ้นแถวใหม่ใน `localStorage ('truex_fav_new_rows')`
+  - เมื่อกดปุ่ม "คืนค่าเดิม" (Reset) ในโหมดจัดเรียง ระบบจะล้างค่าและจัดกลุ่มอุปกรณ์แบบ Auto-pack กลับคืนสู่สภาพเริ่มต้นโดยอัตโนมัติ
+
+### ✨ 0.0 Favorites Reorder FLIP Smooth Motion & Anti-Jitter Hysteresis (ลื่นไหล ไม่กระตุกสลับไปมา)
+- **Anti-Jitter Hysteresis & Ghost Bounding Guard (แก้ปัญหาการ์ดสลับไปมารัวๆ):**
+  - **Ghost Frame Bounding Box Guard:** หากตัวชี้ (Cursor/Finger) ยังอยู่ภายในกรอบของ Ghost Frame ระบบจะล็อกตำแหน่งทันที (Hold Position) ไม่ยอมให้ Ghost Frame หนีไปไหน ป้องกันกรณีที่การ์ดที่กำลังสไลด์หลบถูกตรวจจับซ้ำซ้อนจนเกิดการเด้งสลับไปมา
+  - **Hysteresis Decision Band (35% / 65% Deadband):** ยกเลิกเส้นแบ่งกึ่งกลาง 50% แบบเดิมที่ทำให้เกิดอาการคร่อมจุดตัดสินใจ เปลี่ยนมาใช้ระยะปลอดภัย (Deadband): หาก Ghost อยู่ด้านหน้าแล้ว จะต้องลากเกิน 65% จึงจะยอมย้ายไปด้านหลัง และหาก Ghost อยู่ด้านหลังแล้ว จะต้องลากขึ้นเหนือ 35% จึงจะยอมย้ายกลับมาด้านหน้า
+  - **Move Dwell Debounce (120ms):** จำกัดความถี่การเปลี่ยนช่องของ Ghost Frame ไม่ให้เปลี่ยนช่องถี่เกิน 120ms ป้องกันการสั่นไหว (Jitter) ในระดับ Frame-by-Frame
+- **FLIP Animation on Grid Reorder (First-Last-Invert-Play):**
+  - แก้ไขปัญหาการ์ด "วาร์ป" (Teleport) ข้ามช่องทันทีจนผู้ใช้ดูไม่ออกว่าอุปกรณ์ไหนย้ายไปไหน
+  - เพิ่มระบบ FLIP Motion ด้วย Web Animations API (WAAPI) ที่ทำงานบน GPU ลื่นไหลระดับ 60–120fps
+  - **Selective Animation Gating (เลือกแสดงเฉพาะจังหวะที่จำเป็น):**
+    - **ตอนกดเข้าโหมดจัดเรียง:** ไม่แสดงแอนิเมชัน การ์ดอยู่กับที่อย่างมั่นคง ไม่บินหรือขยับเปลี่ยนขนาดให้เวียนหัว
+    - **ตอนปล่อยมือจากการลาก (Mouse Release):** การ์ดเข้าประจำที่ในช่องนั้นทันทีโดยสมบูรณ์ ไม่เล่นแอนิเมชันซ้ำซ้อนอีกรอบ เนื่องจากผู้ใช้เห็นการจัดวางล่วงหน้าขณะลากแล้ว
+    - **ตอนกดปุ่มเลื่อนขั้น (◀ / ▶ Nudge):** การ์ดที่ถูกเลื่อนและการ์ดข้างเคียงสไลด์สลับตำแหน่งกันอย่างนุ่มนวล (260ms, `--ease-out`) พร้อมยกเลเยอร์ `z-index: 3` และเงาชั่วขณะ
+    - **ตอนกด "คืนค่าเดิม" (Reset):** การ์ดทั้งหมดสไลด์กลับตำแหน่งเริ่มต้นอย่างเป็นระเบียบ
+  - **Live Drag Reflow Animation:** ขณะลากย้าย การ์ดในกริดจะค่อยๆ สไลด์หลบเพื่อเปิดช่องว่างให้ Ghost Frame อย่างเป็นธรรมชาติ
+  - **Immune to Scroll & Transform Interruption:** คำนวณพิกัดจากเลย์เอาต์ที่แท้จริง (`offsetTop` / `offsetLeft` และตำแหน่งสัมพันธ์กับ Scroll Container) ป้องกันการสั่นไหว (Jitter) ระหว่างอนิเมชัน
+  - **Respects Reduced Motion:** ปิดการเลื่อนตำแหน่งอัตโนมัติเมื่อผู้ใช้เปิด `prefers-reduced-motion: reduce`
+
+### 🧹 0. Favorites Reorder Simplification (ยกเลิกปุ่มจัดชิดขวา)
+- **Retire Right-Align Button & Logic (ยกเลิกปุ่มจัดชิดขวาและเว้นช่องซ้าย):**
+  - ลบปุ่ม `.fav-align-btn` ออกจากแถบเครื่องมือของการ์ดในโหมดจัดเรียงตามความต้องการของผู้ใช้ เพื่อให้ UI กระชับ สะอาดตา และไม่สับสน
+  - คงไว้เฉพาะ **Drag Handle** (`.fav-drag-handle`) ทางด้านซ้าย และ **ปุ่มเลื่อนลำดับทีละขั้น** (`.fav-nudge-group` ลูกศร ◀ / ▶) ทางด้านขวา
+  - ลบสถานะ `favoriteAlign`, คลาส `.fav-align-right`, `.fav-ghost-frame.is-right`, และฟังก์ชัน `toggleFavoriteAlign` ออกจาก `app.js` และ `styles.css`
+  - ฟังก์ชัน "คืนค่าเดิม" (Reset) ทำการล้างค่า `localStorage ('truex_fav_align')` ให้สะอาดอัตโนมัติ
+
+### 🚀 0.1 Next Recommended Improvements Delivered
+- **Speaker 2-Column Ghost Frame:** ปรับปรุง Ghost Frame ของ Speaker (`.device-card-media-bar` / `speaker`) ให้ขยายเต็ม 2 คอลัมน์ (`.is-wide`) เหมือนการ์ดกล้องวงจรปิด รองรับขนาดจริง 2 คอลัมน์อย่างถูกต้อง
+- **Classic 1:1 Layout Guard:** ซ่อนปุ่ม "จัดเรียง" (`#favReorderToggleBtn`) อัตโนมัติเมื่อผู้ใช้สลับไปใช้เลย์เอาต์ Classic 1:1 (เนื่องจาก Classic ใช้การจัดเรียงตายตัว) และออกจากโหมดจัดเรียงอัตโนมัติหากมีการสลับเลย์เอาต์ขณะจัดเรียง
+- **Camera Wall Text Labels:** เพิ่มป้ายกำกับข้อความให้อ่านง่ายชัดเจน (`Security`, `Pet Care`) บน Capability Badges ใน Camera Wall
+- **Sticky Reorder Spacing:** ปรับระยะห่างของแถบหัวข้อ Sticky (`.section-head`) ขณะอยู่ในโหมดจัดเรียงให้กระชับ แนบสนิท ไม่ทับซ้อนกับการ์ดด้านล่าง
+- **Localized Add-ons Title:** เปลี่ยนชื่อหัวข้อ Add-ons Section 2 เป็น `บริการดิจิทัล` ในทั้ง `index.html` และ `truexapp.html` เพื่อความเป็นภาษาไทยที่สอดคล้องกับ Camera Control
+- **Speaker Subtitle Truncation:** ปรับลด padding และขนาดฟอนต์ของข้อความ subtitle บนแถบมีเดีย ลำโพง ป้องกันข้อความถูกตัดบนหน้าจอมือถือ
+- **Widget Settings Persistence:** เพิ่มการบันทึกสถานะการเปิด/ปิดวิดเจ็ตบ้านลงใน `localStorage ('truex_widgets_visible')`
+- **AI Chat History & User Bubbles:** บันทึกประวัติการแชท AI ใน session พร้อมกล่องข้อความฝั่งผู้ใช้ (`.ai-msg-user`) ข้อความไม่หายเมื่อสลับแท็บ
+- **Smooth Tab Page Transitions:** เพิ่ม CSS animation `tabPaneFadeIn` เมื่อสลับแท็บเมนูด้านล่าง
 - **Ghost Frame Placement (เฟรมผีอิสระ):**
   - ยกเลิกเส้นไกด์บนตัวการ์ด (`::before`/`::after`) เปลี่ยนมาใช้ **Ghost Frame** (`.fav-ghost-frame`) ที่เป็นสล็อตว่างสีแดง TrueX Red แยกเป็นอิสระ มีแอนิเมชัน Pulse Breathing และไอคอนระบุจุดวางชัดเจน
   - ปรับความกว้างอัตโนมัติตามประเภทอุปกรณ์ (1 คอลัมน์สำหรับอุปกรณ์ทั่วไป, 2 คอลัมน์ `.is-wide` สำหรับการ์ดกล้อง)
@@ -64,6 +119,26 @@
 - **เลย์เอาต์และขนาดเป้าหมายการกด:**
   - `#fullDevicesList:not(.devices-list):not(.devices-list-no-img) { align-items: stretch }` — ขอบล่างการ์ดในแถวเดียวกันเท่ากันแล้ว (วัดได้ 163/163 ต่อแถว เดิม 171 คู่กับ 188 เมื่อการ์ดออฟไลน์ไม่มีแถวชิปบริการ)
   - ปุ่มจัดเรียง 24×24 → **32×32** (`.fav-drag-handle`, `.fav-nudge-btn`, `.fav-align-btn`) พร้อม `:focus-visible` ให้ตรงกับส่วนอื่นของระบบ
+
+### 🛠️ 5. Next Recommended Polish & Persistence
+- **ลำโพง Smart Speaker ได้ Ghost Frame 2 คอลัมน์สมบูรณ์:**
+  - ปรับปรุงการตรวจสอบ `isWide` ให้ครอบคลุม `.device-card-media-bar` และรหัส `speaker` ขณะลากสลับตำแหน่ง Ghost Frame จะขยายเต็ม 2 คอลัมน์เหมือนการ์ดกล้อง
+- **ซ่อน/ปิดกั้นปุ่ม "จัดเรียง" ใน Classic 1:1 Mode:**
+  - ซ่อนปุ่ม `#favReorderToggleBtn` อัตโนมัติเมื่ออยู่ในโหมดจัตุรัสเดิม และหากสลับโหมดออกจาก Bento ขณะกำลังจัดเรียง ระบบจะออกจากโหมดจัดเรียงโดยอัตโนมัติ
+- **ป้ายบริการบน Camera Wall มีข้อความชัดเจน:**
+  - ปรับการแสดงผลป้ายบริการ (`.cam-wall-svc-badge`) ใน Camera Wall ให้มีทั้งไอคอนและป้ายข้อความกำกับ (`Security`, `Pet Care`) ไม่เป็น icon-only อีกต่อไป
+- **ลดช่องว่างหัวข้อจัดเรียงแบบ Sticky:**
+  - ปรับแต่งระยะ margin และ padding ของ `.home-favorites-section.is-reordering .section-head` ตัดช่องว่าง 22px ด้านบน ให้การ์ดแถวแรกแนบกระชับพอดี
+- **แปลหัวข้อบริการดิจิทัลในแท็บบริการเสริม:**
+  - แปลง `Digital Services` เป็น `บริการดิจิทัล` ให้เข้าชุดภาษาไทยกับหัวข้ออื่นทั้งใน `index.html` และ `truexapp.html`
+- **แก้การตัดคำของ Subtitle ลำโพง (17px):**
+  - ปรับ padding ของ Media Bar เป็น 10px 12px ลด gap และปรับขนาดตัวอักษรเป็น 10px พร้อม letter-spacing ให้ข้อความ "TrueID Music • Acoustic Chill" และ "พักการเล่น (สแตนด์บาย)" ไม่ล้นหรือถูกตัดขอบ
+- **บันทึกสถานะเปิด/ปิด ข้อมูลบ้าน (Home Widgets):**
+  - บันทึกการเลือก widget ลงใน `localStorage ('truex_widgets_visible')` และโหลดค่าเดิมกลับมาใช้งานทันทีเมื่อเปิดแอป
+- **ระบบประวัติ AI Chat & Bubble ข้อความผู้ใช้:**
+  - รองรับ `state.aiChatHistory` บันทึกบทสนทนาตลอด session พร้อม render บับเบิลข้อความฝั่งผู้ใช้ (`.ai-msg-user`) ควบคู่กับคำตอบของ TrueX AI และคงประวัติการคุยไว้แม้สลับแท็บไปมา
+- **Smooth Tab Page Transitions:**
+  - เพิ่มแอนิเมชันเปิดแท็บใหม่อย่างนุ่มนวล (`@keyframes tabPaneFadeIn`, 180ms ease-out) พร้อม fallback สำหรับ `prefers-reduced-motion`
 
 ---
 

@@ -6,6 +6,13 @@
 (function () {
   'use strict';
 
+  // Load persisted widget settings if available
+  let savedWidgets = null;
+  try {
+    const rawWidgets = localStorage.getItem('truex_widgets_visible');
+    if (rawWidgets) savedWidgets = JSON.parse(rawWidgets);
+  } catch (e) {}
+
   // --- 1. CENTRAL STATE STORE ---
   const state = {
     // Theme & Global (Default: Light Mode per TrueX CI)
@@ -49,10 +56,18 @@
         return null;
       }
     })(),
-    favoriteAlign: (() => {
+    favoriteNewRows: (() => {
       try {
-        const savedFavAlign = localStorage.getItem('truex_fav_align');
-        return savedFavAlign ? JSON.parse(savedFavAlign) : {};
+        const saved = localStorage.getItem('truex_fav_new_rows');
+        return saved ? JSON.parse(saved) : {};
+      } catch (e) {
+        return {};
+      }
+    })(),
+    favoriteRightAlign: (() => {
+      try {
+        const saved = localStorage.getItem('truex_fav_align');
+        return saved ? JSON.parse(saved) : {};
       } catch (e) {
         return {};
       }
@@ -174,7 +189,7 @@
       humidity: 55
     },
     homeWidgets: {
-      visible: ['pm25', 'temperature', 'humidity', 'energy'],
+      visible: (Array.isArray(savedWidgets) && savedWidgets.length) ? savedWidgets : ['pm25', 'temperature', 'humidity', 'energy'],
       available: {
         pm25: { label: 'PM2.5', icon: 'ph-wind', unit: 'µg/m³', source: 'เซนเซอร์คุณภาพอากาศ' },
         temperature: { label: 'อุณหภูมิ', icon: 'ph-thermometer', unit: '°C', source: 'เซนเซอร์ในบ้าน' },
@@ -182,6 +197,7 @@
         energy: { label: 'การใช้พลังงาน', icon: 'ph-lightning', unit: 'kWh', source: 'Smart Meter', today: 12.4, month: 286, cost: 1144 }
       }
     },
+    aiChatHistory: [],
 
     // Active Filters in Devices View
     deviceFilters: {
@@ -2262,9 +2278,9 @@
 
   let favDragState = null;
 
-  function createGhostFrame(isWide, isRight) {
+  function createGhostFrame(isWide) {
     const ghost = document.createElement('div');
-    ghost.className = 'fav-ghost-frame' + (isWide ? ' is-wide' : '') + (isRight ? ' is-right' : '');
+    ghost.className = 'fav-ghost-frame' + (isWide ? ' is-wide' : '');
     ghost.id = 'favGhostFrame';
     ghost.innerHTML = `
       <i class="ph-bold ph-corners-out ghost-frame-icon"></i>
@@ -2412,6 +2428,13 @@
       card.classList.remove('is-dragging');
       card.style.display = '';
     });
+    if (st.devId) {
+      if (state.favoriteRightAlign && state.favoriteRightAlign[st.devId]) {
+        st.card?.classList.add('fav-align-right');
+      } else if (state.favoriteNewRows && state.favoriteNewRows[st.devId]) {
+        st.card?.classList.add('fav-new-row');
+      }
+    }
   }
 
   // Only runs once the pointer has moved past the threshold: a tap stays a tap.
@@ -2421,7 +2444,18 @@
     if (!st || !grid) return;
     st.active = true;
     st.card.classList.add('is-dragging');
+    const wasRight = st.card.classList.contains('fav-align-right');
+    const wasNewRow = st.card.classList.contains('fav-new-row');
+    st.pendingRight = wasRight;
+    st.pendingNewRow = wasNewRow;
     st.ghost = createGhostFrame(st.isWide);
+    if (wasRight) {
+      st.ghost.classList.add('is-right');
+      st.card.classList.remove('fav-align-right');
+    } else if (wasNewRow) {
+      st.ghost.classList.add('is-new-row');
+      st.card.classList.remove('fav-new-row');
+    }
     grid.insertBefore(st.ghost, st.card); // start at the source slot: no visual jump
     // Edge auto-scroll: resolve the scroller once, then let the drag loop drive it.
     st.scroller = favScrollContainer(grid);
@@ -2433,68 +2467,237 @@
     st._loop = requestAnimationFrame(favDragFrame);
   }
 
-  function moveGhostBefore(st, grid, card) {
-    if (card.previousElementSibling !== st.ghost) grid.insertBefore(st.ghost, card);
+  // --- FAVORITES REORDER: FLIP Animation Helpers ---
+  function getFavoriteCardPositions(grid, scroller) {
+    if (!grid) return null;
+    const sTop = scroller ? scroller.scrollTop : 0;
+    const sLeft = scroller ? scroller.scrollLeft : 0;
+    const map = new Map();
+    grid.querySelectorAll('[data-device-id]').forEach(el => {
+      const r = el.getBoundingClientRect();
+      map.set(el.dataset.deviceId, {
+        left: r.left + sLeft,
+        top: r.top + sTop
+      });
+    });
+    return map;
   }
 
-  function moveGhostAfter(st, grid, card) {
-    if (card.nextElementSibling !== st.ghost) grid.insertBefore(st.ghost, card.nextSibling);
+  function animateFavoriteGridReorder(grid, prevPositions, scroller) {
+    if (!grid || !prevPositions || prevPositions.size === 0) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sTop = scroller ? scroller.scrollTop : 0;
+    const sLeft = scroller ? scroller.scrollLeft : 0;
+
+    grid.querySelectorAll('[data-device-id]').forEach(el => {
+      const devId = el.dataset.deviceId;
+      const prev = prevPositions.get(devId);
+      if (!prev) return;
+      const r = el.getBoundingClientRect();
+      const currLeft = r.left + sLeft;
+      const currTop = r.top + sTop;
+      const dx = prev.left - currLeft;
+      const dy = prev.top - currTop;
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+        el.style.zIndex = '3';
+        const anim = el.animate([
+          {
+            transform: `translate(${dx}px, ${dy}px)`,
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)'
+          },
+          {
+            transform: 'translate(0, 0)',
+            boxShadow: ''
+          }
+        ], {
+          duration: 260,
+          easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+          fill: 'none'
+        });
+        anim.onfinish = () => {
+          if (el.style.zIndex === '3') el.style.zIndex = '';
+        };
+      }
+    });
   }
 
-  function setGhostAlign(st, grid, on) {
-    const want = !!on && !st.isWide;
-    if (st.pendingAlign === want) return;
-    st.pendingAlign = want;
-    st.ghost.classList.toggle('is-right', want);
+  function animateGridReflow(grid, mutateFn, excludeCard) {
+    if (!grid) {
+      mutateFn();
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      mutateFn();
+      return;
+    }
+    const cards = Array.from(grid.children).filter(el => el !== excludeCard && el.dataset && el.dataset.deviceId);
+    const prevRects = new Map();
+    cards.forEach(card => {
+      prevRects.set(card, card.getBoundingClientRect());
+    });
+
+    mutateFn();
+
+    cards.forEach(card => {
+      const prevRect = prevRects.get(card);
+      if (!prevRect) return;
+      const newRect = card.getBoundingClientRect();
+      const dx = prevRect.left - newRect.left;
+      const dy = prevRect.top - newRect.top;
+      if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+        card.animate([
+          { transform: `translate(${dx}px, ${dy}px)` },
+          { transform: 'translate(0, 0)' }
+        ], {
+          duration: 220,
+          easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+          fill: 'none'
+        });
+      }
+    });
+  }
+
+  function moveGhostBefore(st, grid, card, isNewRow = false, isRight = false) {
+    if (card.previousElementSibling !== st.ghost || st.pendingNewRow !== isNewRow || st.pendingRight !== isRight) {
+      animateGridReflow(grid, () => {
+        grid.insertBefore(st.ghost, card);
+        st.pendingNewRow = isNewRow;
+        st.pendingRight = isRight;
+        st.ghost.classList.toggle('is-new-row', isNewRow);
+        st.ghost.classList.toggle('is-right', isRight);
+      }, st.card);
+      st._lastGhostMoveTime = performance.now();
+    }
+  }
+
+  function moveGhostAfter(st, grid, card, isNewRow = false, isRight = false) {
+    if (card.nextElementSibling !== st.ghost || st.pendingNewRow !== isNewRow || st.pendingRight !== isRight) {
+      animateGridReflow(grid, () => {
+        grid.insertBefore(st.ghost, card.nextSibling);
+        st.pendingNewRow = isNewRow;
+        st.pendingRight = isRight;
+        st.ghost.classList.toggle('is-new-row', isNewRow);
+        st.ghost.classList.toggle('is-right', isRight);
+      }, st.card);
+      st._lastGhostMoveTime = performance.now();
+    }
   }
 
   function positionFavGhost() {
     const st = favDragState;
     if (!st || !st.active || !st.ghost) return;
+
+    // Cooldown debounce: prevent high-frequency rapid jitter/flicker
+    const now = performance.now();
+    if (st._lastGhostMoveTime && (now - st._lastGhostMoveTime) < 110) return;
+
     const grid = document.getElementById('appFavoriteGrid');
     if (!grid) return;
-    const cards = Array.from(grid.children).filter(el => el !== st.ghost && el !== st.card);
-    if (!cards.length) return;
+
     const x = st.lastX;
     const y = st.lastY;
 
-    // The ghost frame is pointer-events:none, so it is never the hit-test result.
+    // RULE 1: If the pointer is inside the Ghost Frame, HOLD POSITION!
+    const ghostRect = st.ghost.getBoundingClientRect();
+    if (
+      ghostRect.width > 0 &&
+      x >= ghostRect.left - 4 &&
+      x <= ghostRect.right + 4 &&
+      y >= ghostRect.top - 4 &&
+      y <= ghostRect.bottom + 4
+    ) {
+      return;
+    }
+
+    const gridRect = grid.getBoundingClientRect();
+    const midX = gridRect.left + (gridRect.width / 2);
+    const isCol2 = (x >= midX);
+
+    const cards = Array.from(grid.children).filter(el => el !== st.ghost && el !== st.card);
+    if (!cards.length) {
+      // The dragged card is the only 1-column card! Can be placed left or right.
+      if (!st.isWide) {
+        if (isCol2 !== !!st.pendingRight) {
+          animateGridReflow(grid, () => {
+            st.pendingRight = isCol2;
+            st.pendingNewRow = false;
+            st.ghost.classList.toggle('is-right', isCol2);
+            st.ghost.classList.remove('is-new-row');
+          }, st.card);
+          st._lastGhostMoveTime = performance.now();
+        }
+      }
+      return;
+    }
+
     const el = document.elementFromPoint(x, y);
     if (el && st.card.contains(el)) return; // hovering the dragged card: hold position
 
-    // Over a card: before its vertical midpoint, else after it.
-    const hovered = el?.closest('#appFavoriteGrid [data-device-id]:not(.is-dragging)');
-    if (hovered) {
-      const rect = hovered.getBoundingClientRect();
-      if ((y - rect.top) < (rect.height / 2)) moveGhostBefore(st, grid, hovered);
-      else moveGhostAfter(st, grid, hovered);
-      setGhostAlign(st, grid, false);
-      return;
-    }
-
-    // Over an EMPTY cell: the right cell beside a lone card, or the hole a wide card
-    // leaves behind. Fall back to the row under the pointer and pick the side by X, so
-    // those slots stay droppable instead of being ignored.
+    // Group cards into rows by layout offset
     const rows = [];
     cards.forEach((card) => {
-      const rect = card.getBoundingClientRect();
-      const row = rows.find(r => Math.abs(r.top - rect.top) < 4);
-      const entry = { card, left: rect.left, right: rect.right };
-      if (row) row.cards.push(entry);
-      else rows.push({ top: rect.top, bottom: rect.bottom, cards: [entry] });
+      const top = gridRect.top + card.offsetTop;
+      const bottom = top + card.offsetHeight;
+      const left = gridRect.left + card.offsetLeft;
+      const right = left + card.offsetWidth;
+      const isWide = card.classList.contains('device-card-wide') || card.classList.contains('device-card-media-bar') || card.dataset.deviceId === 'speaker';
+      const isCardRight = card.classList.contains('fav-align-right');
+      const row = rows.find(r => Math.abs(r.top - top) < 6);
+      const entry = { card, left, right, top, bottom, isWide, isCardRight };
+      if (row) {
+        row.cards.push(entry);
+        row.bottom = Math.max(row.bottom, bottom);
+      } else {
+        rows.push({ top, bottom, cards: [entry] });
+      }
     });
     rows.sort((a, b) => a.top - b.top);
 
-    // Below every other card: park at the end.
-    if (y > rows[rows.length - 1].bottom) {
-      if (grid.lastElementChild !== st.ghost) grid.appendChild(st.ghost);
-      // Bottom-right half: drop alone in the right cell, left cell left empty.
-      const gridRect = grid.getBoundingClientRect();
-      setGhostAlign(st, grid, (x - gridRect.left) > gridRect.width / 2);
+    // Below every row: park at the end
+    if (y > rows[rows.length - 1].bottom + 8) {
+      const lastRow = rows[rows.length - 1];
+      const isLastRowSingle = (lastRow.cards.length === 1 && !lastRow.cards[0].isWide);
+      if (isLastRowSingle) {
+        const lastCard = lastRow.cards[0];
+        if (lastCard.isCardRight) {
+          // Last card is in Col 2 (Col 1 is empty).
+          if (!isCol2) {
+            // Aiming beside it in Col 1 -> pair up!
+            moveGhostBefore(st, grid, lastCard.card, false, false);
+          } else {
+            // Aiming below in Col 2 -> start new row on right!
+            moveGhostAfter(st, grid, lastCard.card, false, true);
+          }
+        } else {
+          // Last card is in Col 1.
+          if (isCol2) {
+            // Aiming beside it in Col 2 -> pair up!
+            moveGhostAfter(st, grid, lastCard.card, false, false);
+          } else {
+            // Aiming below in Col 1 -> new row on left!
+            moveGhostAfter(st, grid, lastCard.card, true, false);
+          }
+        }
+      } else {
+        // Last row is full (2 columns or wide card)
+        // Dropping into a new row: can be Column 1 OR Column 2!
+        const needRight = !st.isWide && isCol2;
+        if (grid.lastElementChild !== st.ghost || st.pendingRight !== needRight || st.pendingNewRow !== false) {
+          animateGridReflow(grid, () => {
+            grid.appendChild(st.ghost);
+            st.pendingNewRow = false;
+            st.pendingRight = needRight;
+            st.ghost.classList.toggle('is-new-row', false);
+            st.ghost.classList.toggle('is-right', needRight);
+          }, st.card);
+          st._lastGhostMoveTime = performance.now();
+        }
+      }
       return;
     }
 
-    let row = rows.find(r => y >= r.top - 4 && y <= r.bottom + 4);
+    // Find the row closest to pointer Y
+    let row = rows.find(r => y >= r.top - 6 && y <= r.bottom + 6);
     if (!row) {
       row = rows.reduce((best, r) => {
         const dist = y < r.top ? r.top - y : y - r.bottom;
@@ -2502,12 +2705,65 @@
         return dist < bestDist ? r : best;
       }, null);
     }
-    row.cards.sort((a, b) => a.left - b.left);
-    let anchor = null;
-    row.cards.forEach((c) => { if (x > c.left + (c.right - c.left) / 2) anchor = c.card; });
-    if (anchor) moveGhostAfter(st, grid, anchor);
-    else moveGhostBefore(st, grid, row.cards[0].card);
-    setGhostAlign(st, grid, false);
+    if (!row || !row.cards.length) return;
+
+    // Case 1: Wide Card (2-column full row)
+    if (row.cards[0].isWide) {
+      const wideCard = row.cards[0].card;
+      if (y < (row.top + row.bottom) / 2) {
+        moveGhostBefore(st, grid, wideCard, false, false);
+      } else {
+        moveGhostAfter(st, grid, wideCard, false, false);
+      }
+      return;
+    }
+
+    // Case 2: Row has Two 1-column cards
+    if (row.cards.length >= 2) {
+      row.cards.sort((a, b) => a.left - b.left);
+      const c1 = row.cards[0].card;
+      if (!isCol2) {
+        moveGhostBefore(st, grid, c1, false, false);
+      } else {
+        moveGhostAfter(st, grid, c1, false, false);
+      }
+      return;
+    }
+
+    // Case 3: Row has a SINGLE 1-column card (alone in row)
+    const singleCard = row.cards[0].card;
+    const isSingleRight = row.cards[0].isCardRight;
+    if (isSingleRight) {
+      // Single card is already in Column 2 (left is empty)
+      if (!isCol2) {
+        // Aiming in Column 1 -> PAIR UP beside singleCard!
+        moveGhostBefore(st, grid, singleCard, false, false);
+      } else {
+        // Aiming in Column 2 (vertically aligned with singleCard)
+        const midY = row.top + (row.bottom - row.top) * 0.45;
+        if (y < midY) {
+          moveGhostBefore(st, grid, singleCard, false, true);
+        } else {
+          moveGhostAfter(st, grid, singleCard, false, true);
+        }
+      }
+    } else {
+      // Single card is in Column 1 (right is empty)
+      if (isCol2) {
+        // Aiming beside the single card in Column 2 -> PAIR UP!
+        moveGhostAfter(st, grid, singleCard, false, false);
+      } else {
+        // Aiming in Column 1 (vertically aligned with singleCard)
+        const midY = row.top + (row.bottom - row.top) * 0.45;
+        if (y < midY) {
+          // Upper half: place before singleCard
+          moveGhostBefore(st, grid, singleCard, false, false);
+        } else {
+          // Lower half: START A NEW ROW BELOW singleCard!
+          moveGhostAfter(st, grid, singleCard, true, false);
+        }
+      }
+    }
   }
 
   function onFavPointerMove(e) {
@@ -2536,14 +2792,16 @@
 
     let targetIdx = -1;
     let dropTop = null;
+    let isNewRow = null;
+    let isRight = null;
     if (st.active && st.ghost) {
       const grid = document.getElementById('appFavoriteGrid');
       if (grid) {
         const others = Array.from(grid.children).filter(el => el !== st.card);
         targetIdx = others.indexOf(st.ghost);
       }
-      // Where the user aimed, for the post-drop re-anchor. Only when the ghost was on
-      // screen: an off-screen ghost must never yank the view somewhere else.
+      isNewRow = !!st.pendingNewRow;
+      isRight = !!st.pendingRight;
       const ghostRect = st.ghost.getBoundingClientRect();
       const view = document.querySelector('.app-scroll-body');
       const viewRect = view ? view.getBoundingClientRect() : null;
@@ -2554,7 +2812,7 @@
     const devId = st.devId;
     abortFavDrag();
     if (targetIdx === -1) return; // tap: no state change, no re-render
-    commitFavoriteMove(devId, targetIdx, st.pendingAlign, dropTop);
+    commitFavoriteMove(devId, targetIdx, dropTop, false, isNewRow, isRight);
   }
 
   // Browser-initiated cancel (or a captured pointer going away): clean up, never commit.
@@ -2564,41 +2822,56 @@
     abortFavDrag();
   }
 
-  function commitFavoriteMove(devId, targetIdx, alignRight, anchorTop) {
+  function commitFavoriteMove(devId, targetIdx, anchorTop, shouldAnimate = false, isNewRow = null, isRight = null) {
     const list = getActiveFavoriteList();
     const fromIdx = list.indexOf(devId);
     if (fromIdx === -1 || targetIdx < 0) return;
-    if (typeof alignRight === 'boolean') {
-      const nextAlign = Object.assign({}, state.favoriteAlign || {});
-      if (alignRight) nextAlign[devId] = true; else delete nextAlign[devId];
-      state.favoriteAlign = nextAlign;
-      try {
-        localStorage.setItem('truex_fav_align', JSON.stringify(nextAlign));
-      } catch (err) {}
-    }
     const updated = [...list];
     const [moved] = updated.splice(fromIdx, 1);
     updated.splice(Math.min(targetIdx, updated.length), 0, moved);
     state.favoriteCustomList = updated;
+
+    state.favoriteNewRows = state.favoriteNewRows || {};
+    state.favoriteRightAlign = state.favoriteRightAlign || {};
+
+    if (isRight !== null) {
+      if (isRight) {
+        state.favoriteRightAlign[devId] = true;
+        delete state.favoriteNewRows[devId];
+      } else {
+        delete state.favoriteRightAlign[devId];
+      }
+    }
+
+    if (isNewRow !== null) {
+      if (isNewRow && !isRight) {
+        state.favoriteNewRows[devId] = true;
+      } else {
+        delete state.favoriteNewRows[devId];
+      }
+    }
+
+    // Wide cards can never have newRow or rightAlign
+    const widePool = ['cam1', 'cam2', 'cam3', 'cam4', 'speaker'];
+    widePool.forEach(id => {
+      delete state.favoriteNewRows[id];
+      delete state.favoriteRightAlign[id];
+    });
+
     try {
+      localStorage.setItem('truex_fav_new_rows', JSON.stringify(state.favoriteNewRows));
+      localStorage.setItem('truex_fav_align', JSON.stringify(state.favoriteRightAlign));
       localStorage.setItem('truex_fav_order', JSON.stringify(updated));
     } catch (err) {}
-    renderDeviceCards();
-    // The drop settles: the dragged card's own slot collapses, so the layout shifts under
-    // the pointer. Re-anchor on the ghost's last position, otherwise a long drag drops the
-    // card somewhere noticeably above where the user was told it would land.
-    if (anchorTop != null) {
-      const scroller = document.querySelector('.app-scroll-body');
-      const moved = document.querySelector(`#appFavoriteGrid [data-device-id="${devId}"]`);
-      if (scroller && moved) scroller.scrollTop += moved.getBoundingClientRect().top - anchorTop;
-    }
+
+    renderDeviceCards(anchorTop, devId, shouldAnimate);
   }
 
   function onFavPointerDown(e) {
     if (!state.favoriteReorderMode || e.button !== 0) return;
     const card = e.target.closest('#appFavoriteGrid [data-device-id]');
     if (!card) return;
-    if (e.target.closest('.fav-nudge-btn, .fav-align-btn')) return;
+    if (e.target.closest('.fav-nudge-btn')) return;
     const handle = e.target.closest('.fav-drag-handle');
     // Touch may only grab the handle, so a swipe on the card body still scrolls the page.
     if (e.pointerType === 'touch' && !handle) return;
@@ -2609,13 +2882,12 @@
       origin,
       card,
       devId: card.dataset.deviceId,
-      isWide: card.classList.contains('device-card-wide'),
+      isWide: card.classList.contains('device-card-wide') || card.classList.contains('device-card-media-bar') || card.dataset.deviceId === 'speaker',
       startX: e.clientX,
       startY: e.clientY,
       lastX: e.clientX,
       lastY: e.clientY,
       active: false,
-      pendingAlign: false,
       ghost: null,
       pendingPos: false,
       scroller: null,
@@ -2624,7 +2896,8 @@
       _lastFrame: 0,
       _loop: null,
       _scrollRect: null,
-      _scrollTop: 0
+      _scrollTop: 0,
+      _lastGhostMoveTime: 0
     };
 
     origin.addEventListener('pointermove', onFavPointerMove);
@@ -2654,33 +2927,19 @@
     if (idx === -1) return;
     const newIdx = idx + dir;
     if (newIdx < 0 || newIdx >= list.length) return;
-    commitFavoriteMove(devId, newIdx);
-  }
-
-  function isFavRightAligned(devId) {
-    return !!(state.favoriteAlign && state.favoriteAlign[devId]);
-  }
-
-  // A right-aligned favorite is pinned to grid column 2, so it sits alone in the right
-  // cell and the left cell of that row stays empty. The flag travels with the device.
-  function toggleFavoriteAlign(devId) {
-    const next = Object.assign({}, state.favoriteAlign || {});
-    if (next[devId]) delete next[devId]; else next[devId] = true;
-    state.favoriteAlign = next;
-    try {
-      localStorage.setItem('truex_fav_align', JSON.stringify(next));
-    } catch (e) {}
-    renderDeviceCards();
+    commitFavoriteMove(devId, newIdx, null, true); // true: smooth FLIP glide when nudging
   }
 
   function resetFavoriteOrder() {
     try {
       localStorage.removeItem('truex_fav_order');
       localStorage.removeItem('truex_fav_align');
+      localStorage.removeItem('truex_fav_new_rows');
     } catch (e) {}
     state.favoriteCustomList = null;
-    state.favoriteAlign = {};
-    renderDeviceCards();
+    state.favoriteNewRows = {};
+    state.favoriteRightAlign = {};
+    renderDeviceCards(null, null, true); // true: smooth FLIP glide back to defaults
     showToast('คืนค่าการจัดเรียงอุปกรณ์เริ่มต้นแล้ว', 'info');
   }
 
@@ -2703,6 +2962,7 @@
       }
     }
 
+    if (state.favoriteLayoutMode !== 'bento' && enable !== false) return;
     state.favoriteReorderMode = (enable !== undefined) ? !!enable : !state.favoriteReorderMode;
     renderDeviceCards();
 
@@ -2728,11 +2988,17 @@
   }
 
   // Home Favorites & Devices View Grid (DUAL-ZONE INTERACTION WITH HERO ARTWORK)
-  function renderDeviceCards() {
+  function renderDeviceCards(anchorTop = null, anchorDevId = null, shouldAnimate = false) {
     // 1. Home Favorites
     const favGrid = document.getElementById('appFavoriteGrid');
     const hasFavoriteDevices = state.connectedDeviceIds.includes('hallway') || state.connectedDeviceIds.includes('livingAc') || state.connectedDeviceIds.includes('cam1');
     if (favGrid) {
+      const scroller = favScrollContainer ? favScrollContainer(favGrid) : document.querySelector('.app-scroll-body');
+      let prevCardPositions = null;
+      if (shouldAnimate && state.favoriteReorderMode && favGrid.children.length > 0) {
+        prevCardPositions = getFavoriteCardPositions(favGrid, scroller);
+      }
+
       // Any rebuild invalidates an in-flight drag (captured pointer + ghost frame).
       abortFavDrag();
       if (!hasFavoriteDevices) {
@@ -2748,6 +3014,8 @@
         const favSection = document.getElementById('homeFavoritesSection');
         const paneHome = document.getElementById('pane-home');
         if (defaultActions) defaultActions.hidden = state.favoriteReorderMode;
+        const favReorderToggleBtn = document.getElementById('favReorderToggleBtn');
+        if (favReorderToggleBtn) favReorderToggleBtn.hidden = (state.favoriteLayoutMode !== 'bento');
         if (reorderActions) reorderActions.hidden = !state.favoriteReorderMode;
         if (reorderBadge) reorderBadge.hidden = !state.favoriteReorderMode;
         if (favSection) favSection.classList.toggle('is-reordering', state.favoriteReorderMode);
@@ -2757,7 +3025,7 @@
 
         if (!favGrid._reorderCaptureBound) {
           favGrid.addEventListener('click', (e) => {
-            if (state.favoriteReorderMode && !e.target.closest('.fav-nudge-btn, .fav-align-btn')) {
+            if (state.favoriteReorderMode && !e.target.closest('.fav-nudge-btn')) {
               e.stopPropagation();
               e.preventDefault();
             }
@@ -2776,6 +3044,15 @@
 
           if (state.favoriteReorderMode) {
             setupFavoriteGridDnD(favGrid);
+
+            if (anchorTop != null && anchorDevId && scroller) {
+              const moved = favGrid.querySelector(`[data-device-id="${anchorDevId}"]`);
+              if (moved) scroller.scrollTop += moved.getBoundingClientRect().top - anchorTop;
+            }
+
+            if (shouldAnimate && prevCardPositions) {
+              animateFavoriteGridReorder(favGrid, prevCardPositions, scroller);
+            }
           }
         } else {
           // --- CLASSIC 1:1 UNIFORM GRID (Legacy) ---
@@ -3006,6 +3283,33 @@
         </div>
       </li>
     `).join('');
+  }
+
+  function renderAiChatHistory() {
+    const responses = document.getElementById('aiChatResponses');
+    if (!responses) return;
+    if (!state.aiChatHistory || !state.aiChatHistory.length) {
+      responses.innerHTML = '';
+      return;
+    }
+    responses.innerHTML = state.aiChatHistory.map(item => {
+      if (item.role === 'user') {
+        return `
+          <div class="ai-msg-user">
+            <div class="ai-msg-user-role"><span>คุณ</span> <i class="ph-bold ph-user"></i></div>
+            <span>${item.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+          </div>
+        `;
+      } else {
+        return `
+          <div class="ai-chat-response">
+            <div class="ai-msg-role"><i class="ph-bold ph-sparkle"></i>TrueX AI</div>
+            <span>${item.text.replace(/\n/g, '<br>')}</span>
+          </div>
+        `;
+      }
+    }).join('');
+    responses.scrollTop = responses.scrollHeight;
   }
 
   // --- 4b. DEVICE CONTEXT MENU (Bottom Sheet) ---
@@ -4742,6 +5046,9 @@
   }
 
   function setFavoriteLayoutMode(mode) {
+    if (mode !== 'bento' && state.favoriteReorderMode) {
+      state.favoriteReorderMode = false;
+    }
     state.favoriteLayoutMode = mode;
     renderControllerState();
     renderDeviceCards();
@@ -5074,14 +5381,15 @@
 
   let cardHtml = getRawCardHtml();
   if (!cardHtml) return '';
-  const favIsWideCard = cardHtml.indexOf('device-card-wide') !== -1 || cardHtml.indexOf('device-card-media-bar') !== -1;
-  const favAlignCls = isFavRightAligned(devId) ? ' fav-align-right' : '';
+  const isWideCard = devId === 'speaker' || devId.startsWith('cam');
+  const isRight = !isWideCard && !!(state.favoriteRightAlign && state.favoriteRightAlign[devId]);
+  const isNewRow = !isWideCard && !isRight && !!(state.favoriteNewRows && state.favoriteNewRows[devId]);
+  const alignClass = isRight ? ' fav-align-right' : (isNewRow ? ' fav-new-row' : '');
+
   if (isReordering) {
-    const favAlignBtn = favIsWideCard ? '' : `<button type="button" class="fav-align-btn${isFavRightAligned(devId) ? ' is-on' : ''}" title="จัดชิดขวา (เว้นช่องซ้าย)" aria-label="จัดอุปกรณ์ชิดขวา" aria-pressed="${isFavRightAligned(devId)}" onclick="event.stopPropagation(); window.appAPI.toggleFavoriteAlign('${devId}')"><i class="ph-bold ph-align-right-simple"></i></button>`;
     const reorderBar = `
       <div class="fav-reorder-bar" onclick="event.stopPropagation()">
         <span class="fav-drag-handle" title="ลากเพื่อย้ายตำแหน่ง"><i class="ph-bold ph-dots-six-vertical"></i></span>
-        ${favAlignBtn}
         <div class="fav-nudge-group">
           <button type="button" class="fav-nudge-btn" title="เลื่อนไปข้างหน้า" aria-label="เลื่อนอุปกรณ์ไปข้างหน้า" ${idx === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); window.appAPI.nudgeFavoriteItem('${devId}', -1)">
             <i class="ph-bold ph-caret-left"></i>
@@ -5091,10 +5399,10 @@
           </button>
         </div>
       </div>`;
-    cardHtml = cardHtml.replace(/class="([^"]+)"/, 'class="$1 is-reordering' + favAlignCls + '" data-device-id="' + devId + '"');
+    cardHtml = cardHtml.replace(/class="([^"]+)"/, 'class="$1 is-reordering' + alignClass + '" data-device-id="' + devId + '"');
     cardHtml = cardHtml.replace(/(<div[^>]*>)/, '$1' + reorderBar);
   } else {
-    cardHtml = cardHtml.replace(/class="([^"]+)"/, 'class="$1' + favAlignCls + '" data-device-id="' + devId + '"');
+    cardHtml = cardHtml.replace(/class="([^"]+)"/, 'class="$1' + alignClass + '" data-device-id="' + devId + '"');
   }
   return cardHtml;
 }
@@ -5746,6 +6054,9 @@
     } else if (!shouldShow) {
       state.homeWidgets.visible = visible.filter((id) => id !== widgetId);
     }
+    try {
+      localStorage.setItem('truex_widgets_visible', JSON.stringify(state.homeWidgets.visible));
+    } catch (e) {}
     renderHomeWidgets();
   }
 
@@ -6405,7 +6716,7 @@
             <span class="cam-wall-cam-title">${camera.name}</span>
             <span class="cam-wall-room-tag">${camera.room}</span>
           </div>
-          ${camera.supportedServices && camera.supportedServices.length > 0 ? `<div class="cam-wall-services">${camera.supportedServices.map(s => s === 'ai-security' ? '<span class="cam-wall-svc-badge svc-security" title="AI Security"><i class="ph-bold ph-shield-check"></i></span>' : '<span class="cam-wall-svc-badge svc-pet" title="Pet Care"><i class="ph-bold ph-paw-print"></i></span>').join('')}</div>` : ''}
+          ${camera.supportedServices && camera.supportedServices.length > 0 ? `<div class="cam-wall-services">${camera.supportedServices.map(s => s === 'ai-security' ? '<span class="cam-wall-svc-badge svc-security" title="AI Security"><i class="ph-bold ph-shield-check"></i><span>Security</span></span>' : '<span class="cam-wall-svc-badge svc-pet" title="Pet Care"><i class="ph-bold ph-paw-print"></i><span>Pet Care</span></span>').join('')}</div>` : ''}
         </div>
       </article>
     `;
@@ -7118,6 +7429,10 @@
     document.querySelectorAll('.tab-pane').forEach(pane => {
       pane.classList.toggle('active', pane.id === `pane-${tabId}`);
     });
+
+    if (tabId === 'ai') {
+      renderAiChatHistory();
+    }
   }
 
   // --- 7. EVENT BINDINGS ---
@@ -7991,21 +8306,26 @@
     };
     function sendAiMessage() {
       const input = document.getElementById('aiPromptInput');
-      const responses = document.getElementById('aiChatResponses');
-      if (!input || !responses || !input.value.trim()) return;
+      if (!input || !input.value.trim()) return;
       const msg = input.value.trim();
       input.value = '';
+
+      if (!state.aiChatHistory) state.aiChatHistory = [];
+      const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      state.aiChatHistory.push({ role: 'user', text: msg, time: timeStr });
+
       let reply = aiResponses[msg];
       if (!reply) {
         const lower = msg.toLowerCase();
-        if (lower.includes('ปิดไฟ')) { reply = 'ปิดไฟทุกดวงเรียบร้อยแล้ว'; state.lights.hallway.on = false; state.lights.livingRoom.on = false; renderSecurity(); renderDeviceCards(); renderControllerState(); }
-        else if (lower.includes('เปิดไฟ')) { reply = 'เปิดไฟทางเดินเรียบร้อย'; state.lights.hallway.on = true; renderSecurity(); renderDeviceCards(); renderControllerState(); }
-        else if (lower.includes('เปิดแอร์')) { reply = 'เปิดแอร์เรียบร้อย'; state.remotes.livingAc.power = true; renderSecurity(); renderDeviceCards(); renderControllerState(); }
+        if (lower.includes('ปิดไฟ')) { reply = 'ปิดไฟทุกดวงเรียบร้อยแล้ว 🔌'; state.lights.hallway.on = false; state.lights.livingRoom.on = false; renderSecurity(); renderDeviceCards(); renderControllerState(); }
+        else if (lower.includes('เปิดไฟ')) { reply = 'เปิดไฟทางเดินเรียบร้อย ✨'; state.lights.hallway.on = true; renderSecurity(); renderDeviceCards(); renderControllerState(); }
+        else if (lower.includes('เปิดแอร์')) { reply = 'เปิดแอร์เรียบร้อย ❄️'; state.remotes.livingAc.power = true; renderSecurity(); renderDeviceCards(); renderControllerState(); }
         else if (lower.includes('ปิดแอร์')) { reply = 'ปิดแอร์เรียบร้อย'; state.remotes.livingAc.power = false; renderSecurity(); renderDeviceCards(); renderControllerState(); }
         else { reply = `เข้าใจคำสั่ง "${msg}" แล้ว ระบบกำลังดำเนินการ`; }
       }
-      responses.innerHTML += `<div class="ai-chat-response"><div class="ai-msg-role"><i class="ph-bold ph-sparkle"></i>TrueX AI</div><span>${reply.replace(/\n/g, '<br>')}</span></div>`;
-      responses.scrollTop = responses.scrollHeight;
+
+      state.aiChatHistory.push({ role: 'ai', text: reply, time: timeStr });
+      renderAiChatHistory();
     }
     document.getElementById('aiSendBtn')?.addEventListener('click', sendAiMessage);
     document.getElementById('aiPromptInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') sendAiMessage(); });
@@ -8016,6 +8336,7 @@
         sendAiMessage();
       });
     });
+    renderAiChatHistory();
 
     // Activity Filter
     document.querySelectorAll('.activity-filter-pill').forEach(pill => {
@@ -8319,7 +8640,8 @@
     toggleFavoriteReorder,
     resetFavoriteOrder,
     nudgeFavoriteItem,
-    toggleFavoriteAlign
+    state,
+    getState: () => state
   };
 
   function updateCamOsdClock() {
