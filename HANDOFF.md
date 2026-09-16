@@ -1,7 +1,7 @@
 # TrueX Smart Home Hub — Session Handoff
 
 > **Last updated:** 2026-09-16
-> **Branch:** `main` | **Latest commit:** `a8ea427` (the favorites-reorder rework and the P1 UI pass below ship in the next commit)
+> **Branch:** `main` | **Latest commit:** `498b59d` (favorites-reorder pointer-events rework, empty-cell targeting, right-align, edge auto-scroll + P1 UI/contrast pass — code and docs are in that commit)
 > **Repo:** https://github.com/kaniter-design/truex.git
 
 ---
