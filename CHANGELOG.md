@@ -1,6 +1,33 @@
 # TrueX Smart Living — Changelog & Architecture Notes
 
-## [Latest Release] — 2026-09-13
+## [Latest Release] — 2026-09-16
+
+### 🔄 1. Favorite Devices Reordering, Ghost Frame & Live Grid Reflow
+- **Ghost Frame Placement (เฟรมผีอิสระ):**
+  - ยกเลิกเส้นไกด์บนตัวการ์ด (`::before`/`::after`) เปลี่ยนมาใช้ **Ghost Frame** (`.fav-ghost-frame`) ที่เป็นสล็อตว่างสีแดง TrueX Red แยกเป็นอิสระ มีแอนิเมชัน Pulse Breathing และไอคอนระบุจุดวางชัดเจน
+  - ปรับความกว้างอัตโนมัติตามประเภทอุปกรณ์ (1 คอลัมน์สำหรับอุปกรณ์ทั่วไป, 2 คอลัมน์ `.is-wide` สำหรับการ์ดกล้อง)
+- **Live Grid Reflow (การขยับจัดวางตำแหน่งล่วงหน้าแบบ Real-time):**
+  - ขณะลากอุปกรณ์ผ่าน Grid ตัว Ghost Frame จะแทรกตัวเข้าตำแหน่งที่กำลังเล็ง และผลักการ์ดตัวอื่นๆ ให้สลับที่ล่วงหน้าทันที ทำให้ผู้ใช้เห็นเลย์เอาต์ผลลัพธ์ก่อนปล่อยมือ 100%
+- **Natural Grid Flow & Independent Single Devices (ไม่บังคับจับคู่อุปกรณ์เล็ก):**
+  - เปลี่ยนจาก `grid-auto-flow: dense;` เป็น `grid-auto-flow: row;` (ลำดับธรรมชาติ)
+  - หากอุปกรณ์ขนาดเล็กตัวเดียวอยู่ติดกับการ์ดกล้องขนาดใหญ่ จะวางอยู่เดี่ยวๆ ในแถว และเว้นว่างอีกคอลัมน์ไว้ ไม่ดึงการ์ดอื่นมาถมช่องว่าง
+- **Card Sizing in Reorder Mode:**
+  - เพิ่ม `min-height: 154px; height: auto !important;` ให้การ์ด 1 คอลัมน์ขณะอยู่ในโหมดจัดเรียง เพื่อไม่ให้เนื้อหาชิปสถานะและอุณหภูมิด้านล่างตกขอบจากการมีแถบแฮนเดิลด้านบน
+- **Visual Scroll Anchoring on Exit:**
+  - เพิ่มระบบตรวจจับการ์ดที่อยู่ในระดับสายตา และชดเชยค่า `scrollTop` ทันทีที่การ์ดยุบตัวกลับขนาด 124px ป้องกันหน้าจอกระตุกหรือดีดหนีสายตา
+- **In-App Reorder Focus Mode:**
+  - เพิ่มเอฟเฟกต์เฟดและเบลอเซกชันอื่นในหน้า Home (`#pane-home.reorder-focus-mode`) ช่วยดึงโฟกัสมาที่การปรับแต่งอุปกรณ์โปรด
+- **Quick Nudge Steppers & LocalStorage Persistence:**
+  - มีปุ่มลูกศรซ้าย/ขวาสำหรับคลิกสลับตำแหน่งทีละขั้น และบันทึกลำดับแบบกำหนดเองลง `localStorage ('truex_fav_order')` พร้อมปุ่ม "คืนค่าเดิม"
+
+### 📐 2. Visual Hierarchy & Home Layout Updates
+- **Scenes Relocation:** ย้ายโซน "โหมดคำสั่งลัด (Scenes)" ขึ้นมาอยู่เหนือโซนกล้องวงจรปิด เพื่อลำดับการควบคุมบ้านที่เข้าถึงง่ายที่สุด
+- **Streamlined Camera Upgrade Strip (Style 3):** ปรับปรุงแถบเสนอขายบริการ AI กล้องสไตล์ที่ 3 ให้เรียบหรู กระชับ และไม่กินพื้นที่
+- **Bento Concept for Home Environment Widgets:** ปรับปรุงข้อมูลบ้านด้านล่างให้สอดคล้องกับแนวคิด Adaptive Bento
+
+---
+
+## [Previous Release] — 2026-09-13
 
 ### 🎨 1. System-Wide Color Audit & Minimalist Discipline (การคุมโทนสีมินิมอลทั้งระบบ)
 - **ปัญหาเดิมที่ได้รับการแก้ไข:** การ์ดอุปกรณ์เดิมมีสี Tint สว่างและแสงเรืองนีออนคนละสี (แอร์ฟ้า, ไฟส้ม, ลำโพงม่วง, เซนเซอร์เขียว, กล้องแดง/เหลือง) แถบ Up-sell มีสีตาม Tier 5 สี และโซนมินิแอปมีป้ายหลากสี ทำให้ภาพรวมดูเหมือน "สวนสนุกสายรุ้ง" เสียความพรีเมียม สุขุม และ Minimalist ของแอป Smart Living ระดับ Flagship

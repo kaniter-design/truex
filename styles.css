@@ -4531,9 +4531,9 @@ header.shell-header::after {
   animation: pulse 1.6s infinite;
 }
 
-/* Design 3: Smart Upgrade Strip with Auto-Rotating Carousel */
+/* Design 3: Smart Upgrade Strip (Sleek Single-Row Micro-Bar) */
 .cam-upgrade-strip-section {
-  margin: 12px 0 0 0;
+  margin: 10px 0 0 0;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -4543,106 +4543,100 @@ header.shell-header::after {
 .cam-upgrade-carousel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 .cam-upgrade-strip-card {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 10px 6px 8px;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   transition: transform var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
   animation: fadeInSlide 0.28s ease-out;
 }
 .cam-upgrade-strip-card:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  border-color: var(--app-border-hover, var(--app-border));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 .cam-upgrade-strip-card:active {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 .cam-upgrade-icon-wrap {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(235, 25, 41, 0.08);
+  color: var(--app-brand);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 15px;
   flex-shrink: 0;
 }
-.cam-upgrade-info {
-  flex: 1;
-  min-width: 0;
+.cam-upgrade-strip-card.is-covered .cam-upgrade-icon-wrap {
+  background: var(--sev-safe-bg);
+  color: var(--sev-safe-solid);
 }
-.cam-upgrade-header-row {
+.cam-upgrade-info {
   display: flex;
   align-items: center;
   gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
 }
 .cam-upgrade-title {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--app-text);
-  line-height: 1.3;
+  line-height: 1.2;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cam-upgrade-tag {
-  font-size: 9.5px;
-  font-weight: 700;
-  padding: 1px 6px;
-  border-radius: 4px;
   flex-shrink: 0;
 }
-.cam-upgrade-tag.tag-sec {
-  background: rgba(59, 130, 246, 0.15);
-  color: #2563eb;
+.cam-upgrade-strip-card.is-covered .cam-upgrade-title {
+  color: var(--sev-safe-solid);
 }
-.cam-upgrade-tag.tag-pet {
-  background: rgba(245, 158, 11, 0.15);
-  color: var(--sev-warning-solid);
-}
-.cam-upgrade-tag.tag-cloud {
-  background: rgba(6, 182, 212, 0.15);
-  color: #0891b2;
+.cam-upgrade-sep {
+  color: var(--app-text-muted);
+  font-size: 11px;
+  line-height: 1;
+  flex-shrink: 0;
 }
 .cam-upgrade-sub {
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--app-text-secondary);
-  line-height: 1.35;
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  margin-top: 2px;
+  margin-top: 0;
+}
+.cam-upgrade-actions {
+  flex-shrink: 0;
 }
 .cam-upgrade-btn {
-  padding: 6px 12px;
-  background: var(--app-surface-hover);
-  border: 1px solid var(--app-border);
+  padding: 4px 8px;
+  background: rgba(235, 25, 41, 0.08);
+  color: var(--app-brand);
+  border: 1px solid rgba(235, 25, 41, 0.2);
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
+  font-family: var(--font-mono, monospace);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex-shrink: 0;
-  cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
 }
-.cam-upgrade-btn:hover {
+.cam-upgrade-strip-card:hover .cam-upgrade-btn {
   background: var(--app-brand);
-  color: #ffffff !important;
-  border-color: var(--app-brand) !important;
-}
-.cam-upgrade-dot.active {
-  width: 18px;
-  border-radius: 999px;
-  background: var(--app-brand);
-  opacity: 1;
+  color: #ffffff;
+  border-color: var(--app-brand);
 }
 
 @keyframes fadeInSlide {
@@ -4670,66 +4664,265 @@ header.shell-header::after {
 .home-widget-zone {
   min-width: 0;
 }
+/* Home Environment Widgets — Adaptive Bento Architecture */
 .home-widgets-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  grid-auto-flow: dense;
+  align-items: stretch;
 }
-.home-widget-card {
-  min-width: 0;
-  min-height: 132px;
-  padding: var(--space-3);
+
+/* Base Bento Squircle Icon Box */
+.widget-bento-squircle {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--app-surface-hover);
   border: 1px solid var(--app-border);
-  border-radius: var(--radius-card);
-  background: var(--app-surface);
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-text-primary);
+  font-size: 16px;
+  flex-shrink: 0;
+  transition: all var(--motion-fast) var(--ease-out);
 }
-.home-widget-card-head {
+
+/* 1. Wide Bento Card (PM2.5 & Energy - 2 Columns) */
+.home-widget-bento-wide {
+  grid-column: span 2;
+  border-radius: 18px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: transform var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.home-widget-bento-wide:hover {
+  border-color: color-mix(in srgb, var(--app-text-primary) 18%, var(--app-border));
+}
+
+/* 1.1 Air Quality Wide Bar (~54px) */
+.home-widget-bento-wide.widget-air {
+  padding: 10px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: 12px;
 }
-.home-widget-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+.widget-air-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.widget-air-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.widget-bento-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--app-text-secondary);
+}
+.widget-bento-status {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  background: var(--app-surface-hover);
-  color: var(--app-text-secondary);
-  font-size: 17px;
-}
-.home-widget-status {
-  color: var(--app-text-muted);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  white-space: nowrap;
-}
-.home-widget-label {
-  margin-top: var(--space-2);
-  color: var(--app-text-secondary);
-  font-size: var(--text-sm);
+  gap: 4px;
+  font-size: 10.5px;
   font-weight: 700;
 }
-.home-widget-value {
+.widget-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.widget-bento-status.safe {
+  color: var(--sev-safe-text);
+}
+.widget-bento-status.safe .widget-status-dot {
+  background: var(--sev-safe-solid);
+}
+.widget-bento-status.warning {
+  color: var(--truex-orange);
+}
+.widget-bento-status.warning .widget-status-dot {
+  background: var(--truex-orange);
+}
+.widget-bento-status.alert {
+  color: var(--status-alert);
+}
+.widget-bento-status.alert .widget-status-dot {
+  background: var(--status-alert);
+}
+.widget-air-value {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.widget-val-num {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
   color: var(--app-text-primary);
-  font-family: var(--font-mono);
-  font-size: var(--text-xl);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.04em;
-}
-.home-widget-value span {
-  margin-left: 3px;
-  color: var(--app-text-muted);
   font-family: var(--font-sans);
-  font-size: var(--text-xs);
+  letter-spacing: -0.3px;
+}
+.widget-val-unit {
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0;
+  color: var(--app-text-muted);
+}
+
+/* 2. Compact 1-Column Bento Card (Temperature & Humidity - 88px) */
+.home-widget-bento-compact {
+  grid-column: span 1;
+  min-height: 88px;
+  height: 88px;
+  box-sizing: border-box;
+  padding: 11px 13px 10px;
+  border-radius: 18px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.home-widget-bento-compact:hover {
+  border-color: color-mix(in srgb, var(--app-text-primary) 18%, var(--app-border));
+}
+.home-widget-bento-compact.is-lone {
+  grid-column: span 2;
+  min-height: 54px;
+  height: 54px;
+  flex-direction: row;
+  align-items: center;
+  padding: 10px 14px;
+}
+.widget-compact-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.widget-compact-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--app-text-secondary);
+}
+.widget-compact-value {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+/* 3. Energy Hub Wide Card (~112px) */
+.home-widget-bento-wide.widget-energy {
+  padding: 12px 14px 10px;
+  display: flex;
+  flex-direction: column;
+}
+.widget-energy-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.widget-energy-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.widget-energy-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.energy-val-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.energy-trend-pill {
+  margin-left: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--sev-safe-bg);
+  color: var(--sev-safe-text);
+  font-size: 10px;
+  font-weight: 700;
+  border: 1px solid var(--sev-safe-border);
+}
+.widget-energy-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+.energy-meta-cost {
+  color: var(--app-text-primary);
+  font-weight: 700;
+}
+.energy-view-all-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 32px;
+  margin-top: 9px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--app-surface-hover) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--app-border) 60%, transparent);
+  color: var(--app-text-primary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--motion-fast) var(--ease-out);
+}
+.energy-view-all-btn:hover {
+  background: var(--app-surface-hover);
+  border-color: var(--app-border);
+  color: var(--app-brand);
+}
+.energy-view-all-btn:active {
+  transform: scale(0.985);
+}
+.energy-view-all-btn i {
+  font-size: 11px;
+  color: var(--app-text-muted);
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.energy-view-all-btn:hover i {
+  transform: translateX(2px);
+  color: var(--app-brand);
+}
+
+/* Dark mode adjustments for widgets */
+.mobile-chassis.theme-dark .home-widget-bento-wide,
+.mobile-chassis.theme-dark .home-widget-bento-compact {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+}
+.mobile-chassis.theme-dark .home-widget-bento-wide:hover,
+.mobile-chassis.theme-dark .home-widget-bento-compact:hover {
+  border-color: color-mix(in srgb, #ffffff 20%, var(--app-border));
 }
 /* Home Selector Sheet */
 .home-selector-list { padding: 0 20px 20px; display: flex; flex-direction: column; gap: 4px; }
@@ -8176,8 +8369,8 @@ header.shell-header::after {
   .home-widgets-grid {
     grid-template-columns: 1fr;
   }
-  .home-widget-card {
-    min-height: 112px;
+  .home-widget-bento-compact {
+    min-height: 72px;
   }
 }
 
@@ -8856,30 +9049,7 @@ header.shell-header::after {
 .why-truex-desc { font-size: var(--text-xs); color: var(--app-text-muted); line-height: 1.5; }
 @media (max-width: 340px) { .why-truex-grid { grid-template-columns: 1fr; } }
 
-/* Energy Widget */
-.energy-widget { grid-column: 1 / -1; }
-.energy-view-all-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  min-height: 36px;
-  margin-top: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--app-border);
-  border-radius: 10px;
-  background: var(--app-bg);
-  color: var(--truex-orange);
-  font: inherit;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
-}
-.energy-view-all-btn:hover { background: var(--app-surface-hover); border-color: var(--app-border-strong); }
-.energy-view-all-btn:active { transform: scale(0.96); }
-.energy-view-all-btn i { font-size: 13px; }
+/* Legacy Energy Widget (superseded by Bento architecture) */
 
 /* Devices tab service recommendations */
 .devices-recommend-section { margin-top: 16px; }
@@ -10428,13 +10598,13 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 .devices-grid.bento-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px 10px;
-  grid-auto-flow: dense;
+  gap: 10px;
+  grid-auto-flow: row;
   align-items: stretch;
 }
 .devices-grid.bento-grid > .device-card {
   aspect-ratio: auto;
-  min-height: 136px;
+  min-height: 124px;
 }
 
 /* 1. Bento Camera Device Card (2 Columns - Pure Device Card, No Video View) */
@@ -10444,7 +10614,7 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   background: var(--app-surface);
   border: 1px solid var(--app-border);
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -10452,14 +10622,15 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   -webkit-tap-highlight-color: transparent;
 }
 .device-card-wide:hover {
-  border-color: color-mix(in srgb, var(--app-brand) 30%, var(--app-border));
+  border-color: color-mix(in srgb, var(--app-text-primary) 18%, var(--app-border));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 .device-card-wide:active {
   transform: scale(0.985);
 }
 
 .dev-cam-main-row {
-  padding: 12px 14px;
+  padding: 12px 14px 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -10468,28 +10639,28 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 }
 
 .dev-cam-thumb-box {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 13px;
-  background: color-mix(in srgb, var(--app-brand) 7%, var(--app-surface-variant, #f1f5f9));
+  background: var(--app-surface-hover);
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   flex-shrink: 0;
-  border: 1px solid color-mix(in srgb, var(--app-brand) 15%, transparent);
+  border: 1px solid var(--app-border);
 }
 
 .dev-cam-product-img {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
   transition: transform var(--motion-fast) var(--ease-out);
 }
 
 .device-card-wide:hover .dev-cam-product-img {
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
 .dev-cam-online-dot {
@@ -10513,7 +10684,7 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 }
 
 .dev-cam-name {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: -0.2px;
   color: var(--app-text-primary);
@@ -10546,11 +10717,11 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--app-brand) 10%, transparent);
-  color: var(--app-brand);
-  border: 1px solid color-mix(in srgb, var(--app-brand) 25%, transparent);
+  background: var(--app-surface-hover);
+  color: var(--app-text-primary);
+  border: 1px solid var(--app-border);
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -10558,30 +10729,41 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 }
 
 .dev-cam-open-btn:hover {
-  background: var(--app-brand);
+  background: var(--app-text-primary);
   color: #ffffff;
+  border-color: var(--app-text-primary);
   transform: translateY(-1px);
 }
+.mobile-chassis.theme-dark .dev-cam-open-btn:hover {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #ffffff;
+}
 
-/* --- Per-Camera Digital Service Slot (minimal: 1 line + step dots) --- */
+/* --- Per-Camera Digital Service Slot (minimal: 1 line, no dots) --- */
 .cam-svc-strip {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 5px;
-  padding: 4px 8px;
+  margin: 0 10px 10px;
+  padding: 5px 10px;
   border-radius: 10px;
-  background: var(--app-surface-hover);
-  border: 1px solid var(--app-border);
+  background: color-mix(in srgb, var(--app-surface-hover) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--app-border) 60%, transparent);
   cursor: pointer;
-  transition: background-color var(--motion-fast) var(--ease-out);
+  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
+}
+.cam-svc-strip:hover {
+  background: var(--app-surface-hover);
+  border-color: var(--app-border);
 }
 .cam-svc-strip:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
 .cam-svc-strip.is-covered {
   background: transparent;
   border-color: transparent;
   padding-left: 0;
+  cursor: default;
 }
 .cam-svc-strip-icon {
   font-size: 13px;
@@ -10606,6 +10788,11 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   font-size: 11px;
   color: var(--app-text-muted);
   flex: 0 0 auto;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.cam-svc-strip:hover .cam-svc-strip-arrow {
+  transform: translateX(2px);
+  color: var(--app-text-primary);
 }
 
 /* --- Camera Service Pitch Sheet (price + benefits of the next ladder tier) --- */
@@ -10734,9 +10921,9 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 
 /* --- Modern Bento Product Squircle Boxes & Multi-Size Cards --- */
 .dev-card-squircle-box {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   background: var(--app-surface-hover);
   border: 1px solid var(--app-border);
   display: flex;
@@ -10750,24 +10937,61 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 
 .device-card.is-active .dev-card-squircle-box {
   background: var(--app-surface);
-  border-color: var(--app-border);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  border-color: color-mix(in srgb, var(--app-text-primary) 12%, var(--app-border));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
 }
 
 .dev-card-squircle-img {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   object-fit: contain;
+  transition: transform var(--motion-fast) var(--ease-out), opacity var(--motion-fast) var(--ease-out), filter var(--motion-fast) var(--ease-out);
+}
+
+.device-card.is-active .dev-card-squircle-img {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.device-card:not(.is-active) .dev-card-squircle-img {
+  opacity: 0.8;
 }
 
 /* Bento Standard 1-Column Card (AC, Lights, Sensors, Cameras) - Unified Height & Rhythm */
 .devices-grid.bento-grid > .device-card.bento-medium {
-  padding: 12px 12px 11px;
+  padding: 13px 13px 12px;
   min-height: 124px;
+  height: 124px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  border-radius: 18px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: transform var(--motion-fast) var(--ease-out),
+              background-color var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out);
 }
+.devices-grid.bento-grid > .device-card.bento-medium:hover {
+  border-color: color-mix(in srgb, var(--app-text-primary) 15%, var(--app-border));
+}
+.devices-grid.bento-grid > .device-card.bento-medium:active {
+  transform: scale(0.985);
+}
+
+/* Tactile Active state */
+.devices-grid.bento-grid > .device-card.bento-medium.is-active {
+  border-color: color-mix(in srgb, var(--app-text-primary) 20%, var(--app-border));
+  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+.mobile-chassis.theme-dark .devices-grid.bento-grid > .device-card.bento-medium.is-active {
+  background: color-mix(in srgb, var(--app-surface) 75%, var(--app-surface-hover));
+  border-color: color-mix(in srgb, #ffffff 22%, var(--app-border));
+  box-shadow: 0 4px 18px -2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
 .dev-bento-top {
   display: flex;
   align-items: center;
@@ -10777,25 +11001,57 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 .dev-bento-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
+
+/* Ghost Kebab Button in Bento Grid */
+.devices-grid.bento-grid .dev-card-kebab {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  color: var(--app-text-muted);
+  font-size: 15px;
+  opacity: 0.6;
+  transition: all var(--motion-fast) var(--ease-out);
+}
+.devices-grid.bento-grid .dev-card-kebab:hover {
+  background: var(--app-surface-hover);
+  color: var(--app-text-primary);
+  opacity: 1;
+}
+.devices-grid.bento-grid .dev-card-kebab:active {
+  transform: scale(0.9);
+}
+
 .dev-bento-info {
-  margin-top: 6px;
+  margin-top: 4px;
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 /* Bento names stay on one line — a wrapped 2nd line is what made rows uneven */
 .devices-grid.bento-grid > .device-card .dev-info-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--app-text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 21px;
+  line-height: 1.3;
 }
 .dev-info-off-hint {
   font-size: 10px;
   color: var(--app-text-muted);
   opacity: 0.65;
-  margin-top: 6px;
+  margin-top: 4px;
   padding: 2px 0;
 }
 
@@ -10804,16 +11060,17 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 8px;
-  padding-top: 7px;
-  border-top: 1px solid var(--app-border);
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none; /* Removed harsh wireframe border */
 }
 .dev-state-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
+  letter-spacing: -0.1px;
   color: var(--app-text-primary);
 }
 .dev-state-dot {
@@ -10824,7 +11081,7 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 }
 /* live-value chip (AC temp / light brightness): neutral dot — not a safety semantic */
 .dev-state-chip.is-value .dev-state-dot {
-  background: var(--app-text-secondary);
+  background: var(--app-text-primary);
 }
 /* powered-off chip */
 .dev-state-chip.is-off {
@@ -10832,16 +11089,18 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 }
 .dev-state-chip.is-off .dev-state-dot {
   background: var(--app-text-muted);
-  opacity: 0.6;
+  opacity: 0.5;
 }
 .dev-state-chip.chip-alert .dev-state-dot {
   background: var(--truex-orange);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--truex-orange) 25%, transparent);
 }
 .dev-state-chip.chip-alert {
   color: var(--truex-orange);
 }
 .dev-footer-meta {
-  font-size: 10px;
+  font-size: 10.5px;
+  font-weight: 500;
   color: var(--app-text-muted);
 }
 .sensor-battery-pill {
@@ -10862,9 +11121,24 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   grid-column: span 2;
   min-height: 124px;
   padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transition: transform var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out);
+}
+.devices-grid.bento-grid > .device-card.bento-lone-hero.is-active {
+  border-color: color-mix(in srgb, var(--app-text-primary) 18%, var(--app-border));
+  box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.06);
+}
+.mobile-chassis.theme-dark .devices-grid.bento-grid > .device-card.bento-lone-hero.is-active {
+  background: color-mix(in srgb, var(--app-surface) 75%, var(--app-surface-hover));
+  border-color: color-mix(in srgb, #ffffff 22%, var(--app-border));
 }
 .bento-lone-hero .dev-hero-header {
   display: flex;
@@ -10890,9 +11164,9 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--app-border);
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: none; /* Removed harsh border */
 }
 .bento-lone-hero .dev-hero-temp-display {
   display: flex;
@@ -10931,21 +11205,31 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 .device-card-media-bar {
   grid-column: span 2;
   min-height: 64px;
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  padding: 11px 14px;
   gap: 12px;
   cursor: pointer;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-  transition: transform var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  transition: transform var(--motion-fast) var(--ease-out),
+              background-color var(--motion-fast) var(--ease-out),
+              border-color var(--motion-fast) var(--ease-out),
+              box-shadow var(--motion-fast) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 .device-card-media-bar:hover {
-  border-color: color-mix(in srgb, var(--app-text-primary) 20%, var(--app-border));
+  border-color: color-mix(in srgb, var(--app-text-primary) 18%, var(--app-border));
+}
+.device-card-media-bar.is-active {
+  box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+.mobile-chassis.theme-dark .device-card-media-bar.is-active {
+  background: color-mix(in srgb, var(--app-surface) 75%, var(--app-surface-hover));
+  border-color: color-mix(in srgb, #ffffff 22%, var(--app-border));
 }
 .device-card-media-bar:active {
   transform: scale(0.985);
@@ -11003,4 +11287,297 @@ button.scenario-chip { border: 0; font: inherit; cursor: pointer; }
 .dev-media-play-btn:hover {
   transform: scale(1.06);
 }
+.mobile-chassis.theme-dark .dev-media-play-btn {
+  background: #ffffff;
+  color: #0f172a;
+}
 
+/* ======================================================================
+   FAVORITE DEVICES IN-PLACE REORDER MODE & CONTROLS
+   ====================================================================== */
+
+.section-head-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-badge-reorder {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  background: rgba(235, 25, 41, 0.1);
+  color: var(--app-brand);
+  border: 1px solid rgba(235, 25, 41, 0.22);
+  animation: fadeInSlide 0.2s ease-out;
+}
+
+.fav-reorder-active-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-link.link-reset-subtle {
+  color: var(--app-text-muted);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.section-link.link-reset-subtle:hover {
+  color: var(--app-brand);
+}
+
+.section-link.link-primary-pill {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--app-brand);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.section-link.link-primary-pill:active {
+  transform: scale(0.95);
+}
+
+/* Card Styling during Reorder Mode */
+.home-favorites-section.is-reordering .device-card,
+.home-favorites-section.is-reordering .device-card-wide,
+.home-favorites-section.is-reordering .device-card-media-bar {
+  cursor: grab;
+  user-select: none;
+  border-style: dashed !important;
+  border-color: rgba(235, 25, 41, 0.35) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.home-favorites-section.is-reordering .device-card:active,
+.home-favorites-section.is-reordering .device-card-wide:active,
+.home-favorites-section.is-reordering .device-card-media-bar:active {
+  cursor: grabbing;
+}
+
+/* Disable internal switch & button interactions during reorder mode */
+.home-favorites-section.is-reordering .switch-control,
+.home-favorites-section.is-reordering .dev-cam-open-btn,
+.home-favorites-section.is-reordering .cam-service-badges,
+.home-favorites-section.is-reordering .dev-card-menu-wrap,
+.home-favorites-section.is-reordering .dev-quick-btn,
+.home-favorites-section.is-reordering .dev-media-play-btn {
+  pointer-events: none !important;
+  opacity: 0.55;
+}
+
+/* Reorder Bar inside Card */
+.fav-reorder-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 0 6px 0;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed rgba(235, 25, 41, 0.18);
+  box-sizing: border-box;
+}
+
+/* Fix padding for wide camera card & media bar during reorder */
+.device-card-wide .fav-reorder-bar {
+  padding: 10px 14px 6px 14px;
+}
+
+.device-card-media-bar.is-reordering {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 8px 14px 11px;
+}
+
+.device-card-media-bar .fav-reorder-bar {
+  padding: 0 0 6px 0;
+}
+
+.fav-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(235, 25, 41, 0.08);
+  color: var(--app-brand);
+  cursor: grab;
+  font-size: 14px;
+  touch-action: none;
+}
+
+.fav-drag-handle:active {
+  cursor: grabbing;
+  background: var(--app-brand);
+  color: #ffffff;
+}
+
+.fav-nudge-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fav-nudge-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface-hover);
+  color: var(--app-text);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s ease;
+}
+
+.fav-nudge-btn:hover:not(:disabled) {
+  background: var(--app-brand);
+  color: #ffffff;
+  border-color: var(--app-brand);
+}
+
+.fav-nudge-btn:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* Card Height in Reorder Mode: Expand naturally so bottom content never clips */
+.home-favorites-section.is-reordering .devices-grid.bento-grid > .device-card.bento-medium,
+.home-favorites-section.is-reordering .devices-grid.bento-grid > .device-card {
+  height: auto !important;
+  min-height: 154px !important;
+  box-sizing: border-box !important;
+}
+
+/* Dragging State */
+.home-favorites-section.is-reordering .device-card.is-dragging,
+.home-favorites-section.is-reordering .device-card-wide.is-dragging,
+.home-favorites-section.is-reordering .device-card-media-bar.is-dragging {
+  opacity: 0.35;
+  transform: scale(0.96);
+}
+
+/* Ghost Frame Placeholder: Independent drop zone that reflows other devices live */
+.fav-ghost-frame {
+  grid-column: span 1;
+  min-height: 154px;
+  border-radius: 18px;
+  border: 2px dashed var(--app-brand);
+  background: rgba(235, 25, 41, 0.06);
+  box-shadow: 0 0 18px rgba(235, 25, 41, 0.16), inset 0 0 14px rgba(235, 25, 41, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  pointer-events: none;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+  animation: ghostFrameBreathe 1.8s ease-in-out infinite alternate;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.fav-ghost-frame.is-wide {
+  grid-column: span 2;
+  min-height: 140px;
+}
+
+.fav-ghost-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(235, 25, 41, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.ghost-frame-icon {
+  font-size: 26px;
+  color: var(--app-brand);
+  animation: ghostFrameBob 1.2s ease-in-out infinite alternate;
+}
+
+.ghost-frame-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--app-brand);
+  letter-spacing: 0.2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ghost-frame-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--app-text-muted);
+}
+
+@keyframes ghostFrameBreathe {
+  0% {
+    border-color: rgba(235, 25, 41, 0.45);
+    background: rgba(235, 25, 41, 0.04);
+    box-shadow: 0 0 10px rgba(235, 25, 41, 0.1), inset 0 0 8px rgba(235, 25, 41, 0.03);
+  }
+  100% {
+    border-color: rgba(235, 25, 41, 0.95);
+    background: rgba(235, 25, 41, 0.09);
+    box-shadow: 0 0 22px rgba(235, 25, 41, 0.25), inset 0 0 16px rgba(235, 25, 41, 0.08);
+  }
+}
+
+@keyframes ghostFrameBob {
+  0% { transform: translateY(-2px) scale(0.96); }
+  100% { transform: translateY(2px) scale(1.04); }
+}
+
+.mobile-chassis.theme-dark .fav-ghost-frame {
+  background: rgba(235, 25, 41, 0.1);
+  border-color: rgba(235, 25, 41, 0.85);
+  box-shadow: 0 0 22px rgba(235, 25, 41, 0.28), inset 0 0 18px rgba(235, 25, 41, 0.08);
+}
+
+/* Focus Stage Mode: Fade out other sections when customizing favorites */
+#pane-home.reorder-focus-mode > :not(.home-favorites-section) {
+  opacity: 0.22;
+  filter: blur(1.5px) grayscale(40%);
+  pointer-events: none !important;
+  transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), filter 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+#pane-home.reorder-focus-mode > .home-favorites-section {
+  position: relative;
+  z-index: 10;
+  opacity: 1;
+  filter: none;
+  transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), filter 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.home-favorites-section.is-reordering {
+  background: var(--app-surface);
+  border-radius: 20px;
+  padding: 12px 10px 14px 10px;
+  margin: -4px -10px 8px -10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08), 0 0 0 1px var(--app-border);
+}

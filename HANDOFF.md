@@ -1,7 +1,7 @@
 # TrueX Smart Home Hub — Session Handoff
 
-> **Last updated:** 2026-09-13
-> **Branch:** `main` | **Latest commit:** `d625992`
+> **Last updated:** 2026-09-16
+> **Branch:** `main`
 > **Repo:** https://github.com/kaniter-design/truex.git
 
 ---
@@ -13,10 +13,10 @@ Plain HTML + CSS + Vanilla JS prototype of a Thai smart home app called **TrueX 
 ### Files
 | File | Purpose | Lines |
 |------|---------|-------|
-| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | ~1908 |
-| `styles.css` | All styling: design tokens, components, responsive, dark mode | ~11006 |
-| `app.js` | State management, renderers, event bindings, app logic | ~7746 |
-| `truexapp.html` | Standalone mobile preview markup (kept in parity) | ~1793 |
+| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | ~1789 |
+| `styles.css` | All styling: design tokens, components, responsive, dark mode | ~11114 |
+| `app.js` | State management, renderers, event bindings, app logic | ~7498 |
+| `truexapp.html` | Standalone mobile preview markup (kept in parity) | ~1688 |
 | `assets/` | Images, logos, product photos, onboarding graphics | — |
 
 ### Architecture Pattern
@@ -545,6 +545,28 @@ git status                   # Review changes
 - **All four cameras are now full-width hardware tiles in Favorites** (were 1-col 124px for cam2/3/4): one generic `wideCamArtwork` branch renders cam1–cam4 with the cam1-style layout — product image + online dot, status badge (offline for cam3 via `connectionStatus`), room, ดูสด button + kebab, service strip. ~335×105 vs 163×124 before (~75% more area), and row rhythm for 1-col cards stays 124px.
   - Preset 10 repacked: speaker steps out (was forcing an odd 1-column count → grid hole); now 4 camera rows + 3 device pairs. Speaker stays in presets 6-default and randomize.
   - Randomizer made pack-proof by construction: picks 0–5 wide + an even count (2/4/6) of 1-column devices, wides first — verified zero holes in 10 draws (odd 1-col counts made half-empty rows possible before).
+
+**Session Updates (2026-09-16) — Favorite Reorder, Ghost Frame & Layout Refinements:**
+- **In-Place Favorite Devices Reorder System:**
+  - Added "จัดเรียง" (Reorder) trigger button & badge in `#homeFavoritesSection`. Clicking activates reorder mode with "เสร็จสิ้น" (Done) and "คืนค่าเดิม" (Reset to Default) actions.
+  - App focus mode (`#pane-home.reorder-focus-mode`): Fades and blurs non-favorites sections to center attention on layout customization.
+  - Drag handles (`.fav-drag-handle`) and nudge step buttons (`.fav-nudge-btn`) embedded directly in card header bars.
+  - User custom arrangement is persisted to `localStorage ('truex_fav_order')` and dynamically loaded on boot.
+- **Ghost Frame Placeholder & Live Real-Time Grid Reflow:**
+  - Replaced border indicator lines with an independent, dedicated Ghost Frame (`.fav-ghost-frame`) styled in TrueX Red with dashed border, pulsing breathing glow, center placement icon, and "วางอุปกรณ์ตรงนี้" label.
+  - Dynamically sized: 1 column for standard sensors/lights/climate, 2 columns (`.is-wide`) for camera tiles.
+  - While dragging, the Ghost Frame inserts into the grid DOM in real-time, instantly displacing all other cards so users see the exact final layout before releasing.
+- **Sequential Row Flow (Independent Single Devices):**
+  - Switched from `grid-auto-flow: dense;` to `grid-auto-flow: row;`.
+  - 1-column cards sit sequentially; if a 1-column device is placed next to a wide 2-column card, it stays alone on its row with an empty slot, without dense auto-packing backfilling subsequent cards.
+- **Anti-Clipping Height Fix:**
+  - Cards in reorder mode automatically expand to `min-height: 154px; height: auto !important;`, preventing the addition of the reorder bar from clipping footer status chips and temperature details.
+- **Visual Scroll Anchoring:**
+  - Seamlessly captures viewport position of the active card when exiting reorder mode and compensates `scrollTop` for the layout contraction (154px → 124px), eliminating visual jumping.
+- **Hierarchy & Layout Refinements:**
+  - Relocated "โหมดคำสั่งลัด (Scenes)" above the Camera hero card for immediate home control access.
+  - Streamlined Camera upgrade strip Style 3 to avoid bulkiness.
+  - Maintained strict code parity between `index.html` and `truexapp.html`.
 
 ---
 

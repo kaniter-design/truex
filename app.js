@@ -41,7 +41,15 @@
     miniAppCustomerProfile: 'mixed', // 'mixed' | 'all' | 'none'
     favoriteLayoutMode: 'bento', // 'bento' | 'classic'
     favoritePreset: '5', // '1' | '3' | '5' | '10' | 'random'
-    favoriteCustomList: null,
+    favoriteCustomList: (() => {
+      try {
+        const saved = localStorage.getItem('truex_fav_order');
+        return saved ? JSON.parse(saved) : null;
+      } catch (e) {
+        return null;
+      }
+    })(),
+    favoriteReorderMode: false,
     cameraWaterfall: {
       cam1: {
         cloudPlan: 'none', // 'none' | '7days' | '30days'
@@ -1360,7 +1368,7 @@
       return;
     }
 
-    // Style 3: Smart Upgrade Strip (Single Service Card)
+    // Style 3: Smart Upgrade Strip (Single Service Micro-Bar)
     if (style === 'strip') {
       if (compactSelector) compactSelector.hidden = true;
       if (externalSwitcher) { externalSwitcher.hidden = false; externalSwitcher.style.display = ''; }
@@ -1374,15 +1382,14 @@
         if (covered) {
           stripEl.innerHTML = `
             <div class="cam-upgrade-carousel" id="camUpgradeCarousel">
-              <div class="cam-upgrade-strip-card" style="border-left: 3.5px solid #059669;">
-                <div class="cam-upgrade-icon-wrap" style="background: rgba(5,150,105,0.16); color: #059669;">
+              <div class="cam-upgrade-strip-card is-covered">
+                <div class="cam-upgrade-icon-wrap">
                   <i class="ph-bold ph-seal-check"></i>
                 </div>
                 <div class="cam-upgrade-info">
-                  <div class="cam-upgrade-header-row">
-                    <span class="cam-upgrade-title">ครบทุกบริการ</span>
-                  </div>
-                  <div class="cam-upgrade-sub">กล้องนี้สมัครครบทุกบริการดิจิทัลแล้ว</div>
+                  <span class="cam-upgrade-title">ครบทุกบริการ</span>
+                  <span class="cam-upgrade-sep">·</span>
+                  <span class="cam-upgrade-sub">กล้องนี้สมัครครบทุกบริการดิจิทัลแล้ว</span>
                 </div>
               </div>
             </div>
@@ -1391,21 +1398,20 @@
         } else if (pitch) {
           stripEl.innerHTML = `
             <div class="cam-upgrade-carousel" id="camUpgradeCarousel">
-              <div class="cam-upgrade-strip-card" style="border-left: 3.5px solid ${color};">
-                <div class="cam-upgrade-icon-wrap" style="background: rgba(255,255,255,0.1); color: ${color};">
+              <div class="cam-upgrade-strip-card">
+                <div class="cam-upgrade-icon-wrap">
                   <i class="ph-bold ${pitch.icon}"></i>
                 </div>
                 <div class="cam-upgrade-info">
-                  <div class="cam-upgrade-header-row">
-                    <span class="cam-upgrade-title">${pitch.name}</span>
-                  </div>
-                  <div class="cam-upgrade-sub">${pitch.benefits[0]}</div>
+                  <span class="cam-upgrade-title">${pitch.name}</span>
+                  <span class="cam-upgrade-sep">·</span>
+                  <span class="cam-upgrade-sub">${pitch.benefits[0]}</span>
                 </div>
                 <div class="cam-upgrade-actions">
-                  <button type="button" class="cam-upgrade-btn" style="color: ${color}; border-color: ${color}40;">
+                  <span class="cam-upgrade-btn">
                     <span>${pitch.price}</span>
                     <i class="ph-bold ph-caret-right"></i>
-                  </button>
+                  </span>
                 </div>
               </div>
             </div>
@@ -1860,37 +1866,97 @@
       return;
     }
 
-    container.innerHTML = state.homeWidgets.visible.map((widgetId) => {
+    const visibleList = state.homeWidgets.visible;
+    const compactWidgets = visibleList.filter(id => id === 'temperature' || id === 'humidity');
+    const isCompactOdd = (compactWidgets.length % 2 === 1);
+
+    container.innerHTML = visibleList.map((widgetId) => {
       const widget = state.homeWidgets.available[widgetId];
       const value = getHomeWidgetValue(widgetId);
       if (value === null || value === undefined) return '';
+
+      if (widgetId === 'pm25') {
+        const statusText = value <= 25 ? 'คุณภาพดี' : value <= 50 ? 'ควรเฝ้าระวัง' : 'สูง';
+        const statusClass = value <= 25 ? 'safe' : value <= 50 ? 'warning' : 'alert';
+        return `
+          <article class="home-widget-bento-wide widget-air">
+            <div class="widget-air-left">
+              <div class="widget-bento-squircle" aria-hidden="true"><i class="ph-bold ph-wind"></i></div>
+              <div class="widget-air-info">
+                <span class="widget-bento-label">PM2.5 ในบ้าน</span>
+                <span class="widget-bento-status ${statusClass}"><span class="widget-status-dot"></span>${statusText}</span>
+              </div>
+            </div>
+            <div class="widget-air-value" aria-label="PM2.5 ${value} µg/m³">
+              <span class="widget-val-num">${value}</span>
+              <span class="widget-val-unit">µg/m³</span>
+            </div>
+          </article>
+        `;
+      }
+
+      if (widgetId === 'temperature') {
+        const isLone = isCompactOdd && compactWidgets.length === 1;
+        return `
+          <article class="home-widget-bento-compact widget-temp ${isLone ? 'is-lone' : ''}">
+            <div class="widget-compact-top">
+              <div class="widget-bento-squircle" aria-hidden="true"><i class="ph-bold ph-thermometer"></i></div>
+              <span class="widget-compact-label">อุณหภูมิ</span>
+            </div>
+            <div class="widget-compact-value" aria-label="อุณหภูมิ ${value} °C">
+              <span class="widget-val-num">${value}</span>
+              <span class="widget-val-unit">°C</span>
+            </div>
+          </article>
+        `;
+      }
+
+      if (widgetId === 'humidity') {
+        const isLone = isCompactOdd && compactWidgets.length === 1;
+        return `
+          <article class="home-widget-bento-compact widget-hum ${isLone ? 'is-lone' : ''}">
+            <div class="widget-compact-top">
+              <div class="widget-bento-squircle" aria-hidden="true"><i class="ph-bold ph-drop"></i></div>
+              <span class="widget-compact-label">ความชื้น</span>
+            </div>
+            <div class="widget-compact-value" aria-label="ความชื้น ${value} %">
+              <span class="widget-val-num">${value}</span>
+              <span class="widget-val-unit">%</span>
+            </div>
+          </article>
+        `;
+      }
+
       if (widgetId === 'energy') {
         const e = widget;
         return `
-        <article class="home-widget-card energy-widget">
-          <div class="home-widget-card-head">
-            <div class="home-widget-icon energy-icon" aria-hidden="true"><i class="ph-bold ${widget.icon}"></i></div>
-            <span class="home-widget-status energy-trend"><i class="ph-bold ph-trend-down"></i> -8%</span>
-          </div>
-          <div class="home-widget-label">${widget.label}</div>
-          <div class="home-widget-value" aria-label="การใช้พลังงานวันนี้ ${e.today} kWh">${e.today}<span> ${widget.unit}</span></div>
-          <div class="energy-meta-row">
-            <span class="energy-meta-item"><i class="ph-bold ph-calendar-blank"></i> เดือนนี้ ${e.month} kWh</span>
-            <span class="energy-meta-item energy-meta-cost">≈ ฿${e.cost.toLocaleString()}</span>
-          </div>
-          <button type="button" class="energy-view-all-btn" onclick="window.appAPI.openEnergyDetail()"><i class="ph-bold ph-arrow-right"></i> ตรวจสอบการใช้พลังงาน</button>
-        </article>`;
+          <article class="home-widget-bento-wide widget-energy">
+            <div class="widget-energy-main">
+              <div class="widget-energy-left">
+                <div class="widget-bento-squircle energy-icon" aria-hidden="true"><i class="ph-bold ph-lightning"></i></div>
+                <div class="widget-energy-titles">
+                  <span class="widget-bento-label">การใช้พลังงานวันนี้</span>
+                  <div class="energy-val-row">
+                    <span class="widget-val-num">${e.today}</span>
+                    <span class="widget-val-unit">kWh</span>
+                    <span class="energy-trend-pill"><i class="ph-bold ph-trend-down"></i> -8%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="widget-energy-meta">
+                <span class="energy-meta-item">เดือนนี้ ${e.month} kWh</span>
+                <span class="energy-meta-cost">≈ ฿${e.cost.toLocaleString()}</span>
+              </div>
+            </div>
+            <button type="button" class="energy-view-all-btn" onclick="window.appAPI.openEnergyDetail()">
+              <span>ตรวจสอบการใช้พลังงาน</span>
+              <i class="ph-bold ph-caret-right"></i>
+            </button>
+          </article>
+        `;
       }
-      const status = widgetId === 'pm25' ? (value <= 25 ? 'คุณภาพดี' : value <= 50 ? 'ควรเฝ้าระวัง' : 'สูง') : 'อัปเดตจากอุปกรณ์';
-      return `
-        <article class="home-widget-card">
-          <div class="home-widget-card-head">
-            <div class="home-widget-icon" aria-hidden="true"><i class="ph-bold ${widget.icon}"></i></div>
-            <span class="home-widget-status">${status}</span>
-          </div>
-          <div class="home-widget-label">${widget.label}</div>
-          <div class="home-widget-value" aria-label="${widget.label} ${value} ${widget.unit}">${value}<span>${widget.unit}</span></div>
-        </article>`;
+
+      return '';
     }).join('');
   }
 
@@ -2173,6 +2239,277 @@
     return `<div class="dev-card-svc-outside">${pills}</div>`;
   }
 
+  function getActiveFavoriteList() {
+    if (state.favoriteCustomList && Array.isArray(state.favoriteCustomList) && state.favoriteCustomList.length > 0) {
+      return state.favoriteCustomList;
+    }
+    if (state.favoritePreset === '1') return ['livingAc'];
+    if (state.favoritePreset === '3') return ['cam1', 'livingAc', 'hallway'];
+    if (state.favoritePreset === '5') return ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow'];
+    if (state.favoritePreset === '10') {
+      return ['cam1', 'cam4', 'cam2', 'cam3', 'livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'smokeDetect'];
+    }
+    return ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow', 'speaker'];
+  }
+
+  let favTouchDragState = null;
+
+  function createGhostFrame(isWide) {
+    const ghost = document.createElement('div');
+    ghost.className = 'fav-ghost-frame' + (isWide ? ' is-wide' : '');
+    ghost.id = 'favGhostFrame';
+    ghost.innerHTML = `
+      <i class="ph-bold ph-corners-out ghost-frame-icon"></i>
+      <span class="ghost-frame-label">วางอุปกรณ์ตรงนี้</span>
+      <span class="ghost-frame-sub">ปล่อยเพื่อย้ายมาตำแหน่งนี้</span>
+    `;
+    return ghost;
+  }
+
+  function setupFavoriteGridDnD(favGrid) {
+    if (!favGrid) return;
+
+    // Mouse Drag and Drop with Ghost Frame & Live Grid Reflow
+    favGrid.ondragstart = (e) => {
+      const card = e.target.closest('[data-device-id]');
+      if (!card) return;
+      const devId = card.dataset.deviceId;
+      const isWide = card.classList.contains('device-card-wide');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', devId);
+      card.classList.add('is-dragging');
+
+      let ghost = document.getElementById('favGhostFrame');
+      if (!ghost) ghost = createGhostFrame(isWide);
+      favGrid.insertBefore(ghost, card);
+      setTimeout(() => {
+        card.style.display = 'none';
+      }, 0);
+    };
+
+    favGrid.ondragend = () => {
+      const ghost = document.getElementById('favGhostFrame');
+      ghost?.remove();
+      const draggingCard = favGrid.querySelector('[data-device-id].is-dragging');
+      if (draggingCard) {
+        draggingCard.classList.remove('is-dragging');
+        draggingCard.style.display = '';
+      }
+    };
+
+    favGrid.ondragover = (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      const ghost = document.getElementById('favGhostFrame');
+      if (!ghost) return;
+
+      const targetCard = e.target.closest('#appFavoriteGrid [data-device-id]:not(.is-dragging)');
+      if (targetCard) {
+        const rect = targetCard.getBoundingClientRect();
+        const isBefore = (e.clientY - rect.top) < (rect.height / 2);
+        if (isBefore) {
+          if (targetCard.previousElementSibling !== ghost) {
+            favGrid.insertBefore(ghost, targetCard);
+          }
+        } else {
+          if (targetCard.nextElementSibling !== ghost) {
+            favGrid.insertBefore(ghost, targetCard.nextSibling);
+          }
+        }
+      } else if (e.target === favGrid) {
+        favGrid.appendChild(ghost);
+      }
+    };
+
+    favGrid.ondrop = (e) => {
+      e.preventDefault();
+      const srcId = e.dataTransfer.getData('text/plain');
+      const ghost = document.getElementById('favGhostFrame');
+      const draggingCard = favGrid.querySelector('[data-device-id].is-dragging');
+
+      if (!ghost || !srcId) {
+        if (draggingCard) {
+          draggingCard.classList.remove('is-dragging');
+          draggingCard.style.display = '';
+        }
+        ghost?.remove();
+        return;
+      }
+
+      const visibleItems = Array.from(favGrid.children).filter(el => el !== draggingCard);
+      const targetIdx = visibleItems.indexOf(ghost);
+      ghost.remove();
+
+      if (draggingCard) {
+        draggingCard.classList.remove('is-dragging');
+        draggingCard.style.display = '';
+      }
+
+      if (targetIdx === -1) return;
+
+      const list = getActiveFavoriteList();
+      const fromIdx = list.indexOf(srcId);
+      if (fromIdx === -1) return;
+
+      const updated = [...list];
+      const [moved] = updated.splice(fromIdx, 1);
+      const safeInsertIdx = Math.min(targetIdx, updated.length);
+      updated.splice(safeInsertIdx, 0, moved);
+
+      state.favoriteCustomList = updated;
+      try {
+        localStorage.setItem('truex_fav_order', JSON.stringify(updated));
+      } catch (err) {}
+      renderDeviceCards();
+    };
+
+    // Touch Drag and Drop with Ghost Frame & Live Grid Reflow
+    favGrid.ontouchstart = (e) => {
+      const handle = e.target.closest('.fav-drag-handle');
+      if (!handle) return;
+      const card = handle.closest('[data-device-id]');
+      if (!card) return;
+      const devId = card.dataset.deviceId;
+      const isWide = card.classList.contains('device-card-wide');
+      card.classList.add('is-dragging');
+
+      let ghost = document.getElementById('favGhostFrame');
+      if (!ghost) ghost = createGhostFrame(isWide);
+      favGrid.insertBefore(ghost, card);
+      card.style.display = 'none';
+
+      favTouchDragState = { card, devId, ghost, isWide };
+    };
+
+    favGrid.ontouchmove = (e) => {
+      if (!favTouchDragState) return;
+      const touch = e.touches[0];
+      const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+      const targetCard = elemBelow?.closest('#appFavoriteGrid [data-device-id]:not(.is-dragging)');
+      const ghost = favTouchDragState.ghost;
+
+      if (targetCard && ghost) {
+        const rect = targetCard.getBoundingClientRect();
+        const isBefore = (touch.clientY - rect.top) < (rect.height / 2);
+        if (isBefore) {
+          if (targetCard.previousElementSibling !== ghost) {
+            favGrid.insertBefore(ghost, targetCard);
+          }
+        } else {
+          if (targetCard.nextElementSibling !== ghost) {
+            favGrid.insertBefore(ghost, targetCard.nextSibling);
+          }
+        }
+      } else if (elemBelow === favGrid && ghost) {
+        favGrid.appendChild(ghost);
+      }
+    };
+
+    favGrid.ontouchend = () => {
+      if (!favTouchDragState) return;
+      const { card, devId, ghost } = favTouchDragState;
+      favTouchDragState = null;
+
+      if (!ghost || !devId) {
+        card.classList.remove('is-dragging');
+        card.style.display = '';
+        ghost?.remove();
+        return;
+      }
+
+      const visibleItems = Array.from(favGrid.children).filter(el => el !== card);
+      const targetIdx = visibleItems.indexOf(ghost);
+      ghost.remove();
+      card.classList.remove('is-dragging');
+      card.style.display = '';
+
+      if (targetIdx === -1) return;
+
+      const list = getActiveFavoriteList();
+      const fromIdx = list.indexOf(devId);
+      if (fromIdx === -1) return;
+
+      const updated = [...list];
+      const [moved] = updated.splice(fromIdx, 1);
+      const safeInsertIdx = Math.min(targetIdx, updated.length);
+      updated.splice(safeInsertIdx, 0, moved);
+
+      state.favoriteCustomList = updated;
+      try {
+        localStorage.setItem('truex_fav_order', JSON.stringify(updated));
+      } catch (err) {}
+      renderDeviceCards();
+    };
+  }
+
+  function nudgeFavoriteItem(devId, dir) {
+    const list = getActiveFavoriteList();
+    const idx = list.indexOf(devId);
+    if (idx === -1) return;
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= list.length) return;
+    const updated = [...list];
+    const [moved] = updated.splice(idx, 1);
+    updated.splice(newIdx, 0, moved);
+    state.favoriteCustomList = updated;
+    try {
+      localStorage.setItem('truex_fav_order', JSON.stringify(updated));
+    } catch (e) {}
+    renderDeviceCards();
+  }
+
+  function resetFavoriteOrder() {
+    try {
+      localStorage.removeItem('truex_fav_order');
+    } catch (e) {}
+    state.favoriteCustomList = null;
+    renderDeviceCards();
+    showToast('คืนค่าการจัดเรียงอุปกรณ์เริ่มต้นแล้ว', 'info');
+  }
+
+  function toggleFavoriteReorder(enable) {
+    const sb = document.querySelector('.app-scroll-body');
+    let anchorDevId = null;
+    let anchorOffsetTop = 0;
+
+    // Capture visual position of device card in user's current viewport
+    if (sb) {
+      const sbRect = sb.getBoundingClientRect();
+      const cards = Array.from(document.querySelectorAll('#appFavoriteGrid [data-device-id]'));
+      const visibleCard = cards.find(card => {
+        const r = card.getBoundingClientRect();
+        return r.bottom > (sbRect.top + 50) && r.top < (sbRect.bottom - 50);
+      });
+      if (visibleCard) {
+        anchorDevId = visibleCard.dataset.deviceId;
+        anchorOffsetTop = visibleCard.getBoundingClientRect().top - sbRect.top;
+      }
+    }
+
+    state.favoriteReorderMode = (enable !== undefined) ? !!enable : !state.favoriteReorderMode;
+    renderDeviceCards();
+
+    // Scroll Anchoring: compensate for height shrinkage/expansion so user's view doesn't jump
+    if (sb && anchorDevId) {
+      const targetCard = document.querySelector(`#appFavoriteGrid [data-device-id="${anchorDevId}"]`);
+      if (targetCard) {
+        const sbRect = sb.getBoundingClientRect();
+        const newOffsetTop = targetCard.getBoundingClientRect().top - sbRect.top;
+        const delta = newOffsetTop - anchorOffsetTop;
+        sb.scrollTop += delta;
+      }
+    } else if (state.favoriteReorderMode) {
+      const favSection = document.getElementById('homeFavoritesSection');
+      if (favSection) {
+        favSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    if (!state.favoriteReorderMode) {
+      showToast('บันทึกการจัดเรียงอุปกรณ์แล้ว', 'success');
+    }
+  }
+
   // Home Favorites & Devices View Grid (DUAL-ZONE INTERACTION WITH HERO ARTWORK)
   function renderDeviceCards() {
     // 1. Home Favorites
@@ -2185,33 +2522,42 @@
       } else {
         const kebabHTML = (deviceId) => `<div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${deviceId}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>`;
 
-        favGrid.className = 'devices-grid' + (state.favoriteLayoutMode === 'bento' ? ' bento-grid' : '');
+        // Sync header reorder controls & app-wide focus mode
+        const defaultActions = document.getElementById('favHeadActionsDefault');
+        const reorderActions = document.getElementById('favHeadActionsReordering');
+        const reorderBadge = document.getElementById('favReorderBadge');
+        const favSection = document.getElementById('homeFavoritesSection');
+        const paneHome = document.getElementById('pane-home');
+        if (defaultActions) defaultActions.hidden = state.favoriteReorderMode;
+        if (reorderActions) reorderActions.hidden = !state.favoriteReorderMode;
+        if (reorderBadge) reorderBadge.hidden = !state.favoriteReorderMode;
+        if (favSection) favSection.classList.toggle('is-reordering', state.favoriteReorderMode);
+        if (paneHome) paneHome.classList.toggle('reorder-focus-mode', state.favoriteReorderMode);
+
+        favGrid.className = 'devices-grid' + (state.favoriteLayoutMode === 'bento' ? ' bento-grid' : '') + (state.favoriteReorderMode ? ' is-reordering' : '');
+
+        if (!favGrid._reorderCaptureBound) {
+          favGrid.addEventListener('click', (e) => {
+            if (state.favoriteReorderMode && !e.target.closest('.fav-nudge-btn')) {
+              e.stopPropagation();
+              e.preventDefault();
+            }
+          }, true);
+          favGrid._reorderCaptureBound = true;
+        }
 
         if (state.favoriteLayoutMode === 'bento') {
           // --- BENTO ADAPTIVE AUTO-PACKING GRID ---
-          let activeList = [];
-          if (state.favoriteCustomList) {
-            activeList = state.favoriteCustomList;
-          } else if (state.favoritePreset === '1') {
-            activeList = ['livingAc'];
-          } else if (state.favoritePreset === '3') {
-            activeList = ['cam1', 'livingAc', 'hallway'];
-          } else if (state.favoritePreset === '5') {
-            activeList = ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow'];
-          } else if (state.favoritePreset === '10') {
-            // All 4 cameras render full-width now, so preset 10 packs as 4 wide cam rows
-            // + 3 pairs of 1-column devices — speaker steps out to keep every row full.
-            activeList = ['cam1', 'cam4', 'cam2', 'cam3', 'livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'smokeDetect'];
-          } else {
-            // Default 6 devices
-            activeList = ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow', 'speaker'];
-          }
-
+          const activeList = getActiveFavoriteList();
           const totalCount = activeList.length;
           favGrid.innerHTML = activeList.map((devId, idx) => {
             const isLoneDevice = (totalCount === 1);
-            return renderBentoCardForDevice(devId, totalCount, idx, isLoneDevice);
+            return renderBentoCardForDevice(devId, totalCount, idx, isLoneDevice, state.favoriteReorderMode);
           }).join('');
+
+          if (state.favoriteReorderMode) {
+            setupFavoriteGridDnD(favGrid);
+          }
         } else {
           // --- CLASSIC 1:1 UNIFORM GRID (Legacy) ---
           favGrid.innerHTML = `
@@ -4214,8 +4560,9 @@
     showToast(`🎲 สุ่มอุปกรณ์ ${picked.length} ชิ้น — จัดแพ็กเต็มแถวไม่มีโหว่ (Auto-Pack)`, 'info');
   }
 
-  function renderBentoCardForDevice(devId, totalCount, idx, isLoneDevice) {
-    const kebabHTML = (deviceId) => `<div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${deviceId}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>`;
+  function renderBentoCardForDevice(devId, totalCount, idx, isLoneDevice, isReordering = false) {
+    function getRawCardHtml() {
+      const kebabHTML = (deviceId) => `<div class="dev-card-menu-wrap"><button class="dev-card-kebab" aria-label="เมนูเพิ่มเติม" data-device-id="${deviceId}" onclick="event.stopPropagation(); window.appAPI.toggleDeviceMenu(this)"><i class="ph-bold ph-dots-three-vertical"></i></button></div>`;
 
     // Cameras: full-width hardware tiles (bigger area per product decision) — one branch for all four
     const wideCamArtwork = {
@@ -4505,6 +4852,29 @@
 
     return '';
   }
+
+  let cardHtml = getRawCardHtml();
+  if (!cardHtml) return '';
+  if (isReordering) {
+    const reorderBar = `
+      <div class="fav-reorder-bar" onclick="event.stopPropagation()">
+        <span class="fav-drag-handle" title="ลากเพื่อย้ายตำแหน่ง"><i class="ph-bold ph-dots-six-vertical"></i></span>
+        <div class="fav-nudge-group">
+          <button type="button" class="fav-nudge-btn" title="เลื่อนไปข้างหน้า" aria-label="เลื่อนอุปกรณ์ไปข้างหน้า" ${idx === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); window.appAPI.nudgeFavoriteItem('${devId}', -1)">
+            <i class="ph-bold ph-caret-left"></i>
+          </button>
+          <button type="button" class="fav-nudge-btn" title="เลื่อนไปข้างหลัง" aria-label="เลื่อนอุปกรณ์ไปข้างหลัง" ${idx === totalCount - 1 ? 'disabled' : ''} onclick="event.stopPropagation(); window.appAPI.nudgeFavoriteItem('${devId}', 1)">
+            <i class="ph-bold ph-caret-right"></i>
+          </button>
+        </div>
+      </div>`;
+    cardHtml = cardHtml.replace(/class="([^"]+)"/, 'class="$1 is-reordering" data-device-id="' + devId + '" draggable="true"');
+    cardHtml = cardHtml.replace(/(<div[^>]*>)/, '$1' + reorderBar);
+  } else {
+    cardHtml = cardHtml.replace(/class="([^"]+)"/, 'class="$1" data-device-id="' + devId + '"');
+  }
+  return cardHtml;
+}
 
   // --- PRODUCT LIST SCREEN ---
   let productListTrigger = null;
@@ -5143,7 +5513,7 @@
   function toggleHomeWidget(widgetId, shouldShow) {
     const visible = state.homeWidgets.visible;
     if (shouldShow && !visible.includes(widgetId)) {
-      if (visible.length >= 3) {
+      if (visible.length >= 4) {
         renderWidgetSettings();
         const input = document.querySelector(`.widget-setting-toggle[data-widget-id="${widgetId}"]`);
         if (input) input.checked = false;
@@ -7722,7 +8092,10 @@
     closeCameraServiceSheet,
     purchaseCameraService,
     renderMiniAppsZone,
-    renderDeviceCards
+    renderDeviceCards,
+    toggleFavoriteReorder,
+    resetFavoriteOrder,
+    nudgeFavoriteItem
   };
 
   function updateCamOsdClock() {

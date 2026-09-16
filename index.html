@@ -13,7 +13,7 @@
   <!-- Phosphor Icons (Vector Only) -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20260916c" />
 </head>
 <body>
 
@@ -586,7 +586,20 @@
                 </div>
               </section>
 
-	              <!-- 1. Primary Camera Hero (Streamlined with direct full-view tap) -->
+	              <!-- 1. Quick Scenarios (Macro Presets) -->
+	              <section class="home-scenes-section" aria-labelledby="homeScenesTitle">
+	                <div class="section-head">
+	                  <div>
+	                    <h3 class="section-title" id="homeScenesTitle">โหมดคำสั่งลัด (Scenes)</h3>
+	                  </div>
+	                  <button class="section-link" id="manageScenesBtn" type="button">จัดการโหมด</button>
+	                </div>
+	                <div class="scenarios-rail">
+	                  <!-- Dynamically populated by renderScenariosRail() -->
+	                </div>
+	              </section>
+
+	              <!-- 2. Primary Camera Hero (Streamlined with direct full-view tap) -->
 	              <section class="camera-card-section" aria-label="ภาพตัวอย่างจากกล้องวงจรปิด">
 	                <div class="section-head">
 	                  <h3 class="section-title">กล้องวงจรปิด (Live)</h3>
@@ -645,7 +658,7 @@
 		                </div>
 		              </section>
 
-		              <!-- Style 3: Smart Upgrade Strip (Positioned before Scenes) -->
+		              <!-- Style 3: Smart Upgrade Strip -->
 		              <section class="cam-upgrade-strip-section" id="camUpgradeStrip" role="button" tabindex="0" hidden></section>
 
 		              <!-- Mini-Apps Zone (Single-Row Outsource App Launcher) -->
@@ -655,24 +668,30 @@
 		                </div>
 		              </section>
 
-		              <!-- 2. Quick Scenarios (Macro Presets) -->
-	              <section class="home-scenes-section" aria-labelledby="homeScenesTitle">
-	                <div class="section-head">
-	                  <div>
-	                    <h3 class="section-title" id="homeScenesTitle">โหมดคำสั่งลัด (Scenes)</h3>
-	                  </div>
-	                  <button class="section-link" id="manageScenesBtn" type="button">จัดการโหมด</button>
-	                </div>
-	                <div class="scenarios-rail">
-	                  <!-- Dynamically populated by renderScenariosRail() -->
-	                </div>
-	              </section>
-
 	              <!-- 3. Favorite Controls (Dual-Zone Tap: Tap Icon to Toggle, Tap Card to Detail) -->
-              <section class="home-favorites-section" aria-labelledby="homeFavoritesTitle">
+              <section class="home-favorites-section" id="homeFavoritesSection" aria-labelledby="homeFavoritesTitle">
                 <div class="section-head">
-                  <h3 class="section-title" id="homeFavoritesTitle">อุปกรณ์โปรด</h3>
-                  <button class="section-link" onclick="document.querySelector('[data-tab=devices]').click()">ดูทั้งหมด</button>
+                  <div class="section-head-title-wrap">
+                    <h3 class="section-title" id="homeFavoritesTitle">อุปกรณ์โปรด</h3>
+                    <span class="section-badge-reorder" id="favReorderBadge" hidden>โหมดจัดเรียง</span>
+                  </div>
+                  <div class="section-head-actions" id="favHeadActionsDefault">
+                    <button type="button" class="section-link" id="favReorderToggleBtn" onclick="window.appAPI.toggleFavoriteReorder(true)">
+                      <i class="ph-bold ph-arrows-down-up"></i>
+                      <span>จัดเรียง</span>
+                    </button>
+                    <button type="button" class="section-link" onclick="document.querySelector('[data-tab=devices]').click()">ดูทั้งหมด</button>
+                  </div>
+                  <div class="section-head-actions fav-reorder-active-actions" id="favHeadActionsReordering" hidden>
+                    <button type="button" class="section-link link-reset-subtle" id="favReorderResetBtn" onclick="window.appAPI.resetFavoriteOrder()">
+                      <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                      <span>คืนค่าเดิม</span>
+                    </button>
+                    <button type="button" class="section-link link-primary-pill" id="favReorderDoneBtn" onclick="window.appAPI.toggleFavoriteReorder(false)">
+                      <i class="ph-bold ph-check"></i>
+                      <span>เสร็จสิ้น</span>
+                    </button>
+                  </div>
                 </div>
                 <div class="devices-grid" id="appFavoriteGrid">
                   <!-- Dynamically rendered with dual-zone interaction -->
@@ -1903,6 +1922,6 @@
   </div>
 
   <!-- Application Engine Script -->
-  <script src="app.js"></script>
+  <script src="app.js?v=20260916c"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # TrueX Smart Home — Session Start Prompt
 
-อ่าน `HANDOFF.md` และ `CHANGELOG.md` ก่อนเริ่มงาน และใช้เป็น source of truth หลักของ session นี้ (ล่าสุด: 2026-09-13 — camera service pitch sheet, one-service-per-camera, 4 wide camera tiles, bento 124px, P1 contrast fixes, app-zone audit round 2 fixes)
+อ่าน `HANDOFF.md` และ `CHANGELOG.md` ก่อนเริ่มงาน และใช้เป็น source of truth หลักของ session นี้ (ล่าสุด: 2026-09-16 — favorite devices in-place reorder, ghost frame placeholder & live grid reflow, sequential row flow, anti-clipping card height, visual scroll anchoring, scenes relocation, camera style 3 cleanup)
 
 ## โปรเจกต์
 - Workspace: `D:\Works\TrueX\TrueX`
