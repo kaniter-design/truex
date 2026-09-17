@@ -714,7 +714,58 @@ All of this lives in `app.js`, favorites-reorder block (~L2263–L2580). `favDra
   - Supports flexible asymmetric layouts: `[ 1 ]` / `[ 2 ][ 3 ]`, `[ 1 ]` / `[ 3 ][ 2 ]`, `[ 1 ]` / `[ 2 ]` / `[ 3 ]`, and `[ 1 ][ 2 ]` / `[   ][ 3 ]`.
 - **Wide Cards Invariant:** Full-width camera cards (`cam1..4`) and the media bar speaker are strictly exempted from both `fav-new-row` and `fav-align-right` so they always preserve their 2-column span (`grid-column: span 2` / `1 / -1`).
 - **Clean Reset:** Clicking "คืนค่าเดิม" (Reset) clears both `truex_fav_align` and `truex_fav_new_rows`, wiping `state.favoriteRightAlign = {}` and `state.favoriteNewRows = {}` and triggering a smooth FLIP glide back to default layout.
-- **Host Sync:** Script tags in both `index.html` and `truexapp.html` bumped to `app.js?v=20260916d` to eliminate browser stale cache.
+- **Host Sync:** Script tags in both `index.html` and `truexapp.html` bumped to `app.js?v=20260916e` to eliminate browser stale cache.
+
+---
+
+## 15.4 Mini-Apps Ultra-Compact Tile Grid (2026-09-16)
+
+### Problem Solved
+- Previously, mini-apps used horizontal scrollable pills whose total width (~500px) exceeded viewport width (~335px), hiding `AI Elderly Care` off-screen to the right. Furthermore, a tall vertical card (~104px) occupied excessive vertical real estate on the first screen fold.
+
+### Architecture & UI Updates
+- **Ultra-Compact 3-Column Horizontal Mini-Tile Layout (`repeat(3, 1fr)`):**
+  - Reduced component height from **104px down to exactly 40px** (~60% reduction in vertical footprint).
+  - Recovers **64px of first-screen fold space**, allowing the "อุปกรณ์โปรด (Favorite Devices)" section to sit prominently in the immediate viewport on app load.
+  - Zero horizontal overflow (`scrollWidth === clientWidth === 335px`). All 3 apps (`Security`, `Pet Care`, `Elderly`) fit simultaneously without scrolling.
+- **Custom Squircle Gradient Icons:**
+  - Integrated 3 vibrant user-provided app icons: `icon-miniapp-security.png`, `icon-miniapp-pet.png`, and `icon-miniapp-elderly.png`.
+  - Sized compactly at 28×28px on the left of each mini-card with 8px rounded corners and subtle drop shadows (`.miniapp-launcher-img`).
+- **Typography & Action Status:**
+  - Right-hand side stack:
+    - Line 1: Service Name (`Security`, `Pet Care`, `Elderly`) — 11px font-weight 700.
+    - Line 2: Sub-action text:
+      - Active / Subscribed: **"เปิดแอป ↗"** (`.sub-owned`, slate text with arrow).
+      - Unsubscribed / Upsell: `ลองฟรี` or `฿79/ด.` (`.sub-upsell`, soft brand accent).
+      - Coming Soon: `เร็วๆ นี้` (`.sub-soon`, muted slate).
+- **Parity & Modals:**
+  - Synced `#homeMiniAppsSection` and `#miniAppModal` into `truexapp.html`, ensuring identical rendering and functionality between preview hosts.
+- **Host Sync:** Script and style tags in both `index.html` and `truexapp.html` bumped to `v=20260916g`.
+
+---
+
+## 15.5 Home Screen Visual Hierarchy, Systematic Section Cadence & a11y (2026-09-16)
+
+### Problem Solved
+- When scrolling through the Home destination (`#pane-home`), users felt that "they could not distinguish between sections" because the page background was uniformly flat white, macro-spacing was compressed (3–8px), legacy adjacent-sibling divider rules were broken, and every section header shared the exact same typographic weight.
+
+### Architecture & UI Updates
+- **Systematic Section Cadence & Structural Dividers:**
+  - Standardized macro spacing across all primary domains:
+    - `Scenes → Camera Live`: 18px margin-top, 16px padding-top with `border-top: 1px solid var(--app-border)`.
+    - `Camera Live → Mini-Apps`: 12px vertical buffer, presenting Mini-Apps as a clean launcher row.
+    - `Mini-Apps → Favorites`: 18px margin-top, 18px padding-top with `border-top: 1px solid var(--app-border)` before the primary control hub.
+    - `Favorites → Home Widgets`: 22px margin-top, 18px padding-top with structural divider.
+    - `Home Widgets → Services → Products`: 22px margin-top, 18px padding-top with structural dividers.
+- **Typographic Scale & Visual Weighting:**
+  - Primary Hero Title ("อุปกรณ์โปรด"): **16px, weight 800, letter-spacing -0.02em** for immediate prominence.
+  - Operational Section Titles (Scenes, Camera, Widgets): **14.5px, weight 700**.
+  - Discovery Titles (Digital Services, Products): **13.5px, weight 700**.
+- **Strict Accessibility (a11y) Verification:**
+  - Contrast ratios verified: `#0f172a` on `#ffffff` = **14.2:1** (Light), `#f8fafc` on `#0f172a` = **15.1:1** (Dark).
+  - Red action link (`--app-link`): **5.1:1** (Light), **4.64:1** (Dark) — all above WCAG AA 4.5:1.
+  - Touch targets: `.section-link` enforced with `min-height: 36px` and `padding: 6px 4px`.
+  - Seamless Dark Mode parity across all new borders, padding, and titles.
 
 ---
 

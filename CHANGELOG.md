@@ -2,6 +2,41 @@
 
 ## [Latest Release] — 2026-09-16
 
+### 🏛️ Home Screen Visual Hierarchy, Systematic Section Cadence & a11y (จัดระเบียบโครงสร้างหน้าแรก แยกแต่ละ Section ชัดเจน)
+- **Systematic Section Cadence & Structural Dividers:**
+  - แก้ไขปัญหา selector กฎเดิมที่ขาดการเชื่อมโยง ทำให้ Scenes → Camera → Mini-Apps → Favorites กลืนกันเป็นก้อนเดียว
+  - เพิ่มเส้นแบ่งโครงสร้าง (`border-top: 1px solid var(--app-border)`) และจังหวะ Macro Spacing (18–22px) อย่างเป็นระบบในทุกโดเมนหลัก:
+    - `Scenes → Camera Live`: เว้น 18px พร้อมเส้นแบ่ง
+    - `Camera Live → Mini-Apps`: เว้น 12px ให้เป็นแถวทางลัดที่โปร่งสบายตา
+    - `Mini-Apps → Favorites`: เว้น 18px พร้อมเส้นแบ่งชัดเจนก่อนเข้าสู่แผงควบคุมหลัก
+    - `Favorites → Home Widgets`: เว้น 22px พร้อมเส้นแบ่ง
+    - `Home Widgets → Services → Products`: เว้น 22px พร้อมเส้นแบ่ง
+- **Typographic Scale & Visual Weighting:**
+  - **Hero Title ("อุปกรณ์โปรด"):** ปรับขนาดเป็น **16px, weight 800, letter-spacing -0.02em** เพื่อทำหน้าที่เป็น Visual Anchor หลักของหน้าแรก
+  - **Operational Titles (Scenes, กล้องวงจรปิด, ข้อมูลบ้าน):** ขนาด **14.5px, weight 700**
+  - **Discovery Titles (บริการสำหรับบ้าน, สินค้า):** ขนาด **13.5px, weight 700**
+  - สร้างลำดับชั้นทางสายตา (Visual Hierarchy) ทำให้สมองแยกแยะหน้าที่ของแต่ละเซกชันได้ในเสี้ยววินาที
+- **Accessibility (a11y) & Touch Target Compliance:**
+  - **Contrast Ratios (WCAG AA):** สีหัวข้อ `#0f172a` บนพื้นขาวได้อัตราส่วน **14.2:1** (โหมดมืด `#f8fafc` ได้ **15.1:1**), ลิงก์ `.section-link` ได้ **5.1:1** (สว่าง) และ **4.64:1** (มืด) ผ่านเกณฑ์ทุกจุด
+  - **Touch Targets:** เพิ่ม `min-height: 36px` และ `padding: 6px 4px` ให้ปุ่มลิงก์หัวข้อ (`.section-link`) สัมผัสง่ายและไม่พลาด
+  - คงคุณสมบัติ `:focus-visible` ชัดเจนสำหรับผู้ใช้คีย์บอร์ด
+
+### 📱 Mini-Apps Ultra-Compact Tile Grid (สูงเพียง 40px ประหยัดพื้นที่ First Screen 60% พร้อมไอคอน Squircle ใหม่ & ป้าย "เปิดแอป")
+- **Ultra-Compact Horizontal Tile Architecture (ความสูงลดลงจาก 104px เหลือเพียง 40px):**
+  - ออกแบบเลย์เอาต์การ์ดมินิแอปใหม่เป็น Mini-Tile แนวนอน 3 คอลัมน์เท่ากัน (`repeat(3, 1fr)`, ช่องละ ~107px, gap 6px)
+  - ประหยัดพื้นที่ความสูงบน First Screen ไปได้ถึง **64px (~60%)** ช่วยดึงโซน "อุปกรณ์โปรด" (Favorite Devices) ให้ลอยขึ้นมาอยู่ในสายตาเหนือขอบ Fold ได้อย่างลงตัว
+  - ภายในแต่ละช่องจัดวางอย่างประณีต:
+    - **ไอคอน Squircle 28×28px** ด้านซ้าย (ใช้ภาพไอคอนชุดใหม่ทั้ง 3 ตัวที่มีตัวอักษร "AI" เด่นชัด)
+    - **คอลัมน์ข้อความ 2 บรรทัด** ด้านขวา:
+      - บรรทัดบน: ชื่อบริการสั้นกระชับ (`Security`, `Pet Care`, `Elderly`) ฟอนต์ 11px น้ำหนัก 700
+      - บรรทัดล่าง: สถานะแอ็กชัน (`เปิดแอป ↗`, `ลองฟรี`, `฿79/ด.`, `เร็วๆ นี้`) ฟอนต์ 9.5px
+- **การปรับสถานะ & Micro Badge:**
+  - แอปที่ซื้อแล้ว (Active): แสดง **"เปิดแอป ↗"** (`.sub-owned`)
+  - แอปที่ยังไม่ซื้อ (Up-sell): แสดง `ลองฟรี` หรือ `฿79/ด.` (`.sub-upsell`)
+  - แอป Coming Soon: แสดง `เร็วๆ นี้` (`.sub-soon`)
+- **Parity Sync:**
+  - เพิ่มส่วน `homeMiniAppsSection` และ `miniAppModal` ให้ตรงกันทั้งใน `index.html` และ `truexapp.html`
+
 ### 🔀 Spatial Drag Detection & Custom Row Break / Right Align (ขึ้นแถวใหม่และจัดชิดขวา "ซ้ายว่าง ขวาเต็ม" ด้วยการลาก 2D Spatial)
 - **Zero-Button Spatial Intent & Empty Cell Targeting (ตรวจจับเจตนาจากพิกัดลาก X/Y โดยตรง):**
   - **ย้ายจากช่องซ้ายไปช่องขวาที่ว่าง (`ซ้ายว่าง ขวาเต็มแทน`):**

@@ -4498,6 +4498,7 @@
       partner: 'TrueX Vision AI Partner',
       icon: 'ph-shield-check',
       iconClass: 'miniapp-icon-sec',
+      iconImg: 'assets/icon-miniapp-security.png',
       subscribedStatusText: '● เฝ้าระวังปกติ • 2 กล้อง',
       unsubscribedStatusText: 'ตรวจจับบุคคล & มีด',
       promoBadge: 'ฟรี 30 วัน',
@@ -4511,6 +4512,7 @@
       partner: 'PetSense AI Cloud',
       icon: 'ph-paw-print',
       iconClass: 'miniapp-icon-pet',
+      iconImg: 'assets/icon-miniapp-pet.png',
       subscribedStatusText: '● แมวส้ม: พักผ่อน 45 น.',
       unsubscribedStatusText: 'ติดตามพฤติกรรม 24ชม.',
       promoBadge: 'ยอดนิยม',
@@ -4524,6 +4526,7 @@
       partner: 'SilverCare Health Tech',
       icon: 'ph-heart-straight',
       iconClass: 'miniapp-icon-elder',
+      iconImg: 'assets/icon-miniapp-elderly.png',
       subscribedStatusText: '🔒 เปิดตัวเร็วๆ นี้',
       unsubscribedStatusText: 'เรดาร์ตรวจจับหกล้ม',
       promoBadge: 'เร็วๆ นี้',
@@ -4540,35 +4543,39 @@
       const isSubscribed = !!state.miniApps[app.id]?.subscribed && !app.isComingSoon;
       
       let stateClass = '';
-      let tagHtml = '';
+      let subClass = '';
+      let subText = '';
       let ariaDesc = '';
+
+      // Compact display titles (icons already have "AI" prominently in the artwork)
+      const displayTitle = app.id === 'ai-security' ? 'Security' : (app.id === 'ai-pet' ? 'Pet Care' : 'Elderly');
 
       if (app.isComingSoon) {
         stateClass = 'is-soon';
-        tagHtml = `<span class="miniapp-pill-tag tag-soon"><i class="ph-bold ph-lock-key"></i> เร็วๆ นี้</span>`;
+        subClass = 'sub-soon';
+        subText = 'เร็วๆ นี้';
         ariaDesc = `${app.title} (เปิดตัวเร็วๆ นี้)`;
       } else if (isSubscribed) {
         stateClass = 'is-subscribed';
-        tagHtml = `
-          <span class="miniapp-pill-tag tag-owned"><i class="ph-bold ph-check"></i> พร้อมใช้</span>
-          <i class="ph-bold ph-arrow-up-right miniapp-pill-launch" aria-hidden="true"></i>
-        `;
+        subClass = 'sub-owned';
+        subText = 'เปิดแอป ↗';
         ariaDesc = `${app.title} (ซื้อแล้ว แตะเพื่อเปิดแอป)`;
       } else {
         stateClass = 'is-upsell';
-        const promoClass = app.id === 'ai-security' ? 'tag-free' : 'tag-pop';
-        const promoText = app.id === 'ai-security' ? '+ ลองฟรี 30 วัน' : '+ สมัคร ฿79/ด.';
-        tagHtml = `<span class="miniapp-pill-tag ${promoClass}">${promoText}</span>`;
-        ariaDesc = `${app.title} (บริการเสริม ${promoText})`;
+        subClass = 'sub-upsell';
+        subText = app.id === 'ai-security' ? 'ลองฟรี' : '฿79/ด.';
+        ariaDesc = `${app.title} (บริการเสริม ${subText})`;
       }
 
       return `
-        <button type="button" class="miniapp-pill-btn ${stateClass}" onclick="window.appAPI.handleMiniAppClick('${app.id}')" aria-label="${ariaDesc}">
-          <div class="miniapp-pill-icon ${app.iconClass}">
-            <i class="ph-bold ${app.icon}"></i>
+        <button type="button" class="miniapp-launcher-card ${stateClass}" onclick="window.appAPI.handleMiniAppClick('${app.id}')" aria-label="${ariaDesc}">
+          <div class="miniapp-launcher-icon-box">
+            <img src="${app.iconImg}" class="miniapp-launcher-img" alt="${app.title}" />
           </div>
-          <span class="miniapp-pill-title">${app.shortTitle}</span>
-          ${tagHtml}
+          <div class="miniapp-launcher-info">
+            <span class="miniapp-launcher-title">${displayTitle}</span>
+            <span class="miniapp-launcher-sub ${subClass}">${subText}</span>
+          </div>
         </button>
       `;
     }).join('');
