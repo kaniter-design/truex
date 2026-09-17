@@ -13,7 +13,7 @@
   <!-- Phosphor Icons (Vector Only) -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20260916g" />
+  <link rel="stylesheet" href="styles.css?v=20260918a" />
 </head>
 <body>
 
@@ -586,30 +586,20 @@
                 </div>
               </section>
 
-	              <!-- 1. Quick Scenarios (Macro Presets) -->
-	              <section class="home-scenes-section" aria-labelledby="homeScenesTitle">
-	                <div class="section-head">
-	                  <div>
-	                    <h3 class="section-title" id="homeScenesTitle">โหมดคำสั่งลัด (Scenes)</h3>
-	                  </div>
-	                  <button class="section-link" id="manageScenesBtn" type="button">จัดการโหมด</button>
-	                </div>
-	                <div class="scenarios-rail">
-	                  <!-- Dynamically populated by renderScenariosRail() -->
-	                </div>
-	              </section>
-
-	              <!-- 2. Primary Camera Hero (Streamlined with direct full-view tap) -->
+	              <!-- Primary Camera Live Zone (Stacked Full-Width Feeds) -->
 	              <section class="camera-card-section" aria-label="ภาพตัวอย่างจากกล้องวงจรปิด">
 	                <div class="section-head">
-	                  <h3 class="section-title">กล้องวงจรปิด (Live)</h3>
-	                  <button type="button" class="section-link" id="openCamWallHomeBtn" onclick="window.appAPI.openCameraWall()">
+	                  <div class="cam-section-title-wrap">
+	                    <h3 class="section-title">กล้องวงจรปิด (Live)</h3>
+	                    <span class="cam-live-count-badge" id="camLiveCountBadge">3 กล้องสด</span>
+	                  </div>
+	                  <button type="button" class="section-link" id="openCamWallHomeBtn" onclick="window.appAPI.openCameraWall()" title="ดูกล้องทั้งหมด">
 	                    <i class="ph-bold ph-squares-four"></i>
 	                    <span>ดูกล้องทั้งหมด</span>
 	                  </button>
 	                </div>
 
-		                <div class="camera-card">
+		                <div class="camera-card-container" id="homeCameraContainer">
 		                  <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-compact-cam-selector, .cam-compact-dropdown')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
 		                    <!-- Top Gradient Fade -->
 		                    <div class="cam-top-gradient-fade"></div>
@@ -934,23 +924,63 @@
             </div>
 
 
-            <!-- ================= TAB 4: ACTIVITY DESTINATION ================= -->
-            <div class="tab-pane" id="pane-activity">
+            <!-- ================= TAB 4: SCENE MODE DESTINATION ================= -->
+            <div class="tab-pane" id="pane-scenes">
               <div class="section-head">
-                <h3 class="section-title">ความเคลื่อนไหวในบ้าน</h3>
-                <button class="section-link" id="activityFilterBtn">ตัวกรอง</button>
+                <div>
+                  <h3 class="section-title">โหมดและคำสั่งลัด</h3>
+                  <p class="section-helper">สั่งการอุปกรณ์พร้อมกันและตั้งเวลาอัตโนมัติ</p>
+                </div>
+                <button class="section-link" id="sceneAddBtnHeader" type="button" onclick="window.appAPI.openSceneBuilder()">
+                  <i class="ph-bold ph-plus"></i>
+                  <span>สร้างโหมด</span>
+                </button>
               </div>
-              <div class="activity-filter-row" id="activityFilterRow" role="tablist" aria-label="กรองความเคลื่อนไหว">
-                <button type="button" class="activity-filter-pill active" data-activity-filter="all" role="tab" aria-selected="true">ทั้งหมด</button>
-                <button type="button" class="activity-filter-pill" data-activity-filter="security" role="tab" aria-selected="false">ความปลอดภัย</button>
-                <button type="button" class="activity-filter-pill" data-activity-filter="energy" role="tab" aria-selected="false">พลังงาน</button>
-                <button type="button" class="activity-filter-pill" data-activity-filter="automation" role="tab" aria-selected="false">อัตโนมัติ</button>
+
+              <!-- Active Scene Status Banner (shown when a scene is running) -->
+              <div class="scene-active-banner" id="sceneActiveBanner" hidden>
+                <div class="scene-active-banner-content">
+                  <div class="scene-active-icon-wrap">
+                    <i class="ph-bold ph-play-circle" id="sceneActiveIcon" aria-hidden="true"></i>
+                  </div>
+                  <div class="scene-active-info">
+                    <div class="scene-active-label">โหมดที่กำลังทำงาน</div>
+                    <div class="scene-active-name" id="sceneActiveName">ถึงบ้านแล้ว</div>
+                    <div class="scene-active-desc" id="sceneActiveDesc">เปิดไฟทางเดิน 80% • ปิดเตือน</div>
+                  </div>
+                  <button type="button" class="scene-active-deactivate" id="sceneDeactivateBtn" onclick="window.appAPI.deactivateScenario()" aria-label="ปิดโหมด">
+                    <i class="ph-bold ph-power"></i>
+                    <span>ปิดโหมด</span>
+                  </button>
+                </div>
               </div>
-              <div class="activity-card">
-                <ul class="activity-list" id="activityFeedList">
-                  <!-- Chronologically rendered -->
-                </ul>
-              </div>
+
+              <!-- 1. Quick Scenes Grid (2-Column Tiles: Tap to Run Immediately) -->
+              <section class="scene-section" aria-labelledby="scenesGridTitle">
+                <div class="section-head">
+                  <div>
+                    <h4 class="section-title" id="scenesGridTitle">โหมดคำสั่งด่วน</h4>
+                    <p class="section-helper">แตะเพื่อสั่งการอุปกรณ์ทั้งหมดในโหมดทันที</p>
+                  </div>
+                  <button class="section-link" id="sceneManageBtnFromTab" type="button" onclick="window.appAPI.openSceneManage()">จัดการ</button>
+                </div>
+                <div class="scene-tiles-grid" id="scenesTilesGrid" role="group" aria-label="เลือกเปิดโหมด">
+                  <!-- Dynamically populated by renderScenesTab() -->
+                </div>
+              </section>
+
+              <!-- 2. Automations & Routines (Toggle switch On/Off per routine) -->
+              <section class="scene-section" aria-labelledby="sceneAutoTitle">
+                <div class="section-head">
+                  <div>
+                    <h4 class="section-title" id="sceneAutoTitle">ระบบอัตโนมัติตามเวลา</h4>
+                    <p class="section-helper">ทำงานอัตโนมัติตามเวลาและเงื่อนไขที่กำหนด</p>
+                  </div>
+                </div>
+                <div class="automations-list" id="automationsList">
+                  <!-- Dynamically populated by renderAutomations() -->
+                </div>
+              </section>
             </div>
 
 
@@ -1111,9 +1141,9 @@
               <i class="ph ph-sparkle"></i>
               <span>AI</span>
             </button>
-            <button class="tab-nav-btn" data-tab="activity" aria-label="ความเคลื่อนไหว">
-              <i class="ph ph-clock-counter-clockwise"></i>
-              <span>ความเคลื่อนไหว</span>
+            <button class="tab-nav-btn" data-tab="scenes" aria-label="โหมดคำสั่งลัด">
+              <i class="ph-bold ph-play-circle"></i>
+              <span>โหมด</span>
             </button>
             <button class="tab-nav-btn" data-tab="addons" aria-label="บริการเสริม">
               <i class="ph ph-puzzle-piece"></i>
@@ -1138,6 +1168,7 @@
                 <button type="button" class="noti-pill active" data-noti-filter="all" role="tab" aria-selected="true">ทั้งหมด</button>
                 <button type="button" class="noti-pill" data-noti-filter="home" role="tab" aria-selected="false">อุปกรณ์ในบ้าน</button>
                 <button type="button" class="noti-pill" data-noti-filter="promo" role="tab" aria-selected="false">สิทธิพิเศษ & อัปเดต</button>
+                <button type="button" class="noti-pill" data-noti-filter="activity" role="tab" aria-selected="false">ความเคลื่อนไหว</button>
               </div>
 
               <!-- Notification Groups Container -->
@@ -1922,6 +1953,6 @@
   </div>
 
   <!-- Application Engine Script -->
-  <script src="app.js?v=20260916g"></script>
+  <script src="app.js?v=20260918a"></script>
 </body>
 </html>

@@ -3840,7 +3840,313 @@ header.shell-header::after {
   100% { transform: scale(1); box-shadow: none; }
 }
 
-/* CAMERA WALL SCREEN */
+/* ==========================================================================
+   SCENE & AUTOMATION MODE COMPONENTS (Streamlined Pro)
+   ========================================================================== */
+
+.scene-section {
+  margin-top: var(--space-4);
+}
+.scene-section:first-of-type {
+  margin-top: 0;
+}
+.scene-section .section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+/* Active Scene Banner */
+.scene-active-banner {
+  background: linear-gradient(135deg, var(--app-brand-tint) 0%, color-mix(in srgb, var(--app-brand) 6%, var(--app-surface)) 100%);
+  border: 1px solid var(--app-brand);
+  border-radius: var(--radius-card);
+  padding: 12px 14px;
+  margin-bottom: var(--space-4);
+  animation: sceneBannerSlideIn 260ms var(--ease-out);
+}
+@keyframes sceneBannerSlideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.scene-active-banner-content {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.scene-active-icon-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--app-brand);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(255, 23, 68, 0.28);
+}
+.scene-active-info {
+  flex: 1;
+  min-width: 0;
+}
+.scene-active-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--app-brand);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 2px;
+}
+.scene-active-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--app-text-primary);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scene-active-desc {
+  font-size: 12px;
+  color: var(--app-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.scene-active-deactivate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--app-bg);
+  border: 1px solid var(--app-border);
+  color: var(--app-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--motion-fast) var(--ease-out);
+}
+.scene-active-deactivate:hover {
+  background: var(--sev-critical-solid);
+  border-color: var(--sev-critical-solid);
+  color: #ffffff;
+}
+.scene-active-deactivate:active {
+  transform: scale(0.95);
+}
+
+/* 2-Column Scene Tiles Grid */
+.scene-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.scene-tile {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-card);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 106px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: all var(--motion-fast) var(--ease-out);
+  position: relative;
+  overflow: hidden;
+}
+.scene-tile:hover {
+  background: var(--app-surface-hover);
+  border-color: color-mix(in srgb, var(--app-text-primary) 18%, var(--app-border));
+}
+.scene-tile:active {
+  transform: scale(0.97);
+}
+.scene-tile.is-active {
+  background: var(--app-surface);
+  border-color: var(--app-brand);
+  box-shadow: 0 4px 18px rgba(255, 23, 68, 0.16);
+}
+
+.scene-tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.scene-tile-icon-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--app-text-primary) 8%, var(--app-surface));
+  color: var(--app-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  flex-shrink: 0;
+  transition: all var(--motion-fast) var(--ease-out);
+}
+.scene-tile.is-active .scene-tile-icon-wrap {
+  background: var(--app-brand);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(255, 23, 68, 0.35);
+}
+
+.scene-tile-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.scene-tile-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.scene-tile-badge.active {
+  background: var(--app-brand-tint);
+  color: var(--app-brand);
+  border: 1px solid var(--app-brand);
+}
+.scene-tile-badge.custom {
+  background: color-mix(in srgb, var(--app-text-muted) 12%, transparent);
+  color: var(--app-text-muted);
+}
+.scene-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--app-brand);
+  animation: liveDotPulse 1.4s infinite;
+}
+
+.scene-tile-edit-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  color: var(--app-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all var(--motion-fast) var(--ease-out);
+}
+.scene-tile-edit-btn:hover {
+  background: var(--app-surface-hover);
+  color: var(--app-text-primary);
+}
+
+.scene-tile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.scene-tile-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--app-text-primary);
+  line-height: 1.25;
+}
+.scene-tile-summary {
+  font-size: 11.5px;
+  color: var(--app-text-muted);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scene-tile.is-active .scene-tile-name {
+  color: var(--app-brand);
+}
+
+/* Automations List */
+.automations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.automation-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-card);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all var(--motion-fast) var(--ease-out);
+}
+.automation-card.is-enabled {
+  border-color: color-mix(in srgb, var(--app-brand) 30%, var(--app-border));
+}
+.automation-icon-wrap {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--app-text-primary) 8%, var(--app-surface));
+  color: var(--app-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.automation-card.is-enabled .automation-icon-wrap {
+  background: var(--app-brand-tint);
+  color: var(--app-brand);
+}
+.automation-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.automation-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--app-text-primary);
+  line-height: 1.25;
+}
+.automation-schedule {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--app-brand);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.automation-desc {
+  font-size: 11.5px;
+  color: var(--app-text-muted);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.automation-action {
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   CAMERA WALL SCREEN
+   ========================================================================== */
 .camera-wall-screen { position: absolute; inset: 0; z-index: 105; background: var(--app-bg); display: flex; flex-direction: column; overflow: hidden; }
 .camera-wall-screen[hidden] { display: none; }
 .camera-wall-header { min-height: 56px; box-sizing: border-box; padding: 10px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--app-border); background: var(--app-surface); color: var(--app-text-primary); flex-shrink: 0; }
@@ -3911,7 +4217,108 @@ header.shell-header::after {
   .camera-wall-online { display: none; }
 }
 
-/* SECTION 3: PRODUCT-LED HERO CAMERA BLOCK */
+/* SECTION 3: PRODUCT-LED HERO & MULTI-CAM LIVE ZONE */
+.cam-section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cam-live-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #16a34a;
+  background: rgba(34, 197, 94, 0.12);
+  padding: 3px 8px;
+  border-radius: 9999px;
+  line-height: 1;
+}
+
+.camera-card-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Full-Width Stacked Cameras ("กล้องใหญ่ยาวๆ ลงมาเลย") */
+.home-cam-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.home-cam-stacked-card {
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-cam-stacked-card:active {
+  transform: scale(0.99);
+}
+
+.cam-stacked-name-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.cam-stacked-name-badge i {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.cam-stacked-name {
+  font-weight: 700;
+  color: #fff;
+}
+
+.cam-stacked-room {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 500;
+  margin-left: 2px;
+}
+
+.cam-top-right-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cam-badge-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  background: rgba(100, 116, 139, 0.85);
+  color: #fff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
 .camera-card {
   background: var(--app-surface);
   border-radius: 20px;
@@ -7236,6 +7643,7 @@ header.shell-header::after {
 .modal-sheet {
   position: relative;
   z-index: 101;
+  font-family: var(--font-sans);
   background: var(--app-bg);
   border-top: 1px solid var(--app-border);
   border-top-left-radius: 24px;
@@ -7776,10 +8184,10 @@ header.shell-header::after {
 .noti-group-label {
   font-size: var(--text-xs);
   font-weight: 800;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   color: var(--app-text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.02em;
   padding-left: var(--space-1);
 }
 
@@ -7881,7 +8289,7 @@ header.shell-header::after {
 
 .noti-time {
   font-size: 11px;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   color: var(--app-text-muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -8059,6 +8467,20 @@ header.shell-header::after {
   background: var(--truex-app-accent);
   align-self: center;
   flex-shrink: 0;
+}
+
+/* Activity items in Notifications modal - muted historical style */
+.noti-item.activity-item-muted {
+  opacity: 0.7;
+}
+.noti-item.activity-item-muted .noti-title {
+  font-weight: 500;
+}
+.noti-item.activity-item-muted .noti-icon {
+  opacity: 0.6;
+}
+.noti-item.activity-item-muted .noti-unread-dot {
+  display: none;
 }
 
 .noti-empty {

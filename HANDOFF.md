@@ -1,7 +1,7 @@
 # TrueX Smart Home Hub — Session Handoff
 
-> **Last updated:** 2026-09-16
-> **Branch:** `main` | **Latest commit:** `498b59d` (favorites-reorder pointer-events rework, empty-cell targeting, right-align, edge auto-scroll + P1 UI/contrast pass — code and docs are in that commit)
+> **Last updated:** 2026-09-18
+> **Branch:** `main` | **Latest work:** Home scenes removal to Tab 4, camera exclusion from favorite devices, full-width stacked live cameras with zero-favorite fallback
 > **Repo:** https://github.com/kaniter-design/truex.git
 
 ---
@@ -766,6 +766,38 @@ All of this lives in `app.js`, favorites-reorder block (~L2263–L2580). `favDra
   - Red action link (`--app-link`): **5.1:1** (Light), **4.64:1** (Dark) — all above WCAG AA 4.5:1.
   - Touch targets: `.section-link` enforced with `min-height: 36px` and `padding: 6px 4px`.
   - Seamless Dark Mode parity across all new borders, padding, and titles.
+
+---
+
+## 15.6 Home Scenes Migration, Favorite Devices Camera Exclusion & Full-Width Stacked Cameras (2026-09-18)
+
+### Problem Solved
+- **Scene Mode Duplication:** Scene mode was already fully built in Tab 4 (`#pane-scenes`), rendering `.home-scenes-section` on the Home screen redundant and taking up valuable vertical space.
+- **Cameras in Favorite Devices:** Camera devices are video streaming feeds, not simple toggle widgets. Having them mixed into the favorite devices bento grid caused layout awkwardness and blurred product boundaries.
+- **Mobile Camera Visibility:** A 2-column camera grid made video viewports too small on mobile. Full-width, prominent 16:9 cards stacked vertically ("กล้องใหญ่ยาวๆ ลงมาเลย") allow clear live monitoring.
+
+### Architecture & UI Updates
+- **Scenes Removed from Home Screen:**
+  - Removed `<section class="home-scenes-section">` from `#pane-home` in both `index.html` and `truexapp.html`.
+  - Scene mode lives exclusively in Tab 4 (`#pane-scenes`) with Quick Scenes tiles, running scenes status banner, and automated routines.
+- **Cameras Excluded from Favorite Devices Grid:**
+  - Updated `getActiveFavoriteList()` in `app.js` to filter out camera IDs (`cam1`–`cam4`).
+  - Rebalanced presets `1`, `3`, `5`, and `10` with non-camera appliances and sensors (`livingAc`, `hallway`, `livingRoom`, `frontDoor`, `bedroomWindow`, `speaker`, `smokeDetect`).
+  - Added camera sanitizer filter to cached `favoriteCustomList` (`localStorage ('truex_fav_order')`).
+- **Full-Width Stacked Live Cameras (`.home-cam-stack`):**
+  - When customer favorites 2+ cameras (`state.favoriteCameras`), renders full-width 16:9 `.camera-card` items stacked vertically with 12px gap.
+  - Each stacked card features:
+    - Top bar: Left = glassmorphic camera name + room badge, Right = live badge (`สด` + green pulse dot) / offline badge + expand button (`ph-corners-out`).
+    - Video viewport: 16:9 aspect ratio with top/bottom gradient fades for contrast.
+    - Bottom OSD: Real-time clock timestamp, Wi-Fi signal, and interactive push-to-talk mic button (`.cam-mic-btn`).
+    - 1-tap on viewport opens full-screen control (`openCameraControl(cam.id)`).
+- **Zero-Favorite Fallback:**
+  - If a user has never favorited any camera (`favoriteCameras` is empty or null), cleanly falls back to single hero camera view with switcher tabs (`.cam-switcher-row`) and compact dropdown selector (original default behavior).
+- **Header & Navigation:**
+  - Simplified `.camera-card-section` header: Title ("กล้องวงจรปิด (Live)"), live count badge (`X กล้องสด`), and "ดูกล้องทั้งหมด" button leading to Camera Wall matrix.
+- **Parity & Cache Busting:**
+  - Maintained 1:1 structural parity between `index.html` and `truexapp.html`.
+  - Bumped script and stylesheet tags to `v=20260918a`.
 
 ---
 

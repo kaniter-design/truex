@@ -31,6 +31,12 @@
     },
     // User-created scenes (Scene Builder)
     customScenes: [],
+    // Smart Automations & Routines
+    automations: [
+      { id: 'auto-morning', name: 'ตื่นนอนยามเช้า', schedule: 'ทุกวันจันทร์ - ศุกร์ • 07:00', icon: 'ph-sun', desc: 'เปิดไฟทางเดิน 50% และปิดระบบตรวจจับ', enabled: true },
+      { id: 'auto-leave', name: 'ความปลอดภัยเมื่อไม่อยู่บ้าน', schedule: 'เมื่อสมาชิกออกจากบ้านทุกคน', icon: 'ph-shield-check', desc: 'ล็อคประตู ตรวจจับการเคลื่อนไหว 24 ชม.', enabled: true },
+      { id: 'auto-night', name: 'เข้านอนอัตโนมัติ', schedule: 'ทุกวัน • 23:00', icon: 'ph-moon-stars', desc: 'ปิดไฟทั้งหมด และเปิดโหมดเฝ้าระวังรอบบ้าน', enabled: false }
+    ],
     hasConnectedDevices: true,
     connectedDeviceIds: ['cam1', 'cam2', 'cam3', 'cam4', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'livingAc', 'speaker'],
     // Security & Sensors
@@ -73,6 +79,8 @@
       }
     })(),
     favoriteReorderMode: false,
+    favoriteCameras: ['cam1', 'cam2', 'cam4'],
+    cameraHomeViewMode: 'grid', // 'grid' | 'focus'
     cameraWaterfall: {
       cam1: {
         cloudPlan: 'none', // 'none' | '7days' | '30days'
@@ -334,7 +342,27 @@
       time: timeStr,
       category: category
     });
-    renderActivityView();
+  }
+
+  function activitiesToNotiItems(activities) {
+    const categoryIconMap = {
+      general: 'ph-info',
+      security: 'ph-shield-warning',
+      energy: 'ph-lightning',
+      devices: 'ph-device-mobile',
+      automation: 'ph-gear-six'
+    };
+    return activities.map(a => ({
+      id: `activity-${a.id}`,
+      type: a.category,
+      icon: categoryIconMap[a.category] || 'ph-info',
+      title: a.text,
+      desc: '',
+      time: a.time,
+      unread: false,
+      cameraId: null,
+      isActivity: true
+    }));
   }
 
   // --- 2a. SCROLL LOCK HELPER ---
@@ -820,7 +848,6 @@
     renderHomeWidgets();
     renderCamera();
     renderDeviceCards();
-    renderActivityView();
     renderGlobalMenu();
     renderNotifications();
     renderMiniAppsZone();
@@ -2003,42 +2030,157 @@
     });
   }
 
-  // Active Camera
+  // Active Camera / Multi-Cam Live Zone
+  function setFavoriteCameras(camIds) {
+    state.favoriteCameras = Array.isArray(camIds) ? camIds : [];
+    renderCamera();
+  }
+
+  function toggleCamMic(btn, camId) {
+    if (!btn) return;
+    btn.classList.toggle('is-speaking');
+    const isSpeaking = btn.classList.contains('is-speaking');
+    showToast(isSpeaking ? 'เปิดไมโครโฟนสนทนาสด' : 'ปิดไมโครโฟน', 'info');
+  }
+
   function renderCamera() {
-    const cameraCard = document.querySelector('.camera-card');
+    const cameraCard = document.querySelector('.camera-card, .camera-card-container');
     const connectedCameras = state.cameras.list.filter((camera) => state.connectedDeviceIds.includes(camera.id));
+    const countBadge = document.getElementById('camLiveCountBadge');
+
     if (!state.hasConnectedDevices || connectedCameras.length === 0) {
       if (cameraCard) cameraCard.innerHTML = `
-        <div class="camera-empty-state" role="status">
-          <i class="ph-bold ph-video-camera-slash"></i>
-          <strong>ยังไม่มีกล้องที่เชื่อมต่อ</strong>
-          <span>เพิ่มกล้องเพื่อดูภาพตัวอย่างบนหน้าแรก</span>
-          <button class="section-link" type="button" id="emptyCameraAddBtn">+ เพิ่มกล้อง</button>
+        <div class="camera-card">
+          <div class="camera-empty-state" role="status">
+            <i class="ph-bold ph-video-camera-slash"></i>
+            <strong>ยังไม่มีกล้องที่เชื่อมต่อ</strong>
+            <span>เพิ่มกล้องเพื่อดูภาพตัวอย่างบนหน้าแรก</span>
+            <button class="section-link" type="button" id="emptyCameraAddBtn">+ เพิ่มกล้อง</button>
+          </div>
         </div>`;
       document.getElementById('emptyCameraAddBtn')?.addEventListener('click', () => handleAddDeviceRequest('scan'));
+      if (countBadge) countBadge.style.display = 'none';
       return;
     }
     if (!cameraCard) return;
-    if (!cameraCard.querySelector('.camera-viewport')) {
+
+    // Check if customer favorited cameras
+    const hasFavorited = Array.isArray(state.favoriteCameras) && state.favoriteCameras.length > 0;
+    const favoritedCameras = hasFavorited
+      ? connectedCameras.filter(c => state.favoriteCameras.includes(c.id))
+      : [];
+
+    // If customer favorited 2+ cameras -> Full-width cards stacked vertically ("กล้องใหญ่ยาวๆ ลงมาเลย")
+    if (hasFavorited && favoritedCameras.length > 1) {
+      const onlineCount = favoritedCameras.filter(c => (c.connectionStatus || 'online') === 'online').length;
+      if (countBadge) {
+        countBadge.style.display = 'inline-flex';
+        countBadge.innerHTML = `<span class="cam-pulse-dot"></span><span>${onlineCount} กล้องสด</span>`;
+      }
+
       cameraCard.innerHTML = `
-        <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-compact-cam-selector, .cam-compact-dropdown')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
+        <div class="home-cam-stack" id="homeCamStack">
+          ${favoritedCameras.map((cam) => {
+            const cs = cam.connectionStatus || 'online';
+            const isOnline = cs === 'online';
+            const isOffline = cs === 'offline';
+            const isError = cs === 'error';
+            const shortName = cam.name.replace('TrueX Smart Camera ', '').replace('TrueX Outdoor 2 4G Solar Camera', 'โรงจอดรถ');
+            return `
+              <div class="camera-card home-cam-stacked-card ${isOffline ? 'is-offline' : ''} ${isError ? 'has-error' : ''}" data-cam-id="${cam.id}">
+                <div class="camera-viewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-compact-cam-selector, .cam-compact-dropdown')) window.appAPI.openCameraControl('${cam.id}')" role="region" aria-label="สตรีมกล้อง ${cam.name}">
+                  <div class="cam-top-gradient-fade"></div>
+
+                  <div class="cam-top-bar-row">
+                    <div class="cam-stacked-name-badge">
+                      <i class="ph-bold ph-video-camera"></i>
+                      <span class="cam-stacked-name">${shortName}</span>
+                      <span class="cam-stacked-room">${cam.room}</span>
+                    </div>
+                    <div class="cam-top-right-group">
+                      ${isOnline ? `
+                        <span class="cam-badge-live"><span class="cam-pulse-dot"></span><span>สด</span></span>
+                      ` : `
+                        <span class="cam-badge-offline">${isOffline ? 'ออฟไลน์' : 'ขัดข้อง'}</span>
+                      `}
+                      <button type="button" class="cam-floating-btn cam-expand-btn" onclick="event.stopPropagation(); window.appAPI.openCameraControl('${cam.id}')" aria-label="ควบคุมกล้อง ${cam.name} แบบเต็มจอ">
+                        <i class="ph-bold ph-corners-out"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  ${isOnline ? `
+                    <img class="camera-stream-img" src="${cam.url}" alt="${cam.name}" />
+                  ` : isOffline ? `
+                    <div class="cam-offline-overlay">
+                      <i class="ph-bold ph-video-camera-slash"></i>
+                      <strong>กล้องออฟไลน์</strong>
+                      <span>ตรวจสอบการเชื่อมต่อเครือข่าย</span>
+                    </div>
+                  ` : `
+                    <div class="cam-offline-overlay error">
+                      <i class="ph-bold ph-warning-circle"></i>
+                      <strong>ภาพขัดข้อง</strong>
+                      <span>ลองใหม่ในภายหลัง</span>
+                    </div>
+                  `}
+
+                  <div class="cam-bottom-gradient-fade"></div>
+                  <div class="cam-in-feed-osd">
+                    <div class="cam-osd-left">
+                      ${isOnline ? '<span class="cam-osd-live-tag"><span class="cam-pulse-dot"></span><span>สด</span></span>' : ''}
+                      <span class="cam-osd-signal"><i class="ph-bold ph-wifi-high"></i></span>
+                      <span class="cam-osd-timestamp">2026-08-20 10:45:12</span>
+                    </div>
+                    <div class="cam-osd-right">
+                      <button type="button" class="cam-floating-btn cam-mic-btn" aria-label="กดค้างเพื่อสนทนา" onmousedown="event.stopPropagation(); this.classList.add('is-speaking')" onmouseup="event.stopPropagation(); this.classList.remove('is-speaking')" ontouchstart="event.stopPropagation(); this.classList.add('is-speaking')" ontouchend="event.stopPropagation(); this.classList.remove('is-speaking')">
+                        <i class="ph-bold ph-microphone"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="cam-capability-bar" id="camCapabilityBar" role="button" tabindex="0" hidden></div>
+      `;
+      renderHomeCameraUpsell();
+      return;
+    }
+
+    // Default / Zero-Favorite Mode OR Exactly 1 Favorited Camera:
+    // Display 1 camera prominently with camera switcher tabs and compact dropdown (exact previous behavior)
+    const activeCam = (hasFavorited && favoritedCameras.length === 1)
+      ? favoritedCameras[0]
+      : (connectedCameras.find(c => c.id === state.cameras.activeId) || connectedCameras[0]);
+
+    if (countBadge) {
+      const isOnline = (activeCam.connectionStatus || 'online') === 'online';
+      countBadge.style.display = isOnline ? 'inline-flex' : 'none';
+      countBadge.innerHTML = `<span class="cam-pulse-dot"></span><span>สด</span>`;
+    }
+
+    cameraCard.innerHTML = `
+      <div class="camera-card">
+        <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-compact-cam-selector, .cam-compact-dropdown')) window.appAPI.openCameraControl('${activeCam.id}')" role="region" aria-label="สตรีมกล้องวงจรปิด">
           <div class="cam-top-gradient-fade"></div>
           <div class="cam-top-bar-row">
             <div class="cam-compact-cam-selector" id="appCamCompactSelector" hidden>
               <button type="button" class="cam-compact-btn" id="camCompactTriggerBtn" aria-label="สลับกล้อง" aria-haspopup="listbox" aria-expanded="false">
                 <i class="ph-bold ph-video-camera"></i>
-                <span class="cam-compact-name" id="camCompactName">หน้าบ้าน</span>
+                <span class="cam-compact-name" id="camCompactName">${activeCam.name.replace('TrueX Smart Camera ', '').replace('TrueX Outdoor 2 4G Solar Camera', 'โรงจอดรถ')}</span>
                 <i class="ph-bold ph-caret-down cam-compact-arrow"></i>
               </button>
               <div class="cam-compact-dropdown" id="camCompactDropdown" hidden></div>
             </div>
             <div class="cam-stream-cap-pill" id="camStreamCapPill" role="region" aria-label="บริการ TrueX AI" hidden></div>
-            <span class="cam-badge-live" id="camTopLiveBadge" hidden><span class="cam-pulse-dot"></span><span>สด</span></span>
-            <button type="button" class="cam-floating-btn cam-expand-btn" onclick="event.stopPropagation(); window.appAPI.openCameraControl()" aria-label="ควบคุมกล้องแบบเต็มจอ">
+            <span class="cam-badge-live" id="camTopLiveBadge"><span class="cam-pulse-dot"></span><span>สด</span></span>
+            <button type="button" class="cam-floating-btn cam-expand-btn" onclick="event.stopPropagation(); window.appAPI.openCameraControl('${activeCam.id}')" aria-label="ควบคุมกล้องแบบเต็มจอ">
               <i class="ph-bold ph-corners-out"></i>
             </button>
           </div>
-          <img id="appCamImg" class="camera-stream-img" alt="ภาพตัวอย่างมุมกล้องหน้าบ้าน" />
+          <img id="appCamImg" class="camera-stream-img" src="${activeCam.url}" alt="${activeCam.name}" />
           <div class="cam-bottom-gradient-fade"></div>
           <div class="cam-in-feed-osd">
             <div class="cam-osd-left">
@@ -2054,13 +2196,10 @@
           </div>
         </div>
         <div class="cam-switcher-row" id="appCamSwitcher"></div>
-        <div class="cam-capability-bar" id="camCapabilityBar" role="button" tabindex="0" hidden></div>`;
-    }
-    const activeCam = connectedCameras.find(c => c.id === state.cameras.activeId) || connectedCameras[0];
+        <div class="cam-capability-bar" id="camCapabilityBar" role="button" tabindex="0" hidden></div>
+      </div>`;
+
     const imgEl = document.getElementById('appCamImg');
-    const titleEl = document.getElementById('appCamTitle');
-    const subEl = document.getElementById('appCamSub');
-    const badgeEl = document.getElementById('appCamBadge');
     const switcherContainer = document.getElementById('appCamSwitcher');
     const compactSelector = document.getElementById('appCamCompactSelector');
     const compactName = document.getElementById('camCompactName');
@@ -2106,24 +2245,6 @@
         };
       }
     }
-    if (titleEl) titleEl.textContent = activeCam.name;
-    if (subEl) subEl.textContent = `${activeCam.room} • สตรีมแบบเรียลไทม์`;
-    
-    let modelTag = 'กล้อง TrueX';
-    if (activeCam.id === 'cam1') modelTag = 'Cube QHD 4MP';
-    else if (activeCam.id === 'cam2') modelTag = '5 PRO AI 3K';
-    else if (activeCam.id === 'cam3') modelTag = 'Outdoor 4G Solar';
-    if (badgeEl) {
-      const hasServices = activeCam.supportedServices && activeCam.supportedServices.length > 0;
-      badgeEl.textContent = modelTag;
-      if (hasServices) {
-        badgeEl.classList.add('has-services');
-        badgeEl.title = `รองรับ: ${activeCam.supportedServices.map(s => s === 'ai-security' ? 'AI Security Care' : 'AI Pet Care').join(', ')}`;
-      } else {
-        badgeEl.classList.remove('has-services');
-        badgeEl.title = '';
-      }
-    }
 
     const onSwitchCam = (camId) => {
       state.cameras.activeId = camId;
@@ -2134,7 +2255,7 @@
       renderCamera();
     };
 
-    if (switcherContainer) {
+    if (switcherContainer && connectedCameras.length > 1) {
       switcherContainer.innerHTML = connectedCameras.map(c => `
         <button class="cam-switch-tab ${c.id === activeCam.id ? 'active' : ''}" data-cam-id="${c.id}" aria-pressed="${c.id === activeCam.id}">
           ${c.name.replace('TrueX Smart Camera ', '').replace('TrueX Outdoor 2 4G Solar Camera', 'โรงจอดรถ')}
@@ -2149,7 +2270,7 @@
       });
     }
 
-    // Compact Camera Selector in Viewport (Style 1)
+    // Compact Camera Selector in Viewport
     if (compactName) {
       compactName.textContent = activeCam.name.replace('TrueX Smart Camera ', '').replace('TrueX Outdoor 2 4G Solar Camera', 'โรงจอดรถ');
     }
@@ -2264,16 +2385,18 @@
   }
 
   function getActiveFavoriteList() {
+    const isCamera = (id) => state.cameras.list.some(c => c.id === id);
     if (state.favoriteCustomList && Array.isArray(state.favoriteCustomList) && state.favoriteCustomList.length > 0) {
-      return state.favoriteCustomList;
+      const sanitized = state.favoriteCustomList.filter(id => !isCamera(id));
+      if (sanitized.length > 0) return sanitized;
     }
     if (state.favoritePreset === '1') return ['livingAc'];
-    if (state.favoritePreset === '3') return ['cam1', 'livingAc', 'hallway'];
-    if (state.favoritePreset === '5') return ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow'];
+    if (state.favoritePreset === '3') return ['livingAc', 'hallway', 'livingRoom'];
+    if (state.favoritePreset === '5') return ['livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow'];
     if (state.favoritePreset === '10') {
-      return ['cam1', 'cam4', 'cam2', 'cam3', 'livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'smokeDetect'];
+      return ['livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'speaker', 'smokeDetect'];
     }
-    return ['cam1', 'livingAc', 'hallway', 'frontDoor', 'bedroomWindow', 'speaker'];
+    return ['livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'speaker'];
   }
 
   let favDragState = null;
@@ -3249,42 +3372,6 @@
     }
   }
 
-  // Activity Feed Renderer
-  let activityFilter = 'all';
-  function renderActivityView() {
-    const listEl = document.getElementById('activityFeedList');
-    if (!listEl) return;
-    const filtered = activityFilter === 'all' ? state.activities : state.activities.filter(a => a.category === activityFilter);
-    if (filtered.length === 0) {
-      const filterNames = {
-        all: 'ยังไม่มีกิจกรรมในวันนี้',
-        security: 'ไม่มีความเคลื่อนไหวด้านความปลอดภัย',
-        devices: 'ไม่มีประวัติการสั่งการอุปกรณ์',
-        energy: 'ไม่มีบันทึกการใช้พลังงาน'
-      };
-      const title = filterNames[activityFilter] || 'ยังไม่มีกิจกรรมในหมวดนี้';
-      listEl.innerHTML = `
-        <li class="activity-empty-card" role="status">
-          <div class="activity-empty-icon">
-            <i class="ph-bold ph-calendar-blank"></i>
-          </div>
-          <div class="activity-empty-title">${title}</div>
-          <div class="activity-empty-desc">เมื่ออุปกรณ์หรือระบบตรวจจับความเคลื่อนไหวได้ ไทม์ไลน์จะแสดงที่นี่โดยอัตโนมัติ</div>
-        </li>
-      `;
-      return;
-    }
-    listEl.innerHTML = filtered.map(act => `
-      <li class="activity-item">
-        <div class="activity-dot ${act.category}"></div>
-        <div class="activity-text-wrap">
-          <div class="activity-msg">${act.text}</div>
-          <div class="activity-time">${act.time}</div>
-        </div>
-      </li>
-    `).join('');
-  }
-
   function renderAiChatHistory() {
     const responses = document.getElementById('aiChatResponses');
     if (!responses) return;
@@ -3801,6 +3888,7 @@
 
     const showHome = activeNotiFilter === 'all' || activeNotiFilter === 'home';
     const showPromo = activeNotiFilter === 'all' || activeNotiFilter === 'promo';
+    const showActivity = activeNotiFilter === 'activity';
 
     let html = '';
     let totalUnread = promos.filter(p => p.unread).length + homeAlerts.filter(h => h.unread).length;
@@ -3845,6 +3933,37 @@
               ` : ''}
             </div>
             ${item.unread ? '<div class="noti-unread-dot"></div>' : ''}
+          </div>
+        `).join('');
+      }
+      html += `</div></div>`;
+    }
+
+    // Activity group (historical) - dedicated quarantined tab
+    if (showActivity) {
+      const activityItems = activitiesToNotiItems(state.activities);
+      html += `<div class="noti-group">
+        <span class="noti-group-label">ประวัติความเคลื่อนไหว</span>
+        <div class="noti-card-group">`;
+      if (activityItems.length === 0) {
+        html += `<div class="noti-empty">
+          <i class="ph-bold ph-clock-counter-clockwise"></i>
+          <strong>ยังไม่มีประวัติความเคลื่อนไหว</strong>
+          <span>เมื่อมีการสั่งการอุปกรณ์หรือเปิดโหมด บันทึกจะแสดงที่นี่</span>
+        </div>`;
+      } else {
+        html += activityItems.map(item => `
+          <div class="noti-item activity-item-muted">
+            <div class="noti-icon type-${item.type}">
+              <i class="ph-bold ${item.icon}"></i>
+            </div>
+            <div class="noti-meta">
+              <div class="noti-header-row">
+                <span class="noti-title">${item.title}</span>
+                <span class="noti-time">${item.time}</span>
+              </div>
+              ${item.desc ? `<p class="noti-desc">${item.desc}</p>` : ''}
+            </div>
           </div>
         `).join('');
       }
@@ -5069,20 +5188,18 @@
     renderDeviceCards();
     const labelMap = {
       '1': 'จำลอง 1 ชิ้น: แอร์ห้องรับแขก (Lone Hero เต็มแถว)',
-      '3': 'จำลอง 3 ชิ้น: กล้อง Cube (2 คอลัมน์) + แอร์ (1 คอลัมน์) + ไฟทางเดิน (1 คอลัมน์)',
-      '5': 'จำลอง 5 ชิ้น: กล้อง + แอร์ + ไฟ + เซนเซอร์คู่ ประกบพอดี',
-      '10': 'จำลอง 10 ชิ้น: กล้อง 4 ตัวเต็มแถว + คู่อุปกรณ์ 3 แถว (ไม่มีโหว่)'
+      '3': 'จำลอง 3 ชิ้น: แอร์ห้องรับแขก + ไฟทางเดิน + ไฟห้องรับแขก',
+      '5': 'จำลอง 5 ชิ้น: แอร์ + ไฟ 2 ดวง + เซนเซอร์คู่',
+      '10': 'จำลอง 7 ชิ้น: แอร์ + ไฟ 2 ดวง + เซนเซอร์ 3 ตัว + ลำโพง'
     };
     showToast(labelMap[preset] || `จำลองอุปกรณ์ ${preset} ชิ้น`, 'info');
   }
 
   function randomizeFavoriteDevices() {
-    // Cameras render full-width, so packing = wide cards take whole rows and
-    // 1-column devices must come in even counts. Wides first guarantees no holes.
-    const widePool = ['cam1', 'cam2', 'cam3', 'cam4', 'speaker'];
+    const widePool = ['speaker'];
     const oneColPool = ['livingAc', 'hallway', 'livingRoom', 'frontDoor', 'bedroomWindow', 'smokeDetect'];
     const shuffled = arr => [...arr].sort(() => 0.5 - Math.random());
-    const pickedWide = shuffled(widePool).slice(0, Math.floor(Math.random() * (widePool.length + 1)));
+    const pickedWide = Math.random() > 0.5 ? ['speaker'] : [];
     const oneCount = [2, 4, 6][Math.floor(Math.random() * 3)];
     const pickedOne = shuffled(oneColPool).slice(0, oneCount);
     const picked = [...pickedWide, ...pickedOne];
@@ -7063,6 +7180,140 @@
     });
   }
 
+  function getSceneActionSummary(sceneId) {
+    const scActions = state.scenarioActions[sceneId];
+    if (scActions) {
+      const parts = [];
+      if (scActions.hallway || scActions.livingRoom) {
+        const lights = [];
+        if (scActions.hallway) lights.push('ไฟทางเดิน');
+        if (scActions.livingRoom) lights.push('ไฟห้องรับแขก');
+        parts.push(lights.join('+'));
+      }
+      if (scActions.ac) parts.push(`แอร์ ${state.remotes.livingAc.temp || 24}°C`);
+      if (scActions.security) parts.push('เปิดระบบตรวจจับ');
+      if (scActions.clearAlert) parts.push('ปิดสัญญาณเตือน');
+      if (parts.length) return parts.join(' • ');
+    }
+    const custom = state.customScenes.find((s) => s.id === sceneId);
+    if (custom && custom.actions) {
+      const parts = [];
+      if (custom.actions.hallway || custom.actions.livingRoom) parts.push('ไฟส่องสว่าง');
+      if (custom.actions.ac) parts.push('แอร์');
+      if (custom.actions.security) parts.push('ระบบตรวจจับ');
+      if (parts.length) return parts.join(' • ');
+    }
+    return 'สั่งการอุปกรณ์อัตโนมัติ';
+  }
+
+  function renderScenesTab() {
+    const activeBanner = document.getElementById('sceneActiveBanner');
+    const activeIcon = document.getElementById('sceneActiveIcon');
+    const activeName = document.getElementById('sceneActiveName');
+    const activeDesc = document.getElementById('sceneActiveDesc');
+    const tilesGrid = document.getElementById('scenesTilesGrid');
+    const autoList = document.getElementById('automationsList');
+
+    // 1. Active Scene Status Banner
+    if (state.activeScenario) {
+      const all = getAllScenes();
+      const activeSc = all.find((s) => s.id === state.activeScenario);
+      if (activeSc && activeBanner && activeName && activeDesc) {
+        activeName.textContent = activeSc.name;
+        activeDesc.textContent = activeSc.desc || getSceneActionSummary(activeSc.id);
+        if (activeIcon) activeIcon.className = `ph-bold ${activeSc.icon}`;
+        activeBanner.hidden = false;
+      }
+    } else if (activeBanner) {
+      activeBanner.hidden = true;
+    }
+
+    // 2. 2-Column Scene Tiles Grid (Tap = instant run)
+    if (tilesGrid) {
+      const allScenes = getAllScenes();
+      tilesGrid.innerHTML = allScenes.map((sc) => {
+        const isActive = state.activeScenario === sc.id;
+        const isCustom = !scenarioDefinitions.some((d) => d.id === sc.id);
+        const summary = sc.desc || getSceneActionSummary(sc.id);
+        return `
+          <div class="scene-tile ${isActive ? 'is-active' : ''}"
+               role="button"
+               tabindex="0"
+               aria-pressed="${isActive}"
+               onclick="window.appAPI.setScenario('${sc.id}')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.appAPI.setScenario('${sc.id}');}">
+            <div class="scene-tile-top">
+              <div class="scene-tile-icon-wrap">
+                <i class="ph-bold ${sc.icon}"></i>
+              </div>
+              <div class="scene-tile-status">
+                ${isActive ? '<span class="scene-tile-badge active"><span class="scene-pulse-dot"></span>เปิดอยู่</span>' : (isCustom ? '<span class="scene-tile-badge custom">โหมดฉัน</span>' : '')}
+                ${isCustom ? `<button type="button" class="scene-tile-edit-btn" aria-label="แก้ไขโหมด ${sc.name}" onclick="event.stopPropagation(); window.appAPI.openSceneBuilder('${sc.id}')"><i class="ph-bold ph-pencil-simple"></i></button>` : ''}
+              </div>
+            </div>
+            <div class="scene-tile-info">
+              <div class="scene-tile-name">${sc.name}</div>
+              <div class="scene-tile-summary">${summary}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 3. Automations & Routines List (1-tap toggle)
+    if (autoList && state.automations) {
+      autoList.innerHTML = state.automations.map((auto) => `
+        <div class="automation-card ${auto.enabled ? 'is-enabled' : ''}">
+          <div class="automation-icon-wrap">
+            <i class="ph-bold ${auto.icon}"></i>
+          </div>
+          <div class="automation-info">
+            <div class="automation-name">${auto.name}</div>
+            <div class="automation-schedule"><i class="ph-bold ph-clock"></i> ${auto.schedule}</div>
+            <div class="automation-desc">${auto.desc}</div>
+          </div>
+          <div class="automation-action">
+            <button class="switch-control ${auto.enabled ? 'active' : ''}"
+                    role="switch"
+                    aria-checked="${auto.enabled}"
+                    aria-label="เปิดหรือปิด ${auto.name}"
+                    onclick="window.appAPI.toggleAutomation('${auto.id}')">
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function toggleAutomation(autoId) {
+    const auto = state.automations.find((a) => a.id === autoId);
+    if (!auto) return;
+    auto.enabled = !auto.enabled;
+    showToast(`${auto.name}: ${auto.enabled ? 'เปิดการทำงานอัตโนมัติแล้ว' : 'ปิดการทำงานแล้ว'}`, 'info');
+    renderScenesTab();
+  }
+
+  function deleteCustomScene(sceneId) {
+    const scene = state.customScenes.find((s) => s.id === sceneId);
+    if (!scene) return;
+    state.customScenes = state.customScenes.filter((s) => s.id !== sceneId);
+    if (state.activeScenario === sceneId) state.activeScenario = 'arrive';
+    showToast(`ลบโหมด '${scene.name}' แล้ว`, 'info');
+    renderScenesTab();
+    renderScenariosRail();
+    renderControllerState();
+  }
+
+  function deactivateScenario() {
+    state.activeScenario = null;
+    showToast('ปิดการทำงานของโหมดแล้ว', 'info');
+    renderSecurity();
+    renderDeviceCards();
+    renderControllerState();
+    renderScenariosRail();
+    renderScenesTab();
+  }
+
   let sceneManageTrigger = null;
   function openSceneManage() {
     const modal = document.getElementById('sceneManageModal');
@@ -7112,7 +7363,7 @@
     if (!modal?.classList.contains('open')) return;
     if (event.key === 'Escape') { event.preventDefault(); closeSceneManage(); return; }
     if (event.key !== 'Tab') return;
-    const focusable = [...modal.querySelectorAll('button')].filter(el => !el.disabled && el.getClientRects().length > 0);
+    const focusable = [...modal.querySelectorAll('button')].filter((el) => !el.disabled && el.getClientRects().length > 0);
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -7131,6 +7382,7 @@
       : { hallway: false, livingRoom: false, ac: false, clearAlert: false, security: false, brightness: 60 };
     let selectedIcon = editing ? editing.icon : sceneIconOptions[0];
     document.getElementById('sceneBuilderTitle').textContent = editing ? 'แก้ไขโหมด' : 'สร้างโหมดใหม่';
+
     list.innerHTML = `
       <label class="scenario-editor-row"><span><strong>ชื่อโหมด</strong></span><input type="text" class="scene-name-input" id="sceneNameInput" maxlength="20" value="${editing ? editing.name : ''}" placeholder="เช่น อ่านหนังสือก่อนนอน"></label>
       <div class="scenario-editor-row scene-icon-row">
@@ -7154,6 +7406,7 @@
         b.setAttribute('aria-pressed', String(b === btn));
       });
     }));
+
     updateSceneActionPreview(list);
     list.querySelectorAll('input[data-scene-key]').forEach((input) => input.addEventListener('input', () => {
       const key = input.dataset.sceneKey;
@@ -7161,6 +7414,7 @@
       if (key === 'brightness') list.querySelector('#sceneBrightnessValue').textContent = `${draft[key]}%`;
       updateSceneActionPreview(list);
     }));
+
     list.querySelector('#saveSceneBtn')?.addEventListener('click', () => {
       const nameInput = list.querySelector('#sceneNameInput');
       const name = (nameInput?.value || '').trim();
@@ -7181,7 +7435,9 @@
       }
       closeSceneBuilder();
       renderScenariosRail();
+      renderScenesTab();
     });
+
     list.querySelector('#deleteSceneBtn')?.addEventListener('click', () => {
       if (!editing) return;
       state.customScenes = state.customScenes.filter((s) => s.id !== editing.id);
@@ -7189,6 +7445,7 @@
       showToast(`ลบโหมด '${editing.name}' แล้ว`, 'info');
       closeSceneScreenAfterDelete();
     });
+
     modal.classList.add('open');
     lockScroll();
     modal.querySelector('.modal-sheet')?.addEventListener('animationend', () => {
@@ -7413,6 +7670,7 @@
     renderSecurity();
     renderDeviceCards();
     renderControllerState();
+    renderScenesTab();
   }
 
   function switchTab(tabId) {
@@ -7439,6 +7697,9 @@
 
     if (tabId === 'ai') {
       renderAiChatHistory();
+    }
+    if (tabId === 'scenes') {
+      renderScenesTab();
     }
   }
 
@@ -7520,9 +7781,9 @@
     });
     document.addEventListener('keydown', trapNotificationsFocus);
 
-    document.querySelectorAll('.noti-pill').forEach((pill) => {
+    document.querySelectorAll('#notificationsModal .noti-pill').forEach((pill) => {
       pill.addEventListener('click', () => {
-        document.querySelectorAll('.noti-pill').forEach(p => {
+        document.querySelectorAll('#notificationsModal .noti-pill').forEach(p => {
           p.classList.remove('active');
           p.setAttribute('aria-selected', 'false');
         });
@@ -8345,17 +8606,6 @@
     });
     renderAiChatHistory();
 
-    // Activity Filter
-    document.querySelectorAll('.activity-filter-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        document.querySelectorAll('.activity-filter-pill').forEach(p => { p.classList.remove('active'); p.setAttribute('aria-selected', 'false'); });
-        pill.classList.add('active');
-        pill.setAttribute('aria-selected', 'true');
-        activityFilter = pill.dataset.activityFilter;
-        renderActivityView();
-      });
-    });
-
     // Home Selector items
     document.querySelectorAll('.home-selector-item').forEach(item => {
       item.addEventListener('click', () => {
@@ -8560,6 +8810,8 @@
     closeCameraWall,
     openCameraControl,
     closeCameraControl,
+    setFavoriteCameras,
+    toggleCamMic,
     cycleCameraConnectionStatus,
     openServiceDetail,
     closeServiceDetail,
@@ -8594,6 +8846,10 @@
     openSceneManage,
     closeSceneManage,
     renderScenariosRail,
+    renderScenesTab,
+    setScenario,
+    deactivateScenario,
+    toggleAutomation,
     openNotifications,
     closeNotifications,
     openAlertHubModal,
