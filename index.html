@@ -13,7 +13,7 @@
   <!-- Phosphor Icons (Vector Only) -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=20260930a" />
+  <link rel="stylesheet" href="styles.css?v=20260930d" />
 </head>
 <body>
 
@@ -631,6 +631,9 @@
 	
 		                    <img id="appCamImg" class="camera-stream-img" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80" alt="ภาพตัวอย่างมุมกล้องหน้าบ้าน" />
 	
+		                    <!-- Center Play Button (ปุ่มกลางกล้อง Live — แสดงค้างไว้ กดเพื่อโหลดภาพสดใหม่) -->
+		                    <button type="button" class="cam-play-btn" data-cam-id="cam1" aria-label="เล่นภาพสดจากกล้องหน้าบ้าน"><span class="cam-play-btn-circle"><i class="ph-fill ph-play"></i></span></button>
+
 		                    <!-- Bottom Gradient Fade & Telemetry OSD -->
 		                    <div class="cam-bottom-gradient-fade"></div>
 		                    <div class="cam-feed-bottom-row">
@@ -1143,9 +1146,9 @@
               <i class="ph ph-sparkle"></i>
               <span>AI</span>
             </button>
-            <button class="tab-nav-btn" data-tab="scenes" aria-label="โหมดคำสั่งลัด">
+            <button class="tab-nav-btn" data-tab="scenes" aria-label="คำสั่งด่วน">
               <i class="ph-bold ph-play-circle"></i>
-              <span>โหมด</span>
+              <span>คำสั่งด่วน</span>
             </button>
             <button class="tab-nav-btn" data-tab="addons" aria-label="บริการเสริม">
               <i class="ph ph-puzzle-piece"></i>
@@ -1347,6 +1350,17 @@
               <span class="service-nav-title" id="settingsTitle">การตั้งค่า</span>
             </header>
             <main class="service-landing-scroll-body" id="settingsBody"></main>
+          </section>
+
+          <!-- Consent Management Screen -->
+          <section class="product-list-screen" id="consentScreen" aria-labelledby="consentTitle" hidden>
+            <header class="service-screen-header">
+              <button type="button" class="service-nav-back-btn" id="closeConsentBtn" aria-label="กลับไปหน้าเดิม">
+                <i class="ph-bold ph-arrow-left"></i>
+              </button>
+              <span class="service-nav-title" id="consentTitle">การจัดการการยินยอม</span>
+            </header>
+            <main class="service-landing-scroll-body" id="consentBody"></main>
           </section>
 
           <!-- Product List Screen -->
@@ -1956,6 +1970,6 @@
   </div>
 
   <!-- Application Engine Script -->
-  <script src="app.js?v=20260930a"></script>
+  <script src="app.js?v=20260930d"></script>
 </body>
 </html>

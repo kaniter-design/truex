@@ -19,6 +19,20 @@
     theme: 'light',
     language: 'th',
     homeName: 'บ้านของฉัน',
+    // Profile card ในแฮมเบอร์เกอร์เมนู: ชื่อโปรไฟล์แก้ไขได้ + รูปอัปโหลดได้ + รหัสบัญชี (ซ่อน/แสดงด้วย eye)
+    profile: (() => {
+      const defaults = {
+        displayName: 'trueX_สมชาย',
+        avatar: null,
+        truexAccount: '1092435782041',
+        loginId: 'somchai.m@trueid.net'
+      };
+      try {
+        const saved = localStorage.getItem('truex_profile');
+        if (saved) return Object.assign({}, defaults, JSON.parse(saved));
+      } catch (e) { /* ignore corrupt storage */ }
+      return defaults;
+    })(),
     activeTab: 'home', // 'home' | 'devices' | 'ai' | 'activity' | 'addons'
     simulationPreset: 'full',
     isLoggedIn: true,
@@ -190,6 +204,14 @@
       security: true,
       devices: true,
       services: true
+    },
+
+    // Consent management (การจัดการการยินยอม: ความเป็นส่วนตัว + ข้อเสนอภายนอก)
+    consentPrefs: {
+      usageInsight: true,
+      personalization: true,
+      partnerOffers: false,
+      marketingChannels: false
     },
 
     // Environmental Conditions / Home Widgets
@@ -2012,6 +2034,34 @@
     showToast(isSpeaking ? 'เปิดไมโครโฟนสนทนาสด' : 'ปิดไมโครโฟน', 'info');
   }
 
+  // ปุ่ม Play กลางกล้อง Live — แสดงค้างไว้ตลอด (minimal overlay) กดเพื่อโหลดภาพสดใหม่แบบ cache-bust
+  function setupCamPlayButtons(scope) {
+    const root = scope || document;
+    root.querySelectorAll('.camera-viewport').forEach((viewport) => {
+      const playBtn = viewport.querySelector('.cam-play-btn');
+      const img = viewport.querySelector('.camera-stream-img');
+      if (!playBtn || playBtn.dataset.bound === '1') return;
+      playBtn.dataset.bound = '1';
+      const icon = playBtn.querySelector('i');
+      playBtn.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        const src = img && img.getAttribute('src');
+        if (!src || playBtn.classList.contains('is-loading')) return;
+        playBtn.classList.add('is-loading');
+        if (icon) icon.className = 'ph-bold ph-arrows-clockwise';
+        const done = () => {
+          playBtn.classList.remove('is-loading');
+          if (icon) icon.className = 'ph-fill ph-play';
+        };
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+        const separator = src.includes('?') ? '&' : '?';
+        img.src = `${src}${separator}_live=${Date.now()}`;
+      });
+    });
+  }
+
   function renderCamera() {
     const cameraCard = document.querySelector('.camera-card, .camera-card-container');
     const connectedCameras = state.cameras.list.filter((camera) => state.connectedDeviceIds.includes(camera.id));
@@ -2071,7 +2121,7 @@
             const shortName = cam.name.replace('TrueX Smart Camera ', '').replace('TrueX Outdoor 2 4G Solar Camera', 'กล้องโรงจอดรถ Solar');
             return `
               <div class="camera-card home-cam-stacked-card ${isOffline ? 'is-offline' : ''} ${isError ? 'has-error' : ''}" data-cam-id="${cam.id}">
-                <div class="camera-viewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-feed-expand-btn')) window.appAPI.openCameraControl('${cam.id}')" role="region" aria-label="สตรีมกล้อง ${cam.name}">
+                <div class="camera-viewport" onclick="if (!event.target.closest('.cam-play-btn, .cam-floating-btn, .cam-stream-cap-pill, .cam-feed-expand-btn')) window.appAPI.openCameraControl('${cam.id}')" role="region" aria-label="สตรีมกล้อง ${cam.name}">
                   <div class="cam-top-gradient-fade"></div>
 
                   <div class="cam-top-bar-row">
@@ -2114,6 +2164,7 @@
                     </div>
                   `}
 
+                  ${isOnline ? `<button type="button" class="cam-play-btn" data-cam-id="${cam.id}" aria-label="เล่นภาพสดจากกล้อง ${cam.name}"><span class="cam-play-btn-circle"><i class="ph-fill ph-play"></i></span></button>` : ''}
                   <div class="cam-bottom-gradient-fade"></div>
                   <div class="cam-feed-bottom-row">
                     <div class="cam-feed-osd">
@@ -2129,6 +2180,7 @@
         </div>
       `;
       renderHomeCameraUpsell();
+      setupCamPlayButtons(cameraCard);
       return;
     }
 
@@ -2168,7 +2220,7 @@
     // Inside camera viewport: 100% clean and unobstructed, NO dropdown button or bulky selectors inside!
     cameraCard.innerHTML = `
       <div class="camera-card">
-        <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-feed-expand-btn')) window.appAPI.openCameraControl('${activeCam.id}')" role="region" aria-label="สตรีมกล้องวงจรปิด">
+        <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-play-btn, .cam-floating-btn, .cam-stream-cap-pill, .cam-feed-expand-btn')) window.appAPI.openCameraControl('${activeCam.id}')" role="region" aria-label="สตรีมกล้องวงจรปิด">
           <div class="cam-top-gradient-fade"></div>
           <div class="cam-top-bar-row">
             <div class="cam-feed-title-wrap">
@@ -2201,6 +2253,7 @@
               <span>ตรวจสอบการเชื่อมต่อเครือข่าย</span>
             </div>
           `}
+          ${isOnline ? `<button type="button" class="cam-play-btn" data-cam-id="${activeCam.id}" aria-label="เล่นภาพสดจากกล้อง ${activeCam.name}"><span class="cam-play-btn-circle"><i class="ph-fill ph-play"></i></span></button>` : ''}
           <div class="cam-bottom-gradient-fade"></div>
           <div class="cam-feed-bottom-row">
             <div class="cam-feed-osd">
@@ -2211,6 +2264,8 @@
         </div>
         ${renderCamServiceStrip(activeCam.id)}
       </div>`;
+
+    setupCamPlayButtons(cameraCard);
 
     const imgEl = document.getElementById('appCamImg');
 
@@ -6169,6 +6224,88 @@
     });
   }
 
+  // --- CONSENT MANAGEMENT SCREEN (ความเป็นส่วนตัว + ข้อเสนอภายนอก) ---
+  let consentScreenTrigger = null;
+
+  function renderConsent() {
+    const body = document.getElementById('consentBody');
+    if (!body) return;
+    const c = state.consentPrefs;
+    const consentToggle = (key, label, detail) => `
+      <label class="global-menu-preference-row">
+        <span class="global-menu-preference-copy">
+          <span class="global-menu-preference-label">${label}</span>
+          <small>${detail}</small>
+        </span>
+        <button type="button" class="global-menu-theme-toggle${c[key] ? ' active' : ''}" data-consent-toggle="${key}" role="switch" aria-checked="${c[key]}" aria-label="${label}"><span></span></button>
+      </label>`;
+    body.innerHTML = `
+      <div class="energy-detail">
+        <div class="consent-hero">
+          <i class="ph-bold ph-shield-check"></i>
+          <p>คุณเป็นผู้กำหนดว่าจะแชร์ข้อมูลใดกับ TrueX และพันธมิตรภายนอก เปลี่ยนแปลงได้ทุกเมื่อ และมีผลทันทีที่บันทึก</p>
+        </div>
+        <div class="energy-section">
+          <div class="energy-section-title">ความยินยอมด้านความเป็นส่วนตัว</div>
+          <div class="global-menu-card global-menu-preferences">
+            ${consentToggle('usageInsight', 'แบ่งปันข้อมูลการใช้งานเพื่อพัฒนาบริการ', 'ใช้สถิติแบบไม่ระบุตัวตนในการปรับปรุงแอปและอุปกรณ์')}
+            ${consentToggle('personalization', 'ปรับแต่งประสบการณ์เฉพาะคุณ', 'แสดงคำแนะนำและฟีเจอร์ที่เหมาะกับการใช้งานของคุณ')}
+          </div>
+        </div>
+        <div class="energy-section">
+          <div class="energy-section-title">ข้อเสนอภายนอก</div>
+          <div class="global-menu-card global-menu-preferences">
+            ${consentToggle('partnerOffers', 'รับข้อเสนอจากพันธมิตรภายนอก', 'ส่วนลดและแพ็กเกจจากพันธมิตรที่ร่วมงานกับ TrueX')}
+            ${consentToggle('marketingChannels', 'รับข้อมูลการตลาดผ่านช่องทางต่าง ๆ', 'อีเมล SMS และการแจ้งเตือนในแอป')}
+          </div>
+        </div>
+        <div class="energy-section">
+          <div class="global-menu-card">
+            <div class="consent-note">การถอนความยินยอมจะหยุดการเก็บและใช้ข้อมูลในส่วนที่เกี่ยวข้องภายใน 30 วัน ตามนโยบายความเป็นส่วนตัวของ TrueX</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function setConsentPref(key, value) {
+    if (!(key in state.consentPrefs)) return;
+    state.consentPrefs[key] = value;
+    renderConsent();
+    showToast('บันทึกความยินยอมของคุณแล้ว', 'info');
+  }
+
+  function openConsentScreen(isBack = false) {
+    const screen = document.getElementById('consentScreen');
+    if (!screen) return;
+    closeGlobalMenuDirect();
+    if (!isBack) {
+      consentScreenTrigger = document.activeElement;
+      navPushScreen('consentScreen', (a, b) => openConsentScreen(b), closeConsentScreenDirect);
+    }
+    renderConsent();
+    screen.hidden = false;
+    document.getElementById('closeConsentBtn')?.focus({ preventScroll: true });
+  }
+
+  function closeConsentScreenDirect(callback) {
+    closeScreenAnimated('consentScreen', () => {
+      consentScreenTrigger?.focus();
+      consentScreenTrigger = null;
+      if (callback) callback();
+    });
+  }
+
+  function closeConsentScreen() {
+    const prev = navPopScreen('consentScreen');
+    closeConsentScreenDirect(() => {
+      if (prev && typeof prev.openFn === 'function') {
+        prev.openFn(prev.arg, true);
+      }
+    });
+  }
+
+  const trapConsentFocus = createFocusTrap('consentScreen', closeConsentScreen);
+
   function setNotificationPref(key, value) {
     if (!(key in state.notificationPrefs)) return;
     state.notificationPrefs[key] = value;
@@ -6180,6 +6317,140 @@
     renderSettings();
     renderNotifications();
     showToast(`ปรับการตั้งค่าการแจ้งเตือนแล้ว`, 'info');
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // บัญชีทรูเอ็กซ์: เเปิด 6 หลักแรก แล้วปิดท้ายด้วย xxx (กด eye เพื่อเต็ม)
+  function maskTruexAccount() {
+    const raw = String(state.profile.truexAccount || '');
+    return raw.length > 6 ? `${raw.slice(0, 6)}xxx` : 'xxx';
+  }
+
+  // บัญชีไอดี (อีเมล): เเปิด 2 ตัวอักษรเเรกของส่วน local เเละ host หนึ่งตัว ที่เหลือเป็น xxx
+  function maskLoginId() {
+    const raw = String(state.profile.loginId || '');
+    const at = raw.indexOf('@');
+    if (at === -1) return 'xxx';
+    const local = raw.slice(0, at);
+    const domain = raw.slice(at + 1);
+    const dot = domain.lastIndexOf('.');
+    const host = dot > 0 ? domain.slice(0, dot) : domain;
+    const tld = dot > 0 ? domain.slice(dot) : '';
+    return `${local.slice(0, 2)}xxx@${host.slice(0, 1)}xxx${tld}`;
+  }
+
+  function saveProfile() {
+    try {
+      localStorage.setItem('truex_profile', JSON.stringify({
+        displayName: state.profile.displayName,
+        avatar: state.profile.avatar
+      }));
+    } catch (e) { /* storage full / disabled — ค่ายังอยู่ใน session */ }
+  }
+
+  // ผูก interaction ของการ์ดโปรไฟล์ในแฮมเบอร์เกอร์: แก้ชื่อ, อัปโหลดรูป, เปิด-ปิด eye รหัสบัญชี
+  function bindProfileCard() {
+    const nameBtn = document.getElementById('drawerProfileNameBtn');
+    if (nameBtn) nameBtn.addEventListener('click', startProfileNameEdit);
+
+    const fileInput = document.getElementById('drawerAvatarInput');
+    document.getElementById('drawerAvatarEditBtn')?.addEventListener('click', () => fileInput?.click());
+    fileInput?.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) readProfileAvatar(file);
+      fileInput.value = '';
+    });
+
+    document.querySelectorAll('#globalMenuContent [data-id-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.idToggle;
+        const row = btn.closest('.drawer-profile-id-row');
+        const value = row?.querySelector('[data-id-value]');
+        if (!row || !value) return;
+        const revealed = !row.classList.contains('is-revealed');
+        row.classList.toggle('is-revealed', revealed);
+        value.textContent = revealed
+          ? (key === 'account' ? state.profile.truexAccount : state.profile.loginId)
+          : (key === 'account' ? maskTruexAccount() : maskLoginId());
+        btn.setAttribute('aria-pressed', String(revealed));
+        btn.setAttribute('aria-label', `${revealed ? 'ซ่อน' : 'แสดง'}${key === 'account' ? 'บัญชีทรูเอ็กซ์' : 'บัญชีไอดี'}`);
+        const icon = btn.querySelector('i');
+        if (icon) icon.className = `ph-bold ${revealed ? 'ph-eye-slash' : 'ph-eye'}`;
+      });
+    });
+  }
+
+  function startProfileNameEdit() {
+    const btn = document.getElementById('drawerProfileNameBtn');
+    const meta = btn?.parentElement;
+    if (!btn || !meta || meta.querySelector('.drawer-profile-name-input')) return;
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'drawer-profile-name-input';
+    input.maxLength = 24;
+    input.value = state.profile.displayName;
+    input.setAttribute('aria-label', 'ชื่อโปรไฟล์');
+    input.placeholder = 'ตั้งชื่อโปรไฟล์';
+    btn.hidden = true;
+    meta.insertBefore(input, btn);
+    input.focus();
+    input.select();
+
+    let finished = false;
+    const finish = (save) => {
+      if (finished) return;
+      finished = true;
+      if (save) {
+        const next = input.value.trim();
+        if (next) state.profile.displayName = next;
+        saveProfile();
+        showToast('บันทึกชื่อโปรไฟล์แล้ว', 'success');
+      }
+      renderGlobalMenu();
+    };
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') { event.preventDefault(); finish(true); }
+      else if (event.key === 'Escape') { event.preventDefault(); finish(false); }
+    });
+    input.addEventListener('blur', () => finish(true));
+  }
+
+  function readProfileAvatar(file) {
+    if (!file.type.startsWith('image/')) {
+      showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น', 'warning');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        // ย่อเหลือ 160×160 ก่อนเก็บลง localStorage เพื่อไม่ให้ชนโควตา
+        const size = 160;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const side = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        state.profile.avatar = canvas.toDataURL('image/jpeg', 0.85);
+        saveProfile();
+        renderGlobalMenu();
+        showToast('อัปเดตรูปโปรไฟล์แล้ว', 'success');
+      };
+      img.onerror = () => showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'warning');
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   function renderGlobalMenu() {
@@ -6238,15 +6509,35 @@
       return;
     }
 
+    const profile = state.profile;
     content.innerHTML = `
       <div class="drawer-profile-card">
-        <div class="drawer-avatar">
-          <i class="ph-bold ph-user"></i>
+        <div class="drawer-avatar-wrap">
+          <div class="drawer-avatar">
+            ${profile.avatar ? `<img src="${profile.avatar}" alt="รูปโปรไฟล์" />` : '<i class="ph-bold ph-user"></i>'}
+          </div>
+          <button type="button" class="drawer-avatar-edit" id="drawerAvatarEditBtn" aria-label="อัปโหลดหรือเปลี่ยนรูปโปรไฟล์">
+            <i class="ph-bold ph-camera"></i>
+          </button>
+          <input type="file" id="drawerAvatarInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
         </div>
         <div class="drawer-profile-meta">
-          <div class="drawer-profile-name">คุณสมชาย มีสุข</div>
-          <div class="drawer-profile-sub">089-123-4567 • TrueID</div>
-          <div class="drawer-profile-tier"><i class="ph-bold ph-crown"></i> True Black Card</div>
+          <button type="button" class="drawer-profile-name" id="drawerProfileNameBtn" title="แตะเพื่อแก้ไขชื่อโปรไฟล์">
+            <span class="drawer-profile-name-text">${escapeHtml(profile.displayName)}</span>
+            <i class="ph-bold ph-pencil-simple"></i>
+          </button>
+        </div>
+        <div class="drawer-profile-ids">
+            <div class="drawer-profile-id-row" data-id-row="account">
+              <span class="drawer-profile-id-label">บัญชีทรูเอ็กซ์</span>
+              <span class="drawer-profile-id-value" data-id-value="account">${maskTruexAccount()}</span>
+              <button type="button" class="drawer-id-eye" data-id-toggle="account" aria-label="แสดงบัญชีทรูเอ็กซ์" aria-pressed="false"><i class="ph-bold ph-eye"></i></button>
+            </div>
+            <div class="drawer-profile-id-row" data-id-row="login">
+              <span class="drawer-profile-id-label">บัญชีไอดี</span>
+              <span class="drawer-profile-id-value" data-id-value="login">${maskLoginId()}</span>
+              <button type="button" class="drawer-id-eye" data-id-toggle="login" aria-label="แสดงบัญชีไอดี" aria-pressed="false"><i class="ph-bold ph-eye"></i></button>
+            </div>
         </div>
       </div>
 
@@ -6254,9 +6545,7 @@
         <p class="global-menu-section-label">บ้านของคุณ</p>
         <div class="global-menu-card">
           ${action('ph-house-line', 'จัดการบ้านและสมาชิก', { actionName: 'open-home-selector', detail: `${state.homeName} • สมาชิก 3 คน` })}
-          ${action('ph-plus-circle', 'เพิ่มอุปกรณ์', { actionName: 'add-device', detail: 'เชื่อมต่ออุปกรณ์ใหม่เข้าบ้าน' })}
           ${action('ph-receipt', 'การสมัครของฉัน', { actionName: 'subscription', detail: 'บริการดิจิทัลและประวัติการชำระเงิน' })}
-          ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
         </div>
       </div>
 
@@ -6264,7 +6553,7 @@
         <p class="global-menu-section-label">การตั้งค่า</p>
         <div class="global-menu-card">
           ${action('ph-gear-six', 'การตั้งค่าแอป', { actionName: 'open-settings', detail: 'การแจ้งเตือน บ้าน หน้าจอ และภาษา' })}
-          ${action('ph-plugs-connected', 'อุปกรณ์และการเชื่อมต่อ', { tab: 'addons', detail: 'Matter, Thread และ Zigbee Hub' })}
+          ${action('ph-shield-check', 'การจัดการการยินยอม', { actionName: 'consent-settings', detail: 'ความเป็นส่วนตัวและข้อเสนอภายนอก' })}
         </div>
       </div>
 
@@ -6272,6 +6561,7 @@
         <p class="global-menu-section-label">จัดการบัญชี</p>
         <div class="global-menu-card">
           ${action('ph-user-gear', 'โปรไฟล์ & สมาชิก TrueID', { external: true, detail: 'จัดการข้อมูลบัญชีและการชำระเงิน' })}
+          ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
           ${action('ph-sign-out', 'ออกจากระบบ', { actionName: 'logout', isDestructive: true, detail: 'สลับบัญชีหรือออกจากบ้านนี้' })}
         </div>
       </div>
@@ -6281,6 +6571,7 @@
         <div class="drawer-version-sub">Build 2026.08 • Prototype</div>
       </div>
     `;
+    bindProfileCard();
   }
 
   function openGlobalMenu() {
@@ -8004,6 +8295,9 @@
       } else if (actionButton?.dataset.menuAction === 'open-settings') {
         closeGlobalMenuDirect();
         openSettingsScreen();
+      } else if (actionButton?.dataset.menuAction === 'consent-settings') {
+        closeGlobalMenuDirect();
+        openConsentScreen();
       } else if (actionButton?.dataset.menuAction === 'help-center') {
         closeGlobalMenuDirect();
         openHelpCenter();
@@ -8329,6 +8623,16 @@
 
     // Product List screen
     document.getElementById('closeProductListBtn')?.addEventListener('click', closeProductList);
+
+    // Consent management screen
+    document.getElementById('closeConsentBtn')?.addEventListener('click', closeConsentScreen);
+    document.getElementById('consentBody')?.addEventListener('click', (event) => {
+      const toggle = event.target.closest('[data-consent-toggle]');
+      if (!toggle) return;
+      const key = toggle.dataset.consentToggle;
+      setConsentPref(key, !state.consentPrefs[key]);
+    });
+    document.addEventListener('keydown', trapConsentFocus);
 
     // Energy Detail screen
     document.getElementById('closeEnergyDetailBtn')?.addEventListener('click', closeEnergyDetail);
@@ -9094,6 +9398,8 @@
     bulkTurnOffRoom,
     openSettingsScreen,
     closeSettingsScreen,
+    openConsentScreen,
+    closeConsentScreen,
     openHelpCenter,
     closeHelpCenter,
     openSubscription: openSubscriptionPage,
@@ -9185,6 +9491,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initEventListeners();
+    setupCamPlayButtons();
     setTheme('light');
     applySimulationPreset('full');
     switchTab(state.activeTab);

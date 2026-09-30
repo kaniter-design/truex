@@ -13,10 +13,10 @@ Plain HTML + CSS + Vanilla JS prototype of a Thai smart home app called **TrueX 
 ### Files
 | File | Purpose | Lines |
 |------|---------|-------|
-| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | 1,961 |
-| `styles.css` | All styling: design tokens, components, responsive, dark mode | 12,549 |
-| `app.js` | State management, renderers, event bindings, app logic | 9,196 |
-| `truexapp.html` | Standalone mobile preview markup (kept in parity) | 1,972 |
+| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | 1,975 |
+| `styles.css` | All styling: design tokens, components, responsive, dark mode | 12,710 |
+| `app.js` | State management, renderers, event bindings, app logic | 9,503 |
+| `truexapp.html` | Standalone mobile preview markup (kept in parity) | 1,986 |
 | `assets/` | Images, logos, product photos, onboarding graphics | — |
 
 ### Architecture Pattern
@@ -136,7 +136,7 @@ state = {
 | หน้าแรก | `pane-home` | Alert zone, first-run CTA when applicable, camera live zone, mini-apps, favorites, widgets, services, products |
 | อุปกรณ์ | `pane-devices` | Device grid with room/category filters, cross-sell, service recommendations |
 | AI | `pane-ai` | AI Assistant chat (hidden without devices), login CTA in initial state |
-| โหมด | `pane-scenes` | Quick scenes, custom scene builder, automations |
+| คำสั่งด่วน | `pane-scenes` | Quick scenes, custom scene builder, automations |
 | บริการเสริม | `pane-addons` | Network, Digital Services (AI Care), TrueX Solutions |
 
 Activity is available through the Notification Center activity filter, not a persistent bottom tab.
@@ -150,6 +150,7 @@ Activity is available through the Notification Center activity filter, not a per
 | Service Detail | `serviceDetailModal` | Service cards in Add-ons tab, kebab menu |
 | Product List | `productListScreen` | "ดูทั้งหมด" in product gallery |
 | Energy Detail | `energyDetailScreen` | Energy widget "ดูพลังงานทั้งหมด" button |
+| Consent Management | `consentScreen` | Hamburger menu → "การจัดการการยินยอม" |
 
 ### Bottom Sheet Modals
 | Sheet | ID | Trigger |
@@ -323,7 +324,9 @@ Activity is available through the Notification Center activity filter, not a per
 - `renderDeviceCards()` — favorites + full device grid
 - `renderScenesTab()` — Modes destination content
 - `renderNotifications()` — notification list, numeric header badge, and activity filter
-- `renderGlobalMenu()` — menu drawer
+- `renderGlobalMenu()` — menu drawer; profile card supports editable profile name, avatar upload (downscaled to 160px JPEG), and masked TrueX / login IDs with eye reveal
+- `renderConsent()` — consent management screen rows (privacy + external offers)
+- `setupCamPlayButtons(scope)` — binds center play/retry button on live camera viewports
 - `renderCameraWall()` — camera wall grid
 - `renderWidgetSettings()` — widget settings sheet
 
@@ -349,6 +352,8 @@ Activity is available through the Notification Center activity filter, not a per
 - `openGlobalMenu()` / `closeGlobalMenu()`
 - `openHomeSelector()` / `closeHomeSelector()`
 - `openAddDevice()` / `closeAddDevice()`
+- `openSettingsScreen()` / `closeSettingsScreen()`
+- `openConsentScreen()` / `closeConsentScreen()` — การจัดการการยินยอม (ความเป็นส่วนตัว + ข้อเสนอภายนอก)
 - `openWidgetSettings()` / `closeWidgetSettings()`
 - `openScenarioSettings()` / `closeScenarioSettings()`
 - `openDeviceContext(id)` / `closeDeviceContext()`
@@ -968,6 +973,38 @@ All of this lives in `app.js`, favorites-reorder block (~L2263–L2580). `favDra
 
 ### Cache & parity
 - Bumped `styles.css?v=` and `app.js?v=` to `20260930a` in both `index.html` and `truexapp.html`.
+
+## 15.12 Consent Menu, Profile Card, Center Play Button & Host/Doc Sync (2026-09-30)
+
+### Hamburger menu
+- Logged-in menu now has three groups: **บ้านของคุณ** (`จัดการบ้านและสมาชิก`, `การสมัครของฉัน`), **การตั้งค่า** (`การตั้งค่าแอป`, `การจัดการการยินยอม`), **จัดการบัญชี** (`โปรไฟล์ & สมาชิก TrueID`, `ศูนย์ช่วยเหลือ TrueX`, `ออกจากระบบ`). `อุปกรณ์และการเชื่อมต่อ` (was `tab: addons`) became `actionName: consent-settings`; `เพิ่มอุปกรณ์` was removed; `ศูนย์ช่วยเหลือ` moved directly above `ออกจากระบบ`.
+- Guest menu is untouched (`เพิ่มอุปกรณ์ใหม่` gated entry remains).
+
+### Consent screen (`#consentScreen`)
+- Mirrors `#settingsScreen` markup; body rendered by `renderConsent()` with two blocks — privacy (`usageInsight`, `personalization`) and external offers (`partnerOffers`, `marketingChannels`) plus the withdrawal note.
+- State `state.consentPrefs`, toggle handler `setConsentPref()` delegated from `#consentBody`, focus trap `trapConsentFocus`, nav-stack push/pop like every other screen, exported as `openConsentScreen` / `closeConsentScreen`.
+
+### Drawer profile card
+- Profile name is customer-editable (inline input via `startProfileNameEdit()`, Enter/blur saves, Esc cancels, escaped through `escapeHtml()`), avatar uploads through `#drawerAvatarInput` → `readProfileAvatar()` which downscales to a 160×160 JPEG before storage.
+- Two masked ID rows with their own eye buttons: TrueX account `109243xxx` (`maskTruexAccount()` = first 6 digits + `xxx`) and login ID `soxxx@txxx.net` (`maskLoginId()` = 2 chars of local + first char of host + `xxx`). Eye toggles `is-revealed`, swaps `ph-eye`/`ph-eye-slash`, updates `aria-pressed`, and reveals the full value in link color.
+- Name + avatar persist in `localStorage['truex_profile']` (`state.profile`). The rows live **outside** `.drawer-profile-meta` (card is `flex-wrap`, rows get `flex: 1 0 100%`) so revealed values never clip.
+- **`True Black Card` tier badge was removed** (no data source) — `.drawer-profile-tier` markup and CSS are gone and became a dead class.
+
+### Camera center play button
+- `.cam-play-btn` + `.cam-play-btn-circle` render in the middle of every `online` viewport (stacked and single/zero-favorite templates) and **stay visible permanently** — the first pass auto-hid them once the image loaded, so they only flashed during load and were invisible afterwards; the `camLiveLoaded` set and `.is-hidden` rule were removed.
+- Minimal spec: 48px white `rgba(255,255,255,.94)` circle in a 60px hit area, 1px `rgba(15,23,42,.08)` border, soft `0 4px 14px` shadow, `ph-fill ph-play` in `--app-brand` (2px optical offset); hover scales 1.06, active 0.96, focus uses `--focus-ring`.
+- Click retries the stream with a `&_live=<ts>` cache-bust while the icon spins as `ph-arrows-clockwise` (`cam-play-spin`), then restores `ph-fill ph-play`; the handler stops propagation and `.cam-play-btn` was added to the viewport `onclick` `closest()` exclusion list, so Camera Control never opens from the play button. Offline/error viewports render no play button (`.cam-offline-overlay` owns those states).
+
+### Bottom navigation
+- `button[data-tab=scenes]` label and `aria-label` changed from `โหมด` / `โหมดคำสั่งลัด` to `คำสั่งด่วน` in both hosts (46px label inside a 54px button, no overflow). `#pane-scenes` content and `#scenesGridTitle` ("โหมดคำสั่งด่วน") were intentionally left unchanged.
+
+### Dual-host parity + docs
+- Re-ran the byte-for-byte extraction: controller `<aside class="controller-region">` **0 diff lines**, `.mobile-chassis` inner content **0 diff lines** (only the wrapper tag indentation differs, which is shell). Fixed two stray whitespace-only lines around the static play-button markup in `truexapp.html` that the manual insertion had left one tab off.
+- Docs synced: HANDOFF file line counts + overlays table + this section; DESIGN_SYSTEM camera-play rule, profile-card rule, `truex_profile` persistence key, bottom-nav label; CHANGELOG entries for every round.
+
+### Verification
+- `node --check app.js`, `git diff --check` pass; console clean on both hosts.
+- Measured in-browser: play buttons `opacity: 1 / visibility: visible` on 3/3 stacked feeds and 1/1 single feed; click sets `_live=` and returns the play icon without opening Camera Control; offline state renders 0 play buttons; profile card edit/persist/upload/eye-toggle all work across reload; `คำสั่งด่วน` switches to `#pane-scenes`.
 
 ---
 

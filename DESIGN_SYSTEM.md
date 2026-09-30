@@ -99,7 +99,7 @@ Current persistent destinations are five:
 1. Home (`pane-home`)
 2. Devices (`pane-devices`)
 3. AI (`pane-ai`)
-4. Modes (`pane-scenes`)
+4. Quick commands (`pane-scenes`, nav label "คำสั่งด่วน")
 5. Add-ons (`pane-addons`)
 
 Activity is stored in `state.activities` and exposed through the Notification Center activity filter; it is not a persistent sixth tab.
@@ -137,7 +137,13 @@ Activity is stored in `state.activities` and exposed through the Notification Ce
 - Stacked feeds are full-width 16:9 cards in `.home-cam-stack`.
 - Zero-favorite mode with multiple connected cameras uses `#camSectionTitleWrap` and `#camHeaderDropdown`; the selector is outside the video viewport.
 - Preview HUD uses direct white `.cam-feed-name`, `.cam-feed-live`/`.cam-feed-offline`, 24×24 `.cam-feed-expand-btn`, and `.cam-feed-osd` telemetry. The preview has no PTT mic; Camera Control owns talk/PTZ/record controls.
+- Center `.cam-play-btn` sits dead-center of every online viewport and **stays visible** (it must never auto-hide after a frame loads — an earlier version flashed and disappeared). Minimal spec: 48px white `rgba(255,255,255,.94)` circle in a 60px hit area, 1px `rgba(15,23,42,.08)` border, soft `0 4px 14px` shadow, `ph-fill ph-play` in `--app-brand`, hover scale 1.06. It retries the stream with a `&_live=` cache-bust and must never open Camera Control. Offline/error viewports render no play button.
 - Per-camera `.cam-svc-strip` is a docked footer with one offer, type icon, short benefit, and action/status pill. Tap opens `cameraServiceSheet`.
+
+### Global menu profile card
+- The card carries **profile name (customer-editable, never a legal name), avatar (uploadable), and two masked account IDs** — no tier/badge chip; there is no data source for membership tier so it must not be rendered.
+- ID rows are masked by default (`109243xxx`, `soxxx@txxx.net`) and revealed per row through the eye button (`aria-pressed`, `ph-eye` ↔ `ph-eye-slash`); rows sit full-width below the name row so revealed values never clip.
+- Only the profile name and avatar persist (`localStorage['truex_profile']`); ID reveal state resets to masked every time the drawer re-opens.
 
 ### Mini-apps, widgets, services, products
 
@@ -162,11 +168,12 @@ Activity is stored in `state.activities` and exposed through the Notification Ce
 - `state` in `app.js` is the single mutable runtime store. `renderAll()` coordinates broad refreshes; narrow actions call only affected renderers.
 - `window.appAPI` exposes interaction functions for generated inline handlers.
 - Simulation presets are `initial`, `firstLogin`, `onboarding`, and `full`; startup applies `full`.
-- Device simulation is not persisted. Selected favorite layout and widget visibility are persisted through these keys:
+- Device simulation is not persisted. Selected favorite layout, widget visibility, and drawer profile are persisted through these keys:
   - `truex_fav_order`
   - `truex_fav_new_rows`
   - `truex_fav_align`
   - `truex_widgets_visible`
+  - `truex_profile` (profile name + avatar data URL; account IDs are prototype constants)
 - AI history is session state (`state.aiChatHistory`) and is rendered again when returning to the AI tab; it is not a remote chat service.
 - Activity entries are logged into `state.activities`; Notification Center converts them to activity items.
 - No backend, authentication service, database, device protocol, or remote AI API exists in this prototype.
