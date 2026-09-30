@@ -16,7 +16,7 @@ Plain HTML + CSS + Vanilla JS prototype of a Thai smart home app called **TrueX 
 | `index.html` | Full markup: controller panel (left) + mobile app preview (right) | 1,961 |
 | `styles.css` | All styling: design tokens, components, responsive, dark mode | 12,549 |
 | `app.js` | State management, renderers, event bindings, app logic | 9,196 |
-| `truexapp.html` | Standalone mobile preview markup (kept in parity) | 1,863 |
+| `truexapp.html` | Standalone mobile preview markup (kept in parity) | 1,972 |
 | `assets/` | Images, logos, product photos, onboarding graphics | — |
 
 ### Architecture Pattern
@@ -958,6 +958,13 @@ All of this lives in `app.js`, favorites-reorder block (~L2263–L2580). `favDra
 - `node --check app.js`, `git diff --check`, and CSS brace balance `2167 / 2167` all pass; `check-dead-css` does not flag `.dev-info-room`.
 - Devices tab: room labels present in grid, list, and list-no-img (10/10 connected devices) with zero clipped cards; room filter `ห้องรับแขก` hides every label (0) and `ทุกห้อง` restores them (10).
 - Favorites untouched: every `.bento-medium` measured 124px on the default preset and on preset 1 (lone hero); no `.dev-info-room` inside favorites.
+
+### Dual-host parity sync (`index.html` ↔ `truexapp.html`)
+- Compared both hosts by extracting the controller (`<aside class="controller-region">`) and the app region (inside `.mobile-chassis`) and diffing them byte-for-byte.
+- **Controller:** `truexapp.html` was missing **Section 05.2 (Mini Apps)** and **Section 05.3 (Favorite Devices & Camera Waterfall)** — 119 lines, so `#ctrlMiniAppPlacement*`, `#ctrlMiniAppPreset*`, `#ctrlFavLayout*`, `#ctrlFavPreset*`, `#ctrlWaterfallTier*`, `#ctrlAdvanceWaterfall`, and `#ctrlLaunch*MiniApp` did not exist in the standalone host. Its `<aside>` is now a byte-identical copy of `index.html`'s.
+- **App region:** removed 7 stale `<p class="section-helper">` lines that the 2026-09-13 copy diet deleted from `index.html` only (widgets, services, `#devicesRecommendSub`, device recommend, and the three Add-ons headers), and synced the mini-apps comment plus `data-layout="inline"` on `#miniAppsContainer`. The chassis inner content is now a byte-identical copy of `index.html`'s.
+- **Remaining differences are shell-only:** `index.html` wraps the app in `<main class="preview-region">`; `truexapp.html` wraps the controller in `.ctrl-drawer` (drawer header + close button) and keeps its own `chassis` indent. Both hosts keep CRLF line endings.
+- Verified in the standalone host: boots clean (no console errors), no duplicate ids, all 12 controller cards present, 4 shared `section-helper` lines, and `node scripts/check-dead-css.mjs` unaffected. `git diff --check` passes.
 
 ### Cache & parity
 - Bumped `styles.css?v=` and `app.js?v=` to `20260930a` in both `index.html` and `truexapp.html`.

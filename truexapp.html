@@ -160,7 +160,7 @@
               <!-- Multi-Alert Zone (Supports all 4 Alert Designs: Pill, Chips, Stack, Marquee) -->
               <div id="appAlertZone" class="app-alert-zone" aria-live="polite"></div>
 
-	              <!-- First-run setup home -->
+              <!-- First-run setup home -->
               <section class="first-run-setup" id="firstRunSetup" aria-labelledby="firstRunTitle">
                 <div class="first-run-icon" aria-hidden="true"><i class="ph-bold ph-house-line"></i></div>
                 <h2 id="firstRunTitle">เริ่มต้นใช้งาน TrueX</h2>
@@ -207,17 +207,18 @@
                   </div>
                 </div>
               </section>
-		              <!-- Primary Camera Live Zone (Stacked Full-Width Feeds) -->
-		              <section class="camera-card-section" aria-label="ภาพตัวอย่างจากกล้องวงจรปิด">
-		                <div class="section-head">
-		                  <div class="cam-section-title-wrap" id="camSectionTitleWrap">
-		                    <h3 class="section-title" id="camSectionTitle">กล้องวงจรปิด (Live)</h3>
-		                  </div>
-		                  <button type="button" class="section-link" id="openCamWallHomeBtn" onclick="window.appAPI.openCameraWall()" title="ดูกล้องทั้งหมด">
-		                    <i class="ph-bold ph-squares-four"></i>
-		                    <span>ดูกล้องทั้งหมด</span>
-		                  </button>
-		                </div>
+
+	              <!-- Primary Camera Live Zone (Stacked Full-Width Feeds) -->
+	              <section class="camera-card-section" aria-label="ภาพตัวอย่างจากกล้องวงจรปิด">
+	                <div class="section-head">
+	                  <div class="cam-section-title-wrap" id="camSectionTitleWrap">
+	                    <h3 class="section-title" id="camSectionTitle">กล้องวงจรปิด (Live)</h3>
+	                  </div>
+	                  <button type="button" class="section-link" id="openCamWallHomeBtn" onclick="window.appAPI.openCameraWall()" title="ดูกล้องทั้งหมด">
+	                    <i class="ph-bold ph-squares-four"></i>
+	                    <span>ดูกล้องทั้งหมด</span>
+	                  </button>
+	                </div>
 
 		                <div class="camera-card-container" id="homeCameraContainer">
 		                  <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-compact-cam-selector, .cam-compact-dropdown, .cam-feed-expand-btn')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
@@ -270,14 +271,14 @@
 		              <!-- Style 3: Smart Upgrade Strip -->
 		              <section class="cam-upgrade-strip-section" id="camUpgradeStrip" role="button" tabindex="0" hidden></section>
 
-		              <!-- Mini-Apps Zone (Outsource App Launcher Grid) -->
+		              <!-- Mini-Apps Zone (Single-Row Outsource App Launcher) -->
 		              <section class="home-miniapps-section" id="homeMiniAppsSection" aria-label="มินิแอปบริการ">
-		                <div class="miniapps-container" id="miniAppsContainer">
+		                <div class="miniapps-container" id="miniAppsContainer" data-layout="inline">
 		                  <!-- Populated dynamically by renderMiniAppsZone() in app.js -->
 		                </div>
 		              </section>
 
-		              <!-- 3. Favorite Controls (Dual-Zone Tap: Tap Icon to Toggle, Tap Card to Detail) -->
+	              <!-- 3. Favorite Controls (Dual-Zone Tap: Tap Icon to Toggle, Tap Card to Detail) -->
               <section class="home-favorites-section" id="homeFavoritesSection" aria-labelledby="homeFavoritesTitle">
                 <div class="section-head">
                   <div class="section-head-title-wrap">
@@ -312,7 +313,6 @@
                 <div class="section-head">
                   <div>
                     <h3 class="section-title" id="homeWidgetsTitle">ข้อมูลบ้าน</h3>
-                    <p class="section-helper">ข้อมูลจากเซนเซอร์ที่เชื่อมต่ออยู่</p>
                   </div>
                   <button class="section-link" id="editHomeWidgetsBtn" type="button">แก้ไข</button>
                 </div>
@@ -324,7 +324,6 @@
                 <div class="section-head">
                   <div>
                     <h3 class="section-title">บริการสำหรับบ้าน</h3>
-                    <p class="section-helper">เลือกบริการดิจิทัลที่ช่วยดูแลบ้านของคุณ</p>
                   </div>
                   <button class="section-link" type="button" onclick="document.querySelector('[data-tab=addons]').click()">ดูทั้งหมด</button>
                 </div>
@@ -432,7 +431,6 @@
                 <div class="section-head">
                   <div>
                     <h3 class="section-title" id="devicesRecommendTitle">อุปกรณ์แนะนำ</h3>
-                    <p class="section-helper" id="devicesRecommendSub">อุปกรณ์ยอดนิยมที่ใช้งานร่วมกันได้ทันที</p>
                   </div>
                   <button class="section-link" type="button" onclick="window.appAPI.openProductList()">ดูทั้งหมด</button>
                 </div>
@@ -484,7 +482,6 @@
                 <div class="section-head">
                   <div>
                     <h3 class="section-title">บริการแนะนำสำหรับอุปกรณ์ของคุณ</h3>
-                    <p class="section-helper">เพิ่มความปลอดภัยและดูแลอุปกรณ์อัจฉริยะ</p>
                   </div>
                   <button class="section-link" type="button" onclick="document.querySelector('[data-tab=addons]').click()">ดูทั้งหมด</button>
                 </div>
@@ -625,7 +622,6 @@
                 <div class="section-head">
                   <div>
                     <h3 class="section-title" id="addonsNetworkTitle">เครือข่ายและการเชื่อมต่อ</h3>
-                    <p class="section-helper">มาตรฐานอุปกรณ์ IoT เพื่อการทำงานร่วมกัน</p>
                   </div>
                 </div>
                 <div class="addons-grid-2col">
@@ -658,7 +654,6 @@
 	                <div class="section-head">
 	                  <div>
 	                    <h3 class="section-title" id="addonsDigitalTitle">บริการดิจิทัล</h3>
-	                    <p class="section-helper">บริการ AI อัจฉริยะสำหรับทุกคนในบ้าน</p>
 	                  </div>
 	                </div>
 	                <div class="addon-grouped-card">
@@ -711,7 +706,6 @@
                 <div class="section-head">
                   <div>
                     <h3 class="section-title" id="addonsSolutionsTitle">TrueX Solutions</h3>
-                    <p class="section-helper">แพ็กเกจบริการครบวงจรสำหรับการอยู่อาศัย</p>
                   </div>
                 </div>
                 <div class="addons-solutions-grid">
@@ -1655,6 +1649,121 @@
           </button>
         </div>
       </div>
+
+      <!-- Section 05.2: Mini-Apps Architecture Controller -->
+      <div class="ctrl-card">
+        <div class="ctrl-card-title">
+          <span>05.2 / โซนมินิแอป (Mini Apps)</span>
+          <i class="ph-bold ph-squares-four"></i>
+        </div>
+        <p class="ctrl-help-text">จำลองสถานะการซื้อรายบุคคล: แยกชัดเจนระหว่างแอปที่ซื้อแล้ว (Active) กับบริการเสริม (Up-sell)</p>
+
+        <span class="ctrl-sub-label">ตำแหน่งการแสดงผลมินิแอป (Placement Mode):</span>
+        <div class="ctrl-btn-group" role="group" aria-label="เลือกตำแหน่งมินิแอป">
+          <button class="btn-ctrl active" id="ctrlMiniAppPlacementShelf" type="button">
+            <i class="ph-bold ph-rows"></i> แบบ 1: Shelf แยกแถวล่าง (ปัจจุบัน)
+          </button>
+          <button class="btn-ctrl" id="ctrlMiniAppPlacementDocked" type="button">
+            <i class="ph-bold ph-cards"></i> แบบ 2: แนบใต้กล้องแต่ละตัวโดยตรง
+          </button>
+        </div>
+
+        <span class="ctrl-sub-label">พรีเซ็ตสถานะลูกค้า (Customer Profile):</span>
+        <div class="ctrl-btn-group" role="group" aria-label="เลือกสถานะลูกค้า">
+          <button class="btn-ctrl active" id="ctrlMiniAppPresetMixed" type="button">
+            <i class="ph-bold ph-user-check"></i> ทั่วไป (มีเฉพาะ Security)
+          </button>
+          <button class="btn-ctrl" id="ctrlMiniAppPresetAll" type="button">
+            <i class="ph-bold ph-crown"></i> VIP (ซื้อครบทุกแอป)
+          </button>
+          <button class="btn-ctrl" id="ctrlMiniAppPresetNone" type="button">
+            <i class="ph-bold ph-tag"></i> ลูกค้าใหม่ (ยังไม่เคยซื้อ)
+          </button>
+        </div>
+
+        <div style="margin-top: 8px;">
+          <span class="ctrl-sub-label">สลับสถานะซื้อรายบริการ:</span>
+          <div class="ctrl-btn-group">
+            <button class="btn-ctrl ctrl-small-btn active" id="ctrlToggleSecSub" type="button">
+              <i class="ph-bold ph-shield-check"></i> Security: <span id="lblSecSubStatus">ซื้อแล้ว</span>
+            </button>
+            <button class="btn-ctrl ctrl-small-btn" id="ctrlTogglePetSub" type="button">
+              <i class="ph-bold ph-paw-print"></i> Pet: <span id="lblPetSubStatus">ยังไม่ซื้อ</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="margin-top: 8px;">
+          <span class="ctrl-sub-label">ทดสอบเปิด Mini-App:</span>
+          <div class="ctrl-btn-group">
+            <button class="btn-ctrl ctrl-small-btn" id="ctrlLaunchSecMiniApp" type="button">
+              <i class="ph-bold ph-shield-check"></i> Security
+            </button>
+            <button class="btn-ctrl ctrl-small-btn" id="ctrlLaunchPetMiniApp" type="button">
+              <i class="ph-bold ph-paw-print"></i> Pet Care
+            </button>
+            <button class="btn-ctrl ctrl-small-btn" id="ctrlLaunchElderMiniApp" type="button">
+              <i class="ph-bold ph-heart-straight"></i> Elderly
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 05.3: Favorite Devices & Camera Waterfall Architecture -->
+      <div class="ctrl-card">
+        <div class="ctrl-card-title">
+          <span>05.3 / อุปกรณ์โปรด & ลำดับขายกล้อง (Waterfall)</span>
+          <i class="ph-bold ph-squares-four"></i>
+        </div>
+        <p class="ctrl-help-text">ระบบการ์ดยืดหยุ่นตามประเภทอุปกรณ์ และกลไก Up-sell บริการเฉพาะกล้องแบบลำดับขั้น (1 กล้อง / 1 สล็อต)</p>
+
+        <span class="ctrl-sub-label">รูปแบบเลย์เอาต์การ์ด:</span>
+        <div class="ctrl-btn-group" role="group" aria-label="เลือกเลย์เอาต์การ์ดอุปกรณ์โปรด">
+          <button class="btn-ctrl active" id="ctrlFavLayoutBento" type="button">
+            <i class="ph-bold ph-squares-four"></i> Bento อัจฉริยะ (Adaptive)
+          </button>
+          <button class="btn-ctrl" id="ctrlFavLayoutClassic" type="button">
+            <i class="ph-bold ph-grid-four"></i> จัตุรัสเดิม (Classic 1:1)
+          </button>
+        </div>
+
+        <div style="margin-top: 8px;">
+          <span class="ctrl-sub-label">จำลองจำนวนอุปกรณ์โปรด (Favorite Presets):</span>
+          <div class="ctrl-btn-group" style="display:grid; grid-template-columns: repeat(4, 1fr); gap: 4px;">
+            <button class="btn-ctrl" id="ctrlFavPreset1" type="button">1 ชิ้น</button>
+            <button class="btn-ctrl" id="ctrlFavPreset3" type="button">3 ชิ้น</button>
+            <button class="btn-ctrl" id="ctrlFavPreset5" type="button">5 ชิ้น</button>
+            <button class="btn-ctrl" id="ctrlFavPreset10" type="button">10 ชิ้น</button>
+          </div>
+          <button class="btn-ctrl ctrl-small-btn" id="ctrlFavRandomize" type="button" style="width: 100%; margin-top: 5px; font-weight: 700; background: var(--app-surface-hover);">
+            <i class="ph-bold ph-shuffle"></i> 🎲 สุ่มคละอุปกรณ์ & ลำดับ (Random Auto-Pack)
+          </button>
+        </div>
+          <span class="ctrl-sub-label">ลำดับขั้นการขายกล้อง (Camera Waterfall Tier):</span>
+          <div class="ctrl-btn-group" style="display:grid; grid-template-columns: 1fr; gap: 4px;">
+            <button class="btn-ctrl active" id="ctrlWaterfallTier1" type="button" style="justify-content: flex-start; text-align: left;">
+              <i class="ph-bold ph-number-circle-one"></i> ขั้น 1: ยังไม่มี Cloud (ขาย Cloud 7 วัน)
+            </button>
+            <button class="btn-ctrl" id="ctrlWaterfallTier2" type="button" style="justify-content: flex-start; text-align: left;">
+              <i class="ph-bold ph-number-circle-two"></i> ขั้น 2: มี Cloud 7 วัน (ขาย Cloud 30 วัน)
+            </button>
+            <button class="btn-ctrl" id="ctrlWaterfallTier3" type="button" style="justify-content: flex-start; text-align: left;">
+              <i class="ph-bold ph-number-circle-three"></i> ขั้น 3: มี Cloud 30 วัน (ขาย AI Security)
+            </button>
+            <button class="btn-ctrl" id="ctrlWaterfallTier4" type="button" style="justify-content: flex-start; text-align: left;">
+              <i class="ph-bold ph-number-circle-four"></i> ขั้น 4: มี AI Security (ขาย AI Pet Care)
+            </button>
+            <button class="btn-ctrl" id="ctrlWaterfallTier5" type="button" style="justify-content: flex-start; text-align: left;">
+              <i class="ph-bold ph-crown"></i> ขั้น 5: ซื้อครบทุกบริการ (VIP Covered)
+            </button>
+          </div>
+
+          <div style="margin-top: 8px;">
+            <button class="btn-ctrl ctrl-small-btn" id="ctrlAdvanceWaterfall" type="button" style="width: 100%; background: var(--app-brand-tint); border-color: var(--app-brand); color: var(--app-brand); font-weight: 800;">
+              <i class="ph-bold ph-fast-forward"></i> จำลองซื้อบริการและก้าวไปขั้นถัดไป ⏭️
+            </button>
+          </div>
+        </div>
 
       <!-- Section 4: Lighting Grid -->
       <div class="ctrl-card">
