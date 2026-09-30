@@ -14,6 +14,6 @@
 
 - **Scene / Automation**: Predefined batch actions triggered manually or via sensor events (e.g., `Leave Home`, `Welcome Home`, `Good Night`, `Movie Time`).
 
-- **Dynamic Glance / Security Alert**: Real-time aggregated home status banner that surfaces critical anomalies (e.g. doors left open, motion detected) or energy summaries.
+- **Security Alert Zone**: Real-time aggregated home status banner that surfaces critical anomalies (e.g. doors left open, motion detected). Four prototype alert variants share collapse/expand behavior.
 
 - **Theme Mode**: UI display mode (`Light` / `Dark`).

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
-  <link rel="stylesheet" href="styles.css?v=20260918a" />
+  <link rel="stylesheet" href="styles.css?v=20260930a" />
   <style>
     html { color-scheme: light; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: var(--app-bg, #ffffff); -webkit-tap-highlight-color: transparent; }
@@ -143,7 +143,7 @@
             <div class="app-header-actions">
               <button class="icon-btn" id="btnNotifications" aria-label="ศูนย์การแจ้งเตือน" aria-controls="notificationsModal" aria-expanded="false">
                 <i class="ph-bold ph-bell"></i>
-                <div class="badge-dot" id="notiBadgeDot"></div>
+                <span class="icon-badge" id="notiBadgeCount" hidden></span>
               </button>
               <button class="icon-btn" id="btnAddDeviceQuick" aria-label="เพิ่มอุปกรณ์">
                 <i class="ph-bold ph-plus"></i>
@@ -157,26 +157,6 @@
             <!-- ================= TAB 1: HOME DESTINATION ================= -->
             <div class="tab-pane active" id="pane-home">
               
-              <!-- UNIFIED TOP GLANCE & SUMMARY (Consolidated & Clean) -->
-              <div class="glance-chips-rail" role="region" aria-label="สรุปหมวดหมู่ด่วน">
-                <button class="glance-chip chip-safe" id="chipGlanceSec" data-capability="security">
-                  <i class="ph-bold ph-shield-check"></i>
-                  <span id="txtGlanceSec">บ้านปลอดภัย</span>
-                </button>
-                <button class="glance-chip" id="chipGlanceLights" data-capability="light">
-                  <i class="ph-bold ph-lightbulb"></i>
-                  <span id="txtGlanceLights">ไฟเปิดอยู่ 1 ดวง</span>
-                </button>
-                <button class="glance-chip" id="chipGlanceAc" data-capability="climate">
-                  <i class="ph-bold ph-snowflake"></i>
-                  <span id="txtGlanceAc">แอร์ 24°C</span>
-                </button>
-                <button class="glance-chip" id="chipGlanceAir" data-capability="pm25">
-                  <i class="ph-bold ph-wind"></i>
-                  <span id="txtGlancePm">PM2.5: 18</span>
-                </button>
-              </div>
-
               <!-- Multi-Alert Zone (Supports all 4 Alert Designs: Pill, Chips, Stack, Marquee) -->
               <div id="appAlertZone" class="app-alert-zone" aria-live="polite"></div>
 
@@ -230,9 +210,8 @@
 		              <!-- Primary Camera Live Zone (Stacked Full-Width Feeds) -->
 		              <section class="camera-card-section" aria-label="ภาพตัวอย่างจากกล้องวงจรปิด">
 		                <div class="section-head">
-		                  <div class="cam-section-title-wrap">
-		                    <h3 class="section-title">กล้องวงจรปิด (Live)</h3>
-		                    <span class="cam-live-count-badge" id="camLiveCountBadge">3 กล้องสด</span>
+		                  <div class="cam-section-title-wrap" id="camSectionTitleWrap">
+		                    <h3 class="section-title" id="camSectionTitle">กล้องวงจรปิด (Live)</h3>
 		                  </div>
 		                  <button type="button" class="section-link" id="openCamWallHomeBtn" onclick="window.appAPI.openCameraWall()" title="ดูกล้องทั้งหมด">
 		                    <i class="ph-bold ph-squares-four"></i>
@@ -241,12 +220,15 @@
 		                </div>
 
 		                <div class="camera-card-container" id="homeCameraContainer">
-		                  <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-compact-cam-selector, .cam-compact-dropdown')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
+		                  <div class="camera-viewport" id="appCamViewport" onclick="if (!event.target.closest('.cam-floating-btn, .cam-stream-cap-pill, .cam-compact-cam-selector, .cam-compact-dropdown, .cam-feed-expand-btn')) window.appAPI.openCameraControl()" role="region" aria-label="สตรีมกล้องวงจรปิด">
 		                    <!-- Top Gradient Fade -->
 		                    <div class="cam-top-gradient-fade"></div>
 		                    
-		                    <!-- Top Bar: Left = Compact Camera Selector or Glass Pill or Live Badge, Right = Expand Button -->
+		                    <!-- Top Bar: Left = Compact Camera Selector or Title Wrap, Right = Status Wrap & Expand -->
 		                    <div class="cam-top-bar-row">
+		                      <div class="cam-feed-title-wrap" id="appCamFeedTitleWrap">
+		                        <span class="cam-feed-name" id="appCamFeedName">กล้องหน้าบ้าน Cube QHD</span>
+		                      </div>
 		                      <div class="cam-compact-cam-selector" id="appCamCompactSelector" hidden>
 		                        <button type="button" class="cam-compact-btn" id="camCompactTriggerBtn" aria-label="สลับกล้อง" aria-haspopup="listbox" aria-expanded="false">
 		                          <i class="ph-bold ph-video-camera"></i>
@@ -256,26 +238,22 @@
 		                        <div class="cam-compact-dropdown" id="camCompactDropdown" hidden></div>
 		                      </div>
 		                      <div class="cam-stream-cap-pill" id="camStreamCapPill" role="region" aria-label="บริการ TrueX AI" hidden></div>
-		                      <span class="cam-badge-live" id="camTopLiveBadge" hidden><span class="cam-pulse-dot"></span><span>สด</span></span>
-		                      <button type="button" class="cam-floating-btn cam-expand-btn" onclick="event.stopPropagation(); window.appAPI.openCameraControl()" aria-label="ควบคุมกล้องแบบเต็มจอ">
-		                        <i class="ph-bold ph-corners-out"></i>
-		                      </button>
+		                      <div class="cam-feed-status-wrap">
+		                        <span class="cam-feed-live" id="camTopLiveBadge"><span class="cam-pulse-dot"></span><span>สด</span></span>
+		                        <button type="button" class="cam-feed-expand-btn" onclick="event.stopPropagation(); window.appAPI.openCameraControl()" aria-label="ควบคุมกล้องแบบเต็มจอ">
+		                          <i class="ph-bold ph-corners-out"></i>
+		                        </button>
+		                      </div>
 		                    </div>
 	
 		                    <img id="appCamImg" class="camera-stream-img" src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80" alt="ภาพตัวอย่างมุมกล้องหน้าบ้าน" />
 	
-		                    <!-- Bottom Gradient Fade & OSD + Mic Overlay -->
+		                    <!-- Bottom Gradient Fade & Telemetry OSD -->
 		                    <div class="cam-bottom-gradient-fade"></div>
-		                    <div class="cam-in-feed-osd">
-		                      <div class="cam-osd-left">
-		                        <span class="cam-osd-live-tag" id="camBottomLiveTag"><span class="cam-pulse-dot"></span><span>สด</span></span>
-		                        <span class="cam-osd-signal"><i class="ph-bold ph-wifi-high"></i></span>
-		                        <span class="cam-osd-timestamp" id="appCamTimestamp">2026-08-20 10:45:12</span>
-		                      </div>
-		                      <div class="cam-osd-right">
-		                        <button type="button" class="cam-floating-btn cam-mic-btn" aria-label="กดค้างเพื่อสนทนา" onmousedown="event.stopPropagation(); this.classList.add('is-speaking')" onmouseup="event.stopPropagation(); this.classList.remove('is-speaking')" ontouchstart="event.stopPropagation(); this.classList.add('is-speaking')" ontouchend="event.stopPropagation(); this.classList.remove('is-speaking')">
-		                          <i class="ph-bold ph-microphone"></i>
-		                        </button>
+		                    <div class="cam-feed-bottom-row">
+		                      <div class="cam-feed-osd">
+		                        <span class="cam-feed-wifi"><i class="ph-bold ph-wifi-high"></i></span>
+		                        <span class="cam-feed-time" id="appCamTimestamp">2026-08-20 10:45:12</span>
 		                      </div>
 		                    </div>
 		                  </div>
@@ -285,7 +263,7 @@
 		                  </div>
 
 		                  <!-- Style 1: Contextual Capability Bar -->
-		                  <div class="cam-capability-bar" id="camCapabilityBar" role="button" tabindex="0"></div>
+		                  <div class="cam-capability-bar" id="camCapabilityBar" role="button" tabindex="0" hidden style="display: none;"></div>
 		                </div>
 		              </section>
 
@@ -1144,6 +1122,7 @@
               <!-- Camera Feed -->
               <div class="cam-ctrl-feed">
                 <img id="camCtrlFeedImg" class="cam-ctrl-feed-img" alt="ภาพจากกล้อง" />
+                <div class="cam-ctrl-feed-state" id="camCtrlFeedState" hidden></div>
                 <div class="cam-ctrl-feed-overlay">
                   <div class="cam-ctrl-feed-top">
                     <span class="cam-ctrl-feed-badge"><span class="cam-pulse-dot"></span> สด</span>
@@ -1634,6 +1613,20 @@
           <span>สถานะกล้องที่เลือก</span>
           <button class="btn-ctrl" id="ctrlCamStatusBtn" type="button"><i class="ph-bold ph-wifi-high"></i> ออนไลน์</button>
         </div>
+        <div style="margin-top: 8px;">
+          <span class="ctrl-sub-label">กลุ่มผู้ใช้งาน (Customer Segment):</span>
+          <div class="ctrl-btn-group" role="group" aria-label="เลือกกลุ่มผู้ใช้กล้อง">
+            <button class="btn-ctrl active" id="ctrlCamGroupFavorited" type="button">
+              <i class="ph-bold ph-star"></i> Favorite กล้อง (ซ้อน 3 ตัว)
+            </button>
+            <button class="btn-ctrl" id="ctrlCamGroupZeroFav" type="button">
+              <i class="ph-bold ph-caret-down"></i> ไม่เคย Favorite (Header Dropdown)
+            </button>
+            <button class="btn-ctrl" id="ctrlCamGroupSingleFav" type="button">
+              <i class="ph-bold ph-number-circle-one"></i> Favorite 1 ตัว
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Section 5.1: Digital Service Camera Upsell Styles -->
@@ -1852,7 +1845,7 @@
   </div>
 
   <button class="ctrl-fab" id="ctrlFabBtn" aria-label="เปิดแผงควบคุม"><i class="ph-bold ph-sliders"></i></button>
-  <script src="app.js?v=20260918a"></script>
+  <script src="app.js?v=20260930a"></script>
   <script>
     (function() {
       var fab = document.getElementById("ctrlFabBtn");

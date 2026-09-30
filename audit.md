@@ -1,6 +1,7 @@
 # TrueX Smart Home Hub — Design Audit
 
 วันที่ตรวจ: 2026-08-21  
+> **Historical audit.** Findings below describe the audited snapshot, not current UI. Current source-of-truth is `HANDOFF.md`, `CHANGELOG.md`, and `DESIGN_SYSTEM.md` (synced 2026-09-24).
 ขอบเขต: `index.html`, `styles.css`, `app.js`, `HANDOFF.md`, `CONTEXT.md`, ADR, live preview ที่ desktop/tablet/mobile
 
 ## สรุปผล
@@ -9,7 +10,7 @@ Prototype มีโครงสร้างดีและลำดับข้�
 
 ปัญหาหลัก: ที่ tablet/mobile ตัว app preview อยู่หลัง prototype controller สูงประมาณ 1,900px ทำให้ customer UI ถูกซ่อนและต้อง scroll ผ่านเครื่องมือทดสอบก่อน.
 
-เอกสารที่ต้องใช้ตาม audit แต่ไม่พบใน repo: `DESIGN_SYSTEM.md`, `FRONTEND_GUIDELINES.md`, `APP_FLOW.md`, `PRD.md`, `TECH_STACK.md`, `progress.txt`, `LESSONS.md`.
+เอกสาร design-system ปัจจุบันอยู่ที่ `DESIGN_SYSTEM.md`; audit round นี้เกิดก่อนเอกสารดังกล่าวถูกเพิ่ม.
 
 ---
 

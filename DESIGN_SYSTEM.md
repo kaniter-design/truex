@@ -1,100 +1,183 @@
 # TrueX Smart Living — Design System Specification
 
-เอกสารอ้างอิงมาตรฐานด้านดีไซน์, โทเคน, คอมโพเนนต์ และหลักการออกแบบ (Design System) สำหรับ **TrueX Smart Living Prototype**
+เอกสารอ้างอิง design system ปัจจุบันของ **TrueX Smart Living Prototype**. Source of truth ด้าน UI อยู่ที่ `styles.css`; เอกสารนี้สรุปกติกาและข้อยกเว้นที่ต้องรักษา.
 
 ---
 
-## 1. 🎨 Design Principles & Theme Overview
+## 1. Product Principles
 
-TrueX Smart Living ใช้รูปแบบ **Modern Dark Dashboard (TrueX Dark Theme)** ที่ให้ความรู้สึกพรีเมียม ปลอดภัย ทันสมัย และช่วยขับเน้นสถานะของอุปกรณ์อัจฉริยะ (Smart Devices) และการแจ้งเตือนความปลอดภัย (AI Security Alerts) ให้โดดเด่นและชัดเจนที่สุด
-
-### Core Principles
-1. **Clarity over Clutter (ความชัดเจนสูงสุด):** ข้อมูลความปลอดภัยและสถานะบ้านสำคัญที่สุด ต้องมองเห็นและเข้าใจได้ภายใน 3 วินาทีแรก (Glanceable UI)
-2. **Honest & Direct Status:** สถานะเปิด/ปิด หรือเหตุการณ์ผิดปกติต้องสะท้อนสภาพจริงของฮาร์ดแวร์ ทั้งข้อความ, สี, และภาพจำลองอุปกรณ์ (Active Glow)
-3. **Single-Frame Hierarchy:** หลีกเลี่ยงการซ้อนกรอบหรือการ์ดซ้ำซ้อน เนื้อหาที่เป็นส่วนหนึ่งของจอให้แสดงแบบ Flat/Muted ผสมผสานอย่างกลมกลืน
-4. **Authentic Context Imagery:** สตรีมกล้องและคลิปเหตุการณ์ต้องใช้ภาพบรรยากาศจริงในบ้าน (House-scene) เพื่อสร้างประสบการณ์ที่สมจริง ไม่ใช้ภาพสินค้าในกรอบสตรีม
-5. **Dual Shell Parity:** โครงสร้าง Markup ระหว่าง `index.html` (Desktop Workbench with Simulator) และ `truexapp.html` (Mobile Standalone Shell) ต้องตรงกัน 100%
-
----
-
-## 2. 🌈 Color System & Design Tokens
-
-### 2.1 Brand & Accent Colors
-| Token Variable | Hex Code | Purpose / Usage |
-| :--- | :--- | :--- |
-| `--app-brand` | `#ff0036` | TrueX Primary Red — ปุ่มหลัก (Primary CTA), Active states, Badge |
-| `--app-brand-orange` | `#ff7700` | TrueX Secondary Orange — ไฮไลต์, Gradient pairs, Energy status |
-| `--truex-violet` | `#7900d9` | AI Pet Care Service, Special AI Tags, Ambient highlights |
-| `--truex-pink` | `#ff007a` | AI Security Service, Emergency highlight |
-
-### 2.2 Dark Theme Surfaces & Neutrals
-| Token Variable | Hex Code | Purpose / Usage |
-| :--- | :--- | :--- |
-| `--app-bg` | `#090d16` | Background หลักของหน้าจอ / Controller panel |
-| `--chassis-bg` | `#111827` | พื้นหลังของ Mobile Chassis และ Header/Footer |
-| `--card-bg` | `#1a2333` | พื้นหลังการ์ดอุปกรณ์, Section container, Alert widgets |
-| `--card-bg-hover` | `#222f46` | สถานะ Hover / Active ของการ์ดและปุ่มกด |
-| `--border-color` | `#222f46` | เส้นขอบระดับปกติ (Subtle hairline) |
-| `--border-strong` | `#334155` | เส้นขอบสำหรับ Input, Active control, Focused state |
-
-### 2.3 Semantic & Severity Colors
-| Level | Text / Solid | Background Fill | Semantic Meaning |
-| :--- | :--- | :--- | :--- |
-| **P0 Critical** | `#ef4444` | `rgba(239, 68, 68, 0.15)` | ตรวจพบบุคคลแปลกหน้า, อาวุธมีด, ประตูด้านนอกถูกเปิดทิ้งไว้ |
-| **P1 Warning** | `#f59e0b` | `rgba(245, 158, 11, 0.15)` | ผู้สูงอายุล้ม, พฤติกรรมสัตว์เลี้ยงผิดปกติ, หน้าต่างเปิดอยู่ |
-| **P2 Info / Safe** | `#10b981` | `rgba(16, 185, 129, 0.15)` | อุปกรณ์ทำงานปกติ, เซนเซอร์ปิดสนิท, โหมดความปลอดภัยเปิดทำงาน |
-| **Neutral / Muted** | `#94a3b8` | `rgba(148, 163, 184, 0.1)` | บันทึกประวัติการทำงาน, เวลา, รายละเอียดอุปกรณ์ |
+1. **Security and state first:** สถานะความปลอดภัยและสถานะอุปกรณ์ต้องอ่านได้เร็ว ไม่ซ่อนข้อมูลสำคัญหลังการ์ดโปรโมชัน.
+2. **Honest device state:** ข้อความ สถานะ สี และภาพต้องตรงกับ simulation state เสมอ.
+3. **Single-frame hierarchy:** ใช้การ์ดเดียวต่อกลุ่ม ลด nested card, helper copy ซ้ำ และ decorative icon.
+4. **Authentic camera context:** live feed และ event clip ใช้ภาพ house-scene เท่านั้น ห้ามใช้ภาพสินค้าในกรอบกล้อง.
+5. **Monochrome surfaces:** slate/white/gray เป็นฐาน; TrueX Red ใช้เฉพาะ primary action, alert และ CTA; semantic safe/warning ใช้ตามความหมายสถานะ.
+6. **One service at a time:** กล้องเสนอ digital service เพียง service ถัดไปหนึ่งรายการ ไม่มี progress dots บน UI.
+7. **Dual-shell parity:** markup ฝั่งแอปใน `index.html` และ `truexapp.html` ต้องซิงกันด้วยมือ; shell ภายนอกของแต่ละ host ต่างกันได้.
 
 ---
 
-## 3. ✍️ Typography & Spacing Scale
+## 2. Current Color Tokens
 
-### 3.1 Font Family
+### Brand and neutral surfaces
+
+| Token | Current value | Use |
+|---|---:|---|
+| `--truex-app-accent` / `--app-brand` | `#ff1744` | TrueX primary action and alert accent |
+| `--truex-app-accent-hover` / light `--app-link` | `#db0d34` | Accessible red link/action on light surface |
+| `--truex-gradient` | `#ff1744 → #d61138 → #a80c2c` | Brand ramp; no secondary rainbow colors |
+| `--app-bg` | `#ffffff` light / `#0f172a` dark | App background |
+| `--app-surface` | `#f8fafc` light / `#1e293b` dark | Card and sheet surface |
+| `--app-surface-hover` | `#f1f5f9` light / `#334155` dark | Hover/raised state |
+| `--app-border` | `#e2e8f0` light / `#334155` dark | Hairline border |
+| `--app-text-primary` | `#0f172a` light / `#f8fafc` dark | Primary text |
+| `--app-text-secondary` | `#334155` light / `#cbd5e1` dark | Secondary text |
+| `--app-text-muted` | `#64748b` light / `#94a3b8` dark | Metadata and disabled text |
+
+`--truex-violet` and `--truex-violet-tint` are compatibility aliases for `--sev-info-*`; they do not create a purple visual system. `--truex-pink` aliases the red accent.
+
+### Severity tokens
+
+| Severity | Solid | Background | Text | Meaning |
+|---|---:|---:|---:|---|
+| Critical | `#e11d48` | `#fff1f2` | `#9f1239` light / `#ffe4e6` dark | Intrusion, weapon, open exterior door |
+| Warning | `#d97706` | `#fffbeb` | `#92400e` light / `#fef3c7` dark | Abnormal pet/elder event, open window |
+| Info | `#334155` | `#f1f5f9` | `#334155` light / `#f8fafc` dark | Neutral informational state |
+| Safe | `#059669` light / `#10b981` dark | `#ecfdf5` / translucent dark | `#065f46` light / `#a7f3d0` dark | Normal, closed, active-safe state |
+
+Status text must use the matching `-text` token, never a solid color token.
+
+---
+
+## 3. Typography and Spacing
+
+### Font stack
+
 ```css
-font-family: 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+--font-sans: 'IBM Plex Sans Thai', sans-serif;
+--font-mono: 'JetBrains Mono', monospace;
 ```
 
-### 3.2 Type Scale
-* **Display / Hero Value:** `28px – 32px` (Semi-bold / Bold, เช่น ตัวเลขการใช้พลังงาน หรืออุณหภูมิแอร์)
-* **Title Large (Screen Titles):** `18px – 20px` (Semi-bold, เช่น หัวข้อหน้าจอ, Bottom sheet title)
-* **Title Medium (Card Titles):** `15px – 16px` (Medium / Semi-bold, เช่น ชื่ออุปกรณ์, ชื่อบริการ)
-* **Body Regular:** `13px – 14px` (Regular / 400, ข้อความทั่วไป, คำอธิบายสถานะ)
-* **Meta / Captions:** `11px – 12px` (Medium / 500, เวลา, แท็กบริการ, เปอร์เซ็นต์แบตเตอรี่)
+Both HTML hosts load IBM Plex Sans Thai and JetBrains Mono from Google Fonts. Thai body text uses comfortable line-height; mono font is reserved for telemetry, IDs, and technical metadata.
 
-### 3.3 Spacing Grid (8pt Baseline)
-* `--space-1`: `4px` (Tight padding, Badge margins)
-* `--space-2`: `8px` (Icon gaps, Item spacing)
-* `--space-3`: `12px` (Card inner padding small, Button paddings)
-* `--space-4`: `16px` (Standard container padding, Section gaps)
-* `--space-5`: `20px` (Main scroll-body edge padding)
-* `--space-6`: `24px` (Major section separators)
+### Type scale
 
----
+- Display/value: `28px` or larger, bold.
+- Screen title: `18–22px`, semibold/bold.
+- Section title: `13.5–16px`, bold; Hero section title is 16px/800.
+- Body: `13–15px`, weight 400–500.
+- Metadata: `11–12px`, medium.
 
-## 4. 🧩 Core Component Specifications
+### Spacing and controls
 
-### 4.1 Mobile Chassis & Responsive Shell
-- **Desktop Workbench:** แชสซีมือถือขนาดกว้างคงที่ `390px` พร้อมกรอบเงา (Glow shadow) และ Controller Panel ด้านซ้าย
-- **Mobile (< 900px):** แชสซีปรับขนาดอัตโนมัติตามหน้าจอ (Fluid full width) และเลื่อน Controller Panel ไปไว้ด้านล่าง
-
-### 4.2 Alert Zone Variants (4 สไตล์)
-1. **แบบ 1: Banner Pill** — แถบแจ้งเตือนแนวนอนกระชับ พร้อมตัวบอกจำนวนและ Pager `‹ 1/N ›`
-2. **แบบ 2: Aggregate Chips** — ชิปสรุปเหตุการณ์แยกตามประเภท (ความปลอดภัย, กล้อง, เซนเซอร์)
-3. **แบบ 3: Stacked Deck** — การ์ดเรียงซ้อนแบบ Deck แสดงเหตุการณ์สำคัญที่สุดด้านบน
-4. **แบบ 4: AI Live Marquee** — แถบเหตุการณ์สตรีมสด เลื่อนแบบไดนามิกพร้อมปุ่มดูคลิปด่วน
-
-### 4.3 Device Cards (Grid & List View)
-- **State Feedback:** เมื่อเปิดใช้งาน (`on: true` หรือ `power: true`) การ์ดจะสว่างขึ้น มีเส้นขอบ Accent และ Artwork จะมีเงาเรืองแสง (Active Glow)
-- **Interactive Controls:** มีปุ่ม Toggle ด่วนตรงการ์ด หรือแตะที่ตัวการ์ดเพื่อเปิด Device Control Sheet
-
-### 4.4 Service Source Tags (`.service-source-tag`)
-- แสดงที่มาของเหตุการณ์ว่ามาจากบริการใด (เช่น `AI Security Alert` หรือ `AI Pet Care`)
-- ปรับสีตาม Palette ของบริการ (ชมพูสำหรับ Security, ม่วงสำหรับ Pet Care)
+- Spacing scale: `--space-1: 4px` through `--space-8: 32px`.
+- Standard touch target token: `--touch-min: 44px`.
+- Focus ring: `2px solid var(--truex-orange)` with offset.
+- Motion tokens: `--ease-out`, `--ease-drawer`, `--motion-fast`, and `--motion-standard`.
+- Respect `@media (prefers-reduced-motion: reduce)` for tabs, cards, camera, alerts, and drawers.
 
 ---
 
-## 5. 🛠️ State Management & Data Guidelines
+## 4. Shell and Layout
 
-- **Centralized Reactive State:** ตัวแปร `state` ใน `app.js` เป็น Single Source of Truth
-- **Persistence:** ข้อมูลอุปกรณ์, สถานะไฟ, เซนเซอร์, และโหมดจำลอง (Simulations) ซิงค์ผ่านฟังก์ชัน `renderApp()`
-- **Activity Logging:** ทุกการกระทำของผู้ใช้ (เปิด/ปิดไฟ, สลับห้อง, ปลดล็อก, เปิดซีน) จะถูกบันทึกลงใน Activity Timeline อัตโนมัติ
+### Desktop workbench (`index.html`)
+
+- Controller column: fixed `430px`.
+- Consumer preview: `.mobile-chassis` is `395px × 844px`, framed phone with rounded `50px` corners and `10px` border.
+- Controller remains permanently dark through fixed `--ctrl-*` tokens; app theme changes do not restyle the controller.
+- At `max-width: 900px`, preview region comes first and controller follows in normal flow; the chassis leaves `position: fixed` and centers in the preview.
+
+### Standalone mobile shell (`truexapp.html`)
+
+- Inline shell rules make `.mobile-chassis` fill the viewport (`inset: 0`, `width/height: 100%`, no frame radius).
+- Controller is available from the floating controller action and opens as a drawer.
+- Safe-area insets and mobile viewport overrides belong to this host.
+
+### Bottom navigation
+
+Current persistent destinations are five:
+
+1. Home (`pane-home`)
+2. Devices (`pane-devices`)
+3. AI (`pane-ai`)
+4. Modes (`pane-scenes`)
+5. Add-ons (`pane-addons`)
+
+Activity is stored in `state.activities` and exposed through the Notification Center activity filter; it is not a persistent sixth tab.
+
+---
+
+## 5. Core Components
+
+### Alert zone
+
+- `#appAlertZone` is first Home content; no top glance rail is rendered.
+- Four controller variants remain: pill, grouped chips, stacked deck, AI marquee.
+- Every variant supports collapse. Collapsed state renders a severity-aware strip with event count, first-event title, and expand action.
+- `aria-live="polite"` stays on the alert zone.
+
+### Notification center
+
+- Header bell uses hidden numeric `.icon-badge#notiBadgeCount`; values cap at `9+`.
+- Notification filters are All, Home, Promotions/System Updates, and Activity.
+- `getVisibleHomeAlerts()` and `getVisiblePromos()` are shared by the list and header count.
+
+### Device cards
+
+- Device card state classes: `.is-active`, `.is-alert`, `.is-offline`, `.has-error`.
+- Grid/list views use neutral product surfaces and readable status chips.
+- Device info reads name → room → status (`.dev-info-name` → `.dev-info-room` → `.dev-info-sub`). The room line renders **only while the room filter is `ทุกห้อง`**; once a room pill is active the pill already names the room, so the label is suppressed rather than duplicated.
+- Favorites bento cards (`.bento-medium`) keep name + status only: the card is fixed at `height: 124px` with `space-between`, and a second info line would break the measured row rhythm. The lone hero is the only home card with a room line, and it reads `${ac.room}` — never a hard-coded room.
+- Favorites exclude camera IDs. Camera favorites render in the separate live-camera zone.
+- Favorite reorder uses Pointer Events, ghost frame, spatial row breaks, nudge controls, edge auto-scroll, and persisted order/alignment metadata.
+
+### Camera live zone
+
+- `renderCamera()` has three states: stacked 2+ favorited cameras, one favorited camera, and zero-favorite fallback.
+- The section header never carries a count or live chip: it renders the title (or the zero-favorite camera dropdown) plus the "ดูกล้องทั้งหมด" button only. Per-feed live state stays on `.cam-feed-live` inside each viewport, plus Camera Control and Camera Wall badges.
+- Stacked feeds are full-width 16:9 cards in `.home-cam-stack`.
+- Zero-favorite mode with multiple connected cameras uses `#camSectionTitleWrap` and `#camHeaderDropdown`; the selector is outside the video viewport.
+- Preview HUD uses direct white `.cam-feed-name`, `.cam-feed-live`/`.cam-feed-offline`, 24×24 `.cam-feed-expand-btn`, and `.cam-feed-osd` telemetry. The preview has no PTT mic; Camera Control owns talk/PTZ/record controls.
+- Per-camera `.cam-svc-strip` is a docked footer with one offer, type icon, short benefit, and action/status pill. Tap opens `cameraServiceSheet`.
+
+### Mini-apps, widgets, services, products
+
+- Mini-app launcher is a compact 3-column row; state uses open/upsell/coming-soon labels.
+- Home widgets are PM2.5, temperature, humidity, and energy; selection persists in `localStorage` key `truex_widgets_visible`.
+- Service and product rails link to Add-ons or dedicated detail screens; avoid duplicate controls in the same surface.
+
+---
+
+## 6. Drawer and Bottom Sheet Motion
+
+- `.drawer-panel` translates on X: `translateX(-100%) ↔ translateX(0)`, 250ms enter / 100ms exit, `--ease-drawer`.
+- `.modal-sheet` translates on Y: `translateY(100%) ↔ translateY(0)`, 220ms enter / 100ms exit, `--ease-drawer`.
+- Panels keep `opacity: 1` and `will-change: transform`.
+- `.modal-backdrop` animates `background-color` and `backdrop-filter`, never parent opacity. This prevents child panels from fading during translation.
+- Close paths support Escape, backdrop, close button, focus trap, and focus restoration.
+
+---
+
+## 7. State and Data Rules
+
+- `state` in `app.js` is the single mutable runtime store. `renderAll()` coordinates broad refreshes; narrow actions call only affected renderers.
+- `window.appAPI` exposes interaction functions for generated inline handlers.
+- Simulation presets are `initial`, `firstLogin`, `onboarding`, and `full`; startup applies `full`.
+- Device simulation is not persisted. Selected favorite layout and widget visibility are persisted through these keys:
+  - `truex_fav_order`
+  - `truex_fav_new_rows`
+  - `truex_fav_align`
+  - `truex_widgets_visible`
+- AI history is session state (`state.aiChatHistory`) and is rendered again when returning to the AI tab; it is not a remote chat service.
+- Activity entries are logged into `state.activities`; Notification Center converts them to activity items.
+- No backend, authentication service, database, device protocol, or remote AI API exists in this prototype.
+
+---
+
+## 8. Accessibility and Maintenance Rules
+
+- Keep keyboard activation, visible focus, `aria-label`, `aria-expanded`, `aria-selected`, and `aria-pressed` current when changing generated controls.
+- Keep primary status text and controls at WCAG AA contrast; use semantic text tokens.
+- Keep touch targets at least 44px when changing interactive controls.
+- Run `node --check app.js`, `git diff --check`, and `node scripts/check-dead-css.mjs` after source changes.
+- When changing app markup, update both `index.html` and `truexapp.html` and bump both asset cache versions together.
+- Do not change onboarding or controller behavior unless explicitly requested.

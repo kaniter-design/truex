@@ -1,7 +1,7 @@
 # TrueX Smart Home Hub — Session Handoff
 
-> **Last updated:** 2026-09-18
-> **Branch:** `main` | **Latest work:** Home scenes removal to Tab 4, camera exclusion from favorite devices, full-width stacked live cameras with zero-favorite fallback
+> **Last updated:** 2026-09-30
+> **Branch:** `main` | **Latest work:** Camera section header without any count/live chip, device room labels in the Devices tab, data-driven lone-hero room
 > **Repo:** https://github.com/kaniter-design/truex.git
 
 ---
@@ -13,17 +13,18 @@ Plain HTML + CSS + Vanilla JS prototype of a Thai smart home app called **TrueX 
 ### Files
 | File | Purpose | Lines |
 |------|---------|-------|
-| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | ~1928 |
-| `styles.css` | All styling: design tokens, components, responsive, dark mode | ~11688 |
-| `app.js` | State management, renderers, event bindings, app logic | ~8396 |
-| `truexapp.html` | Standalone mobile preview markup (kept in parity) | ~1811 |
+| `index.html` | Full markup: controller panel (left) + mobile app preview (right) | 1,961 |
+| `styles.css` | All styling: design tokens, components, responsive, dark mode | 12,549 |
+| `app.js` | State management, renderers, event bindings, app logic | 9,196 |
+| `truexapp.html` | Standalone mobile preview markup (kept in parity) | 1,863 |
 | `assets/` | Images, logos, product photos, onboarding graphics | — |
 
 ### Architecture Pattern
 - Single IIFE in `app.js` — no modules, no bundler
 - Central `state` object holds all app state
-- `renderAll()` called after every state mutation
-- `window.appAPI` exposes functions for inline HTML onclick handlers
+- `renderAll()` coordinates broad refreshes after simulation-level changes
+- Narrow state actions call affected renderers directly
+- `window.appAPI` exposes functions for generated inline HTML handlers
 - Prototype controller (left panel) simulates hardware states
 - Mobile preview (right panel) renders the actual app UI
 
@@ -31,13 +32,14 @@ Plain HTML + CSS + Vanilla JS prototype of a Thai smart home app called **TrueX 
 
 ## 2. Simulation Presets
 
-Three presets controlled from the prototype controller:
+Four simulation presets controlled from the prototype controller:
 
 | Preset | `hasConnectedDevices` | Devices | Use Case |
 |--------|----------------------|---------|----------|
 | `initial` | false | None | First-run empty state |
+| `firstLogin` | false | None | Authenticated first-login/add-device path |
 | `onboarding` | false | None | Full-screen onboarding walkthrough |
-| `full` | true | All 9 devices | Default loaded state |
+| `full` | true | All connected devices | Default loaded state |
 
 Default: **`full`** preset loaded on startup.
 
@@ -51,15 +53,15 @@ state = {
   theme: 'light' | 'dark',
   language: 'th',
   homeName: 'บ้านของฉัน',
-  activeTab: 'home' | 'devices' | 'ai' | 'activity' | 'addons',
-  simulationPreset: 'initial' | 'onboarding' | 'full',
+  activeTab: 'home' | 'devices' | 'ai' | 'scenes' | 'addons',
+  simulationPreset: 'initial' | 'firstLogin' | 'onboarding' | 'full',
   activeScenario: 'arrive' | 'leave' | 'night' | 'movie' | null,
   hasConnectedDevices: boolean,
   securityHealthIssue: boolean,
   connectedDeviceIds: string[],
 
   // Security & Sensors
-  sensors: { frontDoor, bedroomWindow } — { id, name, room, type, capabilities, open, battery }
+  sensors: { frontDoor, bedroomWindow, smokeDetect } — { id, name, room, type, capabilities, open, safe?, battery }
   motion: { alertActive, acknowledged, location, timestamp }
 
   // Cameras
@@ -68,7 +70,7 @@ state = {
     list: [{ id, name, room, capabilities, model, status, connectionStatus, supportedServices[], url }]
   }
   // connectionStatus: 'online' | 'offline' | 'loading' | 'error'
-  // supportedServices: ['ai-security'] | ['ai-security', 'ai-pet'] | []
+  // supportedServices: ['ai-security'] | ['ai-security', 'ai-pet'] | ['ai-security', 'ai-pet', 'cloud']
 
   // Lights
   lights: { hallway, livingRoom } — { id, name, room, type, capabilities, on, brightness, colorTemp }
@@ -85,6 +87,11 @@ state = {
     available: { pm25, temperature, humidity, energy }
   }
   // energy: { today: 12.4, month: 286, cost: 1144 }
+  // widgets persist through localStorage 'truex_widgets_visible'
+
+  // Camera customer segments
+  favoriteCameras: string[],
+  cameraWaterfall: { [camId]: { cloudPlan, aiSecurity, aiPet } },
 
   // Favorites (home grid) — order, layout, reorder session
   favoriteLayoutMode: 'bento' | 'classic',
@@ -95,11 +102,14 @@ state = {
   favoriteReorderMode: boolean,
   // persisted: localStorage 'truex_fav_order', 'truex_fav_new_rows', 'truex_fav_align'
 
-  // Device Filters
-  deviceFilters: { room: 'all' | string, category: 'all' | string }
+  // Device filters and views
+  deviceFilters: { room: 'all' | string, category: 'all' | string },
+  deviceViewMode: 'grid' | 'list' | 'list-no-img',
 
-  // Activity Feed
-  activities: [{ id, text, time, category }]
+  // Notification and Activity
+  notificationPrefs: { master, security, devices, services },
+  activities: [{ id, text, time, category }],
+  aiChatHistory: []
 }
 ```
 
@@ -123,11 +133,13 @@ state = {
 ### Bottom Tab Bar (5 destinations)
 | Tab | ID | Content |
 |-----|----|---------|
-| หน้าแรก | `pane-home` | Alert banner, glance chips, scenarios, camera hero, favorites, widgets, services, products |
+| หน้าแรก | `pane-home` | Alert zone, first-run CTA when applicable, camera live zone, mini-apps, favorites, widgets, services, products |
 | อุปกรณ์ | `pane-devices` | Device grid with room/category filters, cross-sell, service recommendations |
-| AI | `pane-ai` | AI Assistant chat (disabled when no devices), login CTA in initial state |
-| ประวัติ | `pane-activity` | Activity feed with category filters |
+| AI | `pane-ai` | AI Assistant chat (hidden without devices), login CTA in initial state |
+| โหมด | `pane-scenes` | Quick scenes, custom scene builder, automations |
 | บริการเสริม | `pane-addons` | Network, Digital Services (AI Care), TrueX Solutions |
+
+Activity is available through the Notification Center activity filter, not a persistent bottom tab.
 
 ### Full-Screen Overlays
 | Screen | ID | Trigger |
@@ -158,17 +170,12 @@ state = {
 ## 5. All Working Interactive Flows
 
 ### Home Tab
-- ✅ Alert banner: "ฉันตรวจสอบแล้ว" / "ดูทั้งหมด" → opens security detail
-- ✅ Glance chips: click → navigate to relevant tab (security detail, devices filter)
-- ✅ Scenario chips: click → activates scene + toast + aria-pressed update
-- ✅ "ปรับแต่ง" → opens scenario settings sheet
-- ✅ Camera preview: click → opens Camera Control
-- ✅ Camera mic button: hold-to-speak PTT
-- ✅ Camera expand button: → Camera Control
-- ✅ Camera switcher tabs: switch active camera
+- ✅ Alert zone: four prototype alert variants; click opens the relevant alert flow; collapse/expand keeps a visible count + latest-event strip
+- ✅ Camera preview: click or expand button → Camera Control (preview has no PTT mic)
+- ✅ Camera header dropdown: zero-favorite users switch connected cameras without adding controls inside the video
 - ✅ "ดูกล้องทั้งหมด" → opens Camera Wall
 - ✅ Favorite device cards: toggle switch + click → detail sheet
-- ✅ Favorite reorder mode: "จัดเรียง" → drag (mouse: anywhere on the card, touch: handle only), nudge arrows, right-align toggle, edge auto-scroll on grids taller than the screen → "เสร็จสิ้น" / "คืนค่าเดิม"
+- ✅ Favorite reorder mode: "จัดเรียง" → Pointer Events drag (mouse: card body, touch: handle), ghost frame, spatial row placement, nudge controls, edge auto-scroll → "เสร็จสิ้น" / "คืนค่าเดิม"
 - ✅ Home widgets: "แก้ไข" → widget settings sheet
 - ✅ Energy widget: "ดูพลังงานทั้งหมด" → energy detail screen
 - ✅ Service gallery card: click → service detail
@@ -195,8 +202,9 @@ state = {
 - ✅ Free text input: Enter or send button → mock AI response
 - ✅ AI responses change actual device state (lights, AC)
 
-### Activity Tab
-- ✅ Filter pills: All / Security / Energy / Automation
+### Activity / Notifications
+- ✅ Notification Center filters: All / Home / Promotions / Activity
+- ✅ Activity entries from `state.activities` appear under the Activity filter
 
 ### Add-ons Tab
 - ✅ Network cards (Matter, Zigbee)
@@ -239,11 +247,11 @@ state = {
 |---|------|--------|
 | 1 | ~~Dark mode: controller panel has no dark styles~~ | **Closed 2026-09-13** — controller is permanently dark by design (fixed `--ctrl-*` tokens); verified byte-identical across app themes (region `#0f172a`, buttons, text) |
 | 2 | Pairing method switch: only changes copy text | Partial |
-| 3 | Widget settings: doesn't persist after close | Prototype OK |
+| 3 | ~~Widget settings: doesn't persist after close~~ | **Closed 2026-09-16** — visibility persists in `localStorage ('truex_widgets_visible')` |
 | 4 | Camera detail sheet (openCamDetail): still accessible but deprioritized | Legacy |
-| 5 | Page transition animations between tabs | Not started |
+| 5 | Page transition animations between tabs | Implemented (`tabPaneFadeIn`, 180ms, reduced-motion aware) |
 | 6 | Skeleton loading states | Not started |
-| 7 | Conversation history in AI chat | Not started |
+| 7 | ~~Conversation history in AI chat~~ | **Implemented for session** — `state.aiChatHistory` restores on tab return; no remote persistence |
 
 ---
 
@@ -263,20 +271,15 @@ state = {
 --radius-card, --radius-pill, --space-2..5
 --ease-out: cubic-bezier(0.23, 1, 0.32, 1)
 --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)
---motion-fast: 120ms, --motion-normal: 200ms
+--motion-fast: 150ms, --motion-standard: 180ms
 ```
 
-**Palette discipline (enforced since the 2026-09-13 audit, completed 2026-09-16):** monochrome
-slate surfaces + TrueX Red for primary actions and alerts + `--sev-safe` / `--sev-warning` for status.
-Secondary hues are gone at the token level — `--truex-violet` aliases `--sev-info-*`, `--truex-pink`
-aliases the brand accent, and `--truex-gradient` is a red-family ramp (`#ff1744 → #d61138 → #a80c2c`)
-rather than pink→violet. Status colors used as text must use the `-text` token, never the solid one.
-Verified by a computed-style hue sweep over all five tabs in both themes: only slate neutrals remain.
+**Current palette:** monochrome slate surfaces + TrueX Red for primary actions and alerts + `--sev-safe` / `--sev-warning` for status. `--truex-violet` and `--truex-pink` are compatibility aliases; `--truex-gradient` is red-family only. Status text uses `-text` tokens, never solid severity colors.
 
 ### Theme System
 - `.mobile-chassis.theme-light` / `.mobile-chassis.theme-dark`
 - Dark mode: swaps token values on `.theme-dark`
-- Controller panel: no dark mode styles (light only)
+- Controller panel: permanently dark by design through fixed `--ctrl-*` tokens (not a light-only exception)
 
 ### Modal Pattern
 - `.modal-backdrop` → `.modal-sheet` → `.sheet-handle` + `.sheet-head` + content
@@ -288,7 +291,7 @@ Verified by a computed-style hue sweep over all five tabs in both themes: only s
 - `.device-card` — device card with `.dev-card-top`, `.dev-card-info`, `.dev-card-kebab`
 - `.cam-wall-tile` — camera wall grid tile
 - `.cam-control-screen` — full-screen camera control
-- `.home-widget-card` — environment data card
+- `.home-widget-bento-wide`, `.home-widget-bento-compact` — environment data cards
 - `.service-card`, `.product-card` — gallery cards
 - `.truex-toast` — snackbar inside mobile viewport
 
@@ -314,16 +317,15 @@ Verified by a computed-style hue sweep over all five tabs in both themes: only s
 - `renderControllerState()` — syncs left panel UI
 - `renderFirstRunState()` — initial/onboarding vs full state
 - `renderHeader()` — home title
-- `renderSecurity()` — alert banner + glance chips
+- `renderSecurity()` / `renderSecurityAlerts()` — alert variants and collapse/expand state
 - `renderHomeWidgets()` — environment data cards
-- `renderCamera()` — hero camera card
+- `renderCamera()` — stacked/single/zero-favorite camera zone
 - `renderDeviceCards()` — favorites + full device grid
-- `renderActivityView()` — activity feed
-- `renderNotifications()` — notification list
+- `renderScenesTab()` — Modes destination content
+- `renderNotifications()` — notification list, numeric header badge, and activity filter
 - `renderGlobalMenu()` — menu drawer
 - `renderCameraWall()` — camera wall grid
 - `renderWidgetSettings()` — widget settings sheet
-- `renderScenarioSettings()` — scenario settings sheet
 
 ### State Actions
 - `toggleLight(key)`, `setBrightness(key, val)`, `setColorTemp(key, temp)`
@@ -334,7 +336,7 @@ Verified by a computed-style hue sweep over all five tabs in both themes: only s
 - `toggleHomeWidget(id, visible)`
 - `selectHome(name)`
 - `sendAiMessage()`
-- Favorite reorder (drag controller): `setupFavoriteGridDnD()`, `onFavPointerDown()`, `onFavPointerMove()`, `onFavPointerUp()`, `onFavPointerCancel()`, `abortFavDrag()`, `favDragFrame()`, `positionFavGhost()`, `favDragScrollRange()`, `favEdgeScrollSpeed()`, `favScrollContainer()`, `commitFavoriteMove()`, `nudgeFavoriteItem()`, `toggleFavoriteAlign()`, `toggleFavoriteReorder()`, `resetFavoriteOrder()`
+- Favorite reorder (drag controller): `onFavPointerDown()`, `onFavPointerMove()`, `onFavPointerUp()`, `onFavPointerCancel()`, `abortFavDrag()`, `favDragFrame()`, `positionFavGhost()`, `favDragScrollRange()`, `favEdgeScrollSpeed()`, `favScrollContainer()`, `commitFavoriteMove()`, `nudgeFavoriteItem()`, `toggleFavoriteReorder()`, `resetFavoriteOrder()`
 
 ### Modal/Screen System
 - `openCameraWall()` / `closeCameraWall()`
@@ -363,7 +365,7 @@ Verified by a computed-style hue sweep over all five tabs in both themes: only s
 - `lockScroll()` / `unlockScroll()` — used by Notifications and Add Device modals
 
 ### Window API
-All above functions are exported on `window.appAPI` for inline onclick handlers.
+All actions exposed on `window.appAPI` are available to generated or inline handlers. Core renderer names remain private unless an action needs a public bridge.
 
 ---
 
@@ -378,12 +380,10 @@ All above functions are exported on `window.appAPI` for inline onclick handlers.
 | cam4 | 4 PRO AI Pan & Tilt | `['ai-pet', 'ai-security', 'cloud']` |
 
 ### Where Services Appear
-- **Favorite camera cards**: one-line per-camera service slot (icon + the one service on offer, no dots) — tap opens the `cameraServiceSheet` pitch (price + benefits of the next tier)
-- **Camera Control screen**: services section below quick toggles (dark glass style)
-- **Device context bottom sheet**: "บริการดิจิทัล" section with active/promo badges
-- **Camera detail sheet** (openCamDetail): service badges below camera info
-- **Camera Wall tiles**: named service badges (Security/Pet Care)
-- **Hero camera badge**: diamond indicator for AI-enabled cameras
+- **Camera live cards:** one docked per-camera service strip; one offer only, with inline CTA/price. Covered state shows status; tap gives completion toast without opening a pitch sheet.
+- **Camera Control screen:** owned-service status rows plus exactly one next-offer card → `cameraServiceSheet`
+- **Device context sheet:** owned status rows plus exactly one next-offer row for camera services
+- **Camera Wall tiles:** informational named service badges (Security/Pet Care), not a sales menu
 
 ### Service Data
 ```js
@@ -403,7 +403,7 @@ All above functions are exported on `window.appAPI` for inline onclick handlers.
 | `app.js` energy dots (was) | `style="background: #8b5cf6"` | ✅ Migrated to `.energy-dot-camera` / `.energy-dot-other` |
 | `index.html` controller toggle buttons | `style="width/background/border-color..."` | ⚠️ Controller-only, acceptable for prototype |
 
-**Current state:** `index.html` still contains 23 inline `style=` attributes. The majority now live on the *prototype controller panel* (left side), including the camera Waterfall tier buttons 1–5 and the 🎲 randomize button added in the Bento session. These are dev-only controls that never ship inside the mobile viewport, so they are accepted as-is. The app viewport itself has no problematic inline styles. (Recounted 2026-09-13 — still 23.)
+**Current state:** `index.html` contains 25 static `style=` attributes and 53 static `onclick=` handlers; `truexapp.html` contains 12 static `style=` attributes and 53 static `onclick=` handlers. Most styles are controller-only or CSS custom properties; inline handlers remain accepted for this prototype. Recounted 2026-09-24.
 
 ---
 
@@ -447,7 +447,18 @@ git status                   # Review changes
 
 ---
 
-## 15. What Was Done This Session
+## 15. Current Worktree Addendum — 2026-09-24
+
+- Removed Home glance-chip rail; alert zone is first content.
+- Added numeric notification badge `#notiBadgeCount`.
+- Replaced camera preview HUD with name/status/expand/telemetry and moved zero-favorite camera switching to section header.
+- Added per-camera docked service strip with one action offer or covered status.
+- Synced current line counts, cache version `20260921h`, and five-tab destination names.
+- Added follow-ups: sanitize raw favorite camera IDs; reset `display` when switching upsell style to `strip`; remove old camera selector/switcher remnants.
+
+---
+
+## 15. Historical Session Records
 
 ### New Features (Latest Session)
 - **Bento Grid Favorite Devices Architecture:**
@@ -467,7 +478,7 @@ git status                   # Review changes
 - Home selector mockup (3 homes, bottom sheet)
 - Toast/snackbar system for all actions
 - AI Assistant chat with mock responses + preset chips
-- Activity filter (All/Security/Energy/Automation)
+- Activity filter (All / Home / Promotions / Activity)
 - Camera Control screen (PTZ, zoom, record, snapshot, PTT, toggles, services)
 - Device context bottom sheet (3-dot kebab → full action menu + digital services)
 - Digital service cross-sell in Camera Control and device context sheets
@@ -771,6 +782,8 @@ All of this lives in `app.js`, favorites-reorder block (~L2263–L2580). `favDra
 
 ## 15.6 Home Scenes Migration, Favorite Devices Camera Exclusion & Full-Width Stacked Cameras (2026-09-18)
 
+> **Historical implementation note:** this section records the transition to stacked cameras. Current camera HUD, service-strip action pills, and zero-favorite header selector are documented in §15.7–§15.9.
+
 ### Problem Solved
 - **Scene Mode Duplication:** Scene mode was already fully built in Tab 4 (`#pane-scenes`), rendering `.home-scenes-section` on the Home screen redundant and taking up valuable vertical space.
 - **Cameras in Favorite Devices:** Camera devices are video streaming feeds, not simple toggle widgets. Having them mixed into the favorite devices bento grid caused layout awkwardness and blurred product boundaries.
@@ -794,18 +807,169 @@ All of this lives in `app.js`, favorites-reorder block (~L2263–L2580). `favDra
 - **Zero-Favorite Fallback:**
   - If a user has never favorited any camera (`favoriteCameras` is empty or null), cleanly falls back to single hero camera view with switcher tabs (`.cam-switcher-row`) and compact dropdown selector (original default behavior).
 - **Header & Navigation:**
-  - Simplified `.camera-card-section` header: Title ("กล้องวงจรปิด (Live)"), live count badge (`X กล้องสด`), and "ดูกล้องทั้งหมด" button leading to Camera Wall matrix.
+  - Simplified `.camera-card-section` header: Title ("กล้องวงจรปิด (Live)"), live count badge (`X กล้องสด`), and "ดูกล้องทั้งหมด" button leading to Camera Wall matrix. *(The count badge was removed on 2026-09-30 — see §15.11.)*
 - **Parity & Cache Busting:**
   - Maintained 1:1 structural parity between `index.html` and `truexapp.html`.
   - Bumped script and stylesheet tags to `v=20260918a`.
 
 ---
 
+## 15.7 Camera Live Zone & Digital Service Strip Hardware-Software UI Polish (2026-09-21)
+
+> **Historical UI snapshot:** class names, inline mic placement, and cache version below describe intermediate work. Current HUD, service action pill, and cache `20260921h` are documented in §15.8–§15.10 and the 2026-09-24 addendum.
+
+### Problem Solved
+- **Overlapping Badge Glitch:** `.cam-badge-live` had `position: absolute; top: 10px; left: 10px`, which caused it to directly collide and overlap with `.cam-stacked-name-badge` ("กล้องหน้าบ้าน Cube QHD ทางเข้าหน้าบ้าน") on the top left of each video feed.
+- **Duplicate "สด" (LIVE) Indicators:** Both top-right (pill badge) and bottom-left (OSD tag) displayed "สด" with a red pulsing dot simultaneously within the same camera viewport, creating awkward visual repetition.
+- **Orphaned 4th Upsell Banner:** Legacy `#camCapabilityBar` rendered underneath the 3rd camera card ("ครบทุกบริการ · กล้องนี้สมัครครบทุกบริการดิจิทัลแล้ว") while in stacked mode, creating a disconnected 4th element right above the mini-apps zone.
+- **Unpolished Digital Service Strip:** `.cam-svc-strip` was styled as a generic floating gray box with plain outline, lacking cohesive hardware-software integration.
+
+### Architecture & UI Updates
+- **Docked Hardware-Software Digital Service Strip (`.cam-svc-strip`):**
+  - Completely integrated as a docked footer card seamlessly attached to the camera viewport (`border-top: 1px solid var(--app-border)`), eliminating loose margins and forming a cohesive smart camera unit.
+  - Added service-specific **Category Icon Box (26×26px)** with tinted pastel fills:
+    - **Cloud / Cloud Plus:** Sky blue tint (`#0284c7`, background `rgba(14, 165, 233, 0.12)`) with `ph-cloud-arrow-up` / `ph-cloud-check`.
+    - **AI Pet Care:** Amber tint (`#d97706`, background `rgba(245, 158, 11, 0.12)`) with `ph-paw-print`.
+    - **AI Security Care:** Indigo tint (`#6366f1`, background `rgba(99, 102, 241, 0.12)`) with `ph-shield-check`.
+    - **Fully Covered:** Emerald tint (`#059669`, background `rgba(16, 185, 129, 0.12)`) with `ph-seal-check`.
+  - Interactive Action Pill (`.cam-svc-pill-action`): Distinct micro-pills (`[ ทดลองฟรี › ]`, `[ +฿39/ด. › ]`, `[ ฿79/ด. › ]`, `[ ฿99/ด. › ]`, `[ ✓ ใช้งานอยู่ ]`) with subtle hover slide animations.
+- **Dedicated Top Bar Flex Row (`.cam-top-bar-row`):**
+  - Created `.cam-top-bar-row` with absolute positioning (`top: 10px; left: 10px; right: 10px`) and `justify-content: space-between`.
+  - Left: Frosted glass camera name & room tag capsule (`.cam-stacked-name-badge`).
+  - Right: `.cam-top-right-group` holding the Live pulse badge (`.cam-badge-live`) and full-screen control button (`.cam-floating-btn.cam-expand-btn`). Completely resolves the badge collision.
+- **Clean Bottom OSD:**
+  - Removed duplicate bottom-left live tag. Kept bottom-left clean with green Wi-Fi signal and digital timestamp in a semi-transparent frosted capsule (`.cam-osd-left`).
+  - Positioned floating push-to-talk microphone button (`.cam-mic-btn`) cleanly at bottom right.
+- **Clean Stacked vs Single Camera Upsell State Management:**
+  - In stacked mode (`favoritedCameras.length > 1`): Strictly hide external upsell widgets (`#camCapabilityBar`, `#camUpgradeStrip`, `#camStreamCapPill`) to eliminate the orphaned 4th bar.
+  - In single camera mode: Unified with the developer controller upsell selector (`bar` -> docked card strip, `pill` -> in-stream glass pill, `strip` -> carousel strip, `none` -> clean feed), ensuring zero duplicate bars.
+- **Cache Busting & Dual Host Parity:**
+  - Bumped stylesheet and script tags to `v=20260921b` in both `index.html` and `truexapp.html`.
+  - Verified visual quality in both light mode and dark mode via headless browser testing.
+
+---
+
+## 15.8 Camera Live Preview Unobstructed Ghost HUD Redesign (2026-09-21)
+
+> **Historical transition note:** this section records the old obstructions and the first HUD pass. Current preview has `.cam-feed-name`, `.cam-feed-status-wrap`, `.cam-feed-expand-btn`, `.cam-feed-osd`, no preview mic, and no compact in-feed selector.
+
+### Problem Solved
+- **Heavy UI Obstructions Across the Live Stream:** The interior of `.camera-viewport` was filled with chunky, solid dark capsules (`rgba(15, 23, 42, 0.65)`), pills, borders, and circular buttons in all 4 corners (`.cam-stacked-name-badge`, `.cam-badge-live`, `.cam-floating-btn.cam-expand-btn`, `.cam-osd-left`, `.cam-floating-btn.cam-mic-btn`).
+- **Dimming from Heavy Black Gradient Overlays:** 54px top and 60px bottom black gradients shrouded more than 55% of the video in a dark haze, obscuring clear camera vision.
+- **Corner Mic Button Clutter:** The floating 28px circular microphone button in the bottom right corner blocked critical lower-right stream details.
+
+### Architecture & UI Updates
+- **Ghost HUD Typography (Apple HomeKit & Tesla Style):**
+  - Completely replaced bulky dark background pills with crisp, high-contrast white typography (`font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,0.9), 0 2px 8px rgba(0,0,0,0.75)`).
+  - Top-left: Camera name (`.cam-feed-name`) rendered directly on top of the live video with zero boxes or borders. Removed redundant duplicate room suffix.
+  - Top-right: Minimalist live indicator (`.cam-feed-live`) with pulsing red dot (`#ef4444`) and "สด" text, plus a subtle 24×24px translucent ghost expand button (`.cam-feed-expand-btn` with `ph-corners-out`).
+- **Cleaned Telemetry & Removed Corner Mic Button:**
+  - Bottom-left: Ghost OSD telemetry (`.cam-feed-osd`) showing green Wi-Fi glyph and real-time clock timestamp without any pill/capsule background.
+  - Bottom-right: Removed the bulky floating microphone button from the preview feed. Users can tap anywhere on the viewport to launch the full Camera Control sheet (`openCameraControl()`), which provides full Two-Way Talk / Intercom, PTZ controls, and quality settings.
+- **Feather-Light Vignette Gradients:**
+  - Reduced top and bottom gradient fades to 28px and 24px respectively, with subtle 35% opacity. 90% of the live feed is completely bright, crisp, and 100% visible.
+- **Single & Stacked Camera Parity:**
+  - Applied the clean Ghost HUD across both Multi-Camera Stacked Mode and Single Camera Mode.
+  - Streamlined dropdown camera selector button (`.cam-compact-btn`) in Single Camera fallback mode to a lightweight glass pill.
+---
+
+## 15.9 Section Header Dropdown Camera Switcher for Zero-Favorite Segment (2026-09-21)
+
+> **Current section-header selector:** zero-favorite mode with multiple connected cameras uses `#camHeaderTriggerBtn` / `#camHeaderDropdown`; generated single-camera markup does not render the old compact in-feed selector or bottom switcher.
+
+### Problem Solved
+- **Two Distinct Customer Segments:**
+  1. **Favorited Group:** Users who customized their favorites to show 2+ cameras (`state.favoriteCameras.length > 1`). They want all their chosen cameras prominently stacked ("กล้องใหญ่ยาวๆ ลงมาเลย") under the general header `"กล้องวงจรปิด (Live)"`.
+  2. **Zero-Favorite Group:** Users who own cameras but *never* explicitly favorited any (`!state.favoriteCameras.length`). For this group, the app displays a single live camera stream, but previously had selectors inside the stream or tabs below that cluttered the view.
+- **Header Placement Request:** The user requested replacing the static header text `"กล้องวงจรปิด (Live)"` with a dropdown trigger button directly at the section header level, freeing the inside of the video preview entirely.
+
+### Architecture & UI Updates
+- **Dynamic Section Header (`#camSectionTitleWrap`):**
+  - In Zero-Favorite mode with 2+ cameras (`!hasFavorited && connectedCameras.length > 1`):
+    - Replaces static `<h3>` with `.cam-header-dropdown-wrap`.
+    - Dropdown button (`#camHeaderTriggerBtn` / `.cam-header-dropdown-btn`): Displays current active camera name (`#camHeaderTitle`, e.g. `[ กล้องหน้าบ้าน Cube QHD ▾ ]`) with an animated rotating caret icon (`.cam-header-caret`).
+    - No badge sits beside it anymore — the pulsing `[ • สด ]` chip was removed on 2026-09-30 (§15.11).
+    - Clicking the button opens `#camHeaderDropdown` (`.cam-header-dropdown-menu`), a luxury frosted-glass floating list positioned directly under the header button.
+    - Each dropdown item displays the camera hardware icon, model name, room tag, online/offline status, and a checkmark for the currently active feed.
+    - Automatically closes on item selection or click outside (`_onCamHeaderOutsideClickBound`).
+  - In Favorited mode (`hasFavorited && favoritedCameras.length > 1`):
+    - Renders `<h3 class="section-title">กล้องวงจรปิด (Live)</h3>` only; the `X กล้องสด` count chip was removed on 2026-09-30 (§15.11).
+  - In Single Favorited mode (`hasFavorited && favoritedCameras.length === 1`):
+    - Renders `<h3 class="section-title">${cameraName}</h3>` only; no header live chip (§15.11).
+- **100% Unobstructed Inside Preview:**
+  - Removed all duplicate dropdowns and compact buttons (`.cam-compact-cam-selector`) from inside the video viewport.
+  - Removed bottom switcher tabs (`.cam-switcher-row`).
+  - Top row of viewport only displays clean room subtitle, subtle pulsing live tag, and 24×24px minimal expand button.
+- **Prototype Controller Simulation Buttons (Section 05):**
+  - Added dedicated segment switch buttons in both `index.html` and `truexapp.html`:
+    - `[ ⭐️ มี Favorite กล้อง (ซ้อน 3 ตัว) ]` (`#ctrlCamGroupFavorited`)
+    - `[ ⚪️ ไม่เคย Favorite (Header Dropdown) ]` (`#ctrlCamGroupZeroFav`)
+    - `[ ⭐️ Favorite 1 ตัว ]` (`#ctrlCamGroupSingleFav`)
+  - Wired in `renderControllerState()` to sync active button styles with state.
+- **Dual Host Parity & Cache Busting:**
+  - Strict 1:1 parity maintained across `index.html` and `truexapp.html`.
+  - Bumped cache buster query string to `v=20260921f`.
+
+---
+
+## 15.10 Pure Translation Slide Animations — Zero Alpha Fading on Hamburger Menu & Bottom Sheets (2026-09-21)
+
+> **Current cache version is `20260930a`.** Cache versions in historical sections are implementation snapshots, not current HTML values.
+
+### Problem Solved
+- **Ghostly Alpha Fading During Slide Animations:** Previously, opening the Hamburger Menu (`#globalMenu .drawer-panel`) or any Bottom Sheet (`.modal-sheet`, such as notifications, device details, quick clips, and widget settings) suffered from an artificial "fade alpha" effect where the panel body appeared semi-transparent and faded in from `opacity: 0` to `1` as it translated.
+- **Root Cause:** The parent backdrop container `.modal-backdrop` had `@keyframes backdropFadeIn` that animated `opacity: 0 -> 1`. In CSS, container-level opacity multiplies across all children in the stacking context, inadvertently fading the white/dark surface of the drawer and bottom sheet.
+
+### Architecture & UI Updates
+- **Eliminate Opacity from `.modal-backdrop` Animations:**
+  - Updated `@keyframes backdropFadeIn` and `@keyframes backdropFadeOut` to animate strictly `background-color` (from transparent `rgba(15, 23, 42, 0)` to `rgba(15, 23, 42, 0.65)`) and `backdrop-filter: blur()`.
+  - `.modal-backdrop` container opacity remains `1` at all times.
+- **Solid Physical Panels (`opacity: 1; will-change: transform;`):**
+  - Both `.drawer-panel` and `.modal-sheet` now maintain full 100% solid opacity throughout their entire lifecycle.
+  - Motion is 100% pure physical translation:
+    - Hamburger side drawer translates purely along X: `translateX(-100%)` ↔ `translateX(0)` (250ms `--ease-drawer` enter, 100ms exit).
+    - Bottom sheets translate purely along Y: `translateY(100%)` ↔ `translateY(0)` (220ms `--ease-drawer` enter, 100ms exit).
+  - Background scrim smoothly dims behind the solid panel without washing out the drawer or sheet surface.
+- **Dual Host Parity & Cache Busting:**
+  - Strict 1:1 parity maintained across `index.html` and `truexapp.html`.
+  - Bumped cache buster query string to `v=20260921f`.
+
+---
+
+## 15.11 Camera Header Chip Removal, Device Room Labels & Doc Sync (2026-09-30)
+
+> **Current state:** the camera section header carries no count/live chip, Devices tab cards carry a room line while browsing all rooms, and both asset cache versions are `20260930a`.
+
+### Camera section header — chips removed in every mode
+- `#camLiveCountBadge` is gone from `#camSectionTitleWrap` in all three header states: stacked/favorited (`X กล้องสด`), zero-favorite dropdown (`สด` next to `#camHeaderTriggerBtn`), and single favorite (`สด` under the title).
+- Markup deleted from **both** hosts (`index.html`, `truexapp.html`); the three generated templates were trimmed inside `renderCamera()`; the now-unused `onlineCount` local in the stacked branch was removed (Camera Wall keeps its own `onlineCount`).
+- Header now renders title (or the camera-name dropdown) + the "ดูกล้องทั้งหมด" button only.
+- **Kept on purpose:** per-feed `.cam-feed-live` / `#camTopLiveBadge`, Camera Control badges, and Camera Wall badges — the header chip duplicated them.
+- **Leftover:** the `.cam-live-count-badge` rule in `styles.css` is now dead (flagged by `check-dead-css`); prune it in the next dead-CSS pass.
+
+### Device room labels (Devices tab)
+- New `.dev-info-room` line under `.dev-info-name` in all four `#fullDevicesList` branches (lights, sensors, cameras, remotes) through the `roomLine(dev)` helper.
+- Rendered **only while `state.deviceFilters.room === 'all'`** — the active room filter pill already names the room, so the label is suppressed instead of duplicated.
+- Order inside `.dev-card-info`: name → room → status sub. List views use an 11.5px override; grid keeps the frosted capsule.
+- **Deliberately not added** to Favorites bento (`.bento-medium` is fixed `height: 124px` with `space-between`; a second line would break the measured row rhythm), the classic legacy favorites pair, or the speaker media bar.
+- Lone hero is now data-driven: `.dev-hero-room` renders `${ac.room}` instead of a hard-coded `ห้องรับแขก`.
+
+### Verification
+- `node --check app.js`, `git diff --check`, and CSS brace balance `2167 / 2167` all pass; `check-dead-css` does not flag `.dev-info-room`.
+- Devices tab: room labels present in grid, list, and list-no-img (10/10 connected devices) with zero clipped cards; room filter `ห้องรับแขก` hides every label (0) and `ทุกห้อง` restores them (10).
+- Favorites untouched: every `.bento-medium` measured 124px on the default preset and on preset 1 (lone hero); no `.dev-info-room` inside favorites.
+
+### Cache & parity
+- Bumped `styles.css?v=` and `app.js?v=` to `20260930a` in both `index.html` and `truexapp.html`.
+
+---
+
 ## 16. Remaining Future Work
 
-1. **Home information architecture**: the control surface (favorites grid) starts exactly at the 660px fold while a 260px camera hero, mini-apps, the services rail and a 220px product rail all sit above it — the first screen shows upsell before it shows controls. (Product decision).
-2. **Remaining P2 cleanup** (`audit.md`): z-index scale consolidation, 22 dead classes inside shared rules.
-3. **Skeleton loading states**: For sections loading data.
-4. **Remaining inline onclick handlers**: Migrate to addEventListener.
-5. **Dead CSS maintenance**: Re-run `node scripts/check-dead-css.mjs` after removing features; 22 dead classes remain inside rules shared with used classes (needs selector-level surgery, low priority).
-6. **Touch targets**: Minor targets below 44px per the 2026-09-13 audit — tighten opportunistically when touching a component.
+1. **Home information architecture**: re-check first-screen priority between alert, camera, mini-apps, favorites, and discovery rails. Product decision.
+2. **Skeleton loading states**: for camera, devices, activity, and notifications.
+3. **Inline handler migration**: current static HTML has 53 `onclick` handlers per host; generated handlers also use inline callbacks.
+4. **Dead CSS cleanup**: current scanner reports 55 dead selectors and 32 dynamic suspects — including the orphaned `.cam-live-count-badge` left behind by §15.11; prune only with live regression checks.
+5. **Touch targets and z-index scale**: review minor controls below 44px and consolidate z-index values.
+6. **Known code follow-ups**: sanitize raw favorite camera IDs; reset inline `display` when switching camera upsell style to `strip`; remove stale compact-camera selector/switcher references.
+7. **Pairing method switch**: still only changes copy text; add real state flow when scope is approved.

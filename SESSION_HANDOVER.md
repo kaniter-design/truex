@@ -1,6 +1,6 @@
 # 📋 Session Handover: Service Attribution + Service Homes + Alert/Clip Polish
 
-**บันทึกสถานะล่าสุด (2026-08-23, session 2): งานทั้งหมด merge อยู่บน `main` และ push แล้ว — `main` อยู่ที่ `e5ee8a4`**
+> **Historical snapshot — 2026-08-23.** This file records an older session. Current project state lives in `HANDOFF.md`, `CHANGELOG.md`, and `DESIGN_SYSTEM.md` (synced 2026-09-24). References below to glance chips, old tab navigation, old camera HUD, and old cache versions are not current source-of-truth.
 
 ---
 

@@ -1,5 +1,7 @@
 # TrueX Smart Home Prototype - Session Handoff
 
+> **Historical snapshot — 2026-08-23.** Current project state lives in `HANDOFF.md`, `CHANGELOG.md`, and `DESIGN_SYSTEM.md` (synced 2026-09-24). Old camera HUD, glance-chip, tab, and badge-dot references below are retained for context only.
+
 ## Repository & Workspace
 - **Workspace**: `D:\Works\TrueX\TrueX`
 - **Git Remote**: `https://github.com/kaniter-design/truex.git` (`main`)

@@ -1,6 +1,98 @@
 # TrueX Smart Living — Changelog & Architecture Notes
 
-## [Latest Release] — 2026-09-16
+## [Current Working Tree Sync] — 2026-09-30
+
+- **Camera section header chip removed (ทุกโหมด):** `#camLiveCountBadge` ถูกตัดออกจาก `#camSectionTitleWrap` ทั้ง stacked (`X กล้องสด`), zero-favorite dropdown (`สด` ข้าง `#camHeaderTriggerBtn`), และ single favorite (`สด` ใต้หัวข้อ) — เหตุผล: ซ้ำกับ badge `สด` บนภาพสตรีมแต่ละใบ หัวข้อจึงเหลือแค่ title (หรือ dropdown ชื่อกล้อง) + ปุ่ม "ดูกล้องทั้งหมด". ลบ markup ใน **ทั้งสอง host**, ตัด 3 template ใน `renderCamera()`, ลบตัวแปร `onlineCount` ที่ไม่มีผู้ใช้แล้ว (Camera Wall ยังมีของตัวเอง). CSS rule `.cam-live-count-badge` เป็น dead class แล้ว — รอรอบ dead-CSS pass.
+- **Device room label ใน Devices tab:** เพิ่ม `.dev-info-room` ใต้ `.dev-info-name` ใน card branch ครบ 4 แบบ (lights / sensors / cameras / remotes) ผ่าน helper `roomLine(dev)` — **แสดงเฉพาะตอน filter ห้อง = `ทุกห้อง`** เพราะ pill ตัวกรองบอกห้องอยู่แล้ว. ลำดับใน `.dev-card-info` = ชื่อ → ห้อง → สถานะ; list view ใช้ override 11.5px, grid คง frosted capsule เดิม.
+- **ไม่เพิ่มโดยเจตนา:** การ์ด Favorites bento (`.bento-medium` ตรึง `height: 124px` — เพิ่มบรรทัดที่สองจะทำลายจังหวะแถวที่วัดไว้), classic legacy favorites 2 การ์ด และ media bar ของลำโพง.
+- **Lone hero แก้ hardcode:** `.dev-hero-room` แสดง `${ac.room}` แทนค่าตายตัว `ห้องรับแขก`.
+- **Docs sync:** อัปเดต `HANDOFF.md` (§1 header/ตารางไฟล์/§15.6/§15.9/เพิ่ม §15.11/§16), `DESIGN_SYSTEM.md` (กติกา device info + camera header), และ changelog นี้; นับ line count ใหม่ — `app.js` 9,196 · `styles.css` 12,549 · `index.html` 1,961 · `truexapp.html` 1,863.
+- **Current cache version:** `styles.css?v=20260930a` และ `app.js?v=20260930a` ในทั้ง `index.html` และ `truexapp.html` (bump ตามกติกา §8 ของ DESIGN_SYSTEM).
+- **Verified:** `node --check app.js`, `git diff --check`, วงเล็บ CSS `2167/2167`, `check-dead-css` ไม่ flag `.dev-info-room`; Devices tab แสดงห้องครบ 10/10 ในทั้ง 3 view, filter ห้องซ่อน label ได้จริง, Favorites bento ยัง 124px ทุกใบ.
+- **Note:** entry ของวันที่ 2026-09-24 ด้านล่างถูก commit พร้อมกันในรอบเดียวกัน (worktree ค้างมาตั้งแต่ `ee86d47`); เวอร์ชัน cache ที่ entry นั้นระบุ (`20260921h`) ถูกแทนด้วย `20260924a` แล้วก็ `20260930a` ในรอบนี้.
+
+## [Previous Working Tree Sync] — 2026-09-24
+
+- **Source-of-truth sync:** documentation now matches the uncommitted `main` worktree against `ee86d47`; no commit or push performed.
+- **Home entry:** removed the top glance-chip rail; `#appAlertZone` is first content. Collapsed alerts render a count + latest-event strip with an expand action.
+- **Notifications:** header uses numeric unread badge `#notiBadgeCount` (`1–9`, `9+`) instead of a static dot.
+- **Camera live zone:** preview HUD is name/status/expand/telemetry only; no preview mic. Zero-favorite users with multiple cameras use the section-header dropdown. Favorited cameras render full-width stacked feeds.
+- **Camera services:** per-camera docked service strip shows one next offer with type icon, benefit, action price/CTA, or covered status; no visible ladder dots.
+- **Current cache version:** `styles.css?v=20260921h` and `app.js?v=20260921h` in both HTML hosts.
+- **Known code follow-ups:** sanitize raw favorite IDs before deriving camera segment state; reset inline display state when switching camera upsell style back to `strip`.
+
+## [Latest Release] — 2026-09-21
+
+> **Historical note:** release entries below preserve the cache versions and class names from each implementation step. The 2026-09-24 worktree sync above is current source-of-truth.
+
+### 🎭 Pure Translation Slide Animations (ตัด Alpha Fade ออกจาก Hamburger Menu และ Bottom Sheet ทั้งหมด)
+- **Eliminate Alpha Fading on Drawers and Bottom Sheets (ยกเลิกการ Fade ความโปร่งใสของพาเนล):**
+  - แก้ไขปัญหาเดิมที่ตัวเมนูแถบข้าง (`.drawer-panel`) และแผ่นชีตล่าง (`.modal-sheet`) มีอาการโปร่งแสงค่อยๆ ปรากฏ (Fade Alpha) ขณะกำลังเลื่อนเข้า/ออก
+  - เปลี่ยนการทำงานของ `@keyframes backdropFadeIn` และ `@keyframes backdropFadeOut` บน `.modal-backdrop` จากเดิมที่ปรับแก้ `opacity: 0 -> 1` (ซึ่งส่งผลกระทบต่อ Child Elements ทั้งหมดใน Stacking Context ให้จางหายไปด้วย) ให้เปลี่ยนมาแอนิเมตเฉพาะ `background-color` (จากโปร่งใส `rgba(15, 23, 42, 0)` เป็นสีมืด `rgba(15, 23, 42, 0.65)`) และ `backdrop-filter` เท่านั้น
+- **Solid Physical Sheet & Drawer Surfaces:**
+  - กำหนดค่า `opacity: 1;` และ `will-change: transform;` บน `.drawer-panel` และ `.modal-sheet` ทุกชิ้น
+  - ทั้ง Hamburger Menu และ Bottom Sheet (เช่น กล่องแจ้งเตือน, บันทึกคลิปด่วน, ตั้งค่าอุปกรณ์, การ์ดรายละเอียด ฯลฯ) เลื่อนเปิด/ปิดด้วย `transform` แนวแกน X / Y ล้วนๆ พื้นผิวทึบสนิท 100% สไตล์ Native App (iOS / Android) นุ่มนวลและไม่กระพริบ
+- **Cache Busting:**
+  - อัปเดต Cache Busting Query Param เป็น `v=20260921f` ทั้งใน `index.html` และ `truexapp.html` (snapshot ของ release นี้; worktree ปัจจุบันใช้ `h`)
+
+### 📹 Section Header Dropdown Camera Switcher for Zero-Favorite Users (ย้ายปุ่มสลับกล้องขึ้น Header Dropdown แทนหัวข้อเดิม สำหรับกลุ่มไม่เคยตั้ง Favorite)
+- **Header-Level Camera Switcher (`#camSectionTitleWrap`):**
+  - **Zero-Favorite Customer Segment (`!hasFavorited && connectedCameras.length > 1`):** เปลี่ยนหัวข้อสถิตแบบเดิม `"กล้องวงจรปิด (Live)"` ให้กลายเป็นปุ่ม Dropdown Trigger สไตล์ Native App (`.cam-header-dropdown-btn`) แสดงชื่อกล้องปัจจุบันและไอคอน Caret ลง (เช่น `[ กล้องหน้าบ้าน Cube QHD ▾ ]`) เคียงข้างด้วยป้ายไฟสถานะ `[ • สด ]`
+  - แตะที่ปุ่มหัวข้อเพื่อเปิดเมนูตัวเลือกลอยแบบ Frosted Glass (`.cam-header-dropdown-menu`) แสดงรายการกล้องที่เชื่อมต่อทั้งหมด พร้อมไอคอน, ชื่อรุ่น, ห้องที่ติดตั้ง, สถานะสตรีมสด และเครื่องหมายถูกกำกับกล้องที่กำลังแสดงผล
+  - รองรับการสลับกล้องแบบเรียลไทม์ และมีตัวดักจับการแตะพื้นที่ภายนอก (Outside Click) เพื่อปิดเมนูดรอปดาวน์อย่างเป็นธรรมชาติ
+- **100% Unobstructed Inside Preview (พื้นที่วิดีโอด้านในสะอาด โล่ง ไร้ปุ่มกีดขวาง):**
+  - นำปุ่มดรอปดาวน์และแถบแท็บที่เคยอยู่ภายในตัวพรีวิววิดีโอหรือใต้การ์ดออกทั้งหมด ทำให้พื้นที่สตรีมสด 16:9 สว่างและเปิดรับสายตาผู้ใช้ได้เต็ม 100%
+- **Favorited Multi-Camera Parity:**
+  - กลุ่มที่มีการตั้งค่า Favorite กล้องตั้งแต่ 2 ตัวขึ้นไป (`hasFavorited && favoritedCameras.length > 1`) ยังคงแสดงหัวข้อมาตรฐาน `"กล้องวงจรปิด (Live)"` พร้อมป้ายจำนวนกล้องสด (เช่น `3 กล้องสด`) และแสดงการ์ดสตรีมแบบเรียงซ้อนเต็มความกว้าง (Stacked Feeds)
+- **Customer Segment Simulation Controls in Prototype Panel (Section 05):**
+  - เพิ่มปุ่มสลับกลุ่มผู้ใช้จริงใน Prototype Controller เพื่อการทดสอบและนำเสนอ:
+    1. `⭐️ มี Favorite กล้อง (ซ้อน 3 ตัว)`: โหมดผู้ใช้ตั้ง Favorite กล้องหลายตัว
+    2. `⚪️ ไม่เคย Favorite (Header Dropdown)`: โหมดผู้ใช้ไม่เคย Favorite แต่มีกล้องหลายตัว (แสดง Header Dropdown)
+    3. `⭐️ Favorite 1 ตัว`: โหมดผู้ใช้เลือก Favorite กล้องตัวเดียว
+- **Cache Busting & Dual Host Parity:**
+  - อัปเดต Cache Busting Query Param เป็น `v=20260921e` ทั้งใน `index.html` และ `truexapp.html`
+
+### 📹 Camera Live Preview Unobstructed Ghost HUD Redesign (ยกเครื่องดีไซน์ภายใน Live Preview แบบไร้สิ่งกีดขวาง สไตล์ Apple HomeKit)
+- **Eliminate Clutter & Solid Obstructions (กำจัดปุ่มทึบและกล่องบดบังภาพทั้งหมด):**
+  - นำปุ่มทึบแสง แคปซูลสีดำหนาเตอะ และกรอบเบลอที่เคยกินพื้นที่ทั้ง 4 มุมของภาพสตรีมออกทั้งหมด (`.cam-stacked-name-badge`, `.cam-badge-live` box, `.cam-osd-left` capsule box)
+  - นำปุ่มไมโครโฟนกลมทึบ (`.cam-mic-btn`) ออกจากมุมขวาล่างของภาพพรีวิว ทำให้พื้นที่กล้อง 16:9 สว่าง โล่ง และมองเห็นเนื้อหาภาพได้ 100% เต็มตา (ผู้ใช้สามารถแตะเพื่อเปิดหน้าควบคุมกล้องเต็มจอเพื่อใช้งานระบบพูดคุยสองทางหรือปรับหมุนกล้อง PTZ ได้อย่างครบถ้วน)
+- **Unobstructed Ghost HUD Typography (ข้อความลอยแบบคมชัดพร้อม Text Shadow ปราศจากกล่องทึบ):**
+  - **Top-Left:** แสดงชื่อกล้อง (`.cam-feed-name`) ด้วยข้อความสีขาวคมชัด น้ำหนัก 700 พร้อมเงาตัวอักษร 2 ชั้น (`text-shadow`) ซ้อนบนตัววิดีโอโดยตรง ไม่ตัดทอนหรือบดบังรายละเอียด
+  - **Top-Right:** ป้ายไฟสถานะสด (`.cam-feed-live`) เหลือเพียงจุดสีแดงกะพริบ (Pulse Dot) และคำว่า "สด" แบบใส พร้อมปุ่มขยายมุมมองแบบมินิมอล (`.cam-feed-expand-btn` ไอคอน `ph-corners-out`) ขนาด 24×24px โปร่งแสงกลมกลืน
+  - **Bottom-Left:** ระบบ OSD Telemetry (`.cam-feed-osd`) แสดงไอคอน Wi-Fi สีเขียวและนาฬิกาดิจิทัลแบบเรียลไทม์ (อัปเดตทุกวินาที) ลอยอยู่เหนือขอบล่างอย่างนุ่มนวลโดยไม่มีกล่องแคปซูลมาบดบัง
+- **Feather-Light Subtle Vignette Gradients (ลดเฉดมืดลง 60% คืนความสว่างสดใสให้ภาพ):**
+  - ปรับลดความสูงของ Gradient Fade จากเดิม 54–60px (ซึ่งมืดกินพื้นที่ไปกว่าครึ่งภาพ) เหลือเพียง 24–28px ด้วยความเข้มระดับบางเบาเพียง 35% ช่วยให้อ่านตัวหนังสือสีขาวได้ชัดเจนทุกสภาพแสง ขณะที่ 90% ของภาพยังคงความสว่าง สีสัน และความคมชัดสูงสุด
+- **Cache Busting & Dual Host Parity:**
+  - อัปเดต Cache Busting Query Param เป็น `v=20260921d` ทั้งใน `index.html` และ `truexapp.html`
+  - รองรับทั้งโหมดกล้องเดี่ยว (Single Camera Mode) และโหมดกล้องเรียงซ้อน (Stacked Cameras Mode) อย่างสมบูรณ์ทั้ง Light Mode และ Dark Mode
+
+### 🎥 Camera Live Zone & Digital Service Strip Hardware-Software UI Polish (ยกเครื่องดีไซน์กล้องสดและการนำเสนอบริการดิจิทัล)
+- **Docked Hardware-Software Digital Service Strip (`.cam-svc-strip`):**
+  - ออกแบบแถบบริการดิจิทัลใต้กล้องใหม่ทั้งหมดเป็นแบบ **Docked Footer** แนบชิดกับเฟรมวิดีโอด้านล่างอย่างไร้รอยต่อ มีเส้นคั่นบาง (`border-top: 1px solid var(--app-border)`) แทนกล่องเทาลอยแบบเดิม
+  - เพิ่ม **Category Icon Box (26×26px)** แยกโทนสีตามประเภทบริการชัดเจน:
+    - **Cloud / Cloud Plus:** สีฟ้า Sky (`#0284c7`, พื้นหลังโปร่งแสง `rgba(14, 165, 233, 0.12)`) พร้อมไอคอน `ph-cloud-arrow-up` / `ph-cloud-check`
+    - **AI Pet Care:** สีอำพัน Amber (`#d97706`, พื้นหลัง `rgba(245, 158, 11, 0.12)`) พร้อมไอคอน `ph-paw-print`
+    - **AI Security Care:** สีน้ำเงินคราม Indigo (`#6366f1`, พื้นหลัง `rgba(99, 102, 241, 0.12)`) พร้อมไอคอน `ph-shield-check`
+    - **Fully Covered:** สีเขียวมรกต Emerald (`#059669`, พื้นหลัง `rgba(16, 185, 129, 0.12)`) พร้อมไอคอน `ph-seal-check`
+  - ป้าย Call-To-Action (CTA) ด้านขวาแบบไมโครพิลล์:
+    - ข้อเสนออัปเกรด/ทดลอง: `[ ทดลองฟรี › ]`, `[ +฿39/ด. › ]`, `[ ฿79/ด. › ]`, `[ ฿99/ด. › ]` พร้อมแอนิเมชันเลื่อน chevron นุ่มนวลเมื่อ hover
+    - บริการครบแล้ว: `[ ✓ ใช้งานอยู่ ]` เป็นสถานะสีเขียวมรกต เรียบหรู
+- **Overlay Layout & Badging Collision Fix (`.cam-top-bar-row`):**
+  - จัดระเบียบเลย์เอาต์ส่วนบนของสตรีมกล้องด้วย Flexbox แถวเดียว (`.cam-top-bar-row`):
+    - ฝั่งซ้าย: ป้ายชื่อกล้องและห้องสไตล์ Frosted Capsule (`.cam-stacked-name-badge`)
+    - ฝั่งขวา: กลุ่มป้ายสถานะและปุ่มขยาย (`.cam-top-right-group`) รวมป้ายสด (`.cam-badge-live`) และปุ่มขยายเต็มจอ (`.cam-expand-btn`)
+  - **แก้ไขบั๊กป้ายทับซ้อน:** ป้ายสถานะสด (`.cam-badge-live`) ยกเลิกการใช้ `position: absolute; top: 10px; left: 10px` ทำให้ไม่ทับซ้อนกับป้ายชื่อกล้องอีกต่อไป
+- **Eliminate Duplicate "สด" (LIVE) Tags:**
+  - นำป้าย "สด" ซ้ำซ้อนที่ OSD มุมซ้ายล่างออก เหลือเพียงไอคอนสัญญาณ Wi-Fi สีเขียวและนาฬิกา Timestamp แบบดิจิทัลในแคปซูลโปร่งแสง สบายตาและดูเป็นมืออาชีพ
+  - ย้ายปุ่มไมโครโฟน Push-to-Talk (`.cam-mic-btn`) จัดวางที่มุมขวาล่างอย่างสมดุล
+- **Clean Stacked vs Single Camera Upsell Logic (กำจัดกล่องที่ 4 ที่ค้างอยู่ด้านล่าง):**
+  - ในโหมดกล้องซ้อนกัน (Stacked Mode, มากกว่า 1 ตัว): ซ่อนคอมโพเนนต์ Upsell ภายนอก (`#camCapabilityBar`, `#camUpgradeStrip`, `#camStreamCapPill`) โดยสิ้นเชิง เนื่องจากแต่ละกล้องมี `.cam-svc-strip` ประจำตัวอยู่แล้ว ตัดปัญหาการ์ดที่ 4 ("ครบทุกบริการ · กล้องนี้สมัครครบทุกบริการดิจิทัลแล้ว") โผล่ลอยอยู่เหนือกึ่งกลางมินิแอป
+  - ในโหมดกล้องเดี่ยว (Single Camera Mode): ควบคุมให้แสดงแถบของตัวการ์ดกล้องเพียงชุดเดียว ไม่เรนเดอร์ซ้อนทับกัน
+- **Cache Busting & Dual Host Parity:**
+  - อัปเดต Cache Busting Query Param เป็น `v=20260921b` ทั้งใน `index.html` และ `truexapp.html`
+  - รองรับ Dark Mode เต็มรูปแบบ ทั้งเส้นขอบ, คอนทราสต์, สีป้าย และความโปร่งแสง
+
+## [Previous Release] — 2026-09-16
 
 ### 🏛️ Home Screen Visual Hierarchy, Systematic Section Cadence & a11y (จัดระเบียบโครงสร้างหน้าแรก แยกแต่ละ Section ชัดเจน)
 - **Systematic Section Cadence & Structural Dividers:**
