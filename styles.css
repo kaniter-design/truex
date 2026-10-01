@@ -8149,32 +8149,33 @@ header.shell-header::after {
 }
 
 /* Profile Card in Drawer (Full State) — avatar upload + editable profile name + masked account IDs */
+/* ponytail: compact 2-row user card caps at ~104px height; upgrade to single-line badge row when desktop widescreen drawer ships */
 .drawer-profile-card {
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 16px;
-  padding: var(--space-4);
+  border-radius: 14px;
+  padding: 10px 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: 8px;
 }
 .drawer-avatar-wrap {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   flex-shrink: 0;
 }
 .drawer-avatar {
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: linear-gradient(135deg, #ff1744 0%, #d61138 100%);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 18px;
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -8186,21 +8187,21 @@ header.shell-header::after {
 }
 .drawer-avatar-edit {
   position: absolute;
-  right: -3px;
-  bottom: -3px;
-  width: 21px;
-  height: 21px;
+  right: -2px;
+  bottom: -2px;
+  width: 18px;
+  height: 18px;
   padding: 0;
   border-radius: 50%;
-  border: 2px solid var(--app-surface);
+  border: 1.5px solid var(--app-surface);
   background: var(--app-brand);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 9px;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
   transition: transform 140ms var(--ease-out), filter 140ms var(--ease-out);
 }
 .drawer-avatar-edit:hover { transform: scale(1.08); filter: brightness(1.06); }
@@ -8216,13 +8217,13 @@ header.shell-header::after {
 .drawer-profile-name {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   max-width: 100%;
   padding: 0;
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: var(--text-body);
+  font-size: 14px;
   font-weight: 800;
   color: var(--app-text-primary);
   text-align: left;
@@ -8237,37 +8238,37 @@ header.shell-header::after {
 .drawer-profile-name:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
 .drawer-profile-name-input {
   width: 100%;
-  max-width: 220px;
+  max-width: 200px;
   font: inherit;
-  font-size: var(--text-body);
+  font-size: 14px;
   font-weight: 800;
   color: var(--app-text-primary);
   background: var(--app-surface-hover);
   border: 1px solid var(--app-border);
-  border-radius: 8px;
-  padding: 4px 8px;
+  border-radius: 6px;
+  padding: 3px 6px;
 }
 .drawer-profile-name-input:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
 .drawer-profile-ids {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  margin-top: 2px;
+  gap: 1px;
+  margin-top: 0;
   flex: 1 0 100%;
   width: 100%;
   border-top: 1px solid var(--app-border);
-  padding-top: 6px;
+  padding-top: 5px;
 }
 .drawer-profile-id-row {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
   min-width: 0;
-  padding: 3px 0;
+  padding: 1px 0;
 }
 .drawer-profile-id-label {
   flex-shrink: 0;
-  min-width: 66px;
+  min-width: 64px;
   font-size: 10px;
   font-weight: 600;
   color: var(--app-text-muted);
@@ -8279,23 +8280,23 @@ header.shell-header::after {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   color: var(--app-text-primary);
   transition: color 160ms var(--ease-out);
 }
 .drawer-profile-id-row.is-revealed .drawer-profile-id-value { color: var(--app-link); }
 .drawer-id-eye {
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: transparent;
   color: var(--app-text-muted);
-  font-size: 16px;
+  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;

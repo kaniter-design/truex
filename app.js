@@ -6381,7 +6381,7 @@
           ? (key === 'account' ? state.profile.truexAccount : state.profile.loginId)
           : (key === 'account' ? maskTruexAccount() : maskLoginId());
         btn.setAttribute('aria-pressed', String(revealed));
-        btn.setAttribute('aria-label', `${revealed ? 'ซ่อน' : 'แสดง'}${key === 'account' ? 'บัญชีทรูเอ็กซ์' : 'บัญชีไอดี'}`);
+        btn.setAttribute('aria-label', `${revealed ? 'ซ่อน' : 'แสดง'}${key === 'account' ? 'บัญชีทรูเอ็กซ์' : 'บัญชีทรูไอดี'}`);
         const icon = btn.querySelector('i');
         if (icon) icon.className = `ph-bold ${revealed ? 'ph-eye-slash' : 'ph-eye'}`;
       });
@@ -6458,11 +6458,8 @@
     if (!content) return;
 
     const action = (icon, label, options = {}) => {
-      const { detail = '', actionName = '', tab = '', isGated = false, external = false, isDestructive = false } = options;
+      const { detail = '', actionName = '', tab = '', isGated = false, isDestructive = false } = options;
       const contentMarkup = `<span class="global-menu-action-copy"><span>${label}</span>${detail ? `<small>${detail}</small>` : ''}</span>`;
-      if (external) {
-        return `<a class="global-menu-action" href="https://identity.trueid.net/" target="_blank" rel="noopener"><i class="ph-bold ${icon}"></i>${contentMarkup}<i class="ph-bold ph-arrow-square-out"></i></a>`;
-      }
       return `<button class="global-menu-action${isDestructive ? ' text-destructive' : ''}${isGated ? ' is-gated' : ''}" type="button"${actionName ? ` data-menu-action="${actionName}"` : ''}${tab ? ` data-menu-tab="${tab}"` : ''}><i class="ph-bold ${icon}"></i>${contentMarkup}${isGated ? '<i class="ph-bold ph-lock-key menu-action-lock"></i>' : '<i class="ph-bold ph-caret-right"></i>'}</button>`;
     };
 
@@ -6534,9 +6531,9 @@
               <button type="button" class="drawer-id-eye" data-id-toggle="account" aria-label="แสดงบัญชีทรูเอ็กซ์" aria-pressed="false"><i class="ph-bold ph-eye"></i></button>
             </div>
             <div class="drawer-profile-id-row" data-id-row="login">
-              <span class="drawer-profile-id-label">บัญชีไอดี</span>
+              <span class="drawer-profile-id-label">บัญชีทรูไอดี</span>
               <span class="drawer-profile-id-value" data-id-value="login">${maskLoginId()}</span>
-              <button type="button" class="drawer-id-eye" data-id-toggle="login" aria-label="แสดงบัญชีไอดี" aria-pressed="false"><i class="ph-bold ph-eye"></i></button>
+              <button type="button" class="drawer-id-eye" data-id-toggle="login" aria-label="แสดงบัญชีทรูไอดี" aria-pressed="false"><i class="ph-bold ph-eye"></i></button>
             </div>
         </div>
       </div>
@@ -6560,7 +6557,6 @@
       <div class="global-menu-group">
         <p class="global-menu-section-label">จัดการบัญชี</p>
         <div class="global-menu-card">
-          ${action('ph-user-gear', 'โปรไฟล์ & สมาชิก TrueID', { external: true, detail: 'จัดการข้อมูลบัญชีและการชำระเงิน' })}
           ${action('ph-question', 'ศูนย์ช่วยเหลือ TrueX', { actionName: 'help-center', detail: 'คู่มือและคำถามที่พบบ่อย' })}
           ${action('ph-sign-out', 'ออกจากระบบ', { actionName: 'logout', isDestructive: true, detail: 'สลับบัญชีหรือออกจากบ้านนี้' })}
         </div>
