@@ -1,5 +1,13 @@
 # TrueX Smart Living — Changelog & Architecture Notes
 
+## [Bundle & Legacy Host Sync] — 2026-11-04
+
+- Added four single-file deployment/review bundles to the repo root: `index-legacy.html` (checkpoint `d1c72ff`), `index-current.html` (`main` at `33ec4e8`), `truexapp-legacy.html` (same legacy checkpoint after local sync from matching `index.html`), and `truexapp-current.html` (`main` at `33ec4e8`).
+- Each bundle inlines its matching HTML host, CSS, JS and all 29 tracked assets from its snapshot as data URIs (some are not used by a particular host). Google Fonts, Phosphor Icons and mock camera/event imagery remain external; bundles still need network for those resources.
+- Synced legacy `truexapp.html` mobile and controller subtrees from legacy `index.html`; restored Mini Apps (`05.2`), Favorites/Camera Waterfall (`05.3`), controller controls and `data-layout="inline"`; removed seven stale `.section-helper` lines. Legacy standalone shell remains host-specific.
+- Verified all four bundles: local references embedded; CSS/JS match corresponding source after asset substitution; `node --check` passes. Opened both standalone bundles in browser; mobile app/controller and `appAPI` load, Mini Apps controls exist, with no duplicate IDs or broken local images.
+- Current source cache query: `20260930d` in both HTML hosts. Legacy checkpoint query: `20260916g`.
+
 ## [Working Tree Updates] — 2026-09-30 (เมนูแฮมเบอร์เกอร์ + ปุ่ม Play กลางกล้อง Live)
 
 - **Hamburger menu ปรับ 3 จุด (เฉพาะสถานะล็อกอิน):** (1) `อุปกรณ์และการเชื่อมต่อ` (`tab: addons`) เปลี่ยนเป็น `การจัดการการยินยอม` (`actionName: consent-settings`, icon `ph-shield-check`, detail `ความเป็นส่วนตัวและข้อเสนอภายนอก`) (2) `ศูนย์ช่วยเหลือ TrueX` ย้ายจากกลุ่ม `บ้านของคุณ` ลงไปต่อท้าย `โปรไฟล์ & สมาชิก TrueID` ก่อน `ออกจากระบบ` ในกลุ่ม `จัดการบัญชี` (3) ตัดเมนู `เพิ่มอุปกรณ์` ออกจากกลุ่ม `บ้านของคุณ` — เมนู guest (`เพิ่มอุปกรณ์ใหม่` gated) ไม่แตะ.

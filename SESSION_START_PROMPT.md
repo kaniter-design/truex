@@ -1,6 +1,6 @@
 # TrueX Smart Home — Session Start Prompt
 
-อ่าน `HANDOFF.md` และ `CHANGELOG.md` ก่อนเริ่มงาน และใช้เป็น source of truth หลักของ session นี้ (ล่าสุด: 2026-09-24 — alert-only Home entry, numeric notification badge, ghost camera HUD, zero-favorite header camera switcher, clean docked service strips, and documentation sync)
+อ่าน `HANDOFF.md` และ `CHANGELOG.md` ก่อนเริ่มงาน และใช้เป็น source of truth หลักของ session นี้ (ล่าสุด: 2026-11-04 — four single-file legacy/current bundles, legacy `truexapp.html` parity sync, and docs sync). Bundle outputs are generated artifacts; canonical source remains `index.html`, `truexapp.html`, `styles.css`, and `app.js`.
 
 ## โปรเจกต์
 - Workspace: `D:\Works\TrueX\TrueX`

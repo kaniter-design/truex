@@ -13,6 +13,8 @@
 5. **Monochrome surfaces:** slate/white/gray เป็นฐาน; TrueX Red ใช้เฉพาะ primary action, alert และ CTA; semantic safe/warning ใช้ตามความหมายสถานะ.
 6. **One service at a time:** กล้องเสนอ digital service เพียง service ถัดไปหนึ่งรายการ ไม่มี progress dots บน UI.
 7. **Dual-shell parity:** markup ฝั่งแอปใน `index.html` และ `truexapp.html` ต้องซิงกันด้วยมือ; shell ภายนอกของแต่ละ host ต่างกันได้.
+8. **Bundle provenance:** upload/review bundles เป็น generated artifacts; แยกตาม host/version และ rebuild จาก canonical source ห้ามแก้ bundle ด้วยมือ. Historical bundle ต้อง pin HTML, CSS, JS และ assets จาก snapshot เดียวกัน; หาก legacy host มี local sync ให้ระบุ base checkpoint และสถานะ sync แยกกัน ไม่สร้าง pseudo commit ID.
+9. **Single-file bundle limits:** inline local CSS, JS และ assets ที่ใช้งาน; remote Google Fonts/Phosphor dependencies อาจคงเป็น CDN links และต้องแจ้งว่า bundle ยังต้องใช้อินเทอร์เน็ต.
 
 ---
 
@@ -187,4 +189,5 @@ Activity is stored in `state.activities` and exposed through the Notification Ce
 - Keep touch targets at least 44px when changing interactive controls.
 - Run `node --check app.js`, `git diff --check`, and `node scripts/check-dead-css.mjs` after source changes.
 - When changing app markup, update both `index.html` and `truexapp.html` and bump both asset cache versions together.
+- Single-file upload bundles are generated from pinned sources, not edited directly. Keep legacy/current and desktop/standalone outputs separate; record historical checkpoint plus any local sync separately. Bundles inline referenced local resources but retain remote Google Fonts and Phosphor CDN dependencies unless explicitly made offline.
 - Do not change onboarding or controller behavior unless explicitly requested.

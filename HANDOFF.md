@@ -1,7 +1,7 @@
 # TrueX Smart Home Hub — Session Handoff
 
-> **Last updated:** 2026-09-30
-> **Branch:** `main` | **Latest work:** Camera section header without any count/live chip, device room labels in the Devices tab, data-driven lone-hero room
+> **Last updated:** 2026-11-04
+> **Branch:** `main` | **Latest source commit:** `33ec4e8`; latest local work: single-file bundles for legacy/current `index.html` and `truexapp.html` (four HTML artifacts) + legacy standalone sync at `d1c72ff`.
 > **Repo:** https://github.com/kaniter-design/truex.git
 
 ---
@@ -14,8 +14,8 @@ Plain HTML + CSS + Vanilla JS prototype of a Thai smart home app called **TrueX 
 | File | Purpose | Lines |
 |------|---------|-------|
 | `index.html` | Full markup: controller panel (left) + mobile app preview (right) | 1,975 |
-| `styles.css` | All styling: design tokens, components, responsive, dark mode | 12,710 |
-| `app.js` | State management, renderers, event bindings, app logic | 9,503 |
+| `styles.css` | All styling: design tokens, components, responsive, dark mode | 12,711 |
+| `app.js` | State management, renderers, event bindings, app logic | 9,499 |
 | `truexapp.html` | Standalone mobile preview markup (kept in parity) | 1,986 |
 | `assets/` | Images, logos, product photos, onboarding graphics | — |
 
@@ -458,7 +458,7 @@ git status                   # Review changes
 - Added numeric notification badge `#notiBadgeCount`.
 - Replaced camera preview HUD with name/status/expand/telemetry and moved zero-favorite camera switching to section header.
 - Added per-camera docked service strip with one action offer or covered status.
-- Synced current line counts, cache version `20260921h`, and five-tab destination names.
+- Synced current line counts, cache version `20260921h`, and five-tab destination names (historical snapshot).
 - Added follow-ups: sanitize raw favorite camera IDs; reset `display` when switching upsell style to `strip`; remove old camera selector/switcher remnants.
 
 ---
@@ -919,7 +919,7 @@ All of this lives in `app.js`, favorites-reorder block (~L2263–L2580). `favDra
 
 ## 15.10 Pure Translation Slide Animations — Zero Alpha Fading on Hamburger Menu & Bottom Sheets (2026-09-21)
 
-> **Current cache version is `20260930a`.** Cache versions in historical sections are implementation snapshots, not current HTML values.
+> **Current cache version is `20260930d`.** Older cache versions below are historical snapshots.
 
 ### Problem Solved
 - **Ghostly Alpha Fading During Slide Animations:** Previously, opening the Hamburger Menu (`#globalMenu .drawer-panel`) or any Bottom Sheet (`.modal-sheet`, such as notifications, device details, quick clips, and widget settings) suffered from an artificial "fade alpha" effect where the panel body appeared semi-transparent and faded in from `opacity: 0` to `1` as it translated.
@@ -943,7 +943,7 @@ All of this lives in `app.js`, favorites-reorder block (~L2263–L2580). `favDra
 
 ## 15.11 Camera Header Chip Removal, Device Room Labels & Doc Sync (2026-09-30)
 
-> **Current state:** the camera section header carries no count/live chip, Devices tab cards carry a room line while browsing all rooms, and both asset cache versions are `20260930a`.
+> **Current state:** the camera section header carries no count/live chip, Devices tab cards carry a room line while browsing all rooms, and both asset cache versions are `20260930d`.
 
 ### Camera section header — chips removed in every mode
 - `#camLiveCountBadge` is gone from `#camSectionTitleWrap` in all three header states: stacked/favorited (`X กล้องสด`), zero-favorite dropdown (`สด` next to `#camHeaderTriggerBtn`), and single favorite (`สด` under the title).
@@ -1008,7 +1008,30 @@ All of this lives in `app.js`, favorites-reorder block (~L2263–L2580). `favDra
 
 ---
 
-## 16. Remaining Future Work
+## 16. Single-file HTML bundles & legacy sync (2026-11-04)
+
+### Bundle artifacts
+| Host | Legacy source | Current source | Artifact path |
+|---|---|---|---|
+| Desktop workbench | checkpoint `d1c72ff` | `main` source commit `33ec4e8` | `index-legacy.html`, `index-current.html` |
+| Standalone mobile | checkpoint `d1c72ff` + local standalone sync from same legacy `index.html` | `main` source commit `33ec4e8` | `truexapp-legacy.html`, `truexapp-current.html` |
+
+- All four upload-ready HTML artifacts are in repo root `D:\Works\TrueX\TrueX`; each embeds its matching host HTML, `styles.css`, `app.js`, and all 29 tracked local assets as `data:` URIs (including assets unused by that host). They are generated artifacts, not canonical source. Do not hand-edit; rebuild from the matching source version.
+- Legacy `truexapp.html` was locally synced from legacy `index.html` before bundling. Its provenance meta marks base checkpoint `d1c72fff7750689cac9adfc20248bc51d33a117e` and separately notes local uncommitted sync; it is not a separate Git commit. Legacy worktree contains that sync.
+- CSS/JS cache query in current source hosts: `20260930d`; legacy checkpoint hosts: `20260916g`.
+- Bundles keep Google Fonts (`fonts.googleapis.com`), Phosphor Icons (`unpkg.com`) and mock camera/event imagery (`images.unsplash.com`) external; network needed for those resources. Each bundle is ~9.3–9.4 MB before Git compression. Check Cloudflare Pages per-file upload/hosting limits before deployment.
+- Verified all four: referenced local paths embedded; inline CSS/JS match pinned sources after asset substitution; `node --check` passes. Opened both standalone bundles: mobile app/controller render, `appAPI` exists, Mini Apps controls present, no broken local images or duplicate IDs.
+- Git status: four bundles and `.zcodeignore` untracked on `main`; `.zcodeignore` was pre-existing and left untouched. Docs updated locally; no commit/push performed.
+
+### Legacy standalone parity
+- `D:\Works\TrueX\TrueX-legacy-d1c72ff\truexapp.html` synced from legacy `index.html` mobile `.mobile-chassis` and controller `.controller-region` subtrees. This restores sections `05.2` (Mini Apps) and `05.3` (Favorites/Camera Waterfall), controls, `data-layout="inline"`, and removes seven stale `.section-helper` lines.
+- Verified legacy functional subtrees now have zero DOM differences against matching `index.html`; `git diff --check` passes. Standalone shell/head/FAB/drawer remain standalone-specific; CSS/JS/assets are from the same `d1c72ff` checkpoint.
+
+### Current source counts and versions (2026-11-04)
+- `index.html`: 1,975 lines; `truexapp.html`: 1,986; `styles.css`: 12,711; `app.js`: 9,499.
+- Current source CSS and JS cache query: `20260930d` in both HTML hosts.
+
+## 17. Remaining Future Work
 
 1. **Home information architecture**: re-check first-screen priority between alert, camera, mini-apps, favorites, and discovery rails. Product decision.
 2. **Skeleton loading states**: for camera, devices, activity, and notifications.
