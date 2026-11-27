@@ -115,7 +115,7 @@
       </div>
       <div class="controls">
         <button type="button" class="btn" id="prevBtn" aria-label="สไลด์ก่อนหน้า">← ก่อนหน้า</button>
-        <span class="counter" id="counter">01 / 09</span>
+        <span class="counter" id="counter">01 / 10</span>
         <button type="button" class="btn primary" id="nextBtn" aria-label="สไลด์ถัดไป">ถัดไป →</button>
         <button type="button" class="btn" id="modeBtn">ดูทั้งหมด (Scroll)</button>
         <a class="btn" href="../index.html">ลองกดแอปจำลอง ↗</a>
@@ -300,11 +300,39 @@
       </div>
     </section>
 
-    <!-- SLIDE 7: KEY SCREENS & SALES ZONES -->
+    <!-- SLIDE 7: DESIGN RATIONALE (WHY IT LOOKS LIKE THIS) -->
+    <section class="slide" data-title="Design Rationale">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">06 / เหตุผลเบื้องหลังการออกแบบ (Design Rationale)</div>
+          <h2>ทุกปุ่มและทุกตำแหน่ง มีเหตุผลจากพฤติกรรมผู้ใช้ ไม่ได้วางตามใจ</h2>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card accent">
+          <h3>1. ทำไมแถบเมนูถึงมี 5 ปุ่มนี้?</h3>
+          <p class="muted">ตั้งจากคำถามในใจผู้ใช้ 5 ข้อ: <b>ดูบ้าน</b> (หน้าแรก) · <b>คุมเครื่อง</b> (อุปกรณ์) · <b>ดูเหตุ</b> (แจ้งเตือน) · <b>ใช้/ซื้อบริการ</b> (บริการ) · <b>ตั้งค่า</b> — ส่วน <i>"คำสั่งด่วน"</i> ที่ไม่ค่อยได้กดถูกย้ายไปเป็นเมนูรอง เพื่อไม่ให้แถบล่างแน่นเกินจนกดพลาด</p>
+        </div>
+        <div class="card accent">
+          <h3>2. ทำไม "แจ้งเตือน" อยู่ด้านล่าง ไม่ได้อยู่ใกล้ปุ่ม "+ เพิ่ม"?</h3>
+          <p class="muted">แถบบนต้องโล่งพอให้ <b>เลือกบ้าน</b> และกด <b>+ เพิ่ม</b> ง่าย ส่วน <i>"แจ้งเตือน"</i> เป็นจุดสำคัญเวลาเกิดเหตุฉุกเฉิน จึงวางไว้ที่นิ้วโป้งด้านล่างพร้อมตัวเลขสีแดง ให้กดดูได้ทันทีแม้กำลังเปิดหน้าอื่นอยู่</p>
+        </div>
+        <div class="card accent">
+          <h3>3. ทำไมใช้ปุ่ม "สลับกล้อง" แทนการเรียงกล้องทุกตัว?</h3>
+          <p class="muted">แอป Current เดิมวางกล้อง 3 ตัวซ้อนกันจนหน้าจอยาว 3 หน้าครึ่ง ดันปุ่มปิดไฟ/ล็อกประตูตกขอบหมด เราจึงใช้ <b>กล้องหลัก 1 จอ + ปุ่มสลับกล้อง</b> (และปุ่ม <i>ดูทั้งหมด</i>) เพื่อให้เห็นทั้งกล้องและปุ่มคุมบ้านพร้อมกัน</p>
+        </div>
+        <div class="card accent">
+          <h3>4. ทำไมแยก "ร้านค้า" ออกจาก "+ เพิ่มอุปกรณ์"?</h3>
+          <p class="muted">การกดซื้อของกับเอาเครื่องจริงมาต่อ Wi-Fi ที่บ้านเป็นคนละขั้นตอน และปุ่มเสี่ยงอย่าง <b>ยืนยันปลดล็อกประตู</b> ยังคงสีแดงเข้มล้วน ต่างจากปุ่มทั่วไป เพื่อเตือนให้ผู้ใช้ระวังก่อนกด</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: KEY SCREENS & SALES ZONES -->
     <section class="slide" data-title="Key Screens">
       <div class="slide-head">
         <div>
-          <div class="kicker">06 / หน้าจอจริงและ 3 พื้นที่ธุรกิจ</div>
+          <div class="kicker">07 / หน้าจอจริงและ 3 พื้นที่ธุรกิจ</div>
           <h2>พื้นที่ขายที่กลมกลืน ไม่ดูเหมือนป้ายโฆษณาแปะทับ</h2>
         </div>
       </div>
@@ -320,7 +348,7 @@
     <section class="slide" data-title="Adaptive States">
       <div class="slide-head">
         <div>
-          <div class="kicker">07 / แอปปรับหน้าตาตามสถานการณ์จริง</div>
+          <div class="kicker">08 / แอปปรับหน้าตาตามสถานการณ์จริง</div>
           <h2>ลูกค้าแต่ละแบบ เจอสถานการณ์ต่างกัน แอปต้องตอบให้ถูก</h2>
         </div>
       </div>
@@ -332,7 +360,7 @@
     <section class="slide" data-title="Validation & Next">
       <div class="slide-head">
         <div>
-          <div class="kicker">08 / สิ่งที่ตรวจผ่านแล้ว และก้าวต่อไป</div>
+          <div class="kicker">09 / สิ่งที่ตรวจผ่านแล้ว และก้าวต่อไป</div>
           <h2>พร้อมให้ทีมทดลองกด และนำไปทดสอบกับลูกค้าจริง</h2>
         </div>
       </div>
