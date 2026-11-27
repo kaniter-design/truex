@@ -43,6 +43,8 @@
 - **Home Switcher, Header & TrueX Brand Spectrum (`js/app.js`, `css/tokens.css`, `css/craft.css`):**
   - Added interactive Home Switcher (`openHomePicker` / `selectHome` modal with `inert`, `Escape`/`Tab`, focus return, and per-home `devices`/`events` snapshot) on the single-row Home header (`[trueX] | บ้านของฉัน ▾` + `.header-add`).
   - Added `--truex-spectrum` (`#8b1ee8 → #e60067 → #ff6b00`) and `--truex-cta-gradient` (`#7c1bd9 → #db0d34 → #c2410c`, `≥ 5.1:1` with white) applied restrainedly to active NAV-5 top bar, `.tx-cloud-icon`, `.onboard-halo`, `.header-add` border, and non-destructive `.primary` CTAs (`confirmUnlock` stays solid `#db0d34`). Re-verified `942/942` + 7.1i/7.1j + refreshed Phase 8 presentation screenshots (`phase8-home.png`, `phase8-screens.png`, `phase8-states.png`).
+- **CCTV AI Detection Ranks (`index.html`, `js/app.js`, `css/craft.css`):**
+  - Added 3-tier CCTV detection simulation (`#camDetect`): **Critical** (`fire`, `tamper` → `.status.alert`, camera `.is-alert`, `txCritical()` sales suppression, critical event), **Warning** (`stranger` → `.status.warn`, camera `.is-warn`, `.event-list .listrow.warning`, warning event detail), and **Info** (`object`, `vehicle` → `.status.safe` + latest event/notification log), plus rank banner in `renderLive()` and clear via `#recover`.
 
 ## Next
 

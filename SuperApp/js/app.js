@@ -270,11 +270,13 @@ const mk = (id, type, name, nameEn, room, roomEn, extra = {}) => ({
   brightness: 80,
   locked: true,
   triggered: false,
+  camAlert: '',
+  camWarn: '',
   lastSeen: '09:40',
   ...extra,
 });
 
-function addEvent(device, text, textEn, critical) {
+function addEvent(device, text, textEn, critical, severity = critical ? 'critical' : 'info') {
   S.events.unshift({
     id: 'e' + S.nextId++,
     deviceId: device.id,
@@ -282,6 +284,7 @@ function addEvent(device, text, textEn, critical) {
     text,
     textEn,
     critical,
+    severity,
     read: false,
     at: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
   });
@@ -404,7 +407,12 @@ const sectionHead = (title, action = '') =>
 function statusLabel(d) {
   const st = t().statusText;
   if (!d.online) return st.offline;
-  if (d.type === 'camera') return st.online;
+  if (d.type === 'camera') {
+    if (d.camAlert === 'fire') return isEn() ? 'Fire detected' : 'ตรวจพบไฟไหม้';
+    if (d.camAlert === 'tamper') return isEn() ? 'View obstructed' : 'บดบังหน้ากล้อง';
+    if (d.camWarn === 'stranger') return isEn() ? 'Stranger detected' : 'พบคนแปลกหน้า';
+    return st.online;
+  }
   if (d.type === 'lock') return d.locked ? st.locked : st.unlocked;
   if (d.type === 'smoke' || d.type === 'leak') return d.triggered ? st.triggered : st.normal;
   return d.on ? st.on : st.off;
@@ -420,6 +428,7 @@ function deviceIconHtml(d) {
 function renderSummary() {
   const off = S.devices.filter((d) => !d.online);
   const hazard = S.devices.filter((d) => d.triggered);
+  const camWarnings = S.devices.filter((d) => d.online && !d.triggered && d.camWarn);
   const lightsOn = S.devices.filter((d) => d.type === 'bulb' && d.online && d.on).length;
   const plugsOn = S.devices.filter((d) => d.type === 'plug' && d.online && d.on).length;
   const unlocked = S.devices.filter((d) => d.type === 'lock' && d.online && !d.locked);
@@ -431,7 +440,7 @@ function renderSummary() {
   if (hazard.length) {
     cls = 'alert';
     title = isEn() ? 'Action needed: Hazard detected' : 'มีเหตุที่ต้องตรวจสอบ';
-    note = hazard.map(devName).join(' · ') + (S.loading || off.length ? (isEn()?' · Data incomplete':' · ข้อมูลยังไม่ครบ') : '');
+    note = hazard.map((d) => d.camAlert ? `${devName(d)} (${statusLabel(d)})` : devName(d)).join(' · ') + (S.loading || off.length ? (isEn()?' · Data incomplete':' · ข้อมูลยังไม่ครบ') : '');
   } else if (S.loading) {
     cls = 'warn';
     title = isEn() ? 'Checking home status…' : 'กำลังตรวจสอบข้อมูล';
@@ -442,6 +451,10 @@ function renderSummary() {
     note = isEn()
       ? `${off.length} device(s) offline · Check connection`
       : `${off.length} อุปกรณ์ออฟไลน์ · ตรวจสอบการเชื่อมต่อ`;
+  } else if (camWarnings.length) {
+    cls = 'warn';
+    title = isEn() ? 'Camera warning: Stranger detected' : 'แจ้งเตือนจากกล้อง: พบคนแปลกหน้า';
+    note = camWarnings.map((d) => `${devName(d)} · ${isEn() ? 'Restricted area' : 'พื้นที่ต้องห้าม'}`).join(' · ');
   } else if (unlocked.length) {
     cls = 'warn';
     title = isEn() ? 'Door lock is unlocked' : 'มีประตูที่ยังไม่ได้ล็อก';
@@ -474,8 +487,8 @@ function renderSummary() {
       <div class="status-top"><span class="status-medallion">${I('shield')}</span><div class="status-copy"><div class="headline">${esc(title)}</div><p class="muted">${esc(note)}</p></div></div>
       ${!S.loading && chips.length ? `<div class="pills">${chips.map(([ico,c]) => `<span class="pill">${I(ico)}<span>${esc(c)}</span></span>`).join('')}</div>` : ''}
       ${!S.loading && latestText ? `<small class="status-latest">${esc(latestText)}</small>` : ''}
-      ${hazard.length ? btn(t().seeEvents, 'nav', 'notifications', 'secondary') : ''}
-      ${!hazard.length && (off.length || S.loading) ? btn(t().checkAgain, 'retry', '', 'secondary') : ''}
+      ${(hazard.length || camWarnings.length) ? btn(t().seeEvents, 'nav', 'notifications', 'secondary') : ''}
+      ${!hazard.length && !camWarnings.length && (off.length || S.loading) ? btn(t().checkAgain, 'retry', '', 'secondary') : ''}
     </div>
   `;
 }
@@ -505,12 +518,14 @@ function renderPreview(d, isLive = false) {
 
 function renderCameraCard(d) {
   const showSwitch = cams().length > 1 && route !== 'allcams';
+  const rankCls = d.camAlert ? 'is-alert' : d.camWarn ? 'is-warn' : '';
+  const dotCls = d.camAlert ? 'alert' : d.camWarn ? 'warn' : d.online ? 'online' : '';
   return `
-    <article class="card camera">
+    <article class="card camera ${rankCls}">
       <div class="camera-foot row between">
         <div class="camera-identity">${deviceIconHtml(d)}<div>
           <strong>${esc(devName(d))}</strong>
-          <p class="muted camera-meta"><span class="connection-dot ${d.online ? 'online' : ''}"></span>${esc(statusLabel(d))} · ${esc(devRoom(d))}</p>
+          <p class="muted camera-meta"><span class="connection-dot ${dotCls}"></span>${esc(statusLabel(d))} · ${esc(devRoom(d))}</p>
         </div></div>
         ${showSwitch ? btn(I('swap')+'<span>'+t().switchCam+'</span>', 'switch', '', 'plain camera-switch') : ''}
       </div>
@@ -735,17 +750,23 @@ function renderLive() {
   const d = currentCam();
   if (!d) return renderHome();
 
+  const dotCls = d.camAlert ? 'alert' : d.camWarn ? 'warn' : d.online ? 'online' : '';
   return `
     <div class="live stack">
-      <div class="card camera">
+      <div class="card camera ${d.camAlert ? 'is-alert' : d.camWarn ? 'is-warn' : ''}">
         ${renderPreview(d, true)}
         <div class="camera-foot row between">
           <div>
             <h2>${esc(devName(d))}</h2>
-            <p class="muted">${esc(statusLabel(d))} · ${esc(devRoom(d))}</p>
+            <p class="muted camera-meta"><span class="connection-dot ${dotCls}"></span>${esc(statusLabel(d))} · ${esc(devRoom(d))}</p>
           </div>
         </div>
       </div>
+      ${
+        d.online && (d.camAlert || d.camWarn)
+          ? `<div class="card status ${d.camAlert ? 'alert' : 'warn'}"><div class="status-top"><span class="status-medallion">${I('shield')}</span><div class="status-copy"><div class="headline">${esc(statusLabel(d))}</div><p class="muted">${esc(d.camAlert ? (isEn() ? 'Critical camera detection active' : 'เหตุสำคัญจากกล้องกำลังทำงาน') : (isEn() ? 'Restricted area warning from camera' : 'แจ้งเตือนพื้นที่ต้องห้ามจากกล้อง'))}</p></div></div>${btn(t().seeEvents, 'deviceevents', d.id, 'secondary')}</div>`
+          : ''
+      }
       ${
         S.liveSession.talk && d.online
           ? `<div class="talk-banner" role="status">${I('camera')} <span>${isEn() ? 'Simulated 2-way talk active' : 'กำลังพูดคุยผ่านกล้อง (จำลอง)'}</span></div>`
@@ -808,7 +829,7 @@ function renderNotifications() {
              <span class="event-read">${!e.read ? t().unread : t().read} <span aria-hidden="true">›</span></span>`,
             'event',
             e.id,
-            `listrow ${e.critical ? 'critical' : ''} ${e.read ? '' : 'unread-event'}`
+            `listrow ${e.critical ? 'critical' : e.severity === 'warning' ? 'warning' : ''} ${e.read ? '' : 'unread-event'}`
           );
         })
         .join('')}
@@ -821,16 +842,21 @@ function renderEventDetail() {
   const e = S.events.find((x) => x.id === selectedId);
   if (!e) return renderNotifications();
   const d = getDev(e.deviceId);
+  const sevCls = e.critical ? 'status alert' : e.severity === 'warning' ? 'status warn' : '';
   return `
-    <div class="card stack ${e.critical ? 'status alert' : ''}">
+    <div class="card stack ${sevCls}">
       <h2>${esc(isEn() ? e.textEn : e.text)}</h2>
       <p>${esc(d ? devName(d) : '')} · ${esc(e.at)}</p>
       <p>${
         e.critical
           ? (isEn()
-              ? 'Read status does not clear an active sensor hazard.'
+              ? 'Read status does not clear an active hazard.'
               : 'การกดอ่านไม่ใช่การยืนยันว่าเหตุอันตรายสิ้นสุดแล้ว')
-          : (isEn() ? 'Simulated device event log.' : 'บันทึกเหตุการณ์จากอุปกรณ์จำลอง')
+          : e.severity === 'warning'
+            ? (isEn()
+                ? 'Camera warning event. Check live view or source device.'
+                : 'แจ้งเตือนระดับเฝ้าระวังจากกล้อง ควรตรวจสอบภาพสดหรืออุปกรณ์ต้นทาง')
+            : (isEn() ? 'Simulated device event log.' : 'บันทึกเหตุการณ์จากอุปกรณ์จำลอง')
       }</p>
       ${d ? btn(isEn() ? 'Open Source Device' : 'ดูอุปกรณ์ต้นทาง', 'detail', d.id, 'primary full') : ''}
     </div>
@@ -1658,6 +1684,37 @@ if ($('#trigger')) {
     }
   };
 }
+if ($('#camDetect')) {
+  $('#camDetect').onchange = (e) => {
+    const kind = e.target.value;
+    e.target.value = '';
+    const c = cams()[0];
+    if (!kind || !c) return;
+    S.devices.forEach((d) => {
+      d.triggered = false;
+      d.camAlert = '';
+      d.camWarn = '';
+    });
+    c.online = true;
+    if (kind === 'fire') {
+      c.triggered = true;
+      c.camAlert = 'fire';
+      addEvent(c, 'กล้องตรวจพบไฟไหม้', 'Fire detected by camera', true);
+    } else if (kind === 'tamper') {
+      c.triggered = true;
+      c.camAlert = 'tamper';
+      addEvent(c, 'ตรวจพบการบดบัง/กรีดขวางกล้อง', 'Camera view obstructed', true);
+    } else if (kind === 'stranger') {
+      c.camWarn = 'stranger';
+      addEvent(c, 'พบคนแปลกหน้าในพื้นที่ต้องห้าม', 'Stranger in restricted zone', false, 'warning');
+    } else if (kind === 'object') {
+      addEvent(c, 'ตรวจพบวัตถุ/วัสดุ', 'Object detected', false);
+    } else if (kind === 'vehicle') {
+      addEvent(c, 'ตรวจพบยานพาหนะ', 'Vehicle detected', false);
+    }
+    render();
+  };
+}
 if ($('#dropCam')) {
   $('#dropCam').onclick = () => {
     const c = cams()[0];
@@ -1673,6 +1730,8 @@ if ($('#recover')) {
     S.devices.forEach((d) => {
       d.online = true;
       d.triggered = false;
+      d.camAlert = '';
+      d.camWarn = '';
     });
     render();
   };

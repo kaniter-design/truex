@@ -32,6 +32,7 @@
   - `render()` syncs `document.documentElement.lang` (`th` / `en`) for screen-reader pronunciation; `F09` product detail explicitly states owner-only purchase restriction.
   - Home header provides `openHomePicker` / `selectHome` modal (with `inert` background, `Escape`/`Tab`, focus return, and per-home `devices`/`events` state preservation) alongside the single-row `[trueX] | <home> ▾` and `.header-add` layout.
   - Brand gradients (`--truex-spectrum` & `--truex-cta-gradient` in `css/tokens.css`) are restricted to brand-anchor accents and primary CTAs (`confirmUnlock` stays solid `#db0d34`).
+  - CCTV AI detection severity ranks (`camAlert` `'fire'|'tamper'` = Critical, `camWarn` `'stranger'` = Warning, `object`/`vehicle` = Info) propagate consistently across Home Summary, Camera Card (`.is-alert`/`.is-warn` + `.connection-dot`), Live View banner, Notification list (`.critical`/`.warning`), and Event Detail.
 - **Security boundary:** Backend must separately authorize `canView`, `canLaunch`, `canManage`, `canSubscribe`, `canPurchase`, service availability, account/home/device scope, pricing, and payment. Frontend mock flags are not security enforcement.
 
 ## Native handoff considerations
