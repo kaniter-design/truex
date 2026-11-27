@@ -1042,10 +1042,6 @@ function render() {
   const displayHome = isEn() ? S.homeNameEn || S.homeName : S.homeName;
 
   app.innerHTML = `
-    <div class="statusbar">
-      <span>09:41</span>
-      <span>${esc(t().protoBadge)}</span>
-    </div>
     <header>
       ${!isRoot ? btn(I('back'), 'back', '', 'plain', `aria-label="${isEn() ? 'Back' : 'ย้อนกลับ'}"`) : ''}
       <div class="headtext">

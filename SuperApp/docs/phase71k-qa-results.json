@@ -8,10 +8,10 @@
           360,
           780
         ],
-        "scrollRatio": 2.13,
-        "coreRatio": 1.26,
+        "scrollRatio": 2.03,
+        "coreRatio": 1.2,
         "buttonCount": 28,
-        "textCount": 58
+        "textCount": 56
       },
       "sales_pass": 242,
       "sales_fails": 0,
@@ -20,8 +20,8 @@
           360,
           780
         ],
-        "coreRatio": 1.28,
-        "fullRatio": 2.15
+        "coreRatio": 1.22,
+        "fullRatio": 2.06
       },
       "audit_71i": {
         "viewport": [
@@ -82,10 +82,10 @@
           390,
           844
         ],
-        "scrollRatio": 1.89,
-        "coreRatio": 1.13,
+        "scrollRatio": 1.82,
+        "coreRatio": 1.09,
         "buttonCount": 28,
-        "textCount": 58
+        "textCount": 56
       },
       "sales_pass": 242,
       "sales_fails": 0,
@@ -94,8 +94,8 @@
           390,
           844
         ],
-        "coreRatio": 1.18,
-        "fullRatio": 1.98
+        "coreRatio": 1.14,
+        "fullRatio": 1.91
       },
       "audit_71i": {
         "viewport": [
@@ -156,10 +156,10 @@
           430,
           932
         ],
-        "scrollRatio": 1.7,
-        "coreRatio": 1.03,
+        "scrollRatio": 1.64,
+        "coreRatio": 1,
         "buttonCount": 28,
-        "textCount": 58
+        "textCount": 56
       },
       "sales_pass": 242,
       "sales_fails": 0,
@@ -168,8 +168,8 @@
           430,
           932
         ],
-        "coreRatio": 1.03,
-        "fullRatio": 1.71
+        "coreRatio": 1,
+        "fullRatio": 1.66
       },
       "audit_71i": {
         "viewport": [
