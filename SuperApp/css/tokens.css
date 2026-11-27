@@ -4,6 +4,7 @@
  */
 
 :root {
+  color-scheme: light only;
   /* Spacing (4px base) */
   --space-1: 4px;
   --space-2: 8px;
@@ -64,6 +65,7 @@
 }
 
 .phone.dark {
+  color-scheme: dark;
   --app-bg: #0f172a;
   --app-surface: #1e293b;
   --app-surface-hover: #334155;
