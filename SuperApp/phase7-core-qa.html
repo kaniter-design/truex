@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrueX SuperApp QA Runner</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/commerce.css"><link rel="stylesheet" href="css/craft.css">
+</head>
+<body>
+  <div class="workspace">
+    <div class="phone" id="app"></div>
+    <aside class="demo">
+      <select id="preset"></select>
+      <input type="checkbox" id="fail">
+      <button id="trigger">trigger</button>
+      <button id="dropCam">dropCam</button>
+      <button id="recover">recover</button>
+      <button id="labLang">lang</button>
+      <button id="labDark">dark</button>
+      <button id="labLarge">large</button>
+    </aside>
+  </div>
+  <script>const originalTimeout=window.setTimeout.bind(window);window.setTimeout=(fn,ms,...args)=>originalTimeout(fn,Math.max(0,ms/15),...args);</script><script src="js/commerce.js"></script><script src="js/app.js"></script>
+  <script src="js/qa.js"></script><script>let shown=false;new MutationObserver(()=>{const el=document.querySelector("#qa-result");if(el&&!shown){shown=true;let a=JSON.parse(el.textContent),p=document.createElement('pre');p.style.cssText='position:fixed;inset:0;background:white;color:black;z-index:100;padding:12px;font:12px monospace;white-space:pre-wrap;overflow:auto';p.textContent=innerWidth+'x'+innerHeight+' | '+a.filter(x=>x.pass===true).length+' PASS / '+a.filter(x=>x.pass===false).length+' FAIL\n'+JSON.stringify(a.filter(x=>x.pass===false||x.error||x.viewport),null,2);document.body.append(p)}}).observe(document.body,{childList:true})</script>
+</body>
+</html>

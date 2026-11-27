@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TrueX SuperApp — Executive Product Design Presentation</title>
+  <style>
+    @font-face{font-family:True;src:url('../assets/BetterTogether-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+    @font-face{font-family:True;src:url('../assets/BetterTogether-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+    :root{
+      --red:#db0d34;--red-tint:#fff1f3;--ink:#0f172a;--muted:#475569;
+      --line:#e2e8f0;--bg:#f5f6f8;--surface:#ffffff;--green:#065f46;--green-bg:#ecfdf5;
+      --warn-bg:#fffbeb;--warn-ink:#92400e;
+      --ease-out:cubic-bezier(0.23,1,0.32,1);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 True,'IBM Plex Sans Thai',system-ui,sans-serif}
+    a{color:var(--red);text-decoration:none}
+    a:hover{text-decoration:underline}
+    h1,h2,h3,p{margin:0}
+
+    /* Top Bar */
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    .topbar-inner{max-width:1140px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand img{height:22px;width:auto}
+    .brand span{font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+    .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:38px;transition:background .15s,transform .12s var(--ease-out)}
+    .btn:hover{background:#f1f5f9}
+    .btn:active{transform:scale(.97)}
+    .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+    .btn.primary:hover{background:#b9092a}
+    .counter{font-size:13px;font-weight:700;color:var(--muted);min-width:54px;text-align:center}
+
+    /* Deck & Slides */
+    .deck{max-width:1140px;margin:0 auto;padding:24px 24px 64px;display:grid;gap:24px}
+    .slide{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:36px 40px;display:grid;gap:22px;animation:slideIn .2s var(--ease-out)}
+    @keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    body.deck-mode .slide{display:none}
+    body.deck-mode .slide.active{display:grid}
+
+    .kicker{font-size:12px;letter-spacing:.08em;font-weight:700;text-transform:uppercase;color:var(--red)}
+    .slide-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+    h1{font-size:clamp(34px,4.8vw,56px);line-height:1.08;letter-spacing:-.035em}
+    h2{font-size:clamp(24px,3vw,34px);line-height:1.22;letter-spacing:-.025em}
+    h3{font-size:18px;line-height:1.35;margin-bottom:6px}
+    .lead{font-size:18px;color:var(--muted);max-width:720px}
+    .muted{color:var(--muted);font-size:14px}
+    .red{color:var(--red)}
+
+    /* Grids & Cards */
+    .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center}
+    .hero-badges{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+    .badge{background:var(--red-tint);color:#9f1239;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
+    .badge.neutral{background:#f1f5f9;color:var(--ink)}
+    .phone-showcase{background:#eef2f6;border-radius:24px;padding:18px;display:grid;place-items:center}
+    .phone-showcase img{max-height:480px;width:auto;max-width:100%;border-radius:20px;box-shadow:0 14px 36px rgba(15,23,42,.12)}
+
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .card{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fafbfc}
+    .card.accent{border-top:3px solid var(--red);background:#fff}
+    .card strong.big{font-size:30px;line-height:1.15;color:var(--red);display:block;margin-bottom:6px;letter-spacing:-.02em}
+    .card strong.ok{font-size:30px;line-height:1.15;color:var(--green);display:block;margin-bottom:6px;letter-spacing:-.02em}
+
+    .evidence-frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#e9edf2}
+    .evidence-frame img{width:100%;height:auto;display:block}
+    .caption{font-size:13px;color:var(--muted);margin-top:6px}
+
+    /* Visual Stack & Bars */
+    .stack-list{display:grid;gap:8px}
+    .stack-item{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px}
+    .stack-item.core{border-left:4px solid var(--ink)}
+    .stack-item.biz{border-left:4px solid var(--red);background:#fff9fa}
+    .stack-item small{font-size:12px;color:var(--muted);font-weight:700}
+
+    .bars{display:grid;gap:12px}
+    .bar-row{display:grid;grid-template-columns:180px 1fr 110px;align-items:center;gap:12px;font-size:14px}
+    .track{height:14px;background:#edf0f4;border-radius:99px;overflow:hidden}
+    .fill{height:100%;background:#94a3b8;border-radius:99px}
+    .fill.win{background:var(--red)}
+
+    .callout{background:var(--red-tint);border-left:4px solid var(--red);padding:14px 16px;border-radius:10px;font-size:15px}
+    .callout.safe{background:var(--green-bg);border-left-color:var(--green);color:#064e3b}
+    .callout.warn{background:var(--warn-bg);border-left-color:#d97706;color:var(--warn-ink)}
+
+    .pill-links{display:flex;flex-wrap:wrap;gap:8px}
+    .pill-links a{background:#f1f5f9;color:var(--ink);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600}
+    .pill-links a:hover{background:var(--red-tint);color:var(--red);text-decoration:none}
+
+    ul.clean{margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px}
+
+    @media(max-width:860px){
+      .hero,.grid2,.grid3,.grid4{grid-template-columns:1fr}
+      .slide{padding:22px}
+      .deck{padding:14px 14px 40px}
+      .bar-row{grid-template-columns:120px 1fr 80px}
+    }
+    @media print{
+      .topbar{display:none}
+      body.deck-mode .slide{display:grid!important;break-inside:avoid;margin-bottom:18px}
+      body{background:#fff}
+    }
+  </style>
+</head>
+<body class="deck-mode">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="../assets/logo.png" alt="TrueX">
+        <span>สรุปงานออกแบบ · 27 พ.ย. 2026</span>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn" id="prevBtn" aria-label="สไลด์ก่อนหน้า">← ก่อนหน้า</button>
+        <span class="counter" id="counter">01 / 09</span>
+        <button type="button" class="btn primary" id="nextBtn" aria-label="สไลด์ถัดไป">ถัดไป →</button>
+        <button type="button" class="btn" id="modeBtn">ดูทั้งหมด (Scroll)</button>
+        <a class="btn" href="../index.html">ลองกดแอปจำลอง ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active" data-title="Cover">
+      <div class="hero">
+        <div>
+          <div class="kicker">TrueX SuperApp · ต้นแบบพร้อมทดสอบ</div>
+          <h1>บ้านมาก่อน<br><span class="red">ธุรกิจเติบโตตาม</span></h1>
+          <p class="lead" style="margin-top:14px">ออกแบบใหม่จากข้อมูลจริงและบทเรียนของ 3 แอปเดิม เพื่อให้ลูกค้าดูบ้านง่าย ไว้ใจระบบ และต่อยอดบริการเสริมของ TrueX ได้อย่างเป็นธรรมชาติ</p>
+          <div class="hero-badges">
+            <span class="badge">ใช้งานง่ายนำหน้า (Utility First)</span>
+            <span class="badge neutral">สินค้าจริง 6 หมวด</span>
+            <span class="badge neutral">5 เมนูหลัก + 3 พื้นที่ขาย</span>
+          </div>
+          <p class="muted">หมายเหตุ: เป็นต้นแบบสำหรับทดลองกด (ข้อมูล ภาพกล้อง และคำสั่งซื้อทั้งหมดเป็นการจำลอง)</p>
+        </div>
+        <div class="phone-showcase">
+          <img src="phase8-home.png" alt="หน้าแรก TrueX SuperApp เวอร์ชันล่าสุด">
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: EXECUTIVE SUMMARY -->
+    <section class="slide" data-title="Executive Summary">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">01 / ภาพรวมสำหรับผู้บริหาร</div>
+          <h2>แก้ปัญหาแอปเดิม 3 เรื่อง โดยไม่ลดโอกาสสร้างรายได้</h2>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="card accent">
+          <strong class="big">รู้ทันที</strong>
+          <h3>เปิดแอปแล้วเข้าใจสถานะบ้าน</h3>
+          <p class="muted">สรุปกล้อง ไฟ ปลั๊ก ประตู และเหตุล่าสุดไว้บนสุด — และจะไม่บอกลูกค้าว่า "ปลอดภัย" ถ้ากล้องดับหรือข้อมูลยังไม่ครบ</p>
+        </div>
+        <div class="card accent">
+          <strong class="big">ดูกล้องไว</strong>
+          <h3>แตะเดียวเข้าดูภาพสด</h3>
+          <p class="muted">เอากล้องหลักขึ้นให้เห็นทันที สลับดูกล้องอื่นได้ในหน้าเดียว ไม่ต้องเลื่อนหานาน</p>
+        </div>
+        <div class="card accent">
+          <strong class="big">ขายอย่างมีจังหวะ</strong>
+          <h3>วาง 3 พื้นที่ขายไว้ในจุดที่พอดี</h3>
+          <p class="muted">บริการดูแลบ้าน, คลาวด์ และร้านค้า อยู่ในจุดที่หาง่ายแต่ไม่ขวางการควบคุมบ้าน และหลบให้ทันทีเมื่อเกิดเหตุฉุกเฉิน</p>
+        </div>
+      </div>
+      <div class="callout warn"><strong>ความโปร่งใส:</strong> ต้นแบบนี้ยังไม่ได้เชื่อมกล้องหรือระบบจ่ายเงินจริง ขั้นต่อไปคือการนำไปให้ลูกค้าจริง 5–8 คนลองใช้ และยืนยันราคาสินค้าจริงกับทีมขาย</div>
+    </section>
+
+    <!-- SLIDE 3: RESEARCH DISCOVERY (4 AI x 100 PERSONAS) -->
+    <section class="slide" data-title="Research Discovery">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">02 / เบื้องหลังการวิจัย (4 AI × 100 รูปแบบผู้ใช้)</div>
+          <h2>เราไม่ได้เดาเอง — ทดสอบเทียบ 3 แอปเดิมก่อนเริ่มทำใหม่</h2>
+          <p class="muted" style="margin-top:6px">จำลองมุมมองผู้ใช้ 100 แบบ จาก AI 4 ตัว (รวม 1,200 ครั้ง) + ผู้เชี่ยวชาญตรวจซ้ำ เพื่อดูว่าแอปเดิมพังตรงไหน</p>
+        </div>
+      </div>
+      <div class="grid4">
+        <div class="card accent">
+          <strong class="big">แตก 2 : 2</strong>
+          <h3>เลือกตัวใดตัวหนึ่งไม่ได้</h3>
+          <p class="muted">AI 4 ตัวให้คะแนนต่างกันและโหวตแยก 2 ฝั่ง (Legacy 2 / Current 2) แปลว่าไม่มีแอปเดิมตัวไหนสมบูรณ์พอจะใช้ต่อทั้งดุ้น</p>
+        </div>
+        <div class="card accent">
+          <strong class="big">47–87%</strong>
+          <h3>ปุ่มเล็กเกิน กดพลาดง่าย</h3>
+          <p class="muted">เกือบทุกแอปเดิมมีปุ่มเล็กกว่ามาตรฐานมือถือ และตัวหนังสือเล็กอ่านยากถึง 22–69%</p>
+        </div>
+        <div class="card accent">
+          <strong class="big">78%</strong>
+          <h3>สีกลืนพื้นหลัง &amp; อังกฤษล้วน</h3>
+          <p class="muted">แอปที่ดูโล่งที่สุด (V2) กลับมีตัวอักษรสีจางจนอ่านยากถึง 78% และไม่มีภาษาไทยเลย</p>
+        </div>
+        <div class="card accent">
+          <strong class="big">จุดอันตราย</strong>
+          <h3>บอก "ปลอดภัย" ทั้งที่กล้องดับ</h3>
+          <p class="muted">แอปเดิมขึ้นว่าบ้านปลอดภัยแม้กล้องหลุดการเชื่อมต่อ ซึ่งเป็นจุดที่ทำลายความเชื่อมั่นของลูกค้ามากที่สุด</p>
+        </div>
+      </div>
+      <div class="callout"><strong>ข้อควรรู้:</strong> ตัวเลข 4×100 นี้มาจากการจำลองด้วย AI เพื่อหาจุดเสี่ยงล่วงหน้า ไม่ใช่การสอบถามคนจริง 400 คน — เราจึงใช้เป็นเข็มทิศแก้ปัญหา ไม่ใช่อ้างยอดขายจริง</div>
+    </section>
+
+    <!-- SLIDE 4: EVOLUTION -->
+    <section class="slide" data-title="Design Evolution">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">03 / วิวัฒนาการการออกแบบ</div>
+          <h2>หยิบข้อดีของทั้ง 3 แอปเดิม มารวมเป็นแอปเดียวที่ลงตัว</h2>
+        </div>
+      </div>
+      <div class="grid4">
+        <div class="card">
+          <div class="kicker">ต้นแบบ Legacy</div>
+          <h3>การบอกสถานะบ้าน</h3>
+          <p class="muted"><strong>เก็บ:</strong> แถบสรุปสถานะบนสุด<br><strong>ตัด:</strong> ตัวเลขหลอกตอนบ้านยังไม่มีอุปกรณ์</p>
+        </div>
+        <div class="card">
+          <div class="kicker">ต้นแบบ Current</div>
+          <h3>กล้องและความคมชัด</h3>
+          <p class="muted"><strong>เก็บ:</strong> แตะเดียวดูภาพสด &amp; วิธีเพิ่มอุปกรณ์<br><strong>ตัด:</strong> โฆษณาที่แทรกกลางงานหลัก</p>
+        </div>
+        <div class="card">
+          <div class="kicker">ต้นแบบ Mockup V2</div>
+          <h3>ความสะอาดตา</h3>
+          <p class="muted"><strong>เก็บ:</strong> แยกห้องดูอุปกรณ์ &amp; ความโปร่ง<br><strong>ตัด:</strong> สินค้าที่ TrueX ไม่ได้ขาย (แอร์/รีโมต)</p>
+        </div>
+        <div class="card accent">
+          <div class="kicker">TrueX SuperApp ใหม่</div>
+          <h3>รวมทุกข้อดีไว้ครบ</h3>
+          <p class="muted">สถานะชัด + สลับบ้านได้ + กล้องไว + ปุ่มใหญ่กดง่าย + เฉดสี TrueX ที่พอดีตา + 3 พื้นที่ขาย</p>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <div class="evidence-frame"><img src="visual-preview.png" alt="ต้นแบบหน้าหลักก่อนใส่พื้นที่ขาย"></div>
+          <p class="caption">ขั้นที่ 1: ทำระบบควบคุมบ้านให้สมบูรณ์ก่อน</p>
+        </div>
+        <div>
+          <div class="evidence-frame"><img src="../concepts/sales-preview.png" alt="เปรียบเทียบแนวทาง 3 แบบ"></div>
+          <p class="caption">ขั้นที่ 2: ทดลองวางพื้นที่ขาย 3 รูปแบบ (A / B / C) แล้วเลือกแบบ A</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: WHY A -->
+    <section class="slide" data-title="Why Concept A">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">04 / เหตุผลที่เลือกแนวทาง A</div>
+          <h2>กระชับกว่า เลื่อนน้อยกว่า และไม่กวนใจเจ้าของบ้าน</h2>
+        </div>
+      </div>
+      <p class="lead">เปรียบเทียบความยาวของหน้าแรก (ยิ่งสั้น ยิ่งเจอกล้องและปุ่มคุมบ้านเร็ว)</p>
+      <div class="bars">
+        <div class="bar-row"><b>แอปใหม่ล่าสุด (หลังปรับ)</b><div class="track"><div class="fill win" style="width:54.3%"></div></div><b>ไม่ถึง 1.9 หน้า</b></div>
+        <div class="bar-row"><b>แบบ A (ตอนทดลอง)</b><div class="track"><div class="fill win" style="opacity:.6;width:60.1%"></div></div><b>2.1 หน้า</b></div>
+        <div class="bar-row"><b>แบบ B / C (ทางเลือกอื่น)</b><div class="track"><div class="fill" style="width:65.5%"></div></div><b>2.2–2.3 หน้า</b></div>
+        <div class="bar-row"><b>แอป Current เดิม</b><div class="track"><div class="fill" style="background:#64748b;width:100%"></div></div><b>ยาว 3.5 หน้า</b></div>
+      </div>
+      <div class="grid3">
+        <div class="card"><h3>สั้นลงเกือบครึ่ง</h3><p class="muted">จากเดิมที่ต้องเลื่อนยาว 3 หน้าครึ่ง เหลือเพียง 1.89 หน้าจอ</p></div>
+        <div class="card"><h3>รวมจุดเด่น B และ C</h3><p class="muted">ยืมความชัดเจนของข้อความจาก B และระบบปรับหน้าจอตามสิทธิ์ลูกค้าจาก C มาใช้</p></div>
+        <div class="card"><h3>ตัดสินใจร่วมกัน</h3><p class="muted">เลือกโดยเจ้าของโครงการและทีมออกแบบ จากการเทียบความกระชับและความง่ายต่อการใช้งาน</p></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: IA & ADAPTIVE -->
+    <section class="slide" data-title="IA & NAV-5">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">05 / โครงสร้างหน้าแรกและเมนูหลัก</div>
+          <h2>จัดลำดับความสำคัญ: งานดูแลบ้านมาก่อน พื้นที่ขายตามมา</h2>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="stack-list">
+          <div class="stack-item core"><b>1. สรุปสถานะบ้าน</b><small>เห็นทันทีว่าปกติหรือมีเหตุ</small></div>
+          <div class="stack-item core"><b>2. กล้องวงจรปิดหลัก</b><small>แตะดูภาพสด · สลับกล้อง</small></div>
+          <div class="stack-item core"><b>3. ปุ่มคุมอุปกรณ์ 4 ชิ้นแรก</b><small>ดันชิ้นที่มีปัญหาขึ้นบนสุดเสมอ</small></div>
+          <div class="stack-item biz"><b>4. บริการดูแล (Care)</b><small>Security · Pet · Elderly</small></div>
+          <div class="stack-item biz"><b>5. บริการคลาวด์ (AI Cloud Plus)</b><small>ดูแพ็กเกจ หรือจัดการสิทธิ์ที่มี</small></div>
+          <div class="stack-item biz"><b>6. ร้านค้าอุปกรณ์ (6 หมวด)</b><small>เฉพาะสินค้าที่ TrueX ขายจริง</small></div>
+        </div>
+        <div style="display:grid;gap:14px;align-content:start">
+          <div class="card">
+            <h3>แถบเมนูด้านล่าง 5 ปุ่ม</h3>
+            <p class="muted"><b>หน้าแรก · อุปกรณ์ · แจ้งเตือน · บริการ · ตั้งค่า</b><br>ปุ่ม <b>"บริการ"</b> ช่วยให้ลูกค้ากดไปซื้อหรือดูแพ็กเกจได้ทันที โดยไม่ต้องเลื่อนหน้าแรก</p>
+          </div>
+          <div class="card">
+            <h3>กติกาเมื่อเกิดเหตุฉุกเฉิน</h3>
+            <p class="muted"><b>เหตุอันตราย &gt; อุปกรณ์ออฟไลน์ &gt; บ้านปกติ</b><br>ถ้าควันขึ้น น้ำรั่ว หรือกล้องหลุด แอปจะซ่อนโฆษณาขายของทันที เพื่อไม่ให้ขวางการแก้ปัญหา</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: KEY SCREENS & SALES ZONES -->
+    <section class="slide" data-title="Key Screens">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">06 / หน้าจอจริงและ 3 พื้นที่ธุรกิจ</div>
+          <h2>พื้นที่ขายที่กลมกลืน ไม่ดูเหมือนป้ายโฆษณาแปะทับ</h2>
+        </div>
+      </div>
+      <div class="evidence-frame"><img src="phase8-screens.png" alt="หน้าจอจริง: หน้าแรกส่วนบน, หน้าแรกส่วนขาย, ศูนย์บริการ, ร้านค้า"></div>
+      <div class="grid3">
+        <div class="card"><h3>บริการดูแล (Care)</h3><p class="muted">แยกชัดว่าอันไหน "สมัครแล้วเปิดใช้ได้เลย" อันไหน "กำลังจะเปิดบริการ"</p></div>
+        <div class="card"><h3>บริการคลาวด์</h3><p class="muted">ลูกค้าที่สมัครแล้วจะเห็นสถานะสิทธิ์ของตัวเอง ไม่โดนขายซ้ำซ้อน</p></div>
+        <div class="card"><h3>ร้านค้า (6 หมวดสินค้า)</h3><p class="muted">เลือกกรองตามหมวดได้ และแยกการ "สนใจสั่งซื้อ" ออกจากการ "เพิ่มอุปกรณ์เข้าบ้าน" ชัดเจน</p></div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: ADAPTIVE STATES -->
+    <section class="slide" data-title="Adaptive States">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">07 / แอปปรับหน้าตาตามสถานการณ์จริง</div>
+          <h2>ลูกค้าแต่ละแบบ เจอสถานการณ์ต่างกัน แอปต้องตอบให้ถูก</h2>
+        </div>
+      </div>
+      <div class="evidence-frame"><img src="phase8-states.png" alt="หน้าจอสถานการณ์พิเศษ: บ้านใหม่, โหมดมืดอักษรใหญ่, เหตุฉุกเฉิน, ไม่มีโปรโมชัน"></div>
+      <div class="callout safe"><strong>หัวใจของความน่าเชื่อถือ:</strong> ลูกค้าใหม่เจอปุ่มเริ่มใช้งานทันที · ผู้สูงอายุปรับตัวหนังสือใหญ่ได้ไม่ทับกัน · เกิดเหตุฉุกเฉินระบบไม่ขายของแทรก · ถ้ายังไม่มีโปรโมชันก็แจ้งตรงๆ</div>
+    </section>
+
+    <!-- SLIDE 9: VALIDATION & NEXT STEPS -->
+    <section class="slide" data-title="Validation & Next">
+      <div class="slide-head">
+        <div>
+          <div class="kicker">08 / สิ่งที่ตรวจผ่านแล้ว และก้าวต่อไป</div>
+          <h2>พร้อมให้ทีมทดลองกด และนำไปทดสอบกับลูกค้าจริง</h2>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="card"><strong class="ok">ผ่าน 100%</strong><h3>ตรวจระบบอัตโนมัติ</h3><p class="muted">ทดสอบบนหน้าจอมือถือ 3 ขนาด (เล็ก-กลาง-ใหญ่) ครบ 18 สถานการณ์จำลอง</p></div>
+        <div class="card"><strong class="ok">กดง่าย</strong><h3>ปุ่มใหญ่ อ่านชัด สีไม่กลืน</h3><p class="muted">แก้ปุ่มเล็กและตัวหนังสือจิ๋วจากแอปเดิมครบทุกหน้า ทั้งโหมดสว่าง-มืด และ ไทย-อังกฤษ</p></div>
+        <div class="card"><strong class="ok">กันพลาด</strong><h3>มีปุ่มยืนยันและ "เลิกทำ"</h3><p class="muted">ปลดล็อกประตูต้องกดยืนยันซ้ำ และลบห้องหรือยกเลิกแพ็กเกจมีปุ่มกด "เลิกทำ" กู้คืนได้</p></div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <h3>สิ่งที่ต้องทำต่อก่อนเปิดขายจริง</h3>
+          <ul class="clean">
+            <li><strong>ให้ลูกค้าจริง 5–8 คนลองใช้:</strong> วัดว่าดูสถานะบ้านเป็นใน 3 วินาที และหาเมนู "บริการ" เจอจริงหรือไม่</li>
+            <li><strong>ทดสอบบนมือถือจริง:</strong> ทดสอบการสัมผัสจริงและระบบช่วยอ่านหน้าจอสำหรับผู้พิการทางสายตา</li>
+            <li><strong>ยืนยันข้อมูลธุรกิจ:</strong> ทีมขายยืนยันราคาจริง สต็อก และสิทธิ์สมาชิก ก่อนทีมโปรแกรมเมอร์เชื่อมระบบจริง</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>ลิงก์เปิดดูรายละเอียดเพิ่มเติม</h3>
+          <div class="pill-links" style="margin-top:8px">
+            <a href="../index.html">เปิดลองกดแอปจำลอง</a>
+            <a href="TrueX-SuperApp-Integrated-QA.html">ผลตรวจละเอียด (สำหรับทีมเทคนิค)</a>
+            <a href="DEVELOPER_HANDOFF.md">คู่มือส่งต่อทีมพัฒนา</a>
+            <a href="DESIGN_SYSTEM.md">คู่มือสีและฟอนต์</a>
+            <a href="../../Compair/TrueX-CrossAI-vs-Master-Report.html">ผลวิจัย 4 AI × 100 รูปแบบผู้ใช้</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const counter = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const modeBtn = document.getElementById('modeBtn');
+    let idx = 0;
+    let deckMode = true;
+
+    function sync() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      counter.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+      prevBtn.disabled = !deckMode || idx === 0;
+      nextBtn.disabled = !deckMode || idx === slides.length - 1;
+    }
+
+    prevBtn.onclick = () => { if (idx > 0) { idx--; sync(); window.scrollTo(0, 0); } };
+    nextBtn.onclick = () => { if (idx < slides.length - 1) { idx++; sync(); window.scrollTo(0, 0); } };
+    modeBtn.onclick = () => {
+      deckMode = !deckMode;
+      document.body.classList.toggle('deck-mode', deckMode);
+      modeBtn.textContent = deckMode ? 'ดูทั้งหมด (Scroll)' : 'โหมดสไลด์ (1 หน้า)';
+      counter.style.display = deckMode ? '' : 'none';
+      sync();
+    };
+    document.addEventListener('keydown', (e) => {
+      if (!deckMode) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextBtn.click();
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevBtn.click();
+    });
+    sync();
+  </script>
+</body>
+</html>

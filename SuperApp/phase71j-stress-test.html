@@ -1,0 +1,137 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{border:0;display:block}</style><iframe id="f"></iframe><script>
+const p = new URLSearchParams(location.search);
+const w = Number(p.get('w') || 390), h = Number(p.get('h') || 844);
+const f = document.getElementById('f');
+f.width = w; f.height = h;
+f.src = 'index.html';
+f.onload = async () => {
+  const win = f.contentWindow, doc = f.contentDocument;
+  const app = doc.getElementById('app');
+  const getS = () => win.eval('S');
+  const getDev = (id) => getS().devices.find(d => d.id === id);
+  const getFixtures = () => win.eval('TX_FIXTURES');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const click = (a, v) => {
+    const b = [...app.querySelectorAll('button[data-a]')].find(x => x.dataset.a === a && (v === undefined || x.dataset.v === v));
+    if (!b) throw Error('missing ' + a + ':' + v);
+    b.click();
+    return b;
+  };
+  const results = { viewport: [w, h], checks: {}, pass: false };
+  try {
+    // 1. Rapid taps on device switch: only 1 toggle executes, focus retained
+    win.txUseFixture('F04');
+    const b1Initial = getDev('b1').on;
+    const sw1 = app.querySelector('[data-a="toggle"][data-v="b1"]');
+    sw1.focus();
+    for (let i = 0; i < 5; i++) {
+      app.querySelector('[data-a="toggle"][data-v="b1"]').click();
+    }
+    const pendingFocus = doc.activeElement?.dataset?.a === 'toggle' && doc.activeElement?.dataset?.v === 'b1';
+    const pendingAria = app.querySelector('[data-a="toggle"][data-v="b1"]')?.getAttribute('aria-disabled') === 'true'
+      && app.querySelector('[data-a="toggle"][data-v="b1"]')?.getAttribute('aria-busy') === 'true';
+    const otherBlocked = app.querySelector('[data-a="toggle"][data-v="p1"]')?.getAttribute('aria-disabled') === 'true';
+    // Try clicking aria-disabled second switch during pending
+    const p1Initial = getDev('p1').on;
+    app.querySelector('[data-a="toggle"][data-v="p1"]')?.click();
+    await sleep(420);
+    const b1After = getDev('b1').on;
+    const p1After = getDev('p1').on;
+    const afterFocus = doc.activeElement?.dataset?.a === 'toggle' && doc.activeElement?.dataset?.v === 'b1';
+    results.checks.rapidTapSwitch = (b1After === !b1Initial) && (p1After === p1Initial) && pendingFocus && pendingAria && otherBlocked && afterFocus;
+
+    // 2. Route switch during pending command preserves state consistency
+    win.txUseFixture('F04');
+    const b1BeforeRoute = getDev('b1').on;
+    click('toggle', 'b1');
+    click('nav', 'devices');
+    await sleep(420);
+    results.checks.routeSwitchDuringPending = (getDev('b1').on === !b1BeforeRoute)
+      && (getS().pendingId === null)
+      && !!app.querySelector('.command-notice.success');
+
+    // 3. Fixture reset during pending command cancels stale mutation
+    win.txUseFixture('F04');
+    click('toggle', 'b1');
+    win.txUseFixture('F02');
+    await sleep(420);
+    results.checks.fixtureResetDuringPending = (getS().devices.length === 1) && !app.querySelector('.command-notice.success');
+
+    // 4. Pairing route-leave cancellation (add step 3 -> nav home)
+    win.txUseFixture('F04');
+    const devCountBefore = getS().devices.length;
+    click('add', '');
+    click('method', 'manual');
+    click('choose', 'plug');
+    click('pair', '');
+    const isPairing = !!app.querySelector('.hero-empty h2');
+    click('nav', 'home');
+    await sleep(600);
+    results.checks.pairRouteLeaveCancel = isPairing && (getS().devices.length === devCountBefore);
+
+    // 5. Unlock dialog rapid confirm + F13 transition modal cleanup
+    win.txUseFixture('F04');
+    click('nav', 'devices');
+    click('detail', 'l1');
+    click('lock', 'l1');
+    const modalOpen = !!app.querySelector('.dialog');
+    const confirmBtn = app.querySelector('[data-a="confirmUnlock"]');
+    confirmBtn.click();
+    app.querySelector('[data-a="confirmUnlock"]')?.click();
+    await sleep(420);
+    results.checks.unlockRapidConfirm = modalOpen && !app.querySelector('.dialog') && (getDev('l1').locked === false);
+
+    win.txUseFixture('F13');
+    click('nav', 'devices');
+    click('detail', 'l1');
+    click('lock', 'l1');
+    const openBeforeF13 = !!app.querySelector('.dialog');
+    win.txTransition();
+    results.checks.f13ClearsModal = openBeforeF13 && !app.querySelector('.dialog') && (getS().loading === true);
+
+    // 6. Reduced motion CSS rule verification
+    const hasReducedMotionRule = [...doc.styleSheets].some(ss => {
+      try {
+        return [...ss.cssRules].some(r => r.conditionText && r.conditionText.includes('prefers-reduced-motion'));
+      } catch { return false; }
+    });
+    results.checks.reducedMotionRulePresent = hasReducedMotionRule;
+
+    // 7. 18 fixtures + Dark + Large + EN overflow & min touch/font audit
+    const modes = [
+      { lang: 'th', dark: false, large: false, name: 'default' },
+      { lang: 'en', dark: true, large: true, name: 'en-dark-large' }
+    ];
+    let fixtureFails = [];
+    for (const m of modes) {
+      for (const fRow of getFixtures()) {
+        const fid = fRow[0];
+        win.txUseFixture(fid);
+        getS().prefs.language = m.lang;
+        getS().prefs.dark = m.dark;
+        getS().prefs.large = m.large;
+        win.render();
+        const mainEl = app.querySelector('main');
+        const hOverflow = mainEl.scrollWidth > mainEl.clientWidth + 1;
+        const smallBtns = [...app.querySelectorAll('button')].filter(b => {
+          const r = b.getBoundingClientRect();
+          return r.width > 0 && r.height > 0 && (r.width < 44 || r.height < 44);
+        }).length;
+        if (hOverflow || smallBtns > 0) {
+          fixtureFails.push({ fid, mode: m.name, hOverflow, smallBtns });
+        }
+      }
+    }
+    results.checks.all18FixturesLightAndDarkLargeEn = fixtureFails.length === 0;
+    results.fixtureFails = fixtureFails;
+
+    results.pass = Object.values(results.checks).every(Boolean);
+  } catch (e) {
+    results.error = String(e);
+  }
+  const pre = document.createElement('pre');
+  pre.id = 'qa-result';
+  pre.textContent = JSON.stringify(results);
+  document.body.appendChild(pre);
+};
+</script>

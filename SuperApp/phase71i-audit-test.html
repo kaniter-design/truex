@@ -1,0 +1,135 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{border:0;display:block}</style><iframe id="f"></iframe><script>
+const p = new URLSearchParams(location.search);
+const w = Number(p.get('w') || 390), h = Number(p.get('h') || 844);
+const f = document.getElementById('f');
+f.width = w; f.height = h;
+f.src = 'index.html';
+f.onload = async () => {
+  const win = f.contentWindow, doc = f.contentDocument;
+  const app = doc.getElementById('app');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const click = (a, v) => {
+    const b = [...app.querySelectorAll('button[data-a]')].find(x => x.dataset.a === a && (v === undefined || x.dataset.v === v));
+    if (!b) throw Error('missing ' + a + ':' + v);
+    b.click();
+  };
+  const report = { viewport: [w, h], bottomOverlaps: [], focusChecks: {}, a11yChecks: {}, flowChecks: {} };
+
+  try {
+    const checkBottomOverlap = (label, setupFn) => {
+      setupFn();
+      const m = app.querySelector('main');
+      m.scrollTop = m.scrollHeight;
+      const notice = app.querySelector('.command-notice');
+      if (!notice) { report.bottomOverlaps.push({ label, error: 'no notice' }); return; }
+      const nr = notice.getBoundingClientRect();
+      const mr = m.getBoundingClientRect();
+      const targets = [...app.querySelectorAll('main button, main input, main select, main .status.alert, main .tx-alert-entry')];
+      const hits = [];
+      for (const el of targets) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        if (r.bottom <= mr.top || r.top >= mr.bottom) continue;
+        const ix = Math.max(0, Math.min(nr.right, r.right) - Math.max(nr.left, r.left));
+        const iy = Math.max(0, Math.min(nr.bottom, r.bottom) - Math.max(nr.top, r.top));
+        if (ix > 0 && iy > 0) {
+          hits.push({ tag: el.tagName, cls: el.className, text: el.textContent.trim().slice(0, 35), overlapPx: Math.round(iy) });
+        }
+      }
+      if (hits.length) report.bottomOverlaps.push({ label, hits });
+    };
+
+    checkBottomOverlap('home-error-bottom', () => { win.txUseFixture('F04'); win.showFeedback('คำสั่งไม่สำเร็จ · ลองอีกครั้ง', 'error'); });
+    checkBottomOverlap('automation-warning-bottom', () => { win.txUseFixture('F04'); click('nav', 'devices'); click('automation'); win.showFeedback('สั่งงานอุปกรณ์ออนไลน์แล้ว · อุปกรณ์ออฟไลน์ไม่เปลี่ยนสถานะ', 'warning'); });
+    checkBottomOverlap('devices-error-bottom', () => { win.txUseFixture('F04'); click('nav', 'devices'); win.showFeedback('คำสั่งไม่สำเร็จ · ลองอีกครั้ง', 'error'); });
+    checkBottomOverlap('detail-error-bottom', () => { win.txUseFixture('F04'); click('nav', 'devices'); click('detail', 'b1'); win.showFeedback('คำสั่งไม่สำเร็จ · ลองอีกครั้ง', 'error'); });
+    checkBottomOverlap('digital-warning-bottom', () => { win.txUseFixture('F03'); click('tx-digital', 'cloud'); click('tx-cancel-plan', 'cloud'); });
+    checkBottomOverlap('home-large-error-bottom', () => { win.txUseFixture('F04'); click('nav', 'settings'); click('setting', 'display'); click('pref', 'large'); click('nav', 'home'); win.showFeedback('คำสั่งไม่สำเร็จ · ลองอีกครั้ง', 'error'); });
+
+    win.txUseFixture('F04');
+    const sw = app.querySelector('[data-a="toggle"][data-v="b1"]');
+    sw.focus();
+    sw.click();
+    report.focusChecks.duringPending = doc.activeElement?.tagName + ':' + (doc.activeElement?.dataset?.a || '');
+    report.focusChecks.pendingAriaDisabled = app.querySelector('[data-a="toggle"][data-v="b1"]')?.getAttribute('aria-disabled');
+    await sleep(420);
+    report.focusChecks.afterPending = doc.activeElement?.tagName + ':' + (doc.activeElement?.dataset?.a || '');
+
+    // Repeated command live announcement check
+    await sleep(3100);
+    const liveCleared = doc.querySelector('.feedback-live')?.textContent === '';
+    app.querySelector('[data-a="toggle"][data-v="b1"]').click();
+    await sleep(420);
+    report.flowChecks.repeatedLiveAnnounced = liveCleared && doc.querySelector('.feedback-live')?.textContent.length > 0;
+
+    click('nav', 'devices'); click('detail', 'b1');
+    const sl = app.querySelector('[data-bright="b1"]');
+    sl.focus();
+    sl.value = 50;
+    sl.dispatchEvent(new Event('change', { bubbles: true }));
+    report.focusChecks.sliderDuringPending = doc.activeElement?.tagName + ':' + (doc.activeElement?.dataset?.bright || '');
+    await sleep(420);
+    report.focusChecks.sliderAfterPending = doc.activeElement?.tagName + ':' + (doc.activeElement?.dataset?.bright || '');
+
+    click('nav', 'devices'); click('detail', 'l1');
+    win.showFeedback('Prior error', 'error');
+    click('lock', 'l1');
+    report.a11yChecks.noticeInertDuringDialog = !!app.querySelector('.command-notice')?.inert;
+    click('confirmUnlock', 'l1');
+    report.focusChecks.unlockDuringPending = doc.activeElement?.tagName + ':' + (doc.activeElement?.dataset?.a || '');
+    await sleep(420);
+    report.focusChecks.unlockAfterPending = doc.activeElement?.tagName + ':' + (doc.activeElement?.dataset?.a || '');
+
+    win.txUseFixture('F01');
+    report.a11yChecks.emptyHomeH1Count = app.querySelectorAll('h1').length;
+    report.a11yChecks.navAriaCurrent = !!app.querySelector('nav button[aria-current="page"]');
+
+    win.txUseFixture('F08'); click('nav', 'devices');
+    report.a11yChecks.loadingDevicesBanner = !!app.querySelector('main .status.warn');
+
+    win.txUseFixture('F04'); click('nav', 'devices');
+    report.a11yChecks.filterAriaPressed = !!app.querySelector('.filters button[aria-pressed="true"]');
+    click('room', 'หน้าบ้าน');
+    click('nav', 'settings'); click('setting', 'rooms');
+    click('removeItem', 'rooms:1');
+    report.focusChecks.afterRemoveFocusInApp = app.contains(doc.activeElement) && doc.activeElement !== doc.body;
+    click('nav', 'devices');
+    report.a11yChecks.deletedRoomFilterCount = app.querySelectorAll('.device').length;
+
+    // Form validation + Enter key submit
+    click('nav', 'settings'); click('setting', 'homeName');
+    const hn = doc.getElementById('homeName');
+    hn.value = '   ';
+    click('saveHome');
+    report.flowChecks.emptyHomeRejected = !!app.querySelector('.command-notice.error') && doc.activeElement?.id === 'homeName';
+    doc.getElementById('homeName').value = 'บ้านใหม่ทดสอบ';
+    doc.getElementById('homeName').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    report.flowChecks.enterSubmitsHome = !!app.querySelector('.command-notice.success') && app.querySelector('header h1')?.textContent !== '';
+
+    // Nested deviceevents filter clear chip
+    click('nav', 'devices'); click('detail', 's1'); click('deviceevents', 's1');
+    report.flowChecks.deviceFilterClearVisible = !!app.querySelector('button[data-a="nf"][data-v="ทั้งหมด"]:not(.active)');
+
+    // Add device race guard on navigation away during connecting
+    win.txUseFixture('F01');
+    click('add'); click('method', 'manual'); click('choose', 'bulb'); click('pair');
+    click('nav', 'home');
+    await sleep(600);
+    report.flowChecks.addRaceGuarded = !!app.querySelector('.hero-empty');
+  } catch (e) {
+    report.error = e.message;
+  }
+
+  const out = document.createElement('pre');
+  out.id = 'audit-out';
+  out.textContent = JSON.stringify(report, null, 2);
+  document.body.append(out);
+};
+const sf = document.createElement('iframe');
+sf.width = w; sf.height = h; sf.src = 'phase7-qa.html';
+document.body.append(sf);
+const si = setInterval(() => {
+  const p = sf.contentDocument?.querySelector('#tx-qa-result');
+  if (p) { clearInterval(si); document.body.append(p.cloneNode(true)); }
+}, 100);
+</script>

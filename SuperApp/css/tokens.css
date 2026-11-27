@@ -1,0 +1,86 @@
+/* TrueX SuperApp Design Tokens
+ * Synthesized from index-current.html / styles.css (TrueX CI & WCAG AA contrast)
+ * and mockup-v2.html (calm neutral surfaces & card geometry).
+ */
+
+:root {
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Typography */
+  --font-sans: 'IBM Plex Sans Thai', 'True', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --text-sm: 12px;   /* Minimum allowed font size */
+  --text-body: 14px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 21px;
+
+  /* Touch & Geometry */
+  --touch-min: 44px;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-pill: 999px;
+
+  /* Motion (Emil / Apple-inspired restraint) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* TrueX Brand */
+  --truex-brand: #ff1744;
+  --truex-action: #db0d34;      /* 5.10:1 contrast with #ffffff */
+  --truex-action-dark: #b9092a; /* hover/active state */
+  --truex-tint: #fff1f3;
+  --truex-spectrum: linear-gradient(135deg, #8b1ee8 0%, #e60067 50%, #ff6b00 100%);
+  --truex-cta-gradient: linear-gradient(125deg, #7c1bd9 0%, #db0d34 58%, #c2410c 100%); /* >=5.1:1 with #ffffff */
+
+  /* Light Surfaces */
+  --app-bg: #f6f7f9;
+  --app-surface: #ffffff;
+  --app-surface-hover: #eef2f6;
+  --app-border: #dce2ea;
+  --app-text-primary: #0f172a;   /* 17.85:1 on white */
+  --app-text-secondary: #334155; /* 10.42:1 on white */
+  --app-text-muted: #475569;     /* 7.56:1 on white */
+  --app-focus: #1d4ed8;
+
+  /* Semantic Severity (Light) */
+  --sev-safe-solid: #059669;
+  --sev-safe-bg: #ecfdf5;
+  --sev-safe-text: #065f46;      /* 7.67:1 on safe-bg */
+
+  --sev-warning-solid: #d97706;
+  --sev-warning-bg: #fffbeb;
+  --sev-warning-text: #92400e;   /* 6.84:1 on warning-bg */
+
+  --sev-critical-solid: #e11d48;
+  --sev-critical-bg: #fff1f2;
+  --sev-critical-text: #9f1239;  /* 7.30:1 on critical-bg */
+}
+
+.phone.dark {
+  --app-bg: #0f172a;
+  --app-surface: #1e293b;
+  --app-surface-hover: #334155;
+  --app-border: #334155;
+  --app-text-primary: #f8fafc;   /* 13.98:1 on surface */
+  --app-text-secondary: #cbd5e1; /* 9.85:1 on surface */
+  --app-text-muted: #cbd5e1;
+  --truex-action: #ff8a98;       /* 6.65:1 on surface (links/active nav) */
+  --truex-tint: #3b1721;
+  --app-focus: #60a5fa;
+
+  --sev-safe-bg: #0d2e24;
+  --sev-safe-text: #a7f3d0;
+
+  --sev-warning-bg: #33240d;
+  --sev-warning-text: #fde68a;
+
+  --sev-critical-bg: #3b121c;
+  --sev-critical-text: #ffe4e6;
+}

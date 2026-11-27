@@ -1,0 +1,236 @@
+/* Phase 7.1 — native TrueX utility. Surfaces follow component purpose, not repeated card templates. */
+.phone{--app-bg:#fff;--app-surface:#fff;--app-surface-hover:#f3f5f7;--app-border:#e6e9ed;--radius-card:16px;--radius-control:10px;--card-shadow:none;line-height:1.45}
+.phone.dark{--app-bg:#101722;--app-surface:#17212e;--app-surface-hover:#243141;--app-border:#334155}
+.phone header{padding:8px 16px 10px;min-height:58px;background:var(--app-bg);border-bottom:0;align-items:center}
+.phone header .home-header-row{display:flex;align-items:center;gap:8px;min-width:0}
+.phone header .brand{height:18px;flex-shrink:0}
+.phone header .brand-divider{height:14px;width:1px;background:var(--app-border);flex-shrink:0}
+.phone header .home-title{font-size:19px;font-weight:700;letter-spacing:-.02em;min-width:0;display:flex;align-items:center}
+.phone header .home-switcher{border:0;background:transparent;padding:4px 6px;margin:-4px 0;min-height:44px;min-width:44px;border-radius:10px;display:inline-flex;align-items:center;gap:5px;max-width:100%;font-weight:700;color:var(--app-text-primary);justify-content:flex-start}
+.phone header .home-title-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phone header .home-caret{font-size:13px;color:var(--app-text-muted);flex-shrink:0}
+.phone header .header-add{border:1.5px solid transparent;background:linear-gradient(var(--truex-tint),var(--truex-tint)) padding-box,var(--truex-spectrum) border-box;color:var(--truex-action);border-radius:999px;min-height:44px;padding:0 14px;font-size:14px;font-weight:700;box-shadow:none;flex-shrink:0}
+.phone header .header-add.icon-only{padding:0;width:44px}
+@media(hover:hover) and (pointer:fine){
+  .phone header .home-switcher:hover{background:var(--app-surface-hover)}
+  .phone header .header-add:hover{filter:brightness(.97)}
+  .phone button.primary:not([data-a="confirmUnlock"]):hover:not(:disabled):not([aria-disabled="true"]){filter:brightness(.95)}
+}
+@media(max-width:375px){
+  .phone header .home-title{font-size:17px}
+  .phone header .brand{height:16px}
+  .phone header .header-add{padding:0 11px;font-size:13px}
+}
+.phone button.primary:not([data-a="confirmUnlock"]){background:var(--truex-cta-gradient);border:0;color:#fff;box-shadow:inset 0 1px 0 rgba(255,214,102,.35)}
+.phone button[data-a="confirmUnlock"].primary{background:#db0d34;border-color:#db0d34;color:#fff}
+.phone main{padding:0 16px 20px}.phone .section{margin-top:16px}
+.phone .section-title{margin-bottom:3px;min-height:44px}.phone .section-title h2{font-size:18px;font-weight:700;letter-spacing:-.012em}
+.phone .section-title button{font-size:13px;font-weight:500}
+.phone .card{box-shadow:none;border-color:var(--app-border)}
+.phone .status{border:1px solid var(--app-border);border-radius:16px;background:var(--app-surface);color:var(--app-text-primary);padding:12px;gap:8px}
+.phone .status.safe{background:var(--app-surface);border-color:var(--app-border)}
+.phone .status.warn{background:var(--sev-warning-bg);border-color:color-mix(in srgb,var(--sev-warning-solid) 45%,transparent);color:var(--sev-warning-text)}
+.phone .status.alert{background:var(--sev-critical-bg);border-color:color-mix(in srgb,var(--sev-critical-solid) 55%,transparent);color:var(--sev-critical-text)}
+.status-medallion{width:36px;height:36px;background:var(--sev-safe-bg);color:var(--sev-safe-text);border-radius:11px}
+.phone .status.warn .status-medallion{background:color-mix(in srgb,currentColor 12%,transparent);color:inherit}
+.phone .status.alert .status-medallion{background:color-mix(in srgb,currentColor 12%,transparent);color:inherit}
+.phone .status .status-medallion .icon-wrap,.phone .status .status-medallion svg.ico{width:20px;height:20px}
+.phone .status .status-medallion .ph{font-size:20px}
+.status-top{gap:10px}.status-copy .headline{font-size:15px;line-height:1.25;font-weight:700}
+.status-copy .muted{font-size:12px;line-height:1.25;margin-top:2px;color:var(--app-text-secondary)}
+.phone .status.warn .status-copy .muted,.phone .status.alert .status-copy .muted{color:inherit;opacity:.88}
+.phone .status .pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:0;padding-top:0;gap:6px}
+.phone .status .pill{font-weight:600;font-size:12px;padding:6px 9px;gap:6px;border-radius:10px;background:var(--app-surface-hover);color:var(--app-text-primary)}
+.phone .status.warn .pill,.phone .status.alert .pill{background:color-mix(in srgb,currentColor 9%,transparent);color:inherit}
+.phone .status .pill .icon-wrap,.phone .status .pill svg.ico{width:15px;height:15px;color:var(--app-text-secondary)}
+.phone .status.warn .pill .icon-wrap,.phone .status.alert .pill .icon-wrap{color:inherit;opacity:.9}
+.phone .status .pill .ph{font-size:15px}
+.phone .status-latest{border-top:0;padding-top:0;font-size:12px;line-height:1.3;color:var(--app-text-muted)}
+.phone .status.warn .status-latest,.phone .status.alert .status-latest{color:inherit;opacity:.88}
+.phone .camera{border-radius:16px;box-shadow:none;border:1px solid var(--app-border);background:var(--app-surface-hover)}
+.phone .camera-foot{padding:8px 10px;min-height:62px;background:var(--app-surface-hover)}
+.camera-identity{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.camera-identity .device-icon{width:36px;height:36px;background:transparent}
+.camera-identity .device-icon img{width:30px;height:30px}
+.camera-identity strong{font-size:15px;line-height:1.2}
+.phone .camera-foot button.camera-switch{background:transparent;color:var(--app-text-primary);font-size:12px;padding:5px 3px}
+.phone .camera-foot button.camera-switch::after{content:none}
+.camera-switch .icon-wrap,.camera-switch .ico{width:18px;height:18px}
+.phone .preview{aspect-ratio:2.05}.phone .preview .live-play{background:#fff;border-radius:10px;box-shadow:none;font-size:13px}
+.phone .preview .badge{border-radius:6px;border:0;font-weight:500}
+.phone .grid{gap:8px}
+.phone .device{display:grid;grid-template-columns:1fr;gap:2px;padding:10px 10px 5px;min-height:104px;border:0;background:var(--app-surface-hover);border-radius:14px}
+.phone .device.powered{background:var(--truex-tint)}
+.phone .device.is-alert{background:var(--sev-critical-bg)}
+.device-identity{display:flex;align-items:center;gap:7px;min-width:0;min-height:44px}
+.device-copy{min-width:0;flex:1}.phone .device .device-icon{width:35px;height:38px;background:transparent;border-radius:0}
+.phone .device .device-icon img{width:30px;height:30px}
+.phone .device .name{font-size:14px;line-height:1.25;overflow-wrap:anywhere;font-weight:700}
+.device-copy small{font-size:12px;line-height:1.2;display:block;margin-top:2px}
+.phone .device:has(.device-detail-link) .device-identity{padding-right:0}
+.phone .device .act{grid-column:auto;min-height:44px;gap:4px}
+.phone .device .device-detail-link{position:static;grid-row:2;grid-column:1;justify-self:start;height:44px;width:44px;color:var(--app-text-muted);font-size:22px;z-index:1}
+.phone .device:has(.device-detail-link) .act{grid-row:2;grid-column:1;padding-left:44px}
+.phone .device:has(.device-detail-link) .status-label{font-size:12px;flex:1;line-height:1.2}
+.phone .device .act button:not(.device-switch){background:transparent;color:var(--app-text-primary)}
+.phone .device .device-switch{min-width:48px}
+.switch-track{width:44px;height:25px}.switch-track>span{width:19px;height:19px}.device-switch.is-on .switch-track>span{transform:translateX(19px)}
+.phone nav{box-shadow:none;padding:4px 3px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--app-border);background:var(--app-bg)}
+.phone nav button{font-weight:500;min-height:58px}.phone nav button.active{font-weight:700}
+.phone nav button .icon-wrap{height:30px;width:44px;border-radius:9px}
+.phone nav button.active .icon-wrap{background:transparent}
+.phone nav button.active::before{content:"";position:absolute;top:-4px;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--truex-spectrum)}
+.phone nav .nav-badge{border-color:var(--app-bg)}
+.phone .tx-commercial{border-top:1px solid var(--app-border);margin-top:18px;padding-top:12px}
+.tx-commercial-caption{font-size:12px;font-weight:500;letter-spacing:0}
+.phone .tx-zone{margin-top:12px}
+.tx-care-grid{gap:0;border-bottom:1px solid var(--app-border);padding:0 0 8px}
+.phone .tx-care-card{background:transparent;border:0;border-radius:0;min-height:102px;gap:5px;padding:8px 4px}
+.phone .tx-care-card+.tx-care-card{border-left:1px solid var(--app-border)}
+.tx-care-card img{height:45px;width:45px}.tx-care-name{font-size:13px}.tx-care-state{font-weight:500}
+.phone .tx-care-card:active{background:var(--app-surface-hover)}
+.phone .tx-digital{background:var(--app-surface-hover);border:0;border-radius:13px;padding:12px;gap:8px}
+.tx-cloud-icon{background:var(--truex-spectrum);border-radius:11px;color:#fff;width:38px;height:38px}
+.tx-digital-copy strong{font-size:15px;font-weight:700}.tx-digital-copy small{font-weight:400}
+.phone .tx-digital button{background:transparent;color:var(--truex-action);font-weight:700;padding:6px 4px;max-width:96px}
+.tx-product-grid{gap:12px}
+.phone .tx-product-card{border:0;background:transparent;border-radius:0;padding:0;gap:6px;min-height:134px;font-weight:500}
+.tx-product-img{height:112px;border-radius:12px;background:var(--app-surface-hover)}
+.tx-product-img img{height:96px;max-width:100px;object-fit:contain}
+.tx-product-card strong{font-size:14px;line-height:1.3;font-weight:700}.tx-product-card small{font-weight:500}
+.phone .tx-neutral{border:0;background:var(--app-surface-hover);border-radius:12px}
+.phone .tx-hub-intro{padding:0 0 6px}
+.phone .tx-hub .tx-care-grid{padding-bottom:12px}
+.phone .tx-detail{border:0;padding:12px 0;gap:16px}
+.tx-detail-brand{gap:13px}.tx-detail-status{background:var(--app-surface-hover);border-radius:9px}
+.tx-product-hero{height:220px;background:var(--app-surface-hover)}
+.tx-product-hero img{height:188px}
+.phone .filters button{background:var(--app-surface-hover);font-weight:500}
+.phone .filters button.active{background:var(--app-text-primary);color:var(--app-bg);font-weight:700}
+.phone .settings-intro{background:var(--app-surface-hover);border:0;border-radius:14px}
+.phone .settings-list{border:0;border-radius:0;background:transparent}
+.phone .settings-list .listrow{padding:8px 0;min-height:60px;background:transparent;font-weight:500}
+.setting-icon,.event-icon{background:transparent;color:var(--app-text-primary);border-radius:0;width:38px;height:38px}
+.phone .event-list{gap:0;margin-top:4px}
+.phone .event-list .listrow{border:0;border-radius:0;border-bottom:1px solid var(--app-border);background:transparent;padding:12px 0}
+.phone .event-list .listrow.critical{background:var(--sev-critical-bg);border-radius:10px;padding:12px 8px}
+.event-read{font-size:12px;font-weight:500;color:var(--app-text-muted);flex-shrink:0}
+.phone .live-controls{border:0;background:var(--app-surface-hover);border-radius:14px}
+.phone.route-live .live>.full{border:0;border-bottom:1px solid var(--app-border);border-radius:0;background:transparent;padding:10px 0}
+.phone .hero-empty{background:transparent;padding:24px 12px}.phone .hero-empty .onboard-halo{opacity:.75;background:radial-gradient(ellipse,rgba(230,0,103,.16) 0%,rgba(255,107,0,.10) 45%,rgba(139,30,232,.08) 72%,transparent 82%)}
+.phone .form input:not([type="range"]),.phone .form select{border-radius:10px}
+.phone .dialog{border-radius:18px}
+.phone .feedback{border-radius:10px}
+.phone.large .device .name{font-size:16px}.phone.large .device-copy small,.phone.large .device .status-label{font-size:14px}
+.phone.large .tx-product-card strong,.phone.large .tx-care-name{font-size:15px}
+@media(max-width:375px){.phone main{padding:0 12px 16px}.phone header{padding:9px 12px 12px}.phone .device{padding:8px 7px 5px}.device-identity{gap:5px}.phone .device .name{font-size:13px}.phone .device .device-icon{width:29px}.phone .device .device-icon img{width:28px;height:28px}.phone .device:has(.device-detail-link) .act{padding-left:38px}.phone .device .device-detail-link{width:44px}.phone .device .act{gap:1px}.phone .camera-foot button.camera-switch{font-size:12px}.phone .tx-digital button{max-width:85px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.phone *{transition:none!important;animation:none!important}}
+.phone .device .device-open{display:flex;text-align:left;width:100%;padding:0;border:0;background:transparent;justify-content:flex-start;min-height:44px;border-radius:6px;font-weight:400}
+.device-open .device-identity{width:100%;text-align:left}
+.device-copy .name{display:block}
+.phone .device .act{padding:0}
+.phone .tx-commercial.tx-hub{border:0;margin:0;padding:0}
+.phone .tx-hub .tx-zone:first-of-type{margin-top:6px}
+.phone .tx-hub-intro{padding-top:0}
+.phone .status.safe .status-medallion{color:var(--sev-safe-text)}
+.phone .event-list .listrow.unread-event .event-read{color:var(--truex-action);font-weight:700}
+
+/* Phase 7.1g — final visual pass. Keep the approved composition and state model. */
+.phone header .home-title,.phone .section-title h2,.phone .status .headline,.phone .hero-empty h1,.phone .hero-empty h2.hero-empty-title{letter-spacing:normal}
+.phone .status .pill .icon-wrap{flex-shrink:0}
+.phone .camera-foot .camera-identity{align-items:center}
+.phone .camera-identity strong{font-size:15px;line-height:1.3;overflow-wrap:break-word}
+.phone .camera-foot button.camera-switch{flex-shrink:0}
+.phone .device .name{overflow-wrap:break-word;word-break:normal}
+.phone .device .device-icon{flex-shrink:0}
+.phone .device .act .status-label{line-height:1.35}
+.phone .device .device-open:focus-visible{outline-offset:0}
+.phone .device .device-open .name{font-weight:700}
+.phone .tx-care-card{display:grid;grid-template-rows:45px auto auto;align-content:start;justify-items:center;align-items:start;gap:5px;min-height:108px}
+.phone .tx-care-card+.tx-care-card{border-left:1px solid var(--app-border)}
+.tx-care-name,.tx-care-state{overflow-wrap:break-word;line-height:1.3}
+.phone .tx-digital-copy strong{line-height:1.3;overflow-wrap:break-word}
+.phone .tx-product-card{gap:4px}
+.tx-product-card strong{overflow-wrap:break-word;line-height:1.35}
+.tx-product-img,.tx-product-hero{isolation:isolate;overflow:hidden;background:#f1f3f5}
+.tx-product-img img,.tx-product-hero img{mix-blend-mode:multiply}
+.phone.dark .tx-product-img,.phone.dark .tx-product-hero{background:#e9edf1}
+.phone .tx-product-card small{color:var(--app-text-muted)}
+.phone .filters{gap:6px}
+.phone .filters button{border-radius:12px;font-weight:500}
+.phone .event-list .event-icon{border-radius:10px}
+.phone .settings-list .listrow .setting-label{min-width:0}
+.phone .settings-list .listrow .chevron{flex-shrink:0}
+.phone.large .section-title h2{font-size:20px;line-height:1.35}
+.phone.large .section-title button{font-size:14px}
+.phone.large .status-copy .headline{font-size:17px}
+.phone.large .status-copy .muted{font-size:14px}
+.phone.large .status .pill{font-size:14px}
+.phone.large .camera-identity strong{font-size:17px}
+.phone.large .camera-foot button.camera-switch{font-size:13px}
+.phone.large .tx-care-card{min-height:116px}
+.phone.large .tx-product-card strong{font-size:16px}
+.phone.large .filters button{font-size:14px}
+@media(max-width:375px){.phone .tx-care-card{padding-inline:4px}.phone .tx-care-grid{gap:0}.phone.large .section-title h2{font-size:19px}.phone.large .device .name{font-size:15px}}
+
+/* Phase 7.1h: reduce repeated structure while retaining status and touch targets. */
+.phone .status-latest{border-top:0;padding-top:0;line-height:1.35}
+.phone .tx-commercial:not(.tx-hub){margin-top:14px;padding-top:2px}
+.phone .tx-commercial:not(.tx-hub) .tx-zone:first-of-type{margin-top:4px}
+.phone .section-title{min-height:44px;margin-bottom:0}
+.phone .settings-list .listrow{min-height:56px}
+.phone .event-list .listrow{padding-block:8px}
+
+/* Phase 7.1h: compact nearby results and unify product thumbnails in dark mode. */
+.phone.route-add .nearby-device{justify-content:flex-start;gap:10px;min-height:52px;padding:4px 10px}
+.phone.route-add .nearby-device .device-icon{width:40px;height:40px;flex:0 0 40px}
+.phone.route-add .nearby-device span:nth-child(2){flex:1;text-align:left}
+.phone.dark .device-icon:has(img[src$="smart-plug.webp"]),
+.phone.dark .device-icon:has(img[src$="digital-lock.webp"]),
+.phone.dark .device-icon:has(img[src$="water-leak.webp"]){background:#e9edf1;border-radius:8px}
+.phone.dark .device-icon img[src$="smart-plug.webp"],
+.phone.dark .device-icon img[src$="digital-lock.webp"],
+.phone.dark .device-icon img[src$="water-leak.webp"]{mix-blend-mode:multiply}
+
+/* Device-command feedback stays above navigation without moving page content. */
+.phone .command-notice{position:absolute;z-index:12;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;min-height:48px;border-radius:12px;background:#172438;color:#fff;box-shadow:0 4px 14px #0003;font-size:14px}
+.phone .command-notice.error{background:var(--sev-critical-bg);color:var(--sev-critical-text);box-shadow:0 2px 12px #0002}
+.phone .command-notice.warning{background:var(--sev-warning-bg);color:var(--sev-warning-text);box-shadow:0 2px 12px #0002}
+.phone .command-notice .command-notice-close{background:transparent;border:0;color:inherit;padding:0 4px;font-weight:700;flex-shrink:0}
+.phone:has(.command-notice.error) main,.phone:has(.command-notice.warning) main{padding-bottom:92px}
+.feedback-live{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* Phase 7.1j — Meaningful interaction & motion polish (animate + emil-design-eng) */
+@keyframes tx-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes tx-dialog-in{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes tx-notice-in{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
+@keyframes tx-onboard-in{from{opacity:0;transform:scale(.95) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes tx-pending-pulse{0%,100%{opacity:.6}50%{opacity:.9}}
+.phone button{transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease,transform 150ms var(--ease-out),opacity 150ms ease}
+.phone button:active:not(:disabled):not([aria-disabled="true"]){transform:scale(.97)}
+.phone .device{transition:background-color 200ms ease,border-color 200ms ease}
+@media(hover:hover) and (pointer:fine){
+  .phone .tx-care-card:hover:not(:disabled):not([aria-disabled="true"]),
+  .phone .settings-list .listrow:hover:not(:disabled):not([aria-disabled="true"]),
+  .phone .event-list .listrow:hover:not(:disabled):not([aria-disabled="true"]){background:var(--app-surface-hover)}
+}
+.phone .tx-product-card .tx-product-img{transition:transform 150ms var(--ease-out)}
+.phone .tx-product-card:active:not(:disabled) .tx-product-img{transform:scale(.97)}
+.phone .device-switch:active:not(:disabled):not([aria-disabled="true"]){transform:none}
+.phone .device-switch:active:not(:disabled):not([aria-disabled="true"]) .switch-track{transform:scale(.95)}
+.phone .switch-track{transition:background 160ms ease,transform 140ms var(--ease-out)}
+.phone .switch-track>span{transition:transform 180ms var(--ease-out)}
+.phone .preview img{transition:transform 220ms var(--ease-out)}
+.phone button[aria-busy="true"]{cursor:progress}
+.phone button[aria-busy="true"] .switch-track,
+.phone button.primary[aria-busy="true"],
+.phone button.secondary[aria-busy="true"]{animation:tx-pending-pulse 1.1s ease-in-out infinite}
+.phone button[aria-disabled="true"]:focus-visible,
+.phone input[aria-disabled="true"]:focus-visible{outline:3px solid var(--app-focus);outline-offset:2px}
+.phone .overlay{animation:tx-fade-in 150ms var(--ease-out)}
+.phone .dialog{animation:tx-dialog-in 200ms var(--ease-out)}
+.phone .command-notice{animation:tx-notice-in 200ms var(--ease-out)}
+.phone .onboard-art .onboard-camera{animation:tx-onboard-in 240ms var(--ease-out) both}
+.phone .onboard-art .onboard-bulb{animation:tx-onboard-in 240ms var(--ease-out) 40ms both}
+.phone .onboard-art .onboard-plug{animation:tx-onboard-in 240ms var(--ease-out) 80ms both}
+.phone .hero-empty>.icon-wrap{animation:tx-onboard-in 220ms var(--ease-out) both}

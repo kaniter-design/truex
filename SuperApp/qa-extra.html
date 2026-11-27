@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrueX SuperApp QA Runner</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/commerce.css"><link rel="stylesheet" href="css/craft.css">
+</head>
+<body>
+  <div class="workspace">
+    <div class="phone" id="app"></div>
+    <aside class="demo">
+      <select id="preset"></select>
+      <input type="checkbox" id="fail">
+      <button id="trigger">trigger</button>
+      <button id="dropCam">dropCam</button>
+      <button id="recover">recover</button>
+      <button id="labLang">lang</button>
+      <button id="labDark">dark</button>
+      <button id="labLarge">large</button>
+    </aside>
+  </div>
+  <script src="js/commerce.js"></script><script src="js/app.js"></script>
+  <script>
+const out=[];const check=(name,pass)=>out.push({name,pass:!!pass});const click=(a,v)=>app.querySelector('button[data-a="'+a+'"]'+(v===undefined?'':'[data-v="'+v+'"]')).click();
+try{
+reset('mixed');check('SVG icon paths',[...app.querySelectorAll('svg.ico')].every(e=>!!e.querySelector('path[d]')));
+getDev('b1').online=false;render();check('Explicit offline count',app.textContent.includes('ไม่ทราบ 1')&&!!app.querySelector('.status.warn'));
+reset('mixed');getDev('b1').online=false;click('nav','devices');click('automation');click('runScene','sc1');check('Offline scene unchanged',getDev('b1').on&&feedback.includes('ออฟไลน์'));
+reset('mixed');click('nav','devices');click('automation');S.failNext=true;click('runScene','sc1');check('Scene failure preserves state',getDev('b1').on&&feedback.includes('ไม่สำเร็จ'));
+reset('mixed');click('nav','settings');click('setting','rooms');click('removeItem','rooms:1');check('Room deletion keeps assignment',S.devices.every(d=>S.rooms.includes(d.room)));
+for(const screen of ['devices','notifications','settings','live','allcams','add','detail']){reset('mixed');route=screen;selectedId=screen==='detail'?'b1':'c1';if(screen==='add')addFlow={step:0};render();check('44px '+screen,[...app.querySelectorAll('button')].every(b=>{let r=b.getBoundingClientRect();return r.width>=44&&r.height>=44}));check('No overflow '+screen,$('main').scrollWidth<=$('main').clientWidth+1)}
+reset('mixed');S.prefs.dark=true;S.prefs.large=true;render();check('Dark large no overflow',$('main').scrollWidth<=$('main').clientWidth+1);
+}catch(e){out.push({error:e.message})}
+const proof=document.createElement('pre');proof.style.cssText='position:fixed;inset:0;z-index:100;background:#fff;color:#111;margin:0;padding:12px;font:12px monospace;white-space:pre-wrap;overflow:auto';proof.textContent=innerWidth+'x'+innerHeight+' | '+out.filter(x=>x.pass===true).length+' PASS / '+out.filter(x=>x.pass===false).length+' FAIL\n\n'+out.map(x=>x.error?'ERROR '+x.error:(x.pass?'PASS ':'FAIL ')+x.name).join('\n');document.body.append(proof);parent.postMessage({qa:JSON.stringify([...out,{viewport:[innerWidth,innerHeight]}])},"*")
+</script>
+</body>
+</html>

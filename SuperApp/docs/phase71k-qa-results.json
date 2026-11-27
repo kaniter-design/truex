@@ -1,0 +1,276 @@
+{
+  "viewports": {
+    "360x780": {
+      "core_pass": 72,
+      "core_fails": 0,
+      "core_meta": {
+        "viewport": [
+          360,
+          780
+        ],
+        "scrollRatio": 2.13,
+        "coreRatio": 1.26,
+        "buttonCount": 28,
+        "textCount": 58
+      },
+      "sales_pass": 242,
+      "sales_fails": 0,
+      "sales_meta": {
+        "viewport": [
+          360,
+          780
+        ],
+        "coreRatio": 1.28,
+        "fullRatio": 2.15
+      },
+      "audit_71i": {
+        "viewport": [
+          360,
+          780
+        ],
+        "bottomOverlaps": [],
+        "focusChecks": {
+          "duringPending": "BUTTON:toggle",
+          "pendingAriaDisabled": "true",
+          "afterPending": "BUTTON:toggle",
+          "sliderDuringPending": "INPUT:b1",
+          "sliderAfterPending": "INPUT:b1",
+          "unlockDuringPending": "BUTTON:lock",
+          "unlockAfterPending": "BUTTON:lock",
+          "afterRemoveFocusInApp": true
+        },
+        "a11yChecks": {
+          "noticeInertDuringDialog": true,
+          "emptyHomeH1Count": 1,
+          "navAriaCurrent": true,
+          "loadingDevicesBanner": true,
+          "filterAriaPressed": true,
+          "deletedRoomFilterCount": 7
+        },
+        "flowChecks": {
+          "repeatedLiveAnnounced": true,
+          "emptyHomeRejected": true,
+          "enterSubmitsHome": true,
+          "deviceFilterClearVisible": true,
+          "addRaceGuarded": true
+        }
+      },
+      "stress_71j": {
+        "viewport": [
+          360,
+          780
+        ],
+        "checks": {
+          "rapidTapSwitch": true,
+          "routeSwitchDuringPending": true,
+          "fixtureResetDuringPending": true,
+          "pairRouteLeaveCancel": true,
+          "unlockRapidConfirm": true,
+          "f13ClearsModal": true,
+          "reducedMotionRulePresent": true,
+          "all18FixturesLightAndDarkLargeEn": true
+        },
+        "pass": true,
+        "fixtureFails": []
+      }
+    },
+    "390x844": {
+      "core_pass": 72,
+      "core_fails": 0,
+      "core_meta": {
+        "viewport": [
+          390,
+          844
+        ],
+        "scrollRatio": 1.89,
+        "coreRatio": 1.13,
+        "buttonCount": 28,
+        "textCount": 58
+      },
+      "sales_pass": 242,
+      "sales_fails": 0,
+      "sales_meta": {
+        "viewport": [
+          390,
+          844
+        ],
+        "coreRatio": 1.18,
+        "fullRatio": 1.98
+      },
+      "audit_71i": {
+        "viewport": [
+          390,
+          844
+        ],
+        "bottomOverlaps": [],
+        "focusChecks": {
+          "duringPending": "BUTTON:toggle",
+          "pendingAriaDisabled": "true",
+          "afterPending": "BUTTON:toggle",
+          "sliderDuringPending": "INPUT:b1",
+          "sliderAfterPending": "INPUT:b1",
+          "unlockDuringPending": "BUTTON:lock",
+          "unlockAfterPending": "BUTTON:lock",
+          "afterRemoveFocusInApp": true
+        },
+        "a11yChecks": {
+          "noticeInertDuringDialog": true,
+          "emptyHomeH1Count": 1,
+          "navAriaCurrent": true,
+          "loadingDevicesBanner": true,
+          "filterAriaPressed": true,
+          "deletedRoomFilterCount": 7
+        },
+        "flowChecks": {
+          "repeatedLiveAnnounced": true,
+          "emptyHomeRejected": true,
+          "enterSubmitsHome": true,
+          "deviceFilterClearVisible": true,
+          "addRaceGuarded": true
+        }
+      },
+      "stress_71j": {
+        "viewport": [
+          390,
+          844
+        ],
+        "checks": {
+          "rapidTapSwitch": true,
+          "routeSwitchDuringPending": true,
+          "fixtureResetDuringPending": true,
+          "pairRouteLeaveCancel": true,
+          "unlockRapidConfirm": true,
+          "f13ClearsModal": true,
+          "reducedMotionRulePresent": true,
+          "all18FixturesLightAndDarkLargeEn": true
+        },
+        "pass": true,
+        "fixtureFails": []
+      }
+    },
+    "430x932": {
+      "core_pass": 72,
+      "core_fails": 0,
+      "core_meta": {
+        "viewport": [
+          430,
+          932
+        ],
+        "scrollRatio": 1.7,
+        "coreRatio": 1.03,
+        "buttonCount": 28,
+        "textCount": 58
+      },
+      "sales_pass": 242,
+      "sales_fails": 0,
+      "sales_meta": {
+        "viewport": [
+          430,
+          932
+        ],
+        "coreRatio": 1.03,
+        "fullRatio": 1.71
+      },
+      "audit_71i": {
+        "viewport": [
+          430,
+          932
+        ],
+        "bottomOverlaps": [],
+        "focusChecks": {
+          "duringPending": "BUTTON:toggle",
+          "pendingAriaDisabled": "true",
+          "afterPending": "BUTTON:toggle",
+          "sliderDuringPending": "INPUT:b1",
+          "sliderAfterPending": "INPUT:b1",
+          "unlockDuringPending": "BUTTON:lock",
+          "unlockAfterPending": "BUTTON:lock",
+          "afterRemoveFocusInApp": true
+        },
+        "a11yChecks": {
+          "noticeInertDuringDialog": true,
+          "emptyHomeH1Count": 1,
+          "navAriaCurrent": true,
+          "loadingDevicesBanner": true,
+          "filterAriaPressed": true,
+          "deletedRoomFilterCount": 7
+        },
+        "flowChecks": {
+          "repeatedLiveAnnounced": true,
+          "emptyHomeRejected": true,
+          "enterSubmitsHome": true,
+          "deviceFilterClearVisible": true,
+          "addRaceGuarded": true
+        }
+      },
+      "stress_71j": {
+        "viewport": [
+          430,
+          932
+        ],
+        "checks": {
+          "rapidTapSwitch": true,
+          "routeSwitchDuringPending": true,
+          "fixtureResetDuringPending": true,
+          "pairRouteLeaveCancel": true,
+          "unlockRapidConfirm": true,
+          "f13ClearsModal": true,
+          "reducedMotionRulePresent": true,
+          "all18FixturesLightAndDarkLargeEn": true
+        },
+        "pass": true,
+        "fixtureFails": []
+      }
+    }
+  },
+  "targeted_390": {
+    "phase71i-native-test.html": {
+      "pass": 7,
+      "total": 7,
+      "details": {
+        "pending": true,
+        "success": true,
+        "noLayoutShift": true,
+        "autoDismiss": true,
+        "failure": true,
+        "dismiss": true,
+        "resetGuard": true
+      }
+    },
+    "phase71i-feedback-extra-test.html": {
+      "pass": 14,
+      "total": 14,
+      "details": {
+        "sceneSuccess": true,
+        "sceneFocus": true,
+        "live": true,
+        "sceneTimeout": true,
+        "partialPersistent": true,
+        "warningStays": true,
+        "dismiss": true,
+        "serviceSuccess": true,
+        "serviceTimeout": true,
+        "cancelPersistent": true,
+        "staleBlocked": true,
+        "hazardStillVisible": true,
+        "raceKeepsNewWarning": true,
+        "raceAppliesCommand": true
+      }
+    },
+    "phase71i-dialog-test.html": {
+      "pass": 8,
+      "total": 8,
+      "details": {
+        "open": true,
+        "safeInitialFocus": true,
+        "backgroundInert": true,
+        "tabWrap": true,
+        "shiftTabWrap": true,
+        "escapeClose": true,
+        "focusReturned": true,
+        "lockStillLocked": true
+      }
+    }
+  },
+  "reduced_motion": true
+}

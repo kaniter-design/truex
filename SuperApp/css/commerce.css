@@ -1,0 +1,49 @@
+/* A Utility First — compact Sales sections after Core; no promotional interstitial. */
+.phone nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.phone nav button{min-width:44px;white-space:normal;line-height:1.1;font-size:12px}
+.phone nav button .icon-wrap{width:44px}
+.tx-commercial{border-top:1px solid var(--app-border);margin-top:16px;padding-top:12px}
+.tx-commercial.tx-hub{border:0;margin:0;padding:0}
+.tx-commercial-caption{font-size:12px;color:var(--app-text-muted);font-weight:600}
+.phone .tx-zone{margin-top:12px}
+.tx-care-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.phone .tx-care-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:110px;min-width:0;background:var(--app-surface);border:1px solid var(--app-border);border-radius:16px;padding:10px 4px;text-align:center;line-height:1.25}
+.tx-care-card img{width:42px;height:42px;object-fit:contain}
+.tx-care-name{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.tx-care-state{font-size:12px;color:var(--app-text-muted);font-weight:500;overflow-wrap:anywhere}
+.tx-care-state.owned{color:var(--sev-safe-text);font-weight:700}
+.phone .tx-digital{display:flex;align-items:center;gap:9px;padding:12px;border-radius:18px}
+.tx-cloud-icon{width:48px;height:48px;border-radius:15px;background:var(--truex-tint);color:var(--truex-action);display:grid;place-items:center;flex-shrink:0}
+.tx-cloud-icon .ico,.tx-cloud-icon .ph{width:27px;height:27px;font-size:27px}
+.tx-cloud-icon img{width:36px;height:36px;object-fit:contain}
+.tx-digital-copy{min-width:0;flex:1}
+.tx-digital-copy strong{font-size:15px;line-height:1.2;display:block;overflow-wrap:anywhere}
+.tx-digital-copy small{font-size:12px;line-height:1.3;display:block;margin-top:3px}
+.phone .tx-digital button{padding:7px 9px;font-size:13px;max-width:100px;overflow-wrap:anywhere}
+.tx-product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.phone .tx-product-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-width:0;text-align:left;gap:6px;background:var(--app-surface);border:1px solid var(--app-border);border-radius:16px;padding:9px;min-height:140px}
+.tx-product-card strong{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.tx-product-card small{font-size:12px;line-height:1.25;font-weight:500}
+.tx-product-img{height:78px;display:grid;place-items:center;background:var(--app-surface-hover);border-radius:10px}
+.tx-product-img img{max-width:80px;height:68px;object-fit:contain}
+.tx-neutral,.tx-alert-entry{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.tx-neutral span{font-size:13px;color:var(--app-text-muted)}
+.phone .tx-neutral button{white-space:normal;flex-shrink:0;max-width:46%}
+.tx-alert-entry{background:var(--sev-critical-bg);color:var(--sev-critical-text);margin-bottom:10px}
+.tx-hub-intro{padding:15px;background:var(--app-surface)}
+.tx-hub-intro h2{font-size:22px;letter-spacing:-.02em}
+.tx-detail{padding:17px;gap:14px}
+.tx-detail-brand{display:flex;align-items:center;gap:12px}
+.tx-detail-brand>img,.tx-detail-brand .tx-cloud-icon{width:55px;height:55px;flex-shrink:0}
+.tx-detail-brand>div{min-width:0}
+.tx-detail-brand h2{font-size:20px;overflow-wrap:anywhere}
+.tx-detail-brand small{font-size:13px;color:var(--app-text-muted)}
+.tx-detail-status{display:block;padding:10px 12px;background:var(--app-surface-hover);border-radius:12px;font-weight:600}
+.tx-product-hero{height:200px;border-radius:16px;background:var(--app-surface-hover);display:grid;place-items:center}
+.tx-product-hero img{height:174px;max-width:80%;object-fit:contain}
+.phone.large .tx-care-name,.phone.large .tx-care-state,.phone.large .tx-product-card strong,.phone.large .tx-product-card small{font-size:14px}
+.phone.large .tx-digital-copy strong{font-size:17px}
+.phone.large .tx-digital-copy small{font-size:14px}
+.phone.large nav button{font-size:13px}
+@media(max-width:375px){.phone .tx-digital{padding:10px;gap:7px}.tx-cloud-icon{width:42px;height:42px}.phone .tx-digital button{font-size:12px;padding:6px 8px}.tx-digital-copy strong{font-size:14px}.tx-care-grid{gap:5px}}
+.phone .tx-hub-intro{background:transparent;border:0;padding:4px 0 8px}.tx-hub-intro .muted{font-size:14px}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrueX · Ionic CDN compatibility check</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ionic/core@9.0.11/css/ionic.bundle.css">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@ionic/core@9.0.11/dist/ionic/ionic.esm.js"></script>
+  <style>
+    body{margin:0;background:#f4f5f7;color:#172238;font:16px/1.5 system-ui,sans-serif}main{max-width:480px;margin:32px auto;padding:24px;background:white;border-radius:16px}h1{font-size:23px}p{color:#475569}button{min-height:48px;padding:10px 16px;border:0;border-radius:10px;background:#db0d34;color:white;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.status{padding:12px;border-radius:10px;background:#fff3db;color:#6e4400}.status.ready{background:#e9f9ef;color:#075c37}.status.fail{background:#fff0f2;color:#9f1239}code{word-break:break-all}
+  </style>
+</head>
+<body>
+<main>
+  <h1>ทดลอง Ionic สำหรับ TrueX</h1>
+  <p>ไฟล์ทดสอบแยกจากแอปหลัก เปิดผ่านเบราว์เซอร์และต้องเชื่อมอินเทอร์เน็ต</p>
+  <p id="status" class="status" role="status" aria-live="polite">กำลังโหลด Ionic จาก CDN…</p>
+  <button id="toast" type="button" disabled>ทดลอง Toast</button>
+  <p>หากโหลดไม่สำเร็จ โปรดตรวจการเชื่อมต่อหรือข้อจำกัดเครือข่าย ไฟล์นี้ยังไม่ใช่ SuperApp ฉบับส่งทีม</p>
+</main>
+<script>
+  const statusEl = document.getElementById('status');
+  const button = document.getElementById('toast');
+  const timer = setTimeout(() => {statusEl.className='status fail';statusEl.textContent='โหลด Ionic ไม่สำเร็จ ตรวจอินเทอร์เน็ตหรือการเข้าถึง CDN';}, 8000);
+  customElements.whenDefined('ion-toast').then(() => {
+    clearTimeout(timer);statusEl.className='status ready';statusEl.textContent='โหลด Ionic สำเร็จ — พร้อมทดลอง Toast';button.disabled=false;
+  });
+  button.addEventListener('click', async () => {
+    const toast=document.createElement('ion-toast');
+    toast.message='บันทึกการตั้งค่าแล้ว (ตัวอย่าง)';toast.duration=3000;toast.position='bottom';
+    document.body.appendChild(toast);
+    await toast.present();
+    await toast.onDidDismiss();toast.remove();
+  });
+</script>
+</body>
+</html>

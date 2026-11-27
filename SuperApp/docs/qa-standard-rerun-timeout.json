@@ -1,0 +1,23 @@
+[
+  {
+    "requested": [
+      360,
+      780
+    ],
+    "error": "Command '['C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe', '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--disable-extensions', '--allow-file-access-from-files', '--user-data-dir=C:\\\\Users\\\\kaniter\\\\AppData\\\\Local\\\\Packages\\\\openai.codex_2p2nqsd0c76g0\\\\AC\\\\#!sandbox.{72df5ae7-17de-4952-8f0e-7d88d08405b5}\\\\Temp\\\\truex_qa_o2983kzi', '--window-size=1000,1100', '--virtual-time-budget=12000', '--dump-dom', 'file:///D:/Works/TrueX/TrueX/SuperApp/qa-viewport.html?360x780']' timed out after 25 seconds"
+  },
+  {
+    "requested": [
+      390,
+      844
+    ],
+    "error": "Command '['C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe', '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--disable-extensions', '--allow-file-access-from-files', '--user-data-dir=C:\\\\Users\\\\kaniter\\\\AppData\\\\Local\\\\Packages\\\\openai.codex_2p2nqsd0c76g0\\\\AC\\\\#!sandbox.{72df5ae7-17de-4952-8f0e-7d88d08405b5}\\\\Temp\\\\truex_qa_u_z2aoa9', '--window-size=1000,1100', '--virtual-time-budget=12000', '--dump-dom', 'file:///D:/Works/TrueX/TrueX/SuperApp/qa-viewport.html?390x844']' timed out after 25 seconds"
+  },
+  {
+    "requested": [
+      430,
+      932
+    ],
+    "error": "Command '['C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe', '--headless=new', '--disable-gpu', '--no-first-run', '--disable-background-networking', '--disable-extensions', '--allow-file-access-from-files', '--user-data-dir=C:\\\\Users\\\\kaniter\\\\AppData\\\\Local\\\\Packages\\\\openai.codex_2p2nqsd0c76g0\\\\AC\\\\#!sandbox.{72df5ae7-17de-4952-8f0e-7d88d08405b5}\\\\Temp\\\\truex_qa_de2plcie', '--window-size=1000,1100', '--virtual-time-budget=12000', '--dump-dom', 'file:///D:/Works/TrueX/TrueX/SuperApp/qa-viewport.html?430x932']' timed out after 25 seconds"
+  }
+]

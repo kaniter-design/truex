@@ -1,0 +1,485 @@
+[
+  {
+    "requested": [
+      360,
+      780
+    ],
+    "result": [
+      {
+        "name": "preset empty",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow empty",
+        "pass": true
+      },
+      {
+        "name": "preset one",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow one",
+        "pass": true
+      },
+      {
+        "name": "preset multi",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow multi",
+        "pass": true
+      },
+      {
+        "name": "preset mixed",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow mixed",
+        "pass": true
+      },
+      {
+        "name": "preset smart",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow smart",
+        "pass": true
+      },
+      {
+        "name": "preset offline",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow offline",
+        "pass": true
+      },
+      {
+        "name": "preset alert",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow alert",
+        "pass": true
+      },
+      {
+        "name": "preset loading",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow loading",
+        "pass": true
+      },
+      {
+        "name": "T1 visible status",
+        "pass": true
+      },
+      {
+        "name": "T2 direct camera",
+        "pass": true
+      },
+      {
+        "name": "sound",
+        "pass": true
+      },
+      {
+        "name": "talk",
+        "pass": true
+      },
+      {
+        "name": "zoom",
+        "pass": true
+      },
+      {
+        "name": "switch",
+        "pass": true
+      },
+      {
+        "name": "multi camera",
+        "pass": true
+      },
+      {
+        "name": "T3 bulb",
+        "pass": true
+      },
+      {
+        "name": "shared status",
+        "pass": true
+      },
+      {
+        "name": "unlock confirmation",
+        "pass": true
+      },
+      {
+        "name": "unlock state",
+        "pass": true
+      },
+      {
+        "name": "pair failure",
+        "pass": true
+      },
+      {
+        "name": "T4 first device",
+        "pass": true
+      },
+      {
+        "name": "offline state",
+        "pass": true
+      },
+      {
+        "name": "recover",
+        "pass": true
+      },
+      {
+        "name": "read all",
+        "pass": true
+      },
+      {
+        "name": "read does not clear alert",
+        "pass": true
+      },
+      {
+        "name": "dark mode",
+        "pass": true
+      },
+      {
+        "name": "44px targets",
+        "pass": true
+      },
+      {
+        "name": "minimum font",
+        "pass": true
+      },
+      {
+        "viewport": [
+          360,
+          780
+        ],
+        "font": true,
+        "scrollRatio": 1.46
+      }
+    ],
+    "stderr": ""
+  },
+  {
+    "requested": [
+      390,
+      844
+    ],
+    "result": [
+      {
+        "name": "preset empty",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow empty",
+        "pass": true
+      },
+      {
+        "name": "preset one",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow one",
+        "pass": true
+      },
+      {
+        "name": "preset multi",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow multi",
+        "pass": true
+      },
+      {
+        "name": "preset mixed",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow mixed",
+        "pass": true
+      },
+      {
+        "name": "preset smart",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow smart",
+        "pass": true
+      },
+      {
+        "name": "preset offline",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow offline",
+        "pass": true
+      },
+      {
+        "name": "preset alert",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow alert",
+        "pass": true
+      },
+      {
+        "name": "preset loading",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow loading",
+        "pass": true
+      },
+      {
+        "name": "T1 visible status",
+        "pass": true
+      },
+      {
+        "name": "T2 direct camera",
+        "pass": true
+      },
+      {
+        "name": "sound",
+        "pass": true
+      },
+      {
+        "name": "talk",
+        "pass": true
+      },
+      {
+        "name": "zoom",
+        "pass": true
+      },
+      {
+        "name": "switch",
+        "pass": true
+      },
+      {
+        "name": "multi camera",
+        "pass": true
+      },
+      {
+        "name": "T3 bulb",
+        "pass": true
+      },
+      {
+        "name": "shared status",
+        "pass": true
+      },
+      {
+        "name": "unlock confirmation",
+        "pass": true
+      },
+      {
+        "name": "unlock state",
+        "pass": true
+      },
+      {
+        "name": "pair failure",
+        "pass": true
+      },
+      {
+        "name": "T4 first device",
+        "pass": true
+      },
+      {
+        "name": "offline state",
+        "pass": true
+      },
+      {
+        "name": "recover",
+        "pass": true
+      },
+      {
+        "name": "read all",
+        "pass": true
+      },
+      {
+        "name": "read does not clear alert",
+        "pass": true
+      },
+      {
+        "name": "dark mode",
+        "pass": true
+      },
+      {
+        "name": "44px targets",
+        "pass": true
+      },
+      {
+        "name": "minimum font",
+        "pass": true
+      },
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "font": true,
+        "scrollRatio": 1.33
+      }
+    ],
+    "stderr": ""
+  },
+  {
+    "requested": [
+      430,
+      932
+    ],
+    "result": [
+      {
+        "name": "preset empty",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow empty",
+        "pass": true
+      },
+      {
+        "name": "preset one",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow one",
+        "pass": true
+      },
+      {
+        "name": "preset multi",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow multi",
+        "pass": true
+      },
+      {
+        "name": "preset mixed",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow mixed",
+        "pass": true
+      },
+      {
+        "name": "preset smart",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow smart",
+        "pass": true
+      },
+      {
+        "name": "preset offline",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow offline",
+        "pass": true
+      },
+      {
+        "name": "preset alert",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow alert",
+        "pass": true
+      },
+      {
+        "name": "preset loading",
+        "pass": true
+      },
+      {
+        "name": "horizontal overflow loading",
+        "pass": true
+      },
+      {
+        "name": "T1 visible status",
+        "pass": true
+      },
+      {
+        "name": "T2 direct camera",
+        "pass": true
+      },
+      {
+        "name": "sound",
+        "pass": true
+      },
+      {
+        "name": "talk",
+        "pass": true
+      },
+      {
+        "name": "zoom",
+        "pass": true
+      },
+      {
+        "name": "switch",
+        "pass": true
+      },
+      {
+        "name": "multi camera",
+        "pass": true
+      },
+      {
+        "name": "T3 bulb",
+        "pass": true
+      },
+      {
+        "name": "shared status",
+        "pass": true
+      },
+      {
+        "name": "unlock confirmation",
+        "pass": true
+      },
+      {
+        "name": "unlock state",
+        "pass": true
+      },
+      {
+        "name": "pair failure",
+        "pass": true
+      },
+      {
+        "name": "T4 first device",
+        "pass": true
+      },
+      {
+        "name": "offline state",
+        "pass": true
+      },
+      {
+        "name": "recover",
+        "pass": true
+      },
+      {
+        "name": "read all",
+        "pass": true
+      },
+      {
+        "name": "read does not clear alert",
+        "pass": true
+      },
+      {
+        "name": "dark mode",
+        "pass": true
+      },
+      {
+        "name": "44px targets",
+        "pass": true
+      },
+      {
+        "name": "minimum font",
+        "pass": true
+      },
+      {
+        "viewport": [
+          430,
+          932
+        ],
+        "font": true,
+        "scrollRatio": 1.16
+      }
+    ],
+    "stderr": ""
+  }
+]

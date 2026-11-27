@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrueX SuperApp — Living Prototype</title>
+  
+  
+  
+  
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/commerce.css"><link rel="stylesheet" href="css/craft.css">
+</head>
+<body>
+  <div class="workspace">
+    <div class="phone" id="app" role="application" aria-label="TrueX SuperApp Prototype"></div>
+
+    <aside class="demo" aria-label="Prototype Lab Controller">
+      <div class="demo-head">
+        <img src="assets/logo.png" alt="TrueX">
+        <div>
+          <h2>Prototype Lab</h2>
+          <p class="demo-sub">เครื่องมือจำลอง · อยู่นอกหน้าจอแอป</p>
+        </div>
+      </div>
+
+      <label class="demo-field">
+        <span>สถานการณ์หน้าบ้าน (8 Adaptive States)</span>
+        <select id="preset"></select>
+      </label>
+
+      <label class="demo-field"><span>Sales scenarios · 18 fixtures</span><select id="salesFixture"></select></label><div class="demo-actions"><button type="button" id="salesJump">เลื่อนไป Sales Zones</button><button type="button" id="salesTransition">จำลอง Transition (F13/F14/F17)</button></div>
+      <label class="demo-check">
+        <input type="checkbox" id="fail">
+        <span>จำลองคำสั่งถัดไปล้มเหลว (Command Fail)</span>
+      </label>
+
+      <div class="demo-actions">
+        <button type="button" id="trigger">จำลองเหตุเซ็นเซอร์ (ควัน/น้ำ)</button>
+        <button type="button" id="dropCam">จำลองกล้องหลักออฟไลน์</button>
+        <button type="button" id="recover">คืนการเชื่อมต่อ / ล้างเหตุ</button>
+      </div>
+
+      <div class="demo-toggles">
+        <button type="button" id="labLang">ภาษา: ไทย</button>
+        <button type="button" id="labDark">ธีม: สว่าง</button>
+        <button type="button" id="labLarge">ตัวอักษร: ปกติ</button>
+      </div>
+
+      <p class="demo-note">
+        Living Prototype ฝั่ง Frontend เท่านั้น ข้อมูล ภาพกล้อง และคำสั่งอุปกรณ์ทั้งหมดเป็นการจำลอง ไม่เชื่อมต่อ Backend หรือฮาร์ดแวร์จริง
+      </p>
+    </aside>
+  </div>
+
+  <script src="js/commerce.js"></script>
+  <script src="js/app.js"></script>
+<script>let q=new URLSearchParams(location.search);if(q.get('f'))txUseFixture(q.get('f'));if(q.get('route'))go(q.get('route'),q.get('id')||'cloud');if(q.get('dark')){S.prefs.dark=true;render()}if(q.get('en')||q.get('large')){if(q.get('en'))S.prefs.language='en';if(q.get('large'))S.prefs.large=true;render()}if(q.get('sales'))$('#salesJump').click()</script><script>
+const c=(a,v)=>{let b=[...app.querySelectorAll('button[data-a]')].find(x=>x.dataset.a===a&&(v===undefined||x.dataset.v===v));if(!b)throw Error('missing '+a);b.click()};
+const r={};try{
+txUseFixture('F04');c('nav','devices');c('detail','l1');let trigger=app.querySelector('[data-a=lock]');trigger.focus();trigger.click();
+r.open=!!app.querySelector('.dialog');r.safeInitialFocus=document.activeElement?.dataset.a==='cancelModal';r.backgroundInert=app.querySelector('main').inert&&app.querySelector('nav').inert;
+document.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));r.tabWrap=document.activeElement?.dataset.a==='confirmUnlock';
+document.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}));r.shiftTabWrap=document.activeElement?.dataset.a==='cancelModal';
+document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));r.escapeClose=!app.querySelector('.dialog');r.focusReturned=document.activeElement?.dataset.a==='lock';r.lockStillLocked=getDev('l1').locked;
+}catch(e){r.error=e.message}
+const out=document.createElement('pre');out.id='dialog-test';out.textContent=JSON.stringify(r);document.body.append(out);
+</script></body>
+</html>
+

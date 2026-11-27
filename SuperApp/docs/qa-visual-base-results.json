@@ -1,0 +1,680 @@
+[
+  {
+    "requested": [
+      360,
+      780
+    ],
+    "result": [
+      {
+        "name": "preset empty",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow empty",
+        "pass": true
+      },
+      {
+        "name": "preset one",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow one",
+        "pass": true
+      },
+      {
+        "name": "preset multi",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow multi",
+        "pass": true
+      },
+      {
+        "name": "preset mixed",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow mixed",
+        "pass": true
+      },
+      {
+        "name": "preset smart",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow smart",
+        "pass": true
+      },
+      {
+        "name": "preset offline",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow offline",
+        "pass": true
+      },
+      {
+        "name": "preset alert",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow alert",
+        "pass": true
+      },
+      {
+        "name": "preset loading",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow loading",
+        "pass": true
+      },
+      {
+        "name": "T1 visible summary",
+        "pass": true
+      },
+      {
+        "name": "T1 offline not safe",
+        "pass": true
+      },
+      {
+        "name": "T2 direct camera",
+        "pass": true
+      },
+      {
+        "name": "T2 sound toggle",
+        "pass": true
+      },
+      {
+        "name": "T2 talk toggle",
+        "pass": true
+      },
+      {
+        "name": "T2 zoom 2x",
+        "pass": true
+      },
+      {
+        "name": "T2 switch camera",
+        "pass": true
+      },
+      {
+        "name": "T2 multi camera view",
+        "pass": true
+      },
+      {
+        "name": "T3 bulb off",
+        "pass": true
+      },
+      {
+        "name": "T3 shared home summary",
+        "pass": true
+      },
+      {
+        "name": "T3 plug on",
+        "pass": true
+      },
+      {
+        "name": "T3 command failure preserves state",
+        "pass": true
+      },
+      {
+        "name": "T3 bulb brightness",
+        "pass": true
+      },
+      {
+        "name": "T3 unlock confirmation modal",
+        "pass": true
+      },
+      {
+        "name": "T3 unlock state",
+        "pass": true
+      },
+      {
+        "name": "T4 pair failure",
+        "pass": true
+      },
+      {
+        "name": "T4 first device added",
+        "pass": true
+      },
+      {
+        "name": "T4 add qr",
+        "pass": true
+      },
+      {
+        "name": "T4 add nearby",
+        "pass": true
+      },
+      {
+        "name": "offline state shown",
+        "pass": true
+      },
+      {
+        "name": "offline recover",
+        "pass": true
+      },
+      {
+        "name": "notifications read all",
+        "pass": true
+      },
+      {
+        "name": "read does not clear hazard",
+        "pass": true
+      },
+      {
+        "name": "notification detail",
+        "pass": true
+      },
+      {
+        "name": "event back",
+        "pass": true
+      },
+      {
+        "name": "settings home rename",
+        "pass": true
+      },
+      {
+        "name": "settings add room",
+        "pass": true
+      },
+      {
+        "name": "settings add member",
+        "pass": true
+      },
+      {
+        "name": "settings alerts toggle",
+        "pass": true
+      },
+      {
+        "name": "settings dark mode",
+        "pass": true
+      },
+      {
+        "name": "settings large text",
+        "pass": true
+      },
+      {
+        "name": "settings language EN",
+        "pass": true
+      },
+      {
+        "name": "secondary automation route",
+        "pass": true
+      },
+      {
+        "name": "44px touch targets",
+        "pass": true
+      },
+      {
+        "name": "minimum font >=12px",
+        "pass": true
+      },
+      {
+        "name": "home scroll ratio <= 1.6",
+        "pass": true
+      },
+      {
+        "viewport": [
+          360,
+          780
+        ],
+        "scrollRatio": 1.4,
+        "buttonCount": 15,
+        "textCount": 43
+      }
+    ],
+    "method": "Headless Edge; accelerated mock delays 15x"
+  },
+  {
+    "requested": [
+      390,
+      844
+    ],
+    "result": [
+      {
+        "name": "preset empty",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow empty",
+        "pass": true
+      },
+      {
+        "name": "preset one",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow one",
+        "pass": true
+      },
+      {
+        "name": "preset multi",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow multi",
+        "pass": true
+      },
+      {
+        "name": "preset mixed",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow mixed",
+        "pass": true
+      },
+      {
+        "name": "preset smart",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow smart",
+        "pass": true
+      },
+      {
+        "name": "preset offline",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow offline",
+        "pass": true
+      },
+      {
+        "name": "preset alert",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow alert",
+        "pass": true
+      },
+      {
+        "name": "preset loading",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow loading",
+        "pass": true
+      },
+      {
+        "name": "T1 visible summary",
+        "pass": true
+      },
+      {
+        "name": "T1 offline not safe",
+        "pass": true
+      },
+      {
+        "name": "T2 direct camera",
+        "pass": true
+      },
+      {
+        "name": "T2 sound toggle",
+        "pass": true
+      },
+      {
+        "name": "T2 talk toggle",
+        "pass": true
+      },
+      {
+        "name": "T2 zoom 2x",
+        "pass": true
+      },
+      {
+        "name": "T2 switch camera",
+        "pass": true
+      },
+      {
+        "name": "T2 multi camera view",
+        "pass": true
+      },
+      {
+        "name": "T3 bulb off",
+        "pass": true
+      },
+      {
+        "name": "T3 shared home summary",
+        "pass": true
+      },
+      {
+        "name": "T3 plug on",
+        "pass": true
+      },
+      {
+        "name": "T3 command failure preserves state",
+        "pass": true
+      },
+      {
+        "name": "T3 bulb brightness",
+        "pass": true
+      },
+      {
+        "name": "T3 unlock confirmation modal",
+        "pass": true
+      },
+      {
+        "name": "T3 unlock state",
+        "pass": true
+      },
+      {
+        "name": "T4 pair failure",
+        "pass": true
+      },
+      {
+        "name": "T4 first device added",
+        "pass": true
+      },
+      {
+        "name": "T4 add qr",
+        "pass": true
+      },
+      {
+        "name": "T4 add nearby",
+        "pass": true
+      },
+      {
+        "name": "offline state shown",
+        "pass": true
+      },
+      {
+        "name": "offline recover",
+        "pass": true
+      },
+      {
+        "name": "notifications read all",
+        "pass": true
+      },
+      {
+        "name": "read does not clear hazard",
+        "pass": true
+      },
+      {
+        "name": "notification detail",
+        "pass": true
+      },
+      {
+        "name": "event back",
+        "pass": true
+      },
+      {
+        "name": "settings home rename",
+        "pass": true
+      },
+      {
+        "name": "settings add room",
+        "pass": true
+      },
+      {
+        "name": "settings add member",
+        "pass": true
+      },
+      {
+        "name": "settings alerts toggle",
+        "pass": true
+      },
+      {
+        "name": "settings dark mode",
+        "pass": true
+      },
+      {
+        "name": "settings large text",
+        "pass": true
+      },
+      {
+        "name": "settings language EN",
+        "pass": true
+      },
+      {
+        "name": "secondary automation route",
+        "pass": true
+      },
+      {
+        "name": "44px touch targets",
+        "pass": true
+      },
+      {
+        "name": "minimum font >=12px",
+        "pass": true
+      },
+      {
+        "name": "home scroll ratio <= 1.6",
+        "pass": true
+      },
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "scrollRatio": 1.27,
+        "buttonCount": 15,
+        "textCount": 43
+      }
+    ],
+    "method": "Headless Edge; accelerated mock delays 15x"
+  },
+  {
+    "requested": [
+      430,
+      932
+    ],
+    "result": [
+      {
+        "name": "preset empty",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow empty",
+        "pass": true
+      },
+      {
+        "name": "preset one",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow one",
+        "pass": true
+      },
+      {
+        "name": "preset multi",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow multi",
+        "pass": true
+      },
+      {
+        "name": "preset mixed",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow mixed",
+        "pass": true
+      },
+      {
+        "name": "preset smart",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow smart",
+        "pass": true
+      },
+      {
+        "name": "preset offline",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow offline",
+        "pass": true
+      },
+      {
+        "name": "preset alert",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow alert",
+        "pass": true
+      },
+      {
+        "name": "preset loading",
+        "pass": true
+      },
+      {
+        "name": "no horizontal overflow loading",
+        "pass": true
+      },
+      {
+        "name": "T1 visible summary",
+        "pass": true
+      },
+      {
+        "name": "T1 offline not safe",
+        "pass": true
+      },
+      {
+        "name": "T2 direct camera",
+        "pass": true
+      },
+      {
+        "name": "T2 sound toggle",
+        "pass": true
+      },
+      {
+        "name": "T2 talk toggle",
+        "pass": true
+      },
+      {
+        "name": "T2 zoom 2x",
+        "pass": true
+      },
+      {
+        "name": "T2 switch camera",
+        "pass": true
+      },
+      {
+        "name": "T2 multi camera view",
+        "pass": true
+      },
+      {
+        "name": "T3 bulb off",
+        "pass": true
+      },
+      {
+        "name": "T3 shared home summary",
+        "pass": true
+      },
+      {
+        "name": "T3 plug on",
+        "pass": true
+      },
+      {
+        "name": "T3 command failure preserves state",
+        "pass": true
+      },
+      {
+        "name": "T3 bulb brightness",
+        "pass": true
+      },
+      {
+        "name": "T3 unlock confirmation modal",
+        "pass": true
+      },
+      {
+        "name": "T3 unlock state",
+        "pass": true
+      },
+      {
+        "name": "T4 pair failure",
+        "pass": true
+      },
+      {
+        "name": "T4 first device added",
+        "pass": true
+      },
+      {
+        "name": "T4 add qr",
+        "pass": true
+      },
+      {
+        "name": "T4 add nearby",
+        "pass": true
+      },
+      {
+        "name": "offline state shown",
+        "pass": true
+      },
+      {
+        "name": "offline recover",
+        "pass": true
+      },
+      {
+        "name": "notifications read all",
+        "pass": true
+      },
+      {
+        "name": "read does not clear hazard",
+        "pass": true
+      },
+      {
+        "name": "notification detail",
+        "pass": true
+      },
+      {
+        "name": "event back",
+        "pass": true
+      },
+      {
+        "name": "settings home rename",
+        "pass": true
+      },
+      {
+        "name": "settings add room",
+        "pass": true
+      },
+      {
+        "name": "settings add member",
+        "pass": true
+      },
+      {
+        "name": "settings alerts toggle",
+        "pass": true
+      },
+      {
+        "name": "settings dark mode",
+        "pass": true
+      },
+      {
+        "name": "settings large text",
+        "pass": true
+      },
+      {
+        "name": "settings language EN",
+        "pass": true
+      },
+      {
+        "name": "secondary automation route",
+        "pass": true
+      },
+      {
+        "name": "44px touch targets",
+        "pass": true
+      },
+      {
+        "name": "minimum font >=12px",
+        "pass": true
+      },
+      {
+        "name": "home scroll ratio <= 1.6",
+        "pass": true
+      },
+      {
+        "viewport": [
+          430,
+          932
+        ],
+        "scrollRatio": 1.15,
+        "buttonCount": 15,
+        "textCount": 43
+      }
+    ],
+    "method": "Headless Edge; accelerated mock delays 15x"
+  }
+]

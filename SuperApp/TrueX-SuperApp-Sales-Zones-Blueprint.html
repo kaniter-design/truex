@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrueX SuperApp — Service & Commerce Integration Blueprint</title>
+<style>
+:root{--red:#db0d34;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--paper:#fff;--bg:#f5f6f8;--green:#065f46;--amber:#92400e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Thai",Tahoma,system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:32px 24px 64px}header{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:30px 32px;border-top:5px solid var(--red)}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}h1{font-size:clamp(26px,4vw,42px);line-height:1.2;margin:12px 0;color:var(--red)}h2{font-size:24px;line-height:1.4;margin:0 0 12px}h3{font-size:18px;margin:20px 0 8px}p{margin:0 0 12px}section{background:white;border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:18px}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}th{background:#f1f5f9;color:#334155}td:first-child{font-weight:600}a{color:var(--red)}.tablewrap{overflow:auto}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tile{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:15px}.tile h3{margin-top:0}.callout{border-left:4px solid var(--red);padding:12px 16px;background:#fff1f3;border-radius:8px;margin:12px 0}.note{color:var(--muted);font-size:14px}.tag{display:inline-block;font-size:12px;font-weight:700;color:#334155;background:#f1f5f9;border:1px solid var(--line);border-radius:20px;padding:3px 10px;margin:3px 2px}.rec{color:var(--green);font-weight:700}.risk{color:var(--amber);font-weight:700}.flow{display:grid;gap:8px;max-width:700px;margin:16px auto}.flow div{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:#f8fafc}.flow .core{border-left:5px solid #0f172a}.flow .biz{border-left:5px solid var(--red);background:#fff8f9}.flow .divider{background:none;border:0;text-align:center;color:var(--muted);padding:3px;font-size:13px}.flow .step{font-size:12px;font-weight:700;color:var(--muted);display:block}.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.toc a{font-size:13px;color:var(--ink);background:#f1f5f9;text-decoration:none;padding:6px 12px;border-radius:99px}ul,ol{padding-left:24px;margin:8px 0 14px}li{margin:5px 0}code{background:#f1f5f9;padding:2px 5px;border-radius:5px;font-size:12px;overflow-wrap:anywhere}footer{color:var(--muted);margin-top:24px;font-size:13px}@media(max-width:680px){main{padding:16px 12px 32px}section,header{padding:18px}.grid{grid-template-columns:1fr}th,td{min-width:110px}table{font-size:13px}}@media print{body{background:#fff}section{break-inside:avoid}main{max-width:none;padding:0}}
+</style>
+</head>
+<body><main>
+<header>
+<div class="eyebrow">TRUEX · PRODUCT DESIGN RESEARCH · 26 พฤศจิกายน 2026</div>
+<h1>SuperApp: Service &amp; Commerce Integration Blueprint</h1>
+<p>ข้อเสนอเพื่อ Review ก่อนออกแบบ UI — รองรับ Miniapp / Digital Service / Shopping โดยรักษา Awareness First, CCTV-First และ Task Success ของ Core App</p>
+<span class="tag">Decision document</span><span class="tag">Sales scope expansion</span><span class="tag">No UI implementation</span>
+<nav class="toc"><a href="#decision">ข้อเสนอหลัก</a><a href="#evidence">หลักฐาน</a><a href="#zones">3 โซน</a><a href="#architecture">โครงสร้าง</a><a href="#states">Adaptive states</a><a href="#flows">Flows</a><a href="#validation">Validation</a><a href="#approval">Review gate</a></nav>
+</header>
+<section id="decision"><h2>01 · Executive decision</h2>
+<div class="callout"><strong>แนะนำ: Home เป็นพื้นที่ควบคุมบ้านก่อน แล้วค่อยเป็นพื้นที่ค้นพบบริการและสินค้า พร้อมมีศูนย์บริการที่เข้าถึงได้โดยตรง</strong><br>ไม่ควรนำแบนเนอร์ขายกลับไปคั่นระหว่างสถานะบ้าน กล้อง และอุปกรณ์เหมือนต้นแบบเดิม และไม่ควรซ่อนทุกช่องทางไว้ใน Settings เพราะจะไม่ตอบโจทย์การค้นพบและยอดขาย</div>
+<p>โจทย์ Sales เป็นการขยายขอบเขตจากรายงาน Core App เดิม ไม่ใช่การพิสูจน์ว่ารายงานเดิมผิด การตัดโฆษณาที่แทรกงานหลักเป็นข้อเสนอจากหลักฐานเดิม ส่วนตำแหน่ง commercial zone ใหม่และผลทางธุรกิจยังเป็นสมมติฐานที่ต้องทดสอบ</p>
+<div class="grid"><div class="tile"><h3>1. Miniapp / Care</h3><p>ทางเข้าใช้งานบริการตามสถานการณ์ของลูกค้า เช่น Security, Pet Care, Elderly Care</p><strong>เป้าหมาย:</strong> เข้าใช้หรือค้นพบ Use Case</div><div class="tile"><h3>2. Digital Service</h3><p>บริการที่สมัครแล้ว แพ็กเกจ สิทธิ์การใช้งาน และการอัปเกรด เช่น TrueX AI Cloud Plus</p><strong>เป้าหมาย:</strong> Activation / Subscription Management</div><div class="tile"><h3>3. Shopping</h3><p>สินค้า TrueX ที่รองรับจริงและการซื้อเพิ่มตามความเหมาะสม</p><strong>เป้าหมาย:</strong> Product Discovery / Purchase Intent</div></div>
+</section>
+<section id="evidence"><h2>02 · หลักฐานจากต้นฉบับ 3 เวอร์ชัน</h2>
+<p><span class="tag">S = Source code observed</span><span class="tag">GT = รายงานวัดเดิม</span><span class="tag">REC = ข้อเสนอ</span><span class="tag">H = สมมติฐาน</span> ข้อมูลส่วนนี้อ่านจากไฟล์ต้นฉบับและรายงานท้องถิ่น ไม่ได้รันทดสอบการซื้อจริงหรือประเมิน Miniapp ภายนอกใหม่</p>
+<div class="tablewrap"><table><thead><tr><th>ต้นฉบับ</th><th>Miniapp</th><th>Digital Service</th><th>Shopping</th><th>บทเรียน</th></tr></thead><tbody>
+<tr><td>Legacy</td><td>Home <code>homeMiniAppsSection</code> / <code>renderMiniAppsZone()</code> หลังกล้อง ก่อนอุปกรณ์; แยก subscribed, upsell, coming soon</td><td><code>service-gallery</code> “บริการสำหรับบ้าน” แสดง Care ซ้ำกับ miniapp; Cloud offer อยู่ใกล้กล้อง; แท็บบริการเสริม</td><td><code>product-gallery</code> “สินค้าน่าใช้” + <code>openProductList()</code>; Camera, Bulb, IR Remote</td><td>KEEP: สถานะบริการและ catalogue entry; REMOVE: ขายคั่น core และสินค้านอก scope</td></tr>
+<tr><td>Current</td><td>โครงสร้าง Miniapp inline/docked แบบเดียวกับ Legacy และบริการเสริมแยกหน้า</td><td>Cloud upsell ตามกล้อง + service detail/สมัคร; มี deep flow จำลอง</td><td>Product gallery + product-list screen; รายการหลายชิ้นเป็น Mockup toast</td><td>KEEP: reusable service cards/detail concept; IMPROVE: ไม่ซ้ำ Care และ Cloud ในหลายจุด</td></tr>
+<tr><td>Mockup V2</td><td>AI Hub / <code>svcList()</code> จัดกลุ่ม subscribed/not subscribed; Pet/Security/Cloud; Elderly อยู่ TrueX Solutions เป็นทางเข้าจำลอง</td><td><code>renderService()</code>, Digital Service, <code>renderSmartCloud()</code> แยกหน้ารายละเอียดและ eligibility กล้อง</td><td>มี catalogue/solution/promo หลายส่วนตาม variant และเมนู Coupon/Order บางส่วนเป็น placeholder; Add Manual catalogue ไม่ใช่ shop checkout</td><td>KEEP: compact service hub และ entitlement grouping; IMPROVE: Thai-first และ route ที่ทำงานจริง; ไม่ลอก catalogue ที่เกิน 6 หมวด</td></tr>
+</tbody></table></div>
+<h3>สิ่งที่รายงานก่อนหน้าสนับสนุน</h3>
+<ul><li><strong>Master Findings:</strong> Current หน้าแรกมีกล้องหลายใบและการขาย Cloud/Pet Care; Legacy มี Cloud/miniapp คั่นงานหลักและข้อสรุปบ้านที่ไม่น่าเชื่อถือเมื่อข้อมูลไม่ครบ</li><li><strong>CrossAI vs Master (M08, M22, M24, M26):</strong> การแทรกตำแหน่งโปรโมเป็นประเด็นร่วม; ข้อกล่าวหาซ้ำเฉพาะจำนวนจุดไม่ใช่ข้อสรุปร่วมทุก AI; ลดความหนาแน่นและรักษาทางเข้ากล้อง/อุปกรณ์โดยตรง</li><li><strong>Persona audits:</strong> เดิมวัด T1–T4 เป็น Core App เท่านั้น จึงไม่สามารถตีความคะแนนจำลองว่า Miniapp/Shopping ไม่สำคัญ หรือว่าตำแหน่งที่แนะนำจะทำให้ Conversion สูงขึ้นจริง</li></ul>
+<p class="note">ข้อควรระวัง: ราคาทดลอง/แพ็กเกจ ความสามารถบริการและชื่อบริการในต้นฉบับเป็น mock ไม่ใช่ข้อมูลเชิงพาณิชย์ปัจจุบัน ต้องให้ทีม Sales/Product ยืนยันก่อนใช้จริง</p>
+</section>
+<section id="zones"><h2>03 · กำหนดบทบาททั้ง 3 โซนให้ไม่ซ้ำกัน</h2>
+<div class="tablewrap"><table><thead><tr><th>Zone / mental model</th><th>บน Home (REC)</th><th>หน้าศูนย์บริการ (REC)</th><th>สิ่งที่ไม่ควรทำ</th></tr></thead><tbody>
+<tr><td>Miniapp / Care<br>“ฉันจะดูแลอะไร”</td><td>ทางเข้าขนาดกะทัดรัด 3 รายการ Security Care, Pet Care, Elderly Care ใช้ไอคอน/ภาพแบรนด์เดิมพร้อมข้อความไทยและสถานะ; ผู้สมัครแล้วกดเข้าใช้ตรง</td><td>Care directory; แสดงบริการของฉันก่อน รายละเอียด Use Case, eligibility, เปิด Miniapp หรือดูรายละเอียด</td><td>ไม่ทำทั้ง 3 เป็นแบนเนอร์ใหญ่หรือให้ CTA สมัครทับทางเข้าใช้บริการ; ไม่แสดงสถานะปลอดภัยลวงจากบริการที่ไม่พร้อม</td></tr>
+<tr><td>Digital Service<br>“ฉันสมัครอะไรไว้ / อยากเพิ่มสิทธิ์”</td><td>หนึ่งแผงบริการดิจิทัล; หากมีบริการแล้ว แสดงสถานะและ “จัดการ”; หาก eligible แต่ยังไม่มี แสดง 1 offer หลัก เช่น TrueX AI Cloud Plus โดยให้ตรวจความเหมาะสมก่อน</td><td>My services + Available plans; รายละเอียดสิทธิ์ ราคา รอบบิล เงื่อนไขทดลอง/ยกเลิก และอุปกรณ์ที่รองรับ</td><td>ห้ามแสดง Care offer ซ้ำเป็น miniapp card + banner + camera upsell; ใช้ service ID และ entitlement เดียวกันแม้เข้าจากหลายทาง</td></tr>
+<tr><td>Shopping<br>“ฉันอยากซื้ออะไรเพิ่ม”</td><td>สินค้าแนะนำสูงสุด 2 รายการในหนึ่งแถว/rail และ “ดูสินค้าทั้งหมด”; เลือกตาม inventory/intent โดยไม่เดาความต้องการส่วนบุคคล</td><td>หน้าร้าน/catalogue 6 หมวด: CCTV, Bulb, Digital Door Lock, Plug, Smoke, Water Leak; Product detail, ราคาและช่องทางซื้อเมื่อยืนยันแล้ว</td><td>ไม่ใส่ IR, AC, PM2.5 หรือ SKU/ราคา/โปรที่ยังไม่ยืนยัน; ไม่ปะปน “เพิ่มอุปกรณ์ที่มีแล้ว” กับ “ซื้ออุปกรณ์ใหม่”</td></tr>
+</tbody></table></div>
+<h3>Single source of truth สำหรับบริการ</h3>
+<p>Care miniapp คือประสบการณ์การใช้งานปลายทาง ส่วน Digital Service คือสิทธิ์/แพ็กเกจ หาก Care มีแพ็กเกจชำระเงิน ให้ทั้งสองโซนเปิดรายละเอียด entitlement เดียวกัน ไม่สร้างสองราคา สองสถานะ หรือสองขั้นตอนสมัครที่ขัดแย้งกัน หากกดเปิด Miniapp จากผู้สมัครแล้ว ห้ามส่งกลับไปหน้าโฆษณาโดยค่าเริ่มต้น</p>
+</section>
+<section id="architecture"><h2>04 · Information Architecture และตำแหน่งบน Home</h2>
+<h3>ลำดับแนะนำ — บ้านที่มีกล้องและอุปกรณ์</h3>
+<div class="flow" aria-label="Logical home hierarchy, not UI layout">
+<div class="core"><span class="step">CORE 01</span>ชื่อบ้าน / เพิ่มอุปกรณ์ · สถานะบ้านและเหตุสำคัญ</div>
+<div class="core"><span class="step">CORE 02</span>กล้องหลัก · ดูภาพสด · สลับกล้อง / ดูทั้งหมด</div>
+<div class="core"><span class="step">CORE 03</span>ควบคุมอุปกรณ์ในบ้าน · ทางเข้าอุปกรณ์ทั้งหมด</div>
+<div class="divider">จบงานหลักก่อน — พื้นที่ค้นพบบริการเริ่มต่อจากนี้ ไม่ได้บังคับว่าต้องอยู่เหนือ fold</div>
+<div class="biz"><span class="step">ZONE 01 · CARE</span>Security Care · Pet Care · Elderly Care</div>
+<div class="biz"><span class="step">ZONE 02 · DIGITAL</span>บริการของฉัน / แพ็กเกจดิจิทัลที่เหมาะกับอุปกรณ์</div>
+<div class="biz"><span class="step">ZONE 03 · SHOP</span>สินค้าแนะนำ · ดูสินค้าทั้งหมด</div>
+</div>
+<p class="note">แผนภาพเป็นลำดับข้อมูล ไม่ใช่ wireframe หรือข้อกำหนดหน้าตา UI; จำนวนสินค้าและตำแหน่งเป็นขอบเขตเสนอเพื่อออกแบบภายหลัง</p>
+<h3>Navigation alternatives</h3>
+<div class="tablewrap"><table><thead><tr><th>ทางเลือก</th><th>โครงสร้าง</th><th>ข้อดี</th><th>Trade-off</th></tr></thead><tbody>
+<tr><td>A · Home-only</td><td>คง 4 แท็บเดิม + สามโซนด้านล่าง Home แต่ละโซนเปิดหน้าของตัวเอง</td><td>เปลี่ยน UI/IA น้อยสุด</td><td>ลูกค้าต้องเลื่อนเพื่อค้นหา; ค้นคืนบริการที่สมัครยาก</td></tr>
+<tr><td>B · Services tab + Home preview<br><span class="rec">แนะนำให้ทดลองก่อน</span></td><td>หน้าแรก / อุปกรณ์ / แจ้งเตือน / บริการ / ตั้งค่า (5 แท็บ); “บริการ” มี 3 โซนเดียวกันในลำดับชัดเจน</td><td>Sales มี entry ที่เข้าถึงซ้ำได้; Home ไม่ต้องเป็นหน้าร้าน; ไม่ต้องลดความสำคัญแจ้งเตือนหรือ Settings</td><td>5 แท็บอาจแน่นบน 360px และ Services label ต้องเข้าใจง่าย; ต้องทดสอบ tap target / คำไทยและ label recall</td></tr>
+<tr><td>C · Four tabs + Hub entry</td><td>คง 4 แท็บเดิม; เพิ่มทางเข้า “บริการและสินค้า” แบบกะทัดรัดหลัง Core บน Home; สามโซนใน Hub</td><td>รักษาความเรียบของ nav; เหมาะถ้า Sales ไม่ต้องการ dedicated tab</td><td>การค้นพบต่ำกว่า B อาจต้องเลื่อนเมื่อกลับมาจัดการ subscription</td></tr>
+</tbody></table></div>
+<p><strong>ข้อเสนอ B เป็น working hypothesis ไม่ใช่ข้อสรุปจากการทดลองเดิม:</strong> หาก Sales ต้องการทั้ง 3 โซนบน Home จริง ให้คง Home preview ทั้งสามในสภาวะปกติ และใช้แท็บบริการเป็นช่องทางลัดที่ไม่แข่งขันกับ T1–T4; แต่ถ้าต้องรักษา 4 แท็บ ให้ใช้ C เป็นทางเลือกทดสอบ</p>
+</section>
+<section id="states"><h2>05 · Adaptive Home: การเปลี่ยนแปลงตามสถานการณ์</h2>
+<div class="tablewrap"><table><thead><tr><th>สถานะ</th><th>Core Priority</th><th>Miniapp / Digital / Shop treatment</th></tr></thead><tbody>
+<tr><td>ลูกค้าใหม่ 0 อุปกรณ์</td><td>เพิ่มอุปกรณ์แรกเป็น CTA หลัก หากยังไม่มีให้มีทางเลือกเลือกซื้อด้านล่าง</td><td>Care เป็นแนะนำ use case ไม่ขึ้นว่า active; Digital แนะนำสิ่งที่ต้องมีก่อนใช้งาน; Shop เลือก starter product ที่ยืนยันได้; ไม่มี paywall ขวาง onboarding</td></tr>
+<tr><td>กล้อง 1 ตัว</td><td>สถานะ + Live + controls</td><td>Care/Cloud ตาม eligibility; สินค้าเสริมที่สัมพันธ์กับกล้อง แสดงหลัง core</td></tr>
+<tr><td>หลายกล้อง</td><td>กล้องหลัก + switch/all</td><td>Digital แสดงรายการอุปกรณ์ที่รองรับใน detail เท่านั้น ไม่ขึ้น offer ซ้ำทุกการ์ดกล้อง</td></tr>
+<tr><td>กล้อง + Smart Home</td><td>สถานะ → กล้อง → อุปกรณ์</td><td>ทั้งสามโซนแบบ compact เป็น default; หลีกเลี่ยง recommendation ซ้ำ</td></tr>
+<tr><td>Smart Home ไม่มีกล้อง</td><td>สถานะและควบคุมจริง</td><td>บริการที่ต้องมีกล้องขึ้น “ต้องมีกล้องที่รองรับ”; Shop อาจเสนอ camera แต่ไม่บังคับ</td></tr>
+<tr><td>Offline</td><td>ข้อมูลไม่ครบ + Retry ให้เด่น</td><td>ซ่อน/ลด promotional CTA จนพ้นข้อผิดพลาด; ทางเข้าใช้บริการเดิมยังอยู่ใน Hub; ห้ามใช้การขายแทนการแก้ปัญหา</td></tr>
+<tr><td>เหตุผิดปกติ/แจ้งเตือนสำคัญ</td><td>ตรวจเหตุและ recovery ก่อน</td><td>พักแบนเนอร์และข้อเสนอการขายบน Home; ยังเข้าถึงบริการที่สมัครและช่องทางช่วยเหลือได้; ไม่ใช้เหตุฉุกเฉินเป็น trigger ขาย</td></tr>
+<tr><td>Loading/ข้อมูลไม่ครบ</td><td>ระบุ unknown / skeleton</td><td>ไม่เดา entitlement, plan หรือสินค้าเหมาะสม; โหลดเฉพาะเมื่อข้อมูลพร้อม; การค้นพบใน Hub ยังใช้ได้ตามข้อมูลที่ยืนยัน</td></tr>
+</tbody></table></div>
+</section>
+<section id="flows"><h2>06 · User flows และ state contract ก่อนสร้าง UI</h2>
+<h3>Care / Digital / Shopping flows</h3>
+<ul><li><strong>Care subscribed:</strong> Home หรือ Services → เปิด Care ที่สมัครแล้ว → หน้าปลายทาง (จำลอง) → กลับตำแหน่งเดิม; หาก partner ไม่พร้อมแสดง Retry/ติดต่อ support ไม่อ้างเชื่อมต่อจริง</li><li><strong>Care หรือ Digital ยังไม่สมัคร:</strong> ดูรายละเอียด → ตรวจ compatibility/eligibility → เปรียบเทียบสิทธิ์และเงื่อนไข → mock สมัคร/ยืนยัน → สถานะ active สอดคล้องทุก entry; ไม่สมัครจาก tap เดียวโดยไม่เห็นเงื่อนไข</li><li><strong>Coming soon:</strong> Elderly Care ใน Legacy/Current เป็นตัวอย่าง coming-soon; หากสถานะจริงยังไม่ยืนยันให้แสดง “ข้อมูลรอยืนยัน” หรือรายละเอียดแบบไม่เปิดสมัคร; ลงทะเบียนสนใจเฉพาะเมื่อได้รับอนุมัติด้านข้อมูลและ consent</li><li><strong>Shopping:</strong> สินค้าแนะนำ → catalogue → product detail → mock CTA ซื้อ/ไปช่องทางที่อนุมัติ → กลับ Home/Hub; prototype ยังไม่ทำธุรกรรมเงินจริง ไม่เพิ่มสินค้าเข้าระบบบ้านจนผ่าน Add Device จริง</li></ul>
+<div class="tablewrap"><table><thead><tr><th>Data entity</th><th>State ที่ต้องรองรับ</th><th>ผลต่อ UX</th></tr></thead><tbody>
+<tr><td>ServiceDefinition</td><td>id, name, category, approved launch state, capability, partner, compatible device types</td><td>Coming soon / unavailable / eligible; ใช้ชื่อและข้อมูลที่ Product ยืนยัน</td></tr>
+<tr><td>Entitlement</td><td>unknown, notSubscribed, trial, active, expired, cancelled, unavailable; device associations</td><td>CTA เดียวที่เหมาะกับสถานะ; Care launcher และ Digital Service ไม่ขัดแย้งกัน</td></tr>
+<tr><td>Offer</td><td>approved price, trial terms, duration, eligibility, expiry, CTA destination</td><td>ไม่ใช้ราคาฮาร์ดโค้ดจาก prototype; ไม่แสดง free หากเงื่อนไขไม่ยืนยัน</td></tr>
+<tr><td>Product catalogue</td><td>id, category, approved SKU, image, availability, price, approved purchase link</td><td>อยู่ใน 6 หมวดเท่านั้น; unavailable แยกจาก device offline; ไม่มีการซื้อจริงใน Living Prototype</td></tr>
+<tr><td>Placement / policy</td><td>source surface, household state, cap/priority, eligible offers, loading/error</td><td>หนึ่ง commercial offer ต่อ context; ไม่แสดงซ้ำ, แสดงตามสภาพบ้านและสถานะ ไม่กีดขวาง Core</td></tr>
+</tbody></table></div>
+</section>
+<section id="validation"><h2>07 · เกณฑ์วัดผลที่สมดุล UX และ Sales</h2>
+<p>รายงานก่อนหน้าไม่ได้วัด funnel ฝ่ายขาย จึงต้องสร้าง baseline ใหม่กับ SuperApp ปัจจุบันและทำ A/B บนข้อมูล fixture เท่ากัน ไม่เอาคะแนน synthetic personas มาอ้างเป็น Conversion จริง</p>
+<div class="tablewrap"><table><thead><tr><th>เกณฑ์</th><th>ข้อเสนอการวัด</th><th>Acceptance gate (เสนอ)</th></tr></thead><tbody>
+<tr><td>Core guardrail T1</td><td>ผู้ใช้จริงอธิบายสถานะบ้าน/กล้อง/เหตุผิดปกติภายใน 3 วินาที; บันทึกคำตอบ</td><td>สถานะเห็นก่อน scroll; ไม่เพิ่ม false reassurance; เปรียบเทียบกับ baseline จริง</td></tr>
+<tr><td>T2–T4</td><td>จำนวน tap, completion, error/recovery ของเปิดกล้อง ควบคุม เพิ่มอุปกรณ์</td><td>Live 1 tap จาก Home เมื่อมีกล้อง; ไม่เพิ่มขั้นตอนหลักจากเวอร์ชันไม่มี Sales; ไม่มี banner ขวาง</td></tr>
+<tr><td>Core vs full Home density</td><td>วัด scroll-container ratio แยก Core section กับทั้งหน้า ไม่ใช้ pิกเซลข้าม viewport; ขนาด 360×780 / 390×844 / 430×932</td><td>ไม่บังคับ full Home ≤1.5 จอเมื่อเพิ่ม commercial scope; วัดก่อน/หลัง Core สูงและ fold ตรงจุดทำงานหลัก</td></tr>
+<tr><td>Accessibility</td><td>44px target, ≥12px text, normal contrast ≥4.5:1, keyboard/screen reader, Thai comprehension</td><td>ครบทุก zone รวม active/unavailable/coming soon; ไม่อาศัยสีเพียงอย่างเดียว</td></tr>
+<tr><td>Sales discovery</td><td>Zone exposure → click → detail → mock activation/purchase intent; แยก active users กับ eligible non-subscribers</td><td>วัด visibility และ intent แยกแต่ละ zone; ไม่ตั้ง conversion target สมมติเป็นข้อเท็จจริง</td></tr>
+<tr><td>Trust / consistency</td><td>Mock active/expired/trial/offline/coming-soon; กลับจาก deep link; no duplicate offer; error/cancel</td><td>สถานะและ CTA ตรงทุก entry, ไม่มีราคา/สิทธิ์ขัดแย้ง, ยืนยันก่อนสมัคร, pause sales เมื่อมี critical event</td></tr>
+</tbody></table></div>
+<h3>แผนทดสอบ</h3><ol><li>ทำ Headless QA ยืนยัน core regression และ layout ใน 3 ขนาด โดยไม่ใช้ Computer Use</li><li>ออกแบบ 2 ทางเลือก B/C หลังอนุมัติเอกสาร ทดสอบด้วยชุดสถานะเดียวกันและลำดับงาน T1–T4 เหมือนเดิม</li><li>Formative user sessions 5–8 คนขึ้นไปตาม Master; สลับลำดับแบบเพื่อลด learning effect; เพิ่ม task T5 เปิด Care, T6 จัดการแพ็กเกจ, T7 ค้นหาสินค้าที่ต้องการ</li><li>ให้ Sales/UX/Product ร่วม review funnel และ task errors; ตั้งเป้าหมายธุรกิจหลังมี baseline ไม่สรุปว่าตำแหน่งใหม่ขายดีขึ้นโดยยังไม่มีข้อมูลจริง</li></ol>
+</section>
+<section id="approval"><h2>08 · Review gate: เรื่องที่ต้องตกลงก่อนแก้ UI</h2>
+<div class="tablewrap"><table><thead><tr><th>เรื่องที่ต้องยืนยัน</th><th>ข้อเสนอเริ่มต้น</th><th>เจ้าของการตัดสินใจ</th></tr></thead><tbody>
+<tr><td>ตำแหน่งทั้ง 3 โซน</td><td>แสดง Home preview หลัง Core ในสถานะปกติ + Hub; ยอมให้ยุบ promotion เมื่อ offline/critical</td><td>Sales + UX</td></tr>
+<tr><td>Navigation</td><td>ทดลอง B (5 tabs) เทียบ C (4 tabs + Hub entry)</td><td>Product + UX</td></tr>
+<tr><td>Miniapp รายการจริง</td><td>Security Care, Pet Care, Elderly Care; ยืนยันชื่อ/availability/partner, ซึ่งอาจแตกต่างจาก prototype</td><td>Sales + Service owner</td></tr>
+<tr><td>Digital Service portfolio</td><td>แยกสิทธิ์และแพ็กเกจจาก launcher; เริ่มด้วย AI Cloud Plus เป็นตัวอย่าง ไม่สรุปราคา/แพ็กเกจเดิมว่าปัจจุบัน</td><td>Product + Sales</td></tr>
+<tr><td>Shop destination</td><td>6 หมวดจริง; ให้ยืนยัน SKU, SKU availability, ราคา, ช่องทางซื้อ, ขอบเขต checkout หรือ external handoff</td><td>Sales + Commerce</td></tr>
+<tr><td>Mock boundary</td><td>ไม่มีเงินจริงหรือระบบกล้อง/ข้อมูลสุขภาพจริง; ใช้ approved assets และ dummy entitlement states</td><td>Product + Engineering</td></tr>
+</tbody></table></div>
+<div class="callout"><strong>Phase ต่อไป (ยังไม่ดำเนินการ):</strong> Review ข้อเสนอ → อนุมัติ placement และ taxonomy → สร้าง IA/flow spec รายละเอียด → ทำ High-fidelity UI ภายใต้ Design System TrueX → Headless regression + Visual QA + usability test. ห้ามแก้ Core ที่ทำงานได้เพียงเพื่อเพิ่มพื้นที่ขาย</div>
+</section>
+<section><h2>09 · Sources &amp; traceability</h2>
+<ul><li><a href="../index-legacy.html">index-legacy.html</a> — <code>homeMiniAppsSection</code>, <code>renderMiniAppsZone()</code>, <code>service-gallery</code>, <code>product-gallery</code>, <code>openProductList()</code>, <code>cameraServicePitch</code>, addons tab</li><li><a href="../index-current.html">index-current.html</a> — โครงสร้างข้างต้น, <code>openServiceDetail()</code>, <code>renderServiceHome()</code>, subscribed/upsell state</li><li><a href="../mockup-v2.html">mockup-v2.html</a> — <code>renderService()</code>, <code>svcList()</code>, <code>renderSmartCloud()</code>, <code>renderSolutions()</code>, <code>renderHome()</code>; bundle มีหลาย variant จึงไม่อ้างทุก entry ว่าปรากฏใน default V2</li><li><a href="TrueX-CrossAI-vs-Master-Report.html">TrueX-CrossAI-vs-Master-Report.html</a> — Evidence-Based Design Blueprint, M08/M22/M24/M26 และ Core scope ข้อ 04</li><li><a href="TrueX-Master-Findings.html">TrueX-Master-Findings.html</a> — Issues / Home hierarchy / acceptance priorities</li><li><a href="../SuperApp/docs/QA_REPORT.html">SuperApp latest QA report</a> — baseline ก่อนเพิ่ม Sales, ไม่ใช่ผลทดสอบ commercial zones</li></ul>
+</section>
+<footer>เอกสารข้อเสนอเพื่อ Review · ไม่ได้แก้ UI, Prototype หรือรายงานต้นฉบับ · ข้อเสนอเชิงธุรกิจและสมมติฐานยังต้องยืนยันด้วยข้อมูลจริง</footer>
+</main></body></html>
